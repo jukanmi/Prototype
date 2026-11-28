@@ -238,7 +238,7 @@ namespace Prototype
         private void OnDestroy()
         {
             // 씬 경계를 넘어 살아남는 전역이다. BattleRegistry 와 같은 이유로 여기서 비운다.
-            EnemyAttackTokens.Pool.ResetAll();
+            EnemyAttackTokens.ResetAll();
         }
 
         private void Update()
@@ -307,7 +307,7 @@ namespace Prototype
             encounter.site?.CloseGates();
 
             // 웨이브마다 허용치가 다르다. 지난 웨이브의 임대가 남아 있으면 정원이 어긋나므로 비운다.
-            EnemyAttackTokens.Pool.Clear();
+            EnemyAttackTokens.ClearAll();
             EnemyAttackTokens.Pool.SetCapacity(wave.AttackTokens);
 
             QueueSpawns(in encounter);

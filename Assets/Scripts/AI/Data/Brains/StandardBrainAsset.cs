@@ -21,7 +21,28 @@ namespace Prototype
 
             // 카이팅이 먼저다. 붙은 상태에서 쏘면 근접에게 그대로 물린다.
             if (ctx.p.preferredMinRange > 0f && ctx.distance < ctx.p.preferredMinRange)
-                return EnemyIntent.Move(-dir);
+            {
+                Vector3 retreat = -dir;
+                if (ctx.self != null && ctx.self.Physics != null)
+                {
+                    LayerMask mask = ctx.self.Physics.WallMask;
+                    Vector3 pos = ctx.self.transform.position;
+
+                    if (WallFinder.DistanceToWall(pos, retreat, mask, 1.0f) < 1.0f)
+                    {
+                        float fwd = WallFinder.DistanceToWall(pos, Vector3.forward, mask, 3.0f);
+                        float bwd = WallFinder.DistanceToWall(pos, Vector3.back, mask, 3.0f);
+                        Vector3 escapeZ = fwd >= bwd ? Vector3.forward : Vector3.back;
+
+                        // Z축마저 막힌 완전 모서리면 플레이어 옆 대각선으로 탈출
+                        if (Mathf.Max(fwd, bwd) < 0.8f)
+                            return EnemyIntent.Move(new Vector3(Mathf.Sign(dir.x), 0f, escapeZ.z).normalized);
+
+                        return EnemyIntent.Move(escapeZ);
+                    }
+                }
+                return EnemyIntent.Move(retreat);
+            }
 
             // 붙어 있으면 돌진할 거리가 없다. 평타가 맞다.
             if (ctx.distance <= ctx.p.attackRange)

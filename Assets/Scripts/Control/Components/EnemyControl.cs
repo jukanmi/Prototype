@@ -67,6 +67,14 @@ namespace Prototype
         private float patrolSide = 1f;
         private float patrolFlipTimer;
 
+        private const float PatrolZSpread = 1.1f;
+        private const float PatrolArriveSqr = 0.0625f; // 0.25m 이내 정지
+        private const float PatrolSpeedScale = 0.6f;
+        private const float ApproachSpeedScale = 1.25f;
+        private const float KiteSpeedScale = 0.85f;
+
+        private AttackTokenCategory heldCategory;
+
         /// <summary>특수 행동 실행기. Entity 하나에 하나만 붙는다(<see cref="IEnemySpecialAction"/>).</summary>
         private IEnemySpecialAction special;
 
@@ -274,7 +282,7 @@ namespace Prototype
                 }
 
                 tokenGrace = TokenGrace;
-                EnemyAttackTokens.Pool.TryAcquire(this, EnemyAttackTokens.Now, tokenLease);
+                EnemyAttackTokens.For(heldCategory).TryAcquire(this, EnemyAttackTokens.Now, tokenLease);
             }
 
             // 다구리 방지. 공격권을 못 얻은 적은 사거리 안에서 기다린다 —
@@ -289,6 +297,14 @@ namespace Prototype
             {
                 StartSpecial(in intent, dt);
                 return;
+            }
+
+            if (Owner != null && intent.kind == EnemyActionKind.Move)
+            {
+                if (holdsToken && !IsSwinging)
+                    Owner.MoveSpeedScale = ApproachSpeedScale;
+                else if (ctx.p.preferredMinRange > 0f && ctx.distance < ctx.p.preferredMinRange)
+                    Owner.MoveSpeedScale = KiteSpeedScale;
             }
 
             Drive(intent.command, intent.moveDirection);
@@ -356,16 +372,28 @@ namespace Prototype
         private bool IsSwinging
             => (Owner != null && Owner.IsBusy) || (special != null && special.IsRunning);
 
+        private AttackTokenCategory ResolveCategory(EnemyActionKind kind)
+        {
+            if (kind == EnemyActionKind.Special) return AttackTokenCategory.Heavy;
+            if (Owner != null && Owner.BasicIsRanged) return AttackTokenCategory.Ranged;
+            return AttackTokenCategory.Melee;
+        }
+
         private bool TakeAttackToken(EnemyActionKind kind)
         {
+            AttackTokenCategory category = ResolveCategory(kind);
             float lease = kind == EnemyActionKind.Special
                 ? AttackTokenPool.SpecialLease
                 : AttackTokenPool.BasicLease;
 
-            if (!EnemyAttackTokens.Pool.TryAcquire(this, EnemyAttackTokens.Now, lease))
+            if (holdsToken && heldCategory != category)
+                ReleaseAttackToken();
+
+            if (!EnemyAttackTokens.For(category).TryAcquire(this, EnemyAttackTokens.Now, lease))
                 return false;
 
             holdsToken = true;
+            heldCategory = category;
             tokenLease = lease;
             tokenGrace = TokenGrace;
             approachTime = 0f;
@@ -411,8 +439,8 @@ namespace Prototype
         }
 
         /// <summary>
-        /// 링 거리를 유지하며 돈다. 멀면 다가가고 가까우면 물러나고, 링 위에서는 옆으로 걷는다.
-        /// 방향은 몇 초마다 뒤집는다.
+        /// 벨트스크롤 좌우 진영과 좁은 Z 밴드를 유지하며 배회한다.
+        /// 방향은 몇 초마다 뒤집고, Z축 벽을 만나면 반대쪽으로 꺾는다.
         /// </summary>
         private void Patrol(in EnemyBrainContext ctx, float dt)
         {
@@ -423,16 +451,21 @@ namespace Prototype
                 patrolSide = Random.value < 0.5f ? -1f : 1f;
             }
 
-            if (ctx.distance < 0.0001f) return;
+            if (Owner != null && Owner.Physics != null)
+            {
+                Vector3 zDir = Vector3.forward * patrolSide;
+                if (WallFinder.DistanceToWall(transform.position, zDir, Owner.Physics.WallMask, 0.9f) < 0.9f)
+                    patrolSide = -patrolSide;
+            }
 
-            Vector3 toward = ctx.toTarget / ctx.distance;
-            Vector3 tangent = new Vector3(-toward.z, 0f, toward.x) * patrolSide;
+            float sideX = transform.position.x >= ctx.target.transform.position.x ? 1f : -1f;
+            Vector3 slot = ctx.target.transform.position + new Vector3(sideX * PatrolRing(in ctx), 0f, patrolSide * PatrolZSpread);
 
-            // -1(너무 가깝다) ~ +1(너무 멀다). 링 위면 0이라 옆걸음만 남는다.
-            float radial = Mathf.Clamp((ctx.distance - PatrolRing(in ctx)) / PatrolBand, -1f, 1f);
+            Vector3 move = slot - transform.position;
+            move.y = 0f;
+            if (move.sqrMagnitude < PatrolArriveSqr) return;
 
-            Vector3 move = toward * radial + tangent * (1f - Mathf.Abs(radial) * 0.5f);
-
+            if (Owner != null) Owner.MoveSpeedScale = PatrolSpeedScale;
             Drive(Command.Move, move.normalized);
         }
 
@@ -449,7 +482,7 @@ namespace Prototype
 
             if (IsSwinging)
             {
-                EnemyAttackTokens.Pool.TryAcquire(this, EnemyAttackTokens.Now, tokenLease);
+                EnemyAttackTokens.For(heldCategory).TryAcquire(this, EnemyAttackTokens.Now, tokenLease);
                 tokenGrace = TokenGrace;
                 return;
             }
@@ -467,9 +500,9 @@ namespace Prototype
             holdsToken = false;
 
             if (handoffCooldown)
-                EnemyAttackTokens.Pool.Release(this, EnemyAttackTokens.Now, AttackTokenPool.HandoffCooldown);
+                EnemyAttackTokens.For(heldCategory).Release(this, EnemyAttackTokens.Now, AttackTokenPool.HandoffCooldown);
             else
-                EnemyAttackTokens.Pool.Release(this);
+                EnemyAttackTokens.For(heldCategory).Release(this);
         }
 
         /// <summary>

@@ -111,7 +111,7 @@ namespace Prototype
                 return;
             }
 
-            float speed = Entity.Stats.GetValue(StatType.MoveSpeed, 6f);
+            float speed = Entity.Stats.GetValue(StatType.MoveSpeed, 6f) * Entity.MoveSpeedScale;
             Entity.IsRunning = Entity.WantsRun;
             if (Entity.IsRunning) speed *= RunMultiplier;
             Physics.Move(dir, speed);

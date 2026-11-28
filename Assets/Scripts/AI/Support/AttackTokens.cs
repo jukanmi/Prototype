@@ -6,6 +6,13 @@ using UnityEngine;
 
 namespace Prototype
 {
+    public enum AttackTokenCategory
+    {
+        Melee = 0,
+        Ranged = 1,
+        Heavy = 2,
+    }
+
     // ══ AttackTokenPool ═══════════════════════════════════════════
 
     /// <summary>
@@ -55,7 +62,15 @@ namespace Prototype
         /// <summary>쿨타임 중인 자리의 풀림 시각. 하나가 정원 한 칸을 차지한다.</summary>
         private readonly List<float> cooling = new List<float>();
 
-        public int Capacity { get; private set; } = DefaultCapacity;
+        private readonly int defaultCapacity;
+
+        public int Capacity { get; private set; }
+
+        public AttackTokenPool(int defaultCapacity = DefaultCapacity)
+        {
+            this.defaultCapacity = Mathf.Max(1, defaultCapacity);
+            Capacity = this.defaultCapacity;
+        }
 
         /// <summary>0 이하는 받지 않는다 — 아무도 공격하지 못하는 방이 조용히 만들어진다.</summary>
         public void SetCapacity(int value) => Capacity = Mathf.Max(1, value);
@@ -124,7 +139,7 @@ namespace Prototype
         public void ResetAll()
         {
             Clear();
-            Capacity = DefaultCapacity;
+            Capacity = defaultCapacity;
         }
 
         private void Prune(float now)
@@ -136,7 +151,10 @@ namespace Prototype
             expired.Clear();
 
             foreach (KeyValuePair<object, float> pair in leases)
-                if (pair.Value <= now) expired.Add(pair.Key);
+            {
+                bool destroyed = pair.Key is Object uo && uo == null;
+                if (destroyed || pair.Value <= now) expired.Add(pair.Key);
+            }
 
             for (int i = 0; i < expired.Count; i++)
                 leases.Remove(expired[i]);
@@ -151,12 +169,38 @@ namespace Prototype
     /// </summary>
     public static class EnemyAttackTokens
     {
-        public static AttackTokenPool Pool { get; } = new AttackTokenPool();
+        public static AttackTokenPool Melee { get; } = new AttackTokenPool(2);
+        public static AttackTokenPool Ranged { get; } = new AttackTokenPool(2);
+        public static AttackTokenPool Heavy { get; } = new AttackTokenPool(1);
+
+        /// <summary>기존 호출부 호환용. 근접 풀을 가리킨다.</summary>
+        public static AttackTokenPool Pool => Melee;
 
         /// <summary>지금 시각. 시간 정지에 얼면 안 되므로 스케일 안 된 시간을 쓴다.</summary>
         public static float Now => Time.unscaledTime;
 
+        public static AttackTokenPool For(AttackTokenCategory category) => category switch
+        {
+            AttackTokenCategory.Ranged => Ranged,
+            AttackTokenCategory.Heavy => Heavy,
+            _ => Melee,
+        };
+
+        public static void ClearAll()
+        {
+            Melee.Clear();
+            Ranged.Clear();
+            Heavy.Clear();
+        }
+
+        public static void ResetAll()
+        {
+            Melee.ResetAll();
+            Ranged.ResetAll();
+            Heavy.ResetAll();
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => Pool.ResetAll();
+        private static void ResetStatics() => ResetAll();
     }
 }
