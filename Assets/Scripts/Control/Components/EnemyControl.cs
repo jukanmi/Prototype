@@ -146,6 +146,7 @@ namespace Prototype
 
                 // 정지한 적이 공격권을 물고 있으면 그 자리는 영영 안 열린다.
                 ReleaseAttackToken();
+                EngagementSlots.Release(this);
                 entry = null;
             }
         }
@@ -226,6 +227,7 @@ namespace Prototype
                 if (special != null) special.Cancel();
                 Owner.SetTelegraph(false);
                 ReleaseAttackToken();
+                EngagementSlots.Release(this);
                 return;
             }
 
@@ -240,6 +242,7 @@ namespace Prototype
                 if (special != null) special.Cancel();
                 Owner.SetTelegraph(false);   // 맞은 순간 예고는 없던 일이 된다
                 ReleaseAttackToken();
+                EngagementSlots.Release(this);
                 return;
             }
 
@@ -435,15 +438,38 @@ namespace Prototype
                 ? EnemyActionKind.Special
                 : EnemyActionKind.Attack;
 
-            return TakeAttackToken(kind);
+            if (!TakeAttackToken(kind)) return false;
+
+            EngagementSlots.Release(this);
+            return true;
         }
 
         /// <summary>
-        /// 벨트스크롤 좌우 진영과 좁은 Z 밴드를 유지하며 배회한다.
-        /// 방향은 몇 초마다 뒤집고, Z축 벽을 만나면 반대쪽으로 꺾는다.
+        /// 타겟 주변 교전 슬롯(좌우 대각선 6자리)으로 이동하고, 도착 시 타겟을 바라본다.
+        /// 슬롯이 모두 찬 경우에만 기존 좌우 배회 로직으로 폴백한다.
         /// </summary>
         private void Patrol(in EnemyBrainContext ctx, float dt)
         {
+            LayerMask wallMask = Owner != null && Owner.Physics != null ? Owner.Physics.WallMask : default;
+
+            if (EngagementSlots.TryGetSlotPosition(ctx.target, this, transform.position,
+                                                   PatrolRing(in ctx), wallMask, out Vector3 slot))
+            {
+                Vector3 toSlot = slot - transform.position;
+                toSlot.y = 0f;
+
+                if (toSlot.sqrMagnitude < PatrolArriveSqr)
+                {
+                    Owner?.Physics?.Face(ctx.toTarget);
+                    return;
+                }
+
+                if (Owner != null) Owner.MoveSpeedScale = PatrolSpeedScale;
+                Drive(Command.Move, toSlot.normalized);
+                return;
+            }
+
+            // 슬롯 6개가 모두 찼을 때의 기존 좌우 배회 폴백
             patrolFlipTimer -= dt;
             if (patrolFlipTimer <= 0f)
             {
@@ -454,14 +480,14 @@ namespace Prototype
             if (Owner != null && Owner.Physics != null)
             {
                 Vector3 zDir = Vector3.forward * patrolSide;
-                if (WallFinder.DistanceToWall(transform.position, zDir, Owner.Physics.WallMask, 0.9f) < 0.9f)
+                if (WallFinder.DistanceToWall(transform.position, zDir, wallMask, 0.9f) < 0.9f)
                     patrolSide = -patrolSide;
             }
 
             float sideX = transform.position.x >= ctx.target.transform.position.x ? 1f : -1f;
-            Vector3 slot = ctx.target.transform.position + new Vector3(sideX * PatrolRing(in ctx), 0f, patrolSide * PatrolZSpread);
+            Vector3 fallbackSlot = ctx.target.transform.position + new Vector3(sideX * PatrolRing(in ctx), 0f, patrolSide * PatrolZSpread);
 
-            Vector3 move = slot - transform.position;
+            Vector3 move = fallbackSlot - transform.position;
             move.y = 0f;
             if (move.sqrMagnitude < PatrolArriveSqr) return;
 
@@ -509,7 +535,11 @@ namespace Prototype
         /// 파괴 · 비활성 경로. 죽은 적이 공격권을 물고 가면 남은 적들이 아무도 못 때린다.
         /// 임대 만료가 결국은 열어 주지만, 그 몇 초가 전투에서는 대단히 길다.
         /// </summary>
-        private void OnDisable() => ReleaseAttackToken();
+        private void OnDisable()
+        {
+            ReleaseAttackToken();
+            EngagementSlots.Release(this);
+        }
 
         /// <summary>
         /// 브레인이 지목한 패턴을 실행기에 넘긴다.
