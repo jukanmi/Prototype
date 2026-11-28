@@ -258,7 +258,6 @@ namespace Prototype
             Retarget();
 
             EnemyBrainContext ctx = BuildContext(dt);
-            UpdateAttackTelegraph(in ctx);
 
             EnemyIntent intent = brain.Decide(ctx);
 
@@ -296,6 +295,8 @@ namespace Prototype
                 return;   // Clear()로 이미 비어 있다. 제자리에서 기회를 노린다.
             }
 
+            UpdateAttackTelegraph(in ctx, in intent);
+
             if (intent.kind == EnemyActionKind.Special)
             {
                 StartSpecial(in intent, dt);
@@ -327,16 +328,34 @@ namespace Prototype
         /// 특수 행동은 자기 예고 단계(<see cref="EnemySpecialPhase.Telegraph"/>)를 따로 갖고 있어
         /// 여기까지 오지 않는다 — 위쪽에서 이미 return한다.
         /// </summary>
-        private void UpdateAttackTelegraph(in EnemyBrainContext ctx)
+        private void UpdateAttackTelegraph(in EnemyBrainContext ctx, in EnemyIntent intent)
         {
             if (Owner == null) return;
 
             // 이미 휘두르는 중이면 AttackState가 예고를 쥐고 있다. 여기서 건드리면 선딜 표시가 끊긴다.
             if (Owner.StateMachine != null && Owner.StateMachine.CurState == Owner.AttackState) return;
 
+            // 허수아비, 원거리 후퇴 중, 특수기 선택 시에는 평타 예고를 켜지 않는다.
+            if (brain is DummyBrainAsset || intent.kind == EnemyActionKind.Special)
+            {
+                Owner.SetTelegraph(false);
+                return;
+            }
+
+            if (ctx.p.preferredMinRange > 0f && ctx.distance < ctx.p.preferredMinRange)
+            {
+                Owner.SetTelegraph(false);
+                return;
+            }
+
+            // 이미 공격을 시작했거나(Attack), 공격권을 쥔 채 사거리 안에서 쿨 끝자락을 기다리는 중일 때만 !
+            bool willAttack = intent.kind == EnemyActionKind.Attack
+                              || (holdsToken && attackTimer <= Owner.BasicAttackWindup);
+
             bool inRange = ctx.target != null && ctx.distance <= ctx.p.attackRange
                            && (!ctx.IsRanged || ctx.LinedUp);
-            Owner.SetTelegraph(inRange && attackTimer <= Owner.BasicAttackWindup);
+
+            Owner.SetTelegraph(willAttack && inRange);
         }
 
         // ── 진입 연출 ────────────────────────────────────

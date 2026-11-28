@@ -16,50 +16,49 @@ namespace Prototype
     public class StandardBrainAsset : EnemyBrainAsset
     {
         public override EnemyIntent Decide(in EnemyBrainContext ctx)
+{
+    if (!TryAim(in ctx, out Vector3 dir)) return EnemyIntent.None;
+
+    if (ctx.distance <= ctx.p.attackRange && ctx.attackReady)
+    {
+        if (ctx.IsRanged && !ctx.LinedUp)
+            return EnemyIntent.Move(new Vector3(0f, 0f, Mathf.Sign(ctx.toTarget.z)));
+
+        return EnemyIntent.Attack(dir);
+    }
+
+    if (ctx.p.preferredMinRange > 0f && ctx.distance < ctx.p.preferredMinRange)
+    {
+        Vector3 retreat = -dir;
+        if (ctx.self != null && ctx.self.Physics != null)
         {
-            if (!TryAim(in ctx, out Vector3 dir)) return EnemyIntent.None;
+            LayerMask mask = ctx.self.Physics.WallMask;
+            Vector3 pos = ctx.self.transform.position;
 
-            // 카이팅이 먼저다. 붙은 상태에서 쏘면 근접에게 그대로 물린다.
-            if (ctx.p.preferredMinRange > 0f && ctx.distance < ctx.p.preferredMinRange)
-            {
-                Vector3 retreat = -dir;
-                if (ctx.self != null && ctx.self.Physics != null)
-                {
-                    LayerMask mask = ctx.self.Physics.WallMask;
-                    Vector3 pos = ctx.self.transform.position;
+            if (Mathf.Abs(retreat.x) > 0.01f &&
+                WallFinder.DistanceToWall(pos, new Vector3(Mathf.Sign(retreat.x), 0f, 0f), mask, 0.9f) < 0.9f)
+                retreat.x = 0f;
 
-                    if (WallFinder.DistanceToWall(pos, retreat, mask, 1.0f) < 1.0f)
-                    {
-                        float fwd = WallFinder.DistanceToWall(pos, Vector3.forward, mask, 3.0f);
-                        float bwd = WallFinder.DistanceToWall(pos, Vector3.back, mask, 3.0f);
-                        Vector3 escapeZ = fwd >= bwd ? Vector3.forward : Vector3.back;
-
-                        // Z축마저 막힌 완전 모서리면 플레이어 옆 대각선으로 탈출
-                        if (Mathf.Max(fwd, bwd) < 0.8f)
-                            return EnemyIntent.Move(new Vector3(Mathf.Sign(dir.x), 0f, escapeZ.z).normalized);
-
-                        return EnemyIntent.Move(escapeZ);
-                    }
-                }
-                return EnemyIntent.Move(retreat);
-            }
-
-            // 붙어 있으면 돌진할 거리가 없다. 평타가 맞다.
-            if (ctx.distance <= ctx.p.attackRange)
-            {
-                // 원거리는 Z 줄이 맞아야 쏜다. 사거리만 보면 옆 줄에서 허공에 쏜다 — 줄부터 맞춘다.
-                if (ctx.IsRanged && !ctx.LinedUp)
-                    return EnemyIntent.Move(new Vector3(0f, 0f, Mathf.Sign(ctx.toTarget.z)));
-
-                return ctx.attackReady ? EnemyIntent.Attack(dir) : EnemyIntent.None;
-            }
-
-            // 특수 행동은 실행기(EnemyPatternAction)가 가진 0번 하나다.
-            // 쿨은 안 실어 보낸다 — EnemyControl의 specialInterval을 그대로 쓴다.
-            if (ctx.specialReady && ctx.p.specialRange > 0f && ctx.distance <= ctx.p.specialRange)
-                return EnemyIntent.Special(0, dir);
-
-            return EnemyIntent.Move(dir);
+            if (Mathf.Abs(retreat.z) > 0.01f &&
+                WallFinder.DistanceToWall(pos, new Vector3(0f, 0f, Mathf.Sign(retreat.z)), mask, 0.9f) < 0.9f)
+                retreat.z = 0f;
         }
+
+        if (retreat.sqrMagnitude > 0.01f)
+            return EnemyIntent.Move(retreat.normalized);
+
+        return EnemyIntent.None;
+    }
+
+    // 3) 쿨타임 중 사거리 안이면 대기
+    if (ctx.distance <= ctx.p.attackRange)
+        return EnemyIntent.None;
+
+    // 4) 특수 행동 (돌진 등)
+    if (ctx.specialReady && ctx.p.specialRange > 0f && ctx.distance <= ctx.p.specialRange)
+        return EnemyIntent.Special(0, dir);
+
+    return EnemyIntent.Move(dir);
+}
     }
 }
