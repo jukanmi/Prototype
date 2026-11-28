@@ -114,7 +114,9 @@ namespace Prototype
                 entity.StateMachine.OnStateChanged -= HandleStateChanged;
         }
 
-        private void Update()
+        private void Update() => ApplySpeed();
+
+        private void ApplySpeed()
         {
             if (animator == null) return;
 
@@ -124,21 +126,6 @@ namespace Prototype
 
             // 시간 정지에 같이 멈춘다. Time.timeScale은 건드리지 않는다.
             animator.speed = (entity != null ? entity.LocalTimeScale : TimeControl.Scale) * stateSpeed * frozen;
-        }
-
-        /// <summary>
-        /// 상태머신을 거치지 않고 클립을 직접 지정한다.
-        ///
-        /// 보스 패턴(<see cref="EnemyPatternAction"/>)이 쓴다. 특수 행동은 IState가 아니라
-        /// 실행기가 돌리는 것이라 상태 전이가 일어나지 않고, 그래서 <see cref="Apply"/>가
-        /// 불리지 않는다 — 가만히 두면 예고·발동 내내 Idle 클립이 돈다.
-        ///
-        /// 없는 상태 이름은 조용히 무시된다. 아트가 아직 없는 패턴도 동작해야 한다.
-        /// </summary>
-        public void PlayState(string stateName)
-        {
-            if (animator == null || string.IsNullOrEmpty(stateName)) return;
-            Play(stateName);
         }
 
         /// <summary>
@@ -156,8 +143,12 @@ namespace Prototype
             AnimationClip clip = entity != null ? entity.GetBasicStageClip(stage) : null;
             SwapAttackClip(clip);
 
-            float length = clip != null ? clip.length : ClipLength(AttackState);
+            float length = clip != null ? clip.length
+                         : baseAttackClip != null ? baseAttackClip.length
+                         : ClipLength(AttackState);
+
             stateSpeed = duration > 0f && length > 0f ? length / duration : 1f;
+            ApplySpeed();
 
             Play(AttackState);
         }
@@ -197,10 +188,16 @@ namespace Prototype
 
         // ── IAnimatedState가 쓰는 재생 API ──
 
-        /// <summary>Animator 상태 하나를 재생한다. <paramref name="duration"/>(초)에 길이를 맞춘다 — 0이면 원래 속도.</summary>
+        /// <summary>
+        /// Animator 상태 하나를 재생한다. <paramref name="duration"/>(초)에 길이를 맞춘다 — 0이면 원래 속도.
+        /// 보스 패턴(<see cref="EnemyPatternAction"/>) 등 상태머신을 거치지 않는 호출도 함께 처리한다.
+        /// </summary>
         public void PlayState(string stateName, float duration = 0f)
         {
+            if (animator == null || string.IsNullOrEmpty(stateName)) return;
+
             stateSpeed = SpeedFor(stateName, duration);
+            ApplySpeed();
             Play(stateName);
         }
 

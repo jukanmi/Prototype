@@ -346,7 +346,7 @@ namespace Prototype
                 case EnemySpecialPhase.Active:
                     if (p.cancelOnContact) Wire(p);
                     ApplyBuffs(p);
-                    PlayClip(p.activeClip);
+                    PlayClip(p.activeClip, p.active);
                     break;
 
                 case EnemySpecialPhase.Recovery:
@@ -406,9 +406,9 @@ namespace Prototype
             return to.sqrMagnitude > 0.0001f ? to : owner.Physics.Facing;
         }
 
-        private void PlayClip(string stateName)
+        private void PlayClip(string stateName, float duration = 0f)
         {
-            if (animator != null) animator.PlayState(stateName);
+            if (animator != null) animator.PlayState(stateName, duration);
         }
 
         private string Label(int index)
