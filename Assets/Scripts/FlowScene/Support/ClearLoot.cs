@@ -88,7 +88,7 @@ namespace Prototype
     /// <list type="bullet">
     /// <item><b>금화</b> — 주우면 그 칸의 클리어 골드(<see cref="GoldRules.StageClearReward"/>)가 들어온다.</item>
     /// <item><b>상자</b> — 열면 스킬 두루마리 셋이 튀어나온다(<see cref="CardOfferRules"/>로 뽑는다).
-    /// 하나를 주우면 런 덱과 지금 손패에 들어가고 나머지 둘은 사라진다.</item>
+    /// 하나를 주우면 런 덱과 지금 손패에 들어가고 나머지 둘은 사라진다. 상자는 여는 순간 사라진다.</item>
     /// </list>
     ///
     /// 줍지 않고 출구로 가도 된다 — 그 보상은 버린 것이다.
@@ -121,7 +121,7 @@ namespace Prototype
 
                 LootPickup.Create(elite ? "Loot_EliteChest" : "Loot_Chest", at, closed, Color.white, ChestSize, 0f,
                                   "상자", ClearLootRules.PickRadius,
-                                  box => OpenChest(box, room, exitLine, elite));
+                                  box => OpenChest(box, room, exitLine));
             }
 
             Debug.Log($"[Loot] 보상 — 금화 {gold} · 상자 {(chest ? (elite ? "정예" : "일반") : "없음")} @ {center}");
@@ -153,13 +153,12 @@ namespace Prototype
 
         // ── 상자 ────────────────────────────────────────
 
-        private static void OpenChest(LootPickup box, RoomRect room, float exitLine, bool elite)
+        private static void OpenChest(LootPickup box, RoomRect room, float exitLine)
         {
-            box.Disarm();
+            // Destroy는 프레임 끝에 일어나 아래에서 box 자리를 읽어도 된다.
+            Object.Destroy(box.gameObject);
 
             LootArt art = LootArt.Get();
-            Sprite open = art != null ? art.ChestOf(elite, true) : null;
-            if (open != null) box.Sprite.sprite = open;
 
             List<CardOffer> offers = CardOfferRules.Build(SkillPool(), () => Random.value);
             if (offers.Count == 0)

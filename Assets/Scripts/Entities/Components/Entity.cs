@@ -399,12 +399,16 @@ namespace Prototype
         /// <summary>명령만 지운다. <b>이동 방향은 남긴다</b> — 걷는 도중에 명령만 소비되는 경우가 있다.</summary>
         public void Consume() => Command = Command.None;
 
+        /// <summary>이번 프레임 이동 속도 배율. 프레임마다 ClearCommand가 1로 되돌린다.</summary>
+        public float MoveSpeedScale { get; set; } = 1f;
+
         /// <summary>이번 프레임 의도를 비운다. 선입력은 건드리지 않는다.</summary>
         public void ClearCommand()
         {
             Command = Command.None;
             MoveDirection = Vector3.zero;
             WantsRun = false;
+            MoveSpeedScale = 1f;
         }
 
         /// <summary>

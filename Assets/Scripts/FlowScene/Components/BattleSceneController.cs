@@ -474,7 +474,8 @@ namespace Prototype
 
             // 공격권도 씬을 넘어 살아남는다. 두고 가면 새 스테이지 첫 몇 초 동안
             // 지난 판의 임대가 정원을 차지해 아무도 공격하지 않는다.
-            EnemyAttackTokens.Pool.ResetAll();
+            EnemyAttackTokens.ResetAll();
+            EngagementSlots.ClearAll();
         }
 
         /// <summary>

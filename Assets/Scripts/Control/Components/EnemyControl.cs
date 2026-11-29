@@ -67,6 +67,14 @@ namespace Prototype
         private float patrolSide = 1f;
         private float patrolFlipTimer;
 
+        private const float PatrolZSpread = 1.1f;
+        private const float PatrolArriveSqr = 0.0625f; // 0.25m 이내 정지
+        private const float PatrolSpeedScale = 0.6f;
+        private const float ApproachSpeedScale = 1.25f;
+        private const float KiteSpeedScale = 0.85f;
+
+        private AttackTokenCategory heldCategory;
+
         /// <summary>특수 행동 실행기. Entity 하나에 하나만 붙는다(<see cref="IEnemySpecialAction"/>).</summary>
         private IEnemySpecialAction special;
 
@@ -138,6 +146,7 @@ namespace Prototype
 
                 // 정지한 적이 공격권을 물고 있으면 그 자리는 영영 안 열린다.
                 ReleaseAttackToken();
+                EngagementSlots.Release(this);
                 entry = null;
             }
         }
@@ -218,6 +227,7 @@ namespace Prototype
                 if (special != null) special.Cancel();
                 Owner.SetTelegraph(false);
                 ReleaseAttackToken();
+                EngagementSlots.Release(this);
                 return;
             }
 
@@ -232,6 +242,7 @@ namespace Prototype
                 if (special != null) special.Cancel();
                 Owner.SetTelegraph(false);   // 맞은 순간 예고는 없던 일이 된다
                 ReleaseAttackToken();
+                EngagementSlots.Release(this);
                 return;
             }
 
@@ -247,7 +258,6 @@ namespace Prototype
             Retarget();
 
             EnemyBrainContext ctx = BuildContext(dt);
-            UpdateAttackTelegraph(in ctx);
 
             EnemyIntent intent = brain.Decide(ctx);
 
@@ -274,7 +284,7 @@ namespace Prototype
                 }
 
                 tokenGrace = TokenGrace;
-                EnemyAttackTokens.Pool.TryAcquire(this, EnemyAttackTokens.Now, tokenLease);
+                EnemyAttackTokens.For(heldCategory).TryAcquire(this, EnemyAttackTokens.Now, tokenLease);
             }
 
             // 다구리 방지. 공격권을 못 얻은 적은 사거리 안에서 기다린다 —
@@ -285,10 +295,20 @@ namespace Prototype
                 return;   // Clear()로 이미 비어 있다. 제자리에서 기회를 노린다.
             }
 
+            UpdateAttackTelegraph(in ctx, in intent);
+
             if (intent.kind == EnemyActionKind.Special)
             {
                 StartSpecial(in intent, dt);
                 return;
+            }
+
+            if (Owner != null && intent.kind == EnemyActionKind.Move)
+            {
+                if (holdsToken && !IsSwinging)
+                    Owner.MoveSpeedScale = ApproachSpeedScale;
+                else if (ctx.p.preferredMinRange > 0f && ctx.distance < ctx.p.preferredMinRange)
+                    Owner.MoveSpeedScale = KiteSpeedScale;
             }
 
             Drive(intent.command, intent.moveDirection);
@@ -308,16 +328,34 @@ namespace Prototype
         /// 특수 행동은 자기 예고 단계(<see cref="EnemySpecialPhase.Telegraph"/>)를 따로 갖고 있어
         /// 여기까지 오지 않는다 — 위쪽에서 이미 return한다.
         /// </summary>
-        private void UpdateAttackTelegraph(in EnemyBrainContext ctx)
+        private void UpdateAttackTelegraph(in EnemyBrainContext ctx, in EnemyIntent intent)
         {
             if (Owner == null) return;
 
             // 이미 휘두르는 중이면 AttackState가 예고를 쥐고 있다. 여기서 건드리면 선딜 표시가 끊긴다.
             if (Owner.StateMachine != null && Owner.StateMachine.CurState == Owner.AttackState) return;
 
+            // 허수아비, 원거리 후퇴 중, 특수기 선택 시에는 평타 예고를 켜지 않는다.
+            if (brain is DummyBrainAsset || intent.kind == EnemyActionKind.Special)
+            {
+                Owner.SetTelegraph(false);
+                return;
+            }
+
+            if (ctx.p.preferredMinRange > 0f && ctx.distance < ctx.p.preferredMinRange)
+            {
+                Owner.SetTelegraph(false);
+                return;
+            }
+
+            // 이미 공격을 시작했거나(Attack), 공격권을 쥔 채 사거리 안에서 쿨 끝자락을 기다리는 중일 때만 !
+            bool willAttack = intent.kind == EnemyActionKind.Attack
+                              || (holdsToken && attackTimer <= Owner.BasicAttackWindup);
+
             bool inRange = ctx.target != null && ctx.distance <= ctx.p.attackRange
                            && (!ctx.IsRanged || ctx.LinedUp);
-            Owner.SetTelegraph(inRange && attackTimer <= Owner.BasicAttackWindup);
+
+            Owner.SetTelegraph(willAttack && inRange);
         }
 
         // ── 진입 연출 ────────────────────────────────────
@@ -356,16 +394,28 @@ namespace Prototype
         private bool IsSwinging
             => (Owner != null && Owner.IsBusy) || (special != null && special.IsRunning);
 
+        private AttackTokenCategory ResolveCategory(EnemyActionKind kind)
+        {
+            if (kind == EnemyActionKind.Special) return AttackTokenCategory.Heavy;
+            if (Owner != null && Owner.BasicIsRanged) return AttackTokenCategory.Ranged;
+            return AttackTokenCategory.Melee;
+        }
+
         private bool TakeAttackToken(EnemyActionKind kind)
         {
+            AttackTokenCategory category = ResolveCategory(kind);
             float lease = kind == EnemyActionKind.Special
                 ? AttackTokenPool.SpecialLease
                 : AttackTokenPool.BasicLease;
 
-            if (!EnemyAttackTokens.Pool.TryAcquire(this, EnemyAttackTokens.Now, lease))
+            if (holdsToken && heldCategory != category)
+                ReleaseAttackToken();
+
+            if (!EnemyAttackTokens.For(category).TryAcquire(this, EnemyAttackTokens.Now, lease))
                 return false;
 
             holdsToken = true;
+            heldCategory = category;
             tokenLease = lease;
             tokenGrace = TokenGrace;
             approachTime = 0f;
@@ -407,15 +457,38 @@ namespace Prototype
                 ? EnemyActionKind.Special
                 : EnemyActionKind.Attack;
 
-            return TakeAttackToken(kind);
+            if (!TakeAttackToken(kind)) return false;
+
+            EngagementSlots.Release(this);
+            return true;
         }
 
         /// <summary>
-        /// 링 거리를 유지하며 돈다. 멀면 다가가고 가까우면 물러나고, 링 위에서는 옆으로 걷는다.
-        /// 방향은 몇 초마다 뒤집는다.
+        /// 타겟 주변 교전 슬롯(좌우 대각선 6자리)으로 이동하고, 도착 시 타겟을 바라본다.
+        /// 슬롯이 모두 찬 경우에만 기존 좌우 배회 로직으로 폴백한다.
         /// </summary>
         private void Patrol(in EnemyBrainContext ctx, float dt)
         {
+            LayerMask wallMask = Owner != null && Owner.Physics != null ? Owner.Physics.WallMask : default;
+
+            if (EngagementSlots.TryGetSlotPosition(ctx.target, this, transform.position,
+                                                   PatrolRing(in ctx), wallMask, out Vector3 slot))
+            {
+                Vector3 toSlot = slot - transform.position;
+                toSlot.y = 0f;
+
+                if (toSlot.sqrMagnitude < PatrolArriveSqr)
+                {
+                    Owner?.Physics?.Face(ctx.toTarget);
+                    return;
+                }
+
+                if (Owner != null) Owner.MoveSpeedScale = PatrolSpeedScale;
+                Drive(Command.Move, toSlot.normalized);
+                return;
+            }
+
+            // 슬롯 6개가 모두 찼을 때의 기존 좌우 배회 폴백
             patrolFlipTimer -= dt;
             if (patrolFlipTimer <= 0f)
             {
@@ -423,16 +496,21 @@ namespace Prototype
                 patrolSide = Random.value < 0.5f ? -1f : 1f;
             }
 
-            if (ctx.distance < 0.0001f) return;
+            if (Owner != null && Owner.Physics != null)
+            {
+                Vector3 zDir = Vector3.forward * patrolSide;
+                if (WallFinder.DistanceToWall(transform.position, zDir, wallMask, 0.9f) < 0.9f)
+                    patrolSide = -patrolSide;
+            }
 
-            Vector3 toward = ctx.toTarget / ctx.distance;
-            Vector3 tangent = new Vector3(-toward.z, 0f, toward.x) * patrolSide;
+            float sideX = transform.position.x >= ctx.target.transform.position.x ? 1f : -1f;
+            Vector3 fallbackSlot = ctx.target.transform.position + new Vector3(sideX * PatrolRing(in ctx), 0f, patrolSide * PatrolZSpread);
 
-            // -1(너무 가깝다) ~ +1(너무 멀다). 링 위면 0이라 옆걸음만 남는다.
-            float radial = Mathf.Clamp((ctx.distance - PatrolRing(in ctx)) / PatrolBand, -1f, 1f);
+            Vector3 move = fallbackSlot - transform.position;
+            move.y = 0f;
+            if (move.sqrMagnitude < PatrolArriveSqr) return;
 
-            Vector3 move = toward * radial + tangent * (1f - Mathf.Abs(radial) * 0.5f);
-
+            if (Owner != null) Owner.MoveSpeedScale = PatrolSpeedScale;
             Drive(Command.Move, move.normalized);
         }
 
@@ -449,7 +527,7 @@ namespace Prototype
 
             if (IsSwinging)
             {
-                EnemyAttackTokens.Pool.TryAcquire(this, EnemyAttackTokens.Now, tokenLease);
+                EnemyAttackTokens.For(heldCategory).TryAcquire(this, EnemyAttackTokens.Now, tokenLease);
                 tokenGrace = TokenGrace;
                 return;
             }
@@ -467,16 +545,20 @@ namespace Prototype
             holdsToken = false;
 
             if (handoffCooldown)
-                EnemyAttackTokens.Pool.Release(this, EnemyAttackTokens.Now, AttackTokenPool.HandoffCooldown);
+                EnemyAttackTokens.For(heldCategory).Release(this, EnemyAttackTokens.Now, AttackTokenPool.HandoffCooldown);
             else
-                EnemyAttackTokens.Pool.Release(this);
+                EnemyAttackTokens.For(heldCategory).Release(this);
         }
 
         /// <summary>
         /// 파괴 · 비활성 경로. 죽은 적이 공격권을 물고 가면 남은 적들이 아무도 못 때린다.
         /// 임대 만료가 결국은 열어 주지만, 그 몇 초가 전투에서는 대단히 길다.
         /// </summary>
-        private void OnDisable() => ReleaseAttackToken();
+        private void OnDisable()
+        {
+            ReleaseAttackToken();
+            EngagementSlots.Release(this);
+        }
 
         /// <summary>
         /// 브레인이 지목한 패턴을 실행기에 넘긴다.
