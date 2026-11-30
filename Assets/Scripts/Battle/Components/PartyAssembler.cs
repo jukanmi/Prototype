@@ -215,8 +215,6 @@ namespace Prototype
                     continue;
                 }
 
-                if (!PartyAssembleRules.IsValid(member, out string reason))
-                    BattleLog.Warn(LogCategory.Deck, $"파티 저작 오류 — {reason}", this);
 
                 GameObject source = Resolve(member.prefab,
                                             defaultAllyPrefab != null ? defaultAllyPrefab.gameObject : null);

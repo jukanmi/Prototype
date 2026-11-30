@@ -178,16 +178,6 @@ namespace Prototype
                 BattleLog.Warn(LogCategory.Deck,
                     $"<b>SkillData가 비어 있는 카드 {empty}장을 덱에서 제외했다.</b> " +
                     "Ally 인스펙터의 Equipped 항목에 스킬 에셋을 지정할 것.", logContext);
-
-            // 장수는 <b>파티 장착분</b>으로 따진다. 런 덱은 보상으로 늘고 합성으로 줄어드는 게
-            // 정상이라 여기서 세면 성장할 때마다 거짓 경고가 뜬다.
-            //
-            // 목표는 상수 16이 아니라 <b>지금 인원 × 4</b>다. 3인 파티는 12장이 정상이고,
-            // 동료가 영구 사망해 슬롯이 비어도 마찬가지다 — 상수와 비교하면 그때부터
-            // 매 스테이지 거짓 경고가 뜬다.
-            string problem = DeckRules.Explain(partyCards.Count, members);
-            if (problem != null)
-                BattleLog.Warn(LogCategory.Deck, $"파티 {problem}", logContext);
         }
 
         /// <summary>파티 4명이 장착한 카드를 걷는다. SkillData가 빈 카드는 세어서 제외한다.</summary>

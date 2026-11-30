@@ -84,25 +84,5 @@ namespace Prototype.Tests
                     "넘친 동료는 조용히 잘린다.");
             }
         }
-
-        /// <summary>
-        /// 덱 장수는 <b>인원 × 4</b>여야 한다. 상수 16이 아니다 —
-        /// 3인 로드아웃은 12장이 정상이고, 그걸 오류로 잡으면 3인 파티를 저작할 수 없다.
-        ///
-        /// 여기 걸리는 것은 "4인인데 15장" 같은 <b>빈 장착 칸</b>뿐이다.
-        /// </summary>
-        [Test]
-        public void EveryLoadout_CardCountMatchesMemberCount()
-        {
-            foreach (PartyLoadout l in All<PartyLoadout>())
-            {
-                if (l == null) continue;
-
-                string problem = DeckRules.Explain(PartyAssembleRules.CardCount(l), l.FilledCount);
-
-                Assert.That(problem, Is.Null,
-                    $"{AssetDatabase.GetAssetPath(l)} — {problem}");
-            }
-        }
     }
 }

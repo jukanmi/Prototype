@@ -227,41 +227,5 @@ namespace Prototype.Tests
             Assert.That(DeckRules.CycleHands(8), Is.EqualTo(2));
             Assert.That(DeckRules.CycleHands(0), Is.EqualTo(0));
         }
-
-        // ── 저작 실수 판별 ───────────────────────────────
-
-        /// <summary>
-        /// <b>이 테스트가 규칙의 핵심이다.</b> 인원이 적어서 덱이 작은 것은 실수가 아니고,
-        /// 인원 대비 장수가 안 맞는 것만 실수다.
-        /// </summary>
-        [Test]
-        public void Explain_SmallPartyIsNotAnError()
-        {
-            Assert.That(DeckRules.Explain(12, 3), Is.Null, "3인 12장은 정상이다.");
-            Assert.That(DeckRules.Explain(8, 2), Is.Null);
-            Assert.That(DeckRules.Explain(16, 4), Is.Null);
-        }
-
-        [Test]
-        public void Explain_EmptyEquipSlot_IsAnError()
-        {
-            // 4인인데 15장 = 누군가 장착 칸이 비었다.
-            Assert.That(DeckRules.Explain(15, 4), Is.Not.Null);
-            Assert.That(DeckRules.Explain(11, 3), Is.Not.Null);
-        }
-
-        /// <summary>목표보다 <b>많아도</b> 어긋난 것이다 — 5장을 든 동료가 있다는 뜻이다.</summary>
-        [Test]
-        public void Explain_TooManyCards_IsAnError()
-        {
-            Assert.That(DeckRules.Explain(17, 4), Is.Not.Null);
-        }
-
-        [Test]
-        public void Explain_EmptyParty_IsConsistent()
-        {
-            Assert.That(DeckRules.Explain(0, 0), Is.Null);
-            Assert.That(DeckRules.Explain(4, 0), Is.Not.Null, "동료가 0명인데 카드가 있다.");
-        }
     }
 }

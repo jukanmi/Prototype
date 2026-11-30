@@ -423,30 +423,5 @@ namespace Prototype
         /// </summary>
         public static int CycleHands(int deckSize)
             => deckSize <= 0 ? 0 : deckSize / Hand.Size;
-
-        /// <summary>
-        /// 장수가 목표와 맞는가. <b>목표보다 많아도 어긋난 것이다</b> —
-        /// 인원 × 4를 넘는다는 건 어떤 동료가 5장을 들고 있다는 뜻이다.
-        /// </summary>
-        public static bool Matches(int actual, int target) => actual == target;
-
-        /// <summary>
-        /// 저작 실수의 설명. 맞으면 <c>null</c>.
-        ///
-        /// 인원이 적어서 덱이 작은 것은 <b>실수가 아니다</b> — 그건 목표 자체가 줄어드는
-        /// 경우라 여기 걸리지 않는다. 여기 걸리는 것은 "4인인데 15장" 같은,
-        /// 장착 칸이 빈 동료가 있다는 신호뿐이다.
-        /// </summary>
-        public static string Explain(int actual, int memberCount)
-        {
-            int target = TargetSize(memberCount);
-            if (Matches(actual, target)) return null;
-
-            return actual < target
-                ? $"장착 카드가 {actual}장이다(동료 {memberCount}명 × {Ally.EquipSlots}장 = {target}장). " +
-                  "빈 장착 칸이 있는 동료를 확인할 것."
-                : $"장착 카드가 {actual}장이다(동료 {memberCount}명 기준 {target}장). " +
-                  $"{Ally.EquipSlots}장을 넘게 든 동료가 있다.";
-        }
     }
 }

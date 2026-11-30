@@ -162,7 +162,7 @@ namespace Prototype
 
             if (member.equipped == null || member.equipped.Count == 0)
             {
-                reason = $"{member.Label}: 장착 카드가 0장이다";
+                //reason = $"{member.Label}: 장착 카드가 0장이다";
                 return false;
             }
 

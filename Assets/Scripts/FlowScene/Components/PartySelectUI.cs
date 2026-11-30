@@ -478,8 +478,8 @@ namespace Prototype
                 mark.text = inParty ? (at + 1).ToString() : "";
 
                 int n = CountCards(m);
-                cards.text = n == Ally.EquipSlots ? $"{n}장" : $"{n}장 (목표 {Ally.EquipSlots})";
-                cards.color = n == Ally.EquipSlots ? NoteColor : WarnColor;
+                cards.text = $"{n}장";
+                cards.color = NoteColor;
             }
 
             RefreshSummary();
@@ -488,22 +488,19 @@ namespace Prototype
         private void RefreshSummary()
         {
             int cards = PartyAssembleRules.CardCount(picked);
-            int target = DeckRules.TargetSize(picked.Count);
 
-            // 목표는 상수 16이 아니라 인원 × 4다. 3인 파티의 12장은 정상이고,
-            // 그 사실을 "부족"으로 칠하면 정상 편성이 오류처럼 보인다.
             summary.text = $"{picked.Count}인 파티 · 시작 덱 {cards}장" +
                            (cards > 0 ? $" · 한 바퀴 {DeckRules.CycleHands(cards)}핸드" : "");
-            summary.color = DeckRules.Matches(cards, target) ? NoteColor : WarnColor;
+            summary.color = NoteColor;
 
-            warning.text = FirstProblem(cards);
+            warning.text = FirstProblem();
         }
 
         /// <summary>
         /// 문제를 <b>하나만</b> 보여 준다. 세 줄을 한꺼번에 띄우면 무엇부터 고쳐야 하는지
         /// 알 수 없고, 어차피 하나를 고치면 다음 것이 뜬다.
         /// </summary>
-        private string FirstProblem(int cards)
+        private string FirstProblem()
         {
             if (!PartyAssembleRules.CanStart(picked))
                 return "동료를 한 명 이상 골라야 시작할 수 있다";
@@ -511,11 +508,6 @@ namespace Prototype
             foreach (PartyMemberData m in picked)
                 if (!PartyAssembleRules.IsValid(m, out string reason))
                     return reason;
-
-            // 인원 × 4와 안 맞는다 = 장착 칸이 빈 동료가 있다. 인원이 적어서 작은 덱은
-            // 여기 안 걸린다 — 그건 목표 자체가 줄어드는 경우다.
-            string authoring = DeckRules.Explain(cards, picked.Count);
-            if (authoring != null) return authoring;
 
             List<Role> dup = PartyAssembleRules.DuplicateRoles(picked);
             if (dup.Count > 0)
