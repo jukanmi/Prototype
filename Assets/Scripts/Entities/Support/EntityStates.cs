@@ -60,6 +60,7 @@ namespace Prototype
                 case Command.Dash:
                     Entity.Consume();
                     Physics.Dash(Entity.MoveDirection, Entity.Stats.GetValue(StatType.DashSpeed, 18f));
+                    DashAfterimage.Play(Entity);
                     // 패링은 유저가 직접 민 대시에만 열린다. AI 대시까지 무적을 주면 난이도가 통째로 흔들린다.
                     if (Entity.IsPiloted) Combat.BeginParryWindow();
                     return true;
