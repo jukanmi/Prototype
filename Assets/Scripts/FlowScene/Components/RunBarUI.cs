@@ -237,7 +237,7 @@ namespace Prototype
         {
             RunProgression run = RunProgression.Current;
 
-            if (mode == Mode.Battle) RefreshAssaultHint();
+            //if (mode == Mode.Battle) RefreshAssaultHint();
 
             gold.text = run.Gold.ToString();
             hp.text = Mathf.RoundToInt(run.Party.HeroHpRatio * 100f) + "%";
