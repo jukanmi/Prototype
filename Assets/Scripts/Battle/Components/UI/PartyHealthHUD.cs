@@ -119,6 +119,15 @@ namespace Prototype
             public float holdLeft;
             public float flashLeft;
             public float shakeLeft;
+
+            // ── 대시 쿨 칸(체력바 오른쪽) ──
+            public RectTransform dashBox;
+            public RectTransform dashFill;
+            public Image dashFillImage;
+            public Image dashGlow;
+            public Text dashKey;
+            public bool dashWasReady = true;
+            public float dashFlashLeft;
         }
 
         private readonly List<Row> rows = new List<Row>();
@@ -263,7 +272,83 @@ namespace Prototype
             // 얼굴 그림이 없으면 직업 색 바탕에 이름 첫 글자를 띄운다 — 빈 칸보다 낫다.
             if (portrait == null) row.initial = AddInitial(face, NameOf(body));
 
+            BuildDash(row, (RectTransform)r.Find(PathBarBack));
             return row;
+        }
+
+        // ── 대시 쿨 칸 ──────────────────────────────────
+
+        private const float DashSize = 46f;
+        private const float DashGap = 10f;
+        private const float DashFlashTime = 0.35f;
+        private const float DashPop = 0.25f;
+
+        private static readonly Color DashCharging = UiTheme.TextSub.WithAlpha(0.55f);
+        private static readonly Color DashReadyColor = UiTheme.Gold;
+
+        /// <summary>
+        /// 체력바 꺾인 끝 바로 오른쪽의 네모 칸. 쿨 동안 아래부터 차오르고, 다 차면 번쩍 + 살짝 튄다.
+        /// 프리팹이 아니라 코드로 짓는다 — 막대(BarBack) 오른쪽 변에 붙여서 프리팹 치수가 바뀌어도 따라간다.
+        /// </summary>
+        private static void BuildDash(Row row, RectTransform bar)
+        {
+            Image well = UiKit.Well(bar, "Dash");
+            RectTransform box = well.rectTransform;
+            box.anchorMin = box.anchorMax = new Vector2(1f, 0.5f);
+            box.pivot = new Vector2(0f, 0.5f);
+            box.sizeDelta = new Vector2(DashSize, DashSize);
+            box.anchoredPosition = new Vector2(DashGap, 0f);
+            UiKit.AddRim(well, BarBorderColor);
+
+            // 채움은 위 앵커만 움직여 아래부터 차오르게 한다 — Filled 이미지는 스프라이트가 있어야 해서 안 쓴다.
+            Image fill = UiKit.NewImage(box, "Fill", DashCharging);
+            RectTransform f = fill.rectTransform;
+            f.anchorMin = Vector2.zero;
+            f.anchorMax = Vector2.one;
+            f.offsetMin = new Vector2(HudLayout.Border, HudLayout.Border);
+            f.offsetMax = new Vector2(-HudLayout.Border, -HudLayout.Border);
+
+            Text key = UiKit.NewText(box, "Key", 18, NumberText, FontStyle.Bold);
+            UiKit.Stretch((RectTransform)key.transform);
+            key.text = InputHints.Key(InputActionNames.Gameplay.Map, InputActionNames.Gameplay.Dash);
+
+            Image glow = UiKit.NewImage(box, "Glow", Color.white.WithAlpha(0f));
+            UiKit.Stretch(glow.rectTransform);
+
+            foreach (Graphic g in box.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;
+
+            row.dashBox = box;
+            row.dashFill = f;
+            row.dashFillImage = fill;
+            row.dashGlow = glow;
+            row.dashKey = key;
+        }
+
+        private static void PaintDash(Row row, bool dead, float dt)
+        {
+            if (row.dashBox == null) return;
+
+            row.dashBox.gameObject.SetActive(!dead);
+            if (dead) return;
+
+            float charge = row.body.DashCharge;
+            bool ready = charge >= 1f;
+
+            // 막 다 돌았다 — 번쩍.
+            if (ready && !row.dashWasReady) row.dashFlashLeft = DashFlashTime;
+            row.dashWasReady = ready;
+            if (row.dashFlashLeft > 0f) row.dashFlashLeft -= dt;
+
+            row.dashFill.anchorMax = new Vector2(1f, charge);
+            row.dashFillImage.color = ready ? DashReadyColor : DashCharging;
+
+            float k = Mathf.Clamp01(row.dashFlashLeft / DashFlashTime);
+            row.dashGlow.color = Color.white.WithAlpha(0.85f * k);
+            row.dashBox.localScale = Vector3.one * (1f + DashPop * k);
+
+            // 키 이름은 리바인드로 바뀔 수 있다. 싸니까 매 프레임 맞춘다.
+            row.dashKey.text = InputHints.Key(InputActionNames.Gameplay.Map, InputActionNames.Gameplay.Dash);
+            row.dashKey.color = ready ? UiTheme.TextOnLight : NumberText;
         }
 
         private static Text AddInitial(Image face, string name)
@@ -322,6 +407,7 @@ namespace Prototype
                 Tick(row, ratio, dt);
 
                 Paint(row, hp, ratio, dead);
+                PaintDash(row, dead, dt);
             }
         }
 

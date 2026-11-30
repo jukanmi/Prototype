@@ -469,7 +469,12 @@ namespace Prototype
 
         public bool DashReady => dashTimer <= 0f;
 
-        public void StartDashCooldown() => dashTimer = stats.GetValue(StatType.DashCooldown, 0.6f);
+        private float dashTotal;
+
+        public void StartDashCooldown() => dashTimer = dashTotal = stats.GetValue(StatType.DashCooldown, 0.6f);
+
+        /// <summary>대시 쿨이 얼마나 돌았나. 0 = 막 썼다, 1 = 쓸 수 있다. HUD가 읽는다.</summary>
+        public float DashCharge => dashTotal <= 0f ? 1f : 1f - Mathf.Clamp01(dashTimer / dashTotal);
 
         /// <summary>
         /// 공격 예고(선딜) 중인가. <b>맞기 전에 읽을 수 있는 유일한 신호</b>다.
