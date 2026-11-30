@@ -250,9 +250,21 @@ namespace Prototype
                 if (dir.sqrMagnitude < 0.0001f) dir = new Vector3(Physics.Facing.x >= 0f ? 1f : -1f, 0f, 0f);
             }
 
+            // 폭발 반경 · 연출 · 만료 폭발 옵션은 프리팹(BasicAttackProfile)이 든다.
+            // 전부 기본값이 꺼짐/0이라 기존 화살 · 마력탄은 동작이 그대로다.
+            float blast = AttackProfile != null ? AttackProfile.ProjectileBlast : 0f;
+            SkillVfx blastVfx = AttackProfile != null ? AttackProfile.ProjectileBlastVfx : default;
+            bool burst = AttackProfile != null && AttackProfile.ProjectileBurst;
+            bool detonateOnExpire = AttackProfile != null && AttackProfile.ProjectileDetonateOnExpire;
+            float expireScale = AttackProfile != null ? AttackProfile.ProjectileExpireDamageScale : 1f;
+
             shot.Launch(Combat, in hit, from, dir,
                         BasicProjectileSpeed, BasicProjectileRange, BasicProjectilePierce,
-                        Physics.WallMask, layer);
+                        Physics.WallMask, layer, in blastVfx, blast,
+                        detonateOnArrival: false,
+                        burstAtCenter: burst,
+                        detonateOnExpire: detonateOnExpire,
+                        expireDamageScale: expireScale);
 
             // 쏘는 순간 방향을 맞춰 준다. 히트박스 자식과 스프라이트가 따라 돈다.
             Physics.Face(dir);

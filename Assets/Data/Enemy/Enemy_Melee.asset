@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Prototype.EnemyData
   enemyId: Enemy_Melee
   enemyName: "\uACE0\uBE14\uB9B0"
+  statSource: {fileID: 0}
   hp: 40
   atk: 5
   brain: {fileID: 11400000, guid: 1c69808f3f8ad9f43abb9ff92dfe6970, type: 2}
@@ -23,10 +24,12 @@ MonoBehaviour:
   retargetInterval: 0.5
   leashRange: 14
   preferredMinRange: 0
+  patrolRange: 1.5
   specialRange: 0
   specialInterval: 0
+  specialOnAttackTurn: 0
   basicProjectile: {fileID: 0}
   projectileSpeed: 0
   projectileRange: 0
   projectilePierce: 0
-  prefab: {fileID: 2237326508346302774, guid: 35ced5feeaf4bce49b41290f4280f17e, type: 3}
+  prefab: {fileID: 2237326508346302774, guid: d05d032a59781b640b604eaadb6e6610, type: 3}

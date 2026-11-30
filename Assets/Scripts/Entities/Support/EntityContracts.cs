@@ -64,6 +64,12 @@ namespace Prototype
         /// <summary>시전 순간. 조준으로 찍은 자리(<paramref name="ground"/>)에 뜬다.</summary>
         void Cast(Vector3 ground, float radius, in SkillVfx style);
 
+        /// <summary>
+        /// 폭발 중심 연출. <paramref name="ground"/>는 바닥 좌표(y=0), <paramref name="height"/>는 터질 높이,
+        /// <paramref name="radius"/>는 판정 반경 그대로(style.Scale 미적용).
+        /// </summary>
+        void Burst(Vector3 ground, float height, float radius, in SkillVfx style);
+
         /// <summary>타격 파편. <paramref name="ground"/>는 바닥 좌표(y=0), <paramref name="height"/>는 터질 높이.</summary>
         void Impact(Vector3 ground, float height, Vector3 facing, float radius, in SkillVfx style);
 

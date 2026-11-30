@@ -19,6 +19,15 @@ namespace Prototype
         [Tooltip("보스. 보스 아레나에서만 쓴다.")]
         [SerializeField] private EnemyData bossData;
 
+        [Header("변형 적 — 같은 자리에 확률로 대신 나온다")]
+        [Tooltip("전사 자리에 대신 나오는 적(단도 고블린). 비우면 언제나 전사다.")]
+        [SerializeField] private EnemyData meleeVariant;
+        [Tooltip("마법사(원거리) 자리에 대신 나오는 적(폭탄 고블린). 비우면 언제나 원본이다.")]
+        [SerializeField] private EnemyData rangedVariant;
+        [Tooltip("자리마다 변형이 나올 확률(0~1). 튜토리얼 씬은 0으로 덮어 쓴다 — 정해진 적으로 조작을 가르치는 곳이다.")]
+        [Range(0f, 1f)]
+        [SerializeField] private float variantChance = 0.5f;
+
         [Header("등장 연출")]
         [Tooltip("화면 밖에서 방 가장자리까지 날아 들어오는 시간. " +
                  "길면 라운드 클리어가 그만큼 밀리고(진입 중인 적도 인구조사에 잡힌다), " +
@@ -65,6 +74,29 @@ namespace Prototype
             rangedData = ranged;
             bossData = boss;
         }
+
+        /// <summary>
+        /// 변형 적을 꽂는다. 빌더가 부른다 — <see cref="Configure"/>와 같은 이유로 필드에 직접 넣는다.
+        /// </summary>
+        public void ConfigureVariants(EnemyData melee, EnemyData ranged, float chance)
+        {
+            meleeVariant = melee;
+            rangedVariant = ranged;
+            variantChance = Mathf.Clamp01(chance);
+        }
+
+        /// <summary>이 자리에 대신 나올 수 있는 변형. 없으면 null — 전사 · 마법사 자리만 갖는다.</summary>
+        public EnemyData VariantFor(EnemyRole role)
+        {
+            switch (role)
+            {
+                case EnemyRole.Melee:  return meleeVariant;
+                case EnemyRole.Ranged: return rangedVariant;
+                default:               return null;
+            }
+        }
+
+        public float VariantChance => variantChance;
 
         /// <summary>이 역할의 데이터가 꽂혀 있고 프리팹까지 달려 있는가. 빌더의 검증이 읽는다.</summary>
         public bool CanSpawn(EnemyRole role)
@@ -209,7 +241,7 @@ namespace Prototype
 
         private Enemy Create(EnemyRole role, bool elite, Vector3 spawnPoint)
         {
-            EnemyData data = DataFor(role);
+            EnemyData data = EnemyVariantRules.Pick(DataFor(role), VariantFor(role), variantChance, Random.value);
             if (data == null)
             {
                 // 경고가 아니라 에러다. 이건 저작 실수가 아니라 <b>배선이 빠진 씬</b>이고,

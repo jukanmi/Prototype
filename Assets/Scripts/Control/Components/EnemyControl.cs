@@ -186,6 +186,7 @@ namespace Prototype
             parameters.preferredMinRange = data.preferredMinRange;
             parameters.specialRange = data.specialRange;
             parameters.patrolRange = data.patrolRange;
+            parameters.specialOnAttackTurn = data.specialOnAttackTurn;
 
             // 0이면 사거리 판정에 영영 들어가지 않는다. 저작 실수를 조용히 넘기지 않는다.
             // leashRange는 0이 "무제한"이라는 정상값이므로 검사하지 않는다.
@@ -199,6 +200,12 @@ namespace Prototype
         {
             if (brain == null)
                 BattleLog.Warn(LogCategory.State, $"{name}: 브레인이 없다. 이 적은 움직이지 않는다.", this);
+
+            // 평타 차례를 대신 쓰는 특수는 첫 차례부터 나가면 안 된다 — 등장하자마자 큰 공격이 나온다.
+            // 쿨을 한 바퀴 채운 채로 시작해, 첫 공격은 언제나 평타다.
+            if (parameters.specialOnAttackTurn)
+                for (int i = 0; i < specialTimers.Length; i++)
+                    specialTimers[i] = specialInterval;
         }
 
         public override void Tick(float dt)
@@ -579,6 +586,10 @@ namespace Prototype
             if (!special.TryStart(i, target)) return;
 
             specialTimers[i] = intent.specialCooldown > 0f ? intent.specialCooldown : specialInterval;
+
+            // 평타 차례를 대신 쓴 특수는 평타 쿨도 똑같이 태운다 — 공격 빈도가 원본 적과 같아야 한다.
+            if (parameters.specialOnAttackTurn) attackTimer = attackInterval;
+
             special.Tick(dt);
         }
 

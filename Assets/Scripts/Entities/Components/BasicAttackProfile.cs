@@ -48,6 +48,16 @@ namespace Prototype
         [SerializeField] private float projectileSpeed = 16f;
         [SerializeField] private float projectileRange = 9f;
         [SerializeField] private int projectilePierce = 0;
+        [Tooltip("0보다 크면 첫 적중 지점에서 이 반경만큼 터진다(폭탄). 0이면 직격 하나만 맞는다 — 화살 · 마력탄.")]
+        [SerializeField] private float projectileBlast = 0f;
+        [Tooltip("폭발 연출. 기본값(custom 끔)이면 전역 적중 이펙트를 쓴다.")]
+        [SerializeField] private SkillVfx projectileBlastVfx;
+        [Tooltip("켜면 폭발 중심에 폭발 연출(섬광 · 충격파 링)을 한 번 그린다. 맞은 대상이 없어도 터지는 그림이 나온다.")]
+        [SerializeField] private bool projectileBurst = false;
+        [Tooltip("켜면 사거리 끝 · 벽에 막혔을 때도 터진다(폭탄). 끄면 그냥 사라진다.")]
+        [SerializeField] private bool projectileDetonateOnExpire = false;
+        [Tooltip("사거리 끝 · 벽 폭발의 피해 배율. 직격은 1, 여기는 기본 1(폭탄은 0.5).")]
+        [SerializeField] private float projectileExpireDamageScale = 1f;
 
         [Header("단계")]
         [Tooltip("평타 전부. 단타는 칸 하나, 연타는 그 수만큼. 적은 칸 하나만 둘 것 — AI는 이어치기를 못 한다.\n\n" +
@@ -143,6 +153,11 @@ namespace Prototype
         public float ProjectileSpeed => projectileSpeed;
         public float ProjectileRange => projectileRange;
         public int ProjectilePierce => projectilePierce;
+        public float ProjectileBlast => projectileBlast;
+        public SkillVfx ProjectileBlastVfx => projectileBlastVfx;
+        public bool ProjectileBurst => projectileBurst;
+        public bool ProjectileDetonateOnExpire => projectileDetonateOnExpire;
+        public float ProjectileExpireDamageScale => projectileExpireDamageScale;
 
         /// <summary>
         /// 원거리 평타의 유효 사거리. AI가 이 거리에서 멈춰 선다.

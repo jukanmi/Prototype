@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Prototype.EnemyData
   enemyId: Enemy_Ranged
   enemyName: "\uAD81\uC218 \uACE0\uBE14\uB9B0"
+  statSource: {fileID: 0}
   hp: 26
   atk: 4
   brain: {fileID: 11400000, guid: 829846ac215afa346866ac5c229ebd80, type: 2}
@@ -23,10 +24,12 @@ MonoBehaviour:
   retargetInterval: 0.5
   leashRange: 16
   preferredMinRange: 4
+  patrolRange: 1.5
   specialRange: 0
   specialInterval: 0
+  specialOnAttackTurn: 0
   basicProjectile: {fileID: 1455169963318175294, guid: 7b1a1af27213ad749be9bf2ef24b4d7e, type: 3}
   projectileSpeed: 14
   projectileRange: 9
   projectilePierce: 0
-  prefab: {fileID: 132684243561720156, guid: 257bbaf80bdf17b45b180245db4a8790, type: 3}
+  prefab: {fileID: 132684243561720156, guid: 6b10227c44a54ec439ae0d6ed9011003, type: 3}

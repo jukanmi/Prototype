@@ -67,6 +67,13 @@ namespace Prototype
         private float blastRadius;    // 0이면 직격 하나만 맞는다
         private SkillVfx blastStyle;
         private bool detonateOnArrival;
+        private bool burstAtCenter;
+        private bool detonateOnExpire;
+        private float expireDamageScale = 1f;
+
+        // 곡사. 판정 경로(논리 좌표)는 그대로 두고 그림만 포물선으로 띄운다 — ProjectileArc.
+        private float arcHeight;      // 0이면 직선 비행
+        private float travelTotal;    // 발사 때의 사거리. 진행도의 분모
 
         private void Awake()
         {
@@ -94,7 +101,10 @@ namespace Prototype
         public void Launch(Combat attacker, in HitData hit, Vector3 origin, Vector3 dir,
                            float speed, float range, int pierce, LayerMask wallMask, int layer,
                            in SkillVfx vfx = default, float blast = 0f,
-                           bool detonateOnArrival = false)
+                           bool detonateOnArrival = false,
+                           bool burstAtCenter = false,
+                           bool detonateOnExpire = false,
+                           float expireDamageScale = 1f)
         {
             domain = attacker != null && attacker.Owner != null ? attacker.Owner.TimeDomain : TimeDomain.Battle;
             active.Add(this);
@@ -112,9 +122,15 @@ namespace Prototype
             // 좌표로 쏘는 쪽이 |도착점 − 시전자|를 그대로 사거리로 넘길 수 있다.
             logical = origin;
 
+            travelTotal = remaining;
+            arcHeight = 0f;
+
             blastRadius = Mathf.Max(0f, blast);
             blastStyle = vfx;
             this.detonateOnArrival = detonateOnArrival;
+            this.burstAtCenter = burstAtCenter;
+            this.detonateOnExpire = detonateOnExpire;
+            this.expireDamageScale = expireDamageScale;
 
             gameObject.layer = layer;
             transform.position = logical;
@@ -141,6 +157,19 @@ namespace Prototype
                 (detonateOnArrival ? " · 도착 폭발" : ""), this);
         }
 
+        /// <summary>
+        /// 그림을 포물선으로 띄운다. <see cref="Launch"/> <b>다음에</b> 부른다 — Launch가 직선으로 되돌린다.
+        ///
+        /// 판정은 안 바뀐다. 곡사 폭탄은 <c>detonateOnArrival</c>로 날아가는 동안 아무도 안 맞고
+        /// 도착점에서만 터지므로, 몸통이 공중에 떠 보여도 맞는 곳은 바닥 예고 원 그대로다.
+        /// 그림자는 바닥에 남아 착지점을 따라간다.
+        /// </summary>
+        public void SetArc(float height)
+        {
+            arcHeight = Mathf.Max(0f, height);
+            UpdateView();
+        }
+
         private void Update()
         {
             if (!live) return;
@@ -154,9 +183,16 @@ namespace Prototype
             float step = Mathf.Min(speed * dt, remaining);
 
             // 히트박스 ↔ 벽은 충돌 매트릭스에서 꺼 뒀다. 직접 본다.
-            if (UnityEngine.Physics.Raycast(logical, direction, step, wallMask))
+            if (UnityEngine.Physics.Raycast(logical, direction, out RaycastHit wallHit, step, wallMask))
             {
                 BattleLog.Log(LogCategory.Skill, "  └ 투사체 벽 적중 — 소멸", this);
+                if (BombRules.ShouldDetonate(ProjectileEndReason.Wall, blastRadius, detonateOnArrival, detonateOnExpire))
+                {
+                    // 벽 너머에서 터지지 않게 적중점에서 조금 물린다.
+                    logical = BombRules.WallDetonationPoint(logical, direction, wallHit.distance);
+                    transform.position = logical;
+                    Detonate(null, ProjectileEndReason.Wall);
+                }
                 Despawn();
                 return;
             }
@@ -177,8 +213,9 @@ namespace Prototype
 
             if (remaining <= 0f)
             {
-                // 도착 폭발 — 사거리 끝이 곧 쏠 때 찍은 자리다. 벽에 막혔으면 여기까지 못 온다.
-                if (detonateOnArrival) Detonate(null);
+                // 도착 폭발 · 사거리 끝 폭발 — 벽에 막혔으면 여기까지 못 온다.
+                if (BombRules.ShouldDetonate(ProjectileEndReason.Expire, blastRadius, detonateOnArrival, detonateOnExpire))
+                    Detonate(null, ProjectileEndReason.Expire);
                 Despawn();
             }
         }
@@ -187,7 +224,8 @@ namespace Prototype
         {
             if (!live) return;
 
-            Detonate(victim);
+            if (BombRules.ShouldDetonate(ProjectileEndReason.Hit, blastRadius, detonateOnArrival, detonateOnExpire))
+                Detonate(victim, ProjectileEndReason.Hit);
 
             if (pierceLeft <= 0)
             {
@@ -199,12 +237,13 @@ namespace Prototype
         }
 
         /// <summary>
-        /// 도착 지점 폭발. 히트박스에 직접 닿은 하나는 이미 맞았으므로 빼고,
+        /// 도착 · 적중 · 만료 지점 폭발. 히트박스에 직접 닿은 하나는 이미 맞았으므로 빼고,
         /// 반경 안 나머지에게 같은 판정을 먹인다.
         ///
         /// 상승 화살이 한 명만 띄우던 걸 <b>반경 안 전부</b> 띄우게 만드는 지점이다.
+        /// <c>burstAtCenter</c>가 켜져 있으면 맞은 대상이 없어도 폭발 중심에 섬광 · 링을 그린다.
         /// </summary>
-        private void Detonate(Combat direct)
+        private void Detonate(Combat direct, ProjectileEndReason reason)
         {
             if (blastRadius <= 0f || hitbox == null || hitbox.Attacker == null) return;
 
@@ -212,14 +251,27 @@ namespace Prototype
             // 정작 그 적은 못 맞는다 — AreaStrike는 이미 대상 고도 중심을 받는다(사슬 속박).
             Vector3 center = logical;
 
-            HitData hit = hitbox.HitData;
-            int extra = EffectUtil.AreaStrike(center, blastRadius, hitbox.Attacker,
+            if (burstAtCenter)
+            {
+                Vector3 ground = new Vector3(center.x, 0f, center.z);
+                float height = BombRules.BurstHeight(detonateOnArrival, center.y);
+                BattleVfxSink.Current?.Burst(ground, height, blastRadius, in blastStyle);
+            }
+
+            float damageScale = BombRules.DamageScaleFor(reason, detonateOnArrival, expireDamageScale);
+            int extra = 0;
+            if (damageScale > 0f)
+            {
+                HitData hit = hitbox.HitData;
+                hit.damageData.damage *= damageScale;
+                extra = EffectUtil.AreaStrike(center, blastRadius, hitbox.Attacker,
                                               in hit, in blastStyle, direct);
+            }
 
             BattleLog.Log(LogCategory.Skill,
                 direct != null
                     ? $"  └ 투사체 폭발 중심 {center} 반경 {blastRadius:0.#} → 직격 1 + 추가 {extra}마리"
-                    : $"  └ 투사체 도착 폭발 중심 {center} 반경 {blastRadius:0.#} → {extra}마리", this);
+                    : $"  └ 투사체 {reason} 폭발 중심 {center} 반경 {blastRadius:0.#} (배율 {damageScale:0.##}) → {extra}마리", this);
         }
 
         /// <summary>논리 좌표를 화면 좌표로 접는다. 캐릭터와 같은 변환을 쓴다.</summary>
@@ -231,7 +283,9 @@ namespace Prototype
 
             if (sprite != null)
             {
-                sprite.position = BeltScroll.ToView(ground, logical.y);
+                float progress = travelTotal > 0f ? 1f - remaining / travelTotal : 1f;
+                float lift = ProjectileArc.Height(progress, arcHeight);
+                sprite.position = BeltScroll.ToView(ground, logical.y + lift);
                 sprite.rotation = BeltScroll.Billboard;   // 빌보드
                 sprite.localScale = spriteBaseScale;
             }

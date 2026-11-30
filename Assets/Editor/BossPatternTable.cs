@@ -54,6 +54,7 @@ namespace Prototype.EditorTools
             public float hitDuration;
             public float damageScale;
             public HitboxKind hitboxKind;  // 기본값 Basic = 평타 상자
+            public bool isThrow;           // 곡사 투척 패턴 여부
 
             // ── 이동 ──
             public float advanceSpeed;
@@ -154,6 +155,17 @@ namespace Prototype.EditorTools
                 telegraph = 0.35f, active = 0.60f, recovery = 0.55f,
                 hitCount = 3, hitDuration = 0.12f, damageScale = 0.7f, hitboxKind = HitboxKind.Basic,
                 minRange = 0f, maxRange = 3.2f, cooldown = 3.5f,
+            },
+
+            // ── 5. 바위 투척 — 원거리 곡사. 시작 시 찍은 대상 자리에 예고 원을 깔고 바위를 던진다.
+            new Entry
+            {
+                label = "바위 투척", sheet = "Attack2",
+                state = "Pattern_Throw", windupState = "Pattern_Throw_Windup",
+                telegraph = 0.75f, active = 0.45f, recovery = 0.65f,
+                hitCount = 1, hitDuration = 0.20f, damageScale = 1.6f,
+                hitboxKind = HitboxKind.Wide, isThrow = true,
+                minRange = 3.5f, maxRange = 9f, cooldown = 5.5f,
             },
         };
     }

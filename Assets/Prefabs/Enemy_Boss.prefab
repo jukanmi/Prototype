@@ -71,9 +71,12 @@ MonoBehaviour:
   hitData:
     damageData:
       damage: 0
-    aerialDamage: 0
     castDelay: 0
     castRangeScale: {x: 0, y: 0, z: 0}
+    castConeAngle: 0
+    fixedOrigin: 0
+    stepDistance: 0
+    radius: 0
     targetState: 0
     nextState: 0
     canOtg: 0
@@ -85,8 +88,11 @@ MonoBehaviour:
     capAirborne: 0
     pullAnchorRatio: 0
     hitStunDuration: 0
+    debuff: 0
+    debuffDuration: 0
     guardDamage: 0
     snapZ: 0
+    impactOffset: {x: 0, y: 0, z: 0}
   impactVfx: 1
 --- !u!1 &3500105496342807525
 GameObject:
@@ -167,7 +173,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 4723107735738678597, guid: f374107ba66790641b6b7c9d0d9a49d3, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -205,9 +211,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5379906797886177969}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 0, y: 0.01, z: 0}
+  m_LocalScale: {x: 0.9, y: 0.9, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2472837118664560790}
@@ -296,7 +302,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6199826197852073678}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -417,9 +423,6 @@ MonoBehaviour:
   wallMask:
     serializedVersion: 2
     m_Bits: 512
-  groundMargin: 0
-  fallOffLedge: 0
-  ledgeDeathY: -12
   acceleration: 60
   deceleration: 80
   impulseDamping: 8
@@ -443,8 +446,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Prototype.Combat
   maxHealth: 100
-  lifestealRatio: 0
-  damageCutRatio: 0
   downDuration: 1.2
   getupDuration: 0.4
   wallRestitution: 1.5
@@ -453,6 +454,8 @@ MonoBehaviour:
   wallMinLaunch: 3
   wallMaxLaunch: 15
   wallBounceCooldown: 0.2
+  wallStunSpeedThreshold: 8
+  wallStunDuration: 1.2
   parryWindow: 0.45
   parryAngle: 180
   parrySuccessInvuln: 0.3
@@ -481,35 +484,6 @@ MonoBehaviour:
     energies: []
   despawnDelay: 1
   despawnFade: 0.5
-  legacyBasicAttack: {fileID: 3345747072517173204}
-  legacySkillAttack: {fileID: 0}
-  legacyWindup: 0.18
-  legacyActiveEnd: 0.36
-  legacyTotal: 0.55
-  legacyBasicHit:
-    damageData:
-      damage: 10
-    aerialDamage: 0
-    castDelay: 0
-    castRangeScale: {x: 0, y: 0, z: 0}
-    targetState: 0
-    nextState: 1
-    canOtg: 0
-    mode: 0
-    fixedDir: {x: 0, y: 0, z: 1}
-    pushDistance: 0.375
-    airborneHeight: 0
-    aerialAirborneHeight: 0
-    capAirborne: 0
-    pullAnchorRatio: 0
-    hitStunDuration: 0.1
-    guardDamage: 0
-    snapZ: 0
-  legacyComboStages: []
-  legacyProjectile: {fileID: 0}
-  legacyProjectileSpeed: 16
-  legacyProjectileRange: 9
-  legacyProjectilePierce: 0
   data: {fileID: 11400000, guid: 08874158a4f90204cb7244441969a9f1, type: 2}
 --- !u!114 &6939753010887085357
 MonoBehaviour:
@@ -532,6 +506,8 @@ MonoBehaviour:
     leashRange: 0
     preferredMinRange: 0
     specialRange: 0
+    patrolRange: 0
+    specialOnAttackTurn: 0
 --- !u!114 &2616242999650362992
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -547,10 +523,11 @@ MonoBehaviour:
   sprite: {fileID: 8676600000905928649}
   depthRoot: {fileID: 4330967145874189840}
   shadow: {fileID: 1168727317581208050}
-  depthScalePerUnit: 0.06
+  bodyScale: 1
   spriteOffsetY: 0
   flipToFacing: 1
   facingRenderer: {fileID: 6226595153981621902}
+  facingRoot: {fileID: 0}
   shadowBaseScale: {x: 0.9, y: 0.9, z: 1}
   shadowShrinkPerUnit: 0.12
   shadowLift: 0.01
@@ -594,6 +571,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Prototype.EntityAnimator
   animator: {fileID: 522112806013663547}
   crossFade: 0.05
+  skillMotions: []
 --- !u!114 &307429387442154868
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -613,6 +591,7 @@ MonoBehaviour:
     telegraph: 0.6
     active: 0.4
     recovery: 0.6
+    firstHitDelay: 0
     hitCount: 1
     hitDuration: 0.22
     damageScale: 0.8
@@ -620,9 +599,12 @@ MonoBehaviour:
     hit:
       damageData:
         damage: 10
-      aerialDamage: 0
       castDelay: 0
       castRangeScale: {x: 0, y: 0, z: 0}
+      castConeAngle: 0
+      fixedOrigin: 0
+      stepDistance: 0
+      radius: 0
       targetState: 0
       nextState: 3
       canOtg: 0
@@ -634,8 +616,23 @@ MonoBehaviour:
       capAirborne: 0
       pullAnchorRatio: 0
       hitStunDuration: 0.55
+      debuff: 0
+      debuffDuration: 0
       guardDamage: 0
       snapZ: 0
+      impactOffset: {x: 0, y: 0, z: 0}
+    throwProjectile: {fileID: 0}
+    throwSpeed: 0
+    blastRadius: 0
+    arcHeight: 0
+    blastVfx:
+      custom: 0
+      impact: {r: 0, g: 0, b: 0, a: 0}
+      shock: {r: 0, g: 0, b: 0, a: 0}
+      scale: 0
+      castClip: {fileID: 0}
+      hitClip: {fileID: 0}
+    throwBurst: 0
     advanceSpeed: 0
     cancelOnContact: 0
     telegraphClip: Pattern_Rage_Windup
@@ -650,6 +647,7 @@ MonoBehaviour:
     telegraph: 0.35
     active: 0.35
     recovery: 1.1
+    firstHitDelay: 0
     hitCount: 1
     hitDuration: 0.24
     damageScale: 3.5
@@ -657,9 +655,12 @@ MonoBehaviour:
     hit:
       damageData:
         damage: 10
-      aerialDamage: 0
       castDelay: 0
       castRangeScale: {x: 0, y: 0, z: 0}
+      castConeAngle: 0
+      fixedOrigin: 0
+      stepDistance: 0
+      radius: 0
       targetState: 0
       nextState: 3
       canOtg: 0
@@ -671,8 +672,23 @@ MonoBehaviour:
       capAirborne: 0
       pullAnchorRatio: 0
       hitStunDuration: 0.55
+      debuff: 0
+      debuffDuration: 0
       guardDamage: 0
       snapZ: 0
+      impactOffset: {x: 0, y: 0, z: 0}
+    throwProjectile: {fileID: 0}
+    throwSpeed: 0
+    blastRadius: 0
+    arcHeight: 0
+    blastVfx:
+      custom: 0
+      impact: {r: 0, g: 0, b: 0, a: 0}
+      shock: {r: 0, g: 0, b: 0, a: 0}
+      scale: 0
+      castClip: {fileID: 0}
+      hitClip: {fileID: 0}
+    throwBurst: 0
     advanceSpeed: 0
     cancelOnContact: 0
     telegraphClip: Pattern_Sweep_Windup
@@ -687,6 +703,7 @@ MonoBehaviour:
     telegraph: 0.75
     active: 0.3
     recovery: 0.85
+    firstHitDelay: 0
     hitCount: 1
     hitDuration: 0.2
     damageScale: 2
@@ -694,9 +711,12 @@ MonoBehaviour:
     hit:
       damageData:
         damage: 10
-      aerialDamage: 0
       castDelay: 0
       castRangeScale: {x: 0, y: 0, z: 0}
+      castConeAngle: 0
+      fixedOrigin: 0
+      stepDistance: 0
+      radius: 0
       targetState: 0
       nextState: 3
       canOtg: 0
@@ -708,8 +728,23 @@ MonoBehaviour:
       capAirborne: 0
       pullAnchorRatio: 0
       hitStunDuration: 0.55
+      debuff: 0
+      debuffDuration: 0
       guardDamage: 0
       snapZ: 0
+      impactOffset: {x: 0, y: 0, z: 0}
+    throwProjectile: {fileID: 0}
+    throwSpeed: 0
+    blastRadius: 0
+    arcHeight: 0
+    blastVfx:
+      custom: 0
+      impact: {r: 0, g: 0, b: 0, a: 0}
+      shock: {r: 0, g: 0, b: 0, a: 0}
+      scale: 0
+      castClip: {fileID: 0}
+      hitClip: {fileID: 0}
+    throwBurst: 0
     advanceSpeed: 0
     cancelOnContact: 0
     telegraphClip: Pattern_Slam_Windup
@@ -724,6 +759,7 @@ MonoBehaviour:
     telegraph: 0.55
     active: 0.45
     recovery: 0.7
+    firstHitDelay: 0
     hitCount: 1
     hitDuration: 0.45
     damageScale: 1.4
@@ -731,9 +767,12 @@ MonoBehaviour:
     hit:
       damageData:
         damage: 10
-      aerialDamage: 0
       castDelay: 0
       castRangeScale: {x: 0, y: 0, z: 0}
+      castConeAngle: 0
+      fixedOrigin: 0
+      stepDistance: 0
+      radius: 0
       targetState: 0
       nextState: 3
       canOtg: 0
@@ -745,8 +784,23 @@ MonoBehaviour:
       capAirborne: 0
       pullAnchorRatio: 0
       hitStunDuration: 0.55
+      debuff: 0
+      debuffDuration: 0
       guardDamage: 0
       snapZ: 0
+      impactOffset: {x: 0, y: 0, z: 0}
+    throwProjectile: {fileID: 0}
+    throwSpeed: 0
+    blastRadius: 0
+    arcHeight: 0
+    blastVfx:
+      custom: 0
+      impact: {r: 0, g: 0, b: 0, a: 0}
+      shock: {r: 0, g: 0, b: 0, a: 0}
+      scale: 0
+      castClip: {fileID: 0}
+      hitClip: {fileID: 0}
+    throwBurst: 0
     advanceSpeed: 15
     cancelOnContact: 1
     telegraphClip: Pattern_Dash_Windup
@@ -761,6 +815,7 @@ MonoBehaviour:
     telegraph: 0.35
     active: 0.6
     recovery: 0.55
+    firstHitDelay: 0
     hitCount: 3
     hitDuration: 0.12
     damageScale: 0.7
@@ -768,9 +823,12 @@ MonoBehaviour:
     hit:
       damageData:
         damage: 10
-      aerialDamage: 0
       castDelay: 0
       castRangeScale: {x: 0, y: 0, z: 0}
+      castConeAngle: 0
+      fixedOrigin: 0
+      stepDistance: 0
+      radius: 0
       targetState: 0
       nextState: 1
       canOtg: 0
@@ -782,12 +840,83 @@ MonoBehaviour:
       capAirborne: 0
       pullAnchorRatio: 0
       hitStunDuration: 0.22
+      debuff: 0
+      debuffDuration: 0
       guardDamage: 0
       snapZ: 0
+      impactOffset: {x: 0, y: 0, z: 0}
+    throwProjectile: {fileID: 0}
+    throwSpeed: 0
+    blastRadius: 0
+    arcHeight: 0
+    blastVfx:
+      custom: 0
+      impact: {r: 0, g: 0, b: 0, a: 0}
+      shock: {r: 0, g: 0, b: 0, a: 0}
+      scale: 0
+      castClip: {fileID: 0}
+      hitClip: {fileID: 0}
+    throwBurst: 0
     advanceSpeed: 0
     cancelOnContact: 0
     telegraphClip: Pattern_Combo_Windup
     activeClip: Pattern_Combo
+    attackPowerScale: 0
+    moveSpeedScale: 0
+    attackIntervalScale: 0
+    once: 0
+  - label: "\uBC14\uC704 \uD22C\uCC99"
+    chargeTime: 0
+    chargeClip: 
+    telegraph: 1.8
+    active: 0.45
+    recovery: 0.65
+    firstHitDelay: 0.15
+    hitCount: 1
+    hitDuration: 0
+    damageScale: 1
+    hitbox: {fileID: 8781116491409578958}
+    hit:
+      damageData:
+        damage: 28
+      castDelay: 0
+      castRangeScale: {x: 0, y: 0, z: 0}
+      castConeAngle: 0
+      fixedOrigin: 0
+      stepDistance: 0
+      radius: 0
+      targetState: 0
+      nextState: 3
+      canOtg: 0
+      mode: 2
+      fixedDir: {x: 0, y: 0, z: 1}
+      pushDistance: 0.3
+      airborneHeight: 0
+      aerialAirborneHeight: 0
+      capAirborne: 0
+      pullAnchorRatio: 0
+      hitStunDuration: 0.3
+      debuff: 0
+      debuffDuration: 0
+      guardDamage: 12
+      snapZ: 0
+      impactOffset: {x: 0, y: 0, z: 0}
+    throwProjectile: {fileID: 1455169963318175294, guid: b2c3d4e5f64789901234567890abcde1, type: 3}
+    throwSpeed: 10.5
+    blastRadius: 1.5
+    arcHeight: 2.6
+    blastVfx:
+      custom: 1
+      impact: {r: 0.85, g: 0.65, b: 0.4, a: 1}
+      shock: {r: 0.7, g: 0.55, b: 0.35, a: 0.65}
+      scale: 1.8
+      castClip: {fileID: 11400000, guid: c3d4e5f6a7b8489091234567890abcde, type: 2}
+      hitClip: {fileID: 11400000, guid: 726a8bc98b57a2141a2e7ada277a6454, type: 2}
+    throwBurst: 1
+    advanceSpeed: 0
+    cancelOnContact: 0
+    telegraphClip: Pattern_Throw_Windup
+    activeClip: Pattern_Throw
     attackPowerScale: 0
     moveSpeedScale: 0
     attackIntervalScale: 0
@@ -809,9 +938,12 @@ MonoBehaviour:
   basicHit:
     damageData:
       damage: 10
-    aerialDamage: 0
     castDelay: 0
     castRangeScale: {x: 0, y: 0, z: 0}
+    castConeAngle: 0
+    fixedOrigin: 0
+    stepDistance: 0
+    radius: 0
     targetState: 0
     nextState: 1
     canOtg: 0
@@ -823,12 +955,26 @@ MonoBehaviour:
     capAirborne: 0
     pullAnchorRatio: 0
     hitStunDuration: 0.1
+    debuff: 0
+    debuffDuration: 0
     guardDamage: 0
     snapZ: 0
+    impactOffset: {x: 0, y: 0, z: 0}
   projectile: {fileID: 0}
   projectileSpeed: 16
   projectileRange: 9
   projectilePierce: 0
+  projectileBlast: 0
+  projectileBlastVfx:
+    custom: 0
+    impact: {r: 0, g: 0, b: 0, a: 0}
+    shock: {r: 0, g: 0, b: 0, a: 0}
+    scale: 0
+    castClip: {fileID: 0}
+    hitClip: {fileID: 0}
+  projectileBurst: 0
+  projectileDetonateOnExpire: 0
+  projectileExpireDamageScale: 1
   stages:
   - label: "1\uD0C0"
     clip: {fileID: 0}
@@ -845,6 +991,8 @@ MonoBehaviour:
     aerialAirborneHeight: 0
     capAirborne: 0
     hitStunDuration: 0
+    advanceSpeed: 0
+    hitboxScale: 0
 --- !u!1 &8896743679997549617
 GameObject:
   m_ObjectHideFlags: 0
@@ -894,9 +1042,12 @@ MonoBehaviour:
   hitData:
     damageData:
       damage: 0
-    aerialDamage: 0
     castDelay: 0
     castRangeScale: {x: 0, y: 0, z: 0}
+    castConeAngle: 0
+    fixedOrigin: 0
+    stepDistance: 0
+    radius: 0
     targetState: 0
     nextState: 0
     canOtg: 0
@@ -908,8 +1059,11 @@ MonoBehaviour:
     capAirborne: 0
     pullAnchorRatio: 0
     hitStunDuration: 0
+    debuff: 0
+    debuffDuration: 0
     guardDamage: 0
     snapZ: 0
+    impactOffset: {x: 0, y: 0, z: 0}
   impactVfx: 1
 --- !u!65 &6695194397872494815
 BoxCollider:
@@ -1002,9 +1156,12 @@ MonoBehaviour:
   hitData:
     damageData:
       damage: 0
-    aerialDamage: 0
     castDelay: 0
     castRangeScale: {x: 0, y: 0, z: 0}
+    castConeAngle: 0
+    fixedOrigin: 0
+    stepDistance: 0
+    radius: 0
     targetState: 0
     nextState: 0
     canOtg: 0
@@ -1016,6 +1173,9 @@ MonoBehaviour:
     capAirborne: 0
     pullAnchorRatio: 0
     hitStunDuration: 0
+    debuff: 0
+    debuffDuration: 0
     guardDamage: 0
     snapZ: 0
+    impactOffset: {x: 0, y: 0, z: 0}
   impactVfx: 1

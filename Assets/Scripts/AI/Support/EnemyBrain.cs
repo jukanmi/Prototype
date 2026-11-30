@@ -29,6 +29,9 @@ namespace Prototype
 
         [Tooltip("근접 전용. 공격권이 없을 때 타겟과 유지하는 거리. 0이면 패트롤하지 않는다.")]
         public float patrolRange;
+
+        [Tooltip("켜면 0번 특수 행동이 평타 차례를 대신 쓴다(EnemyData.specialOnAttackTurn).")]
+        public bool specialOnAttackTurn;
     }
 
     /// <summary>브레인이 판단에 쓰는 입력. EnemyControl이 매 프레임 채운다.</summary>
