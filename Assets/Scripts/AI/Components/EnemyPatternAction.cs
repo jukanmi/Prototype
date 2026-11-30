@@ -29,6 +29,9 @@ namespace Prototype
         public float recovery;
 
         [Header("판정")]
+        [Tooltip("발동 시작에서 첫 타격까지의 시간. 0이면 발동하는 순간 친다(예전 동작).\n\n" +
+                 "발동 클립이 내려치는 그림보다 앞에서 시작할 때, 칼이 닿는 프레임에 판정을 맞추는 자리다.")]
+        public float firstHitDelay;
         [Tooltip("발동 구간에서 히트박스를 켜는 횟수. 연타는 2 이상.")]
         public int hitCount;
         [Tooltip("한 번 켜져 있는 시간.")]
@@ -38,6 +41,21 @@ namespace Prototype
         [Tooltip("이 패턴이 쓰는 히트박스. 비우면 평타 히트박스를 쓴다.")]
         public Attack hitbox;
         public HitData hit;
+
+        [Header("투척 (곡사)")]
+        [Tooltip("넣으면 히트박스 대신 이 투사체를 <b>패턴 시작 때 찍은 대상 자리</b>로 던진다. " +
+                 "날아가는 동안은 아무도 안 맞고 도착점에서만 터진다 — 바닥 예고 원이 곧 판정이다.")]
+        public Projectile throwProjectile;
+        [Tooltip("투척 속도.")]
+        public float throwSpeed;
+        [Tooltip("도착 폭발 반경. 바닥 예고 원의 크기이기도 하다.")]
+        public float blastRadius;
+        [Tooltip("포물선 꼭대기 높이(그림만). 0이면 수평으로 날아간다.")]
+        public float arcHeight;
+        [Tooltip("폭발 연출.")]
+        public SkillVfx blastVfx;
+        [Tooltip("켜면 도착 폭발 중심에 폭발 연출(섬광 · 충격파 링)을 한 번 그린다. 원이 비어 있어도 터지는 그림이 나온다.")]
+        public bool throwBurst;
 
         [Header("이동")]
         [Tooltip("발동 중 전진 속도. 0이면 제자리에서 휘두른다.")]
@@ -92,6 +110,12 @@ namespace Prototype
         /// 차징 · 예고를 보고 옆으로 빠지면 피한다. XZ 단위 벡터.
         /// </summary>
         private Vector3 aim;
+
+        /// <summary>
+        /// 투척 패턴이 노리는 바닥 자리. 시작하는 순간 대상 발밑으로 정하고 끝까지 안 바꾼다 —
+        /// 예고 원을 보고 빠져나가면 피한다(<see cref="EnemyPattern.throwProjectile"/>).
+        /// </summary>
+        private Vector3 throwPoint;
 
         /// <summary>1회성 패턴을 이미 썼는지. 브레인이 무상태라 여기서 기억해야 한다.</summary>
         private bool[] used;
@@ -159,6 +183,7 @@ namespace Prototype
             current = index;
             target = patternTarget;
             aim = AimDirection().normalized;
+            throwPoint = GroundOf(patternTarget);
             hitsFired = 0;
             hitboxOpen = false;
             phaseTime = 0f;
@@ -249,6 +274,14 @@ namespace Prototype
             if (owner == null || owner.Physics == null) return false;
 
             EnemyPattern p = patterns[current];
+
+            // 투척은 내 몸이 아니라 찍어 둔 자리를 때린다. 그 자리에 폭발 반경 그대로 원을 깐다.
+            if (p.throwProjectile != null)
+            {
+                range = AttackRangePreview.FromCircle(throwPoint, p.blastRadius, WindupProgress());
+                return true;
+            }
+
             Attack box = Hitbox(p);
 
             // 둘레 판정이 먼저다. 원반은 방향을 안 타므로 정면·전진 계산이 통째로 필요 없다.
@@ -301,6 +334,21 @@ namespace Prototype
             if (p.advanceSpeed > 0f) owner.Physics.Dash(sequence.LockedDirection, p.advanceSpeed);
             else owner.Physics.Move(Vector3.zero, 0f);
 
+            // 첫 타 지연. 발동 클립이 내려치는 그림보다 앞에서 시작하면 그만큼 미룬다.
+            float t = phaseTime - Mathf.Max(0f, p.firstHitDelay);
+            if (t < 0f) return;
+
+            if (p.throwProjectile != null)
+            {
+                // 투척은 한 번이다. 히트박스를 안 켠다 — 판정은 날아간 폭탄이 도착점에서 낸다.
+                if (hitsFired == 0)
+                {
+                    Throw(in p);
+                    hitsFired = 1;
+                }
+                return;
+            }
+
             Attack box = Hitbox(p);
             if (box == null) return;
 
@@ -312,7 +360,8 @@ namespace Prototype
             }
 
             int total = Mathf.Max(1, p.hitCount);
-            while (hitsFired < total && phaseTime >= HitTime(p.active, hitsFired, total))
+            float window = Mathf.Max(0f, p.active - Mathf.Max(0f, p.firstHitDelay));
+            while (hitsFired < total && t >= HitTime(window, hitsFired, total))
             {
                 box.Begin(BuildHit(p));
                 hitboxOpen = true;
@@ -395,6 +444,49 @@ namespace Prototype
             if (p.hitbox != null) return p.hitbox;
             if (owner != null && owner.BasicAttack != null) return owner.BasicAttack;
             return null;
+        }
+
+        /// <summary>
+        /// 찍어 둔 자리로 던진다. 출발은 내 총구, 도착은 그 자리의 같은 높이 —
+        /// 수평 사거리가 곧 남은 거리라서 <c>detonateOnArrival</c>가 정확히 그 자리에서 터진다.
+        /// </summary>
+        private void Throw(in EnemyPattern p)
+        {
+            if (owner == null || owner.Physics == null) return;
+
+            Projectile shot = Instantiate(p.throwProjectile);
+
+            // 평타와 같은 레이어를 물려받아야 충돌 매트릭스가 맞는다(Entity.FireBasicProjectile과 같은 규칙).
+            Attack basic = owner.BasicAttack;
+            int layer = basic != null ? basic.gameObject.layer : gameObject.layer;
+
+            Vector3 from = shot.Muzzle(owner.Physics);
+            Vector3 to = throwPoint + Vector3.up * shot.FlightHeight;
+            Vector3 dir = to - from;
+            float range = dir.magnitude;
+            if (range < 0.0001f) dir = owner.Physics.Facing;
+
+            HitData hit = BuildHit(p);
+            float speed = p.throwSpeed > 0f ? p.throwSpeed : 10f;
+
+            shot.Launch(owner.Combat, in hit, from, dir, speed, range, 0,
+                        owner.Physics.WallMask, layer, in p.blastVfx, p.blastRadius,
+                        detonateOnArrival: true,
+                        burstAtCenter: p.throwBurst);
+            shot.SetArc(p.arcHeight);
+
+            owner.Physics.Face(dir);
+        }
+
+        /// <summary>대상의 발밑. 몸 컴포넌트가 없으면 트랜스폼 자리를 바닥으로 누른다.</summary>
+        private static Vector3 GroundOf(Entity e)
+        {
+            if (e == null) return Vector3.zero;
+            if (e.Physics != null) return e.Physics.GroundPosition;
+
+            Vector3 p = e.transform.position;
+            p.y = 0f;
+            return p;
         }
 
         private Vector3 AimDirection()

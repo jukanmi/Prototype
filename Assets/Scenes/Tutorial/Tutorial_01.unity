@@ -1212,6 +1212,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 6801876768427249891, guid: 8454646eff3b5bf499067249f040456e, type: 3}
+      propertyPath: variantChance
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1097192933398347001, guid: 8454646eff3b5bf499067249f040456e, type: 3}
       propertyPath: m_Name
       value: StageDirector

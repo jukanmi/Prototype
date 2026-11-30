@@ -17,6 +17,9 @@ namespace Prototype
 
         [SerializeField] private EnemyData data;
 
+        /// <summary><see cref="data"/>를 해석한 값(<see cref="EnemyData.Resolve"/>). 수치는 여기서 읽는다.</summary>
+        [NonSerialized] private EnemyData stats;
+
         private EnemyControl enemyControl;
 
         public EnemyData Data => data;
@@ -50,18 +53,23 @@ namespace Prototype
         public void ApplyData(EnemyData source)
         {
             data = source;
-            if (data == null) return;
+            // 변형 적은 수치를 원본에서 가져온다(EnemyData.statSource). 원본이 없으면 자기 자신이다.
+            // 직렬화 칸(data)에는 애셋을 그대로 두고, 해석한 런타임 사본은 따로 든다 —
+            // 에디터 생성기가 이 경로를 타면 사본(저장 안 되는 객체)이 프리팹에 박힌다.
+            stats = source != null ? source.Resolve() : null;
+            EnemyData d = stats;
+            if (d == null) return;
 
-            Stats.Set(StatType.AttackPower, data.atk);
-            Stats.Set(StatType.MoveSpeed, data.moveSpeed);   // MoveState가 읽는다
-            Combat.SetMaxHealth(data.hp);
+            Stats.Set(StatType.AttackPower, d.atk);
+            Stats.Set(StatType.MoveSpeed, d.moveSpeed);   // MoveState가 읽는다
+            Combat.SetMaxHealth(d.hp);
 
             // 투사체가 없는 데이터는 근접 그대로 둔다. null로 덮으면 프리팹 설정이 지워진다.
-            if (data.basicProjectile != null)
-                ConfigureBasicProjectile(data.basicProjectile, data.projectileSpeed,
-                                         data.projectileRange, data.projectilePierce);
+            if (d.basicProjectile != null)
+                ConfigureBasicProjectile(d.basicProjectile, d.projectileSpeed,
+                                         d.projectileRange, d.projectilePierce);
 
-            if (enemyControl != null) enemyControl.ApplyData(data);
+            if (enemyControl != null) enemyControl.ApplyData(d);
         }
 
         /// <summary>
@@ -78,8 +86,8 @@ namespace Prototype
             float hp = Mathf.Max(1f, healthScale);
             float atk = Mathf.Max(1f, attackScale);
 
-            float baseHp = data != null ? data.hp : Combat.Health.MaxValue;
-            float baseAtk = data != null ? data.atk : Stats.GetValue(StatType.AttackPower, 10f);
+            float baseHp = stats != null ? stats.hp : Combat.Health.MaxValue;
+            float baseAtk = stats != null ? stats.atk : Stats.GetValue(StatType.AttackPower, 10f);
 
             Combat.SetMaxHealth(baseHp * hp);
             Stats.Set(StatType.AttackPower, baseAtk * atk);

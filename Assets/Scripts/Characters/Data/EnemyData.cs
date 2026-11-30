@@ -9,6 +9,13 @@ namespace Prototype
         public string enemyId = "Enemy_001";
         public string enemyName = "고블린";
 
+        [Header("수치 원본 (변형 적)")]
+        [Tooltip("넣으면 <b>수치</b>(체력 · 공격력 · 이동 · 사거리 · 쿨 · 투사체 속도/사거리)를 이 데이터에서 가져온다.\n\n" +
+                 "같은 자리에 확률로 대신 나오는 변형 적(단도 고블린 · 폭탄 고블린)이 쓴다. 숫자를 복사해 두면 " +
+                 "원본 밸런스를 고칠 때 변형만 옛 값으로 남는다 — 그래서 복사하지 않고 가리킨다.\n\n" +
+                 "<b>공격 방식</b>(브레인 · 특수 행동 · 투사체 프리팹 · 프리팹)은 이 데이터 자신의 값을 쓴다.")]
+        public EnemyData statSource;
+
         [Header("전투")]
         public float hp = 40f;
         public float atk = 5f;
@@ -38,6 +45,11 @@ namespace Prototype
         [Tooltip("돌진 재사용 대기시간.")]
         public float specialInterval = 4f;
 
+        [Tooltip("켜면 특수 행동이 <b>평타 차례를 대신 쓴다</b> — 평타 쿨이 끝나 사거리 안일 때, 특수 쿨도 끝났으면 " +
+                 "평타 대신 0번 특수를 내고 평타 쿨을 똑같이 태운다. 공격 빈도는 평타만 쓰는 적과 같다.\n\n" +
+                 "끄면 예전 규칙 그대로(평타 사거리 밖 · specialRange 안에서 따로 나간다).")]
+        public bool specialOnAttackTurn = false;
+
         [Header("평타 — 원거리")]
         [Tooltip("넣으면 평타가 투사체가 된다. 비우면 근접 평타 그대로.")]
         public Projectile basicProjectile;
@@ -46,5 +58,50 @@ namespace Prototype
         public int projectilePierce = 0;
 
         public GameObject prefab;
+
+        // ── 수치 원본 해석 ──────────────────────────────
+
+        [System.NonSerialized] private EnemyData resolved;
+
+        /// <summary>
+        /// 실제로 쓸 데이터. <see cref="statSource"/>가 없으면 자기 자신이다.
+        ///
+        /// 있으면 자기 복사본에 원본의 수치만 덮어쓴 <b>런타임 사본</b>을 돌려준다 — 애셋은 안 건드린다.
+        /// 사본은 처음 한 번 만들고 재사용한다. 원본이 또 원본을 가리키면 끝까지 따라간다.
+        /// </summary>
+        public EnemyData Resolve()
+        {
+            if (statSource == null || statSource == this) return this;
+            if (resolved != null) return resolved;
+
+            resolved = Instantiate(this);
+            resolved.name = name;
+            resolved.hideFlags = HideFlags.DontSave;
+            resolved.statSource = null;
+            CopyStats(statSource.Resolve(), resolved);
+            return resolved;
+        }
+
+        /// <summary>
+        /// 수치 칸만 옮긴다. 무엇이 "수치"인지의 유일한 정의다 —
+        /// 여기 없는 칸(이름 · 브레인 · 특수 행동 · 투사체 프리팹 · 프리팹)은 변형이 자기 값을 쓴다.
+        /// </summary>
+        public static void CopyStats(EnemyData from, EnemyData to)
+        {
+            if (from == null || to == null) return;
+
+            to.hp = from.hp;
+            to.atk = from.atk;
+            to.moveSpeed = from.moveSpeed;
+            to.attackRange = from.attackRange;
+            to.attackInterval = from.attackInterval;
+            to.retargetInterval = from.retargetInterval;
+            to.leashRange = from.leashRange;
+            to.preferredMinRange = from.preferredMinRange;
+            to.patrolRange = from.patrolRange;
+            to.projectileSpeed = from.projectileSpeed;
+            to.projectileRange = from.projectileRange;
+            to.projectilePierce = from.projectilePierce;
+        }
     }
 }

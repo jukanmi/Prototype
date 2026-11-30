@@ -53,6 +53,34 @@ namespace Prototype
             r.SpawnSprite(clip, ground, 0f, Vector3.right, Mathf.Max(0.5f, radius * style.Scale), tint);
         }
 
+        /// <summary>
+        /// 폭발 중심 연출(폭탄 등). 맞은 대상이 없어도 터지는 자리에 섬광 · 충격파 링을 한 번 그린다.
+        ///
+        /// <c>style.Scale</c>을 곱하지 않고 <paramref name="radius"/>를 그대로 쓴다 —
+        /// 곡사 예고 원과 폭발 크기가 일치해야 "보이는 것 = 맞는 것"이 지켜진다.
+        /// </summary>
+        public static void Burst(Vector3 ground, float height, float radius, in SkillVfx style = default)
+        {
+            if (!Enabled || radius <= 0f) return;
+
+            VfxRunner r = VfxRunner.Instance;
+            if (r == null) return;
+
+            VfxClip clip = Pick(style.castClip, Library != null ? Library.cast : null);
+            if (clip != null)
+            {
+                Color tint = style.custom ? style.impact : ImpactColor;
+                r.SpawnSprite(clip, ground, height, Vector3.right, radius, tint);
+            }
+
+            VfxClip wave = Library != null ? Library.shock : null;
+            if (wave != null && wave.IsValid)
+            {
+                Color shock = style.custom ? style.shock : ShockColor;
+                r.SpawnSprite(wave, ground, height, Vector3.right, radius * 1.5f, shock);
+            }
+        }
+
         /// <summary>타격. 실제로 맞았을 때만 부른다.</summary>
         public static void Impact(Vector3 ground, float height, Vector3 facing, float radius,
                                   in SkillVfx style = default)
@@ -140,6 +168,9 @@ namespace Prototype
         {
             public void Cast(Vector3 ground, float radius, in SkillVfx style)
                 => BattleVfx.Cast(ground, radius, in style);
+
+            public void Burst(Vector3 ground, float height, float radius, in SkillVfx style)
+                => BattleVfx.Burst(ground, height, radius, in style);
 
             public void Impact(Vector3 ground, float height, Vector3 facing, float radius, in SkillVfx style)
                 => BattleVfx.Impact(ground, height, facing, radius, in style);

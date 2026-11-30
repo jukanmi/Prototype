@@ -225,12 +225,16 @@ namespace Prototype
             if (flow != null) SetField(flow, "tutorialNextScene", p => p.stringValue = nextScene);
             else Debug.LogError($"[Tutorial] {path}: BattleSceneController 없음.");
 
-            if (boss != null)
+            var spawner = Object.FindAnyObjectByType<EnemySpawnService>();
+            if (spawner != null)
             {
-                var spawner = Object.FindAnyObjectByType<EnemySpawnService>();
-                if (spawner != null) SetField(spawner, "bossData", p => p.objectReferenceValue = boss);
-                else Debug.LogError($"[Tutorial] {path}: EnemySpawnService 없음.");
+                if (boss != null) SetField(spawner, "bossData", p => p.objectReferenceValue = boss);
+
+                // 튜토리얼은 정해진 적으로 조작을 가르친다. 변형 적(단도 · 폭탄 고블린)이 섞이면
+                // 교관 대사와 다른 적이 나온다.
+                SetField(spawner, "variantChance", p => p.floatValue = 0f);
             }
+            else Debug.LogError($"[Tutorial] {path}: EnemySpawnService 없음.");
 
             Npc npc = PlaceNpc();
 
