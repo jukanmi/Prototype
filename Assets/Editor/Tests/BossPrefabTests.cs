@@ -357,6 +357,13 @@ namespace Prototype.Tests
 
             for (int i = 0; i < patterns.Length; i++)
             {
+                if (BossPatternTable.All[i].isThrow)
+                {
+                    Assert.That(patterns[i].throwProjectile, Is.Not.Null, $"{patterns[i].label}: 투척 투사체 미배선");
+                    Assert.That(patterns[i].blastRadius, Is.GreaterThan(0f), $"{patterns[i].label}: 폭발 반경이 0이다");
+                    continue;
+                }
+
                 string expected = NameOf(BossPatternTable.All[i].hitboxKind);
 
                 Assert.That(patterns[i].hitbox, Is.Not.Null, $"{patterns[i].label}: 히트박스 미배선");

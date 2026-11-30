@@ -81,7 +81,7 @@ MonoBehaviour:
   - minNodes: 1
     maxNodes: 1
     candidates:
-    - scene: Stage_05
+    - scene: Stage_Boss
       kind: 5
       weight: 1
     roomPercentMin: 0

@@ -31,6 +31,12 @@ MonoBehaviour:
     maxRange: 4.5
     cooldown: 6
     maxHealthRatio: 0
+  - label: "\uBC14\uC704 \uD22C\uCC99"
+    index: 5
+    minRange: 3.5
+    maxRange: 9
+    cooldown: 5.5
+    maxHealthRatio: 0
   - label: "\uB3CC\uC9C4\uBCA0\uAE30"
     index: 3
     minRange: 3
