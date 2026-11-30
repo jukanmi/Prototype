@@ -73,8 +73,9 @@ namespace Prototype
             role = data.role;
             if (data.portrait != null) portrait = data.portrait;
 
-            if (data.equipped != null && data.equipped.Count > 0)
-                equipped = data.CloneCards();
+            // 장착 카드는 "0이면 건드리지 않는다"의 예외다 — 표가 시작 덱의 주인이라 빈 목록도 그대로 따른다.
+            // 빈 표를 건너뛰면 프리팹에 남은 카드(Ally_Arc 의 낙우 등)가 덱으로 새어 들어온다.
+            equipped = data.CloneCards();
 
             if (data.hp > 0f) Combat.SetMaxHealth(data.hp);
             if (data.atk > 0f) Stats.Set(StatType.AttackPower, data.atk);

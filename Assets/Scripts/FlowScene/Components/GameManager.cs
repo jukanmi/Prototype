@@ -359,6 +359,41 @@ namespace Prototype
             return true;
         }
 
+        /// <summary>
+        /// 튜토리얼을 연다. 메인화면 [튜토리얼]이 부른다.
+        ///
+        /// 지도도 런도 열지 않는다 — 튜토리얼 씬은 지도 칸이 아니라 <c>nextScene</c>으로 줄지어 이어진다
+        /// (<see cref="BattleSceneController"/>). 덱 · 파티 상태만 새 런처럼 비워 두면 첫 전투가 기본 파티로 덱을 뿌린다.
+        /// </summary>
+        public bool StartTutorial(string firstScene, string fromScene, Action onComplete = null)
+        {
+            if (!CanSwap()) return false;
+
+            Progress = null;
+            IsRunActive = false;
+            if (Loadout == null) Loadout = defaultLoadout;
+
+            Run.Reset();
+            RestoreTime();
+
+            Debug.Log($"[GameManager] 튜토리얼 시작 → {firstScene}");
+            Swap(firstScene, fromScene, onComplete);
+            return true;
+        }
+
+        /// <summary>
+        /// 진행을 건드리지 않고 씬만 바꾼다. 튜토리얼의 다음 씬 · 같은 씬 재시작이 쓴다.
+        /// 전환이 거절되면 거짓이다.
+        /// </summary>
+        public bool GoToScene(string load, string fromScene, Action onComplete = null)
+        {
+            if (!CanSwap()) return false;
+
+            RestoreTime();
+            Swap(load, fromScene, onComplete);
+            return true;
+        }
+
         private static bool CanSwap()
             => SceneLoader.Instance != null && !SceneLoader.Instance.IsBusy;
 

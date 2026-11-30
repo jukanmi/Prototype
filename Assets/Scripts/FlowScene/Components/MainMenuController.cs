@@ -21,8 +21,14 @@ namespace Prototype
         [SerializeField] private Button startButton;
         [SerializeField] private Button quitButton;
 
+        /// <summary>[튜토리얼]. 씬에 따로 두지 않고 [종료]를 복제해 짓는다 — <see cref="BuildTutorialButton"/>.</summary>
+        private Button tutorialButton;
+
         private void Awake()
         {
+            tutorialButton = BuildTutorialButton();
+            if (tutorialButton != null) tutorialButton.onClick.AddListener(OnTutorialClicked);
+
             if (startButton != null) startButton.onClick.AddListener(OnStartClicked);
             else Debug.LogError("[MainMenu] startButton 미연결.");
 
@@ -31,6 +37,37 @@ namespace Prototype
 
             DisableAutoNavigation(startButton);
             DisableAutoNavigation(quitButton);
+            DisableAutoNavigation(tutorialButton);
+        }
+
+        /// <summary>
+        /// [종료] 자리에 [튜토리얼]을 세우고 [종료]를 한 칸 내린다.
+        ///
+        /// 메뉴 버튼은 글자가 그려진 이미지라 복제하면 "종료"가 그대로 보인다. 그래서 바탕 이미지는 투명하게 두고
+        /// (클릭은 그대로 받는다) 글자를 따로 얹는다. 밑줄(<see cref="HoverUnderline"/>)은 복제본의 자식을 가리키도록
+        /// 유니티가 다시 잇는다.
+        /// </summary>
+        // ponytail: 글자 버튼. 전용 이미지가 생기면 씬에 버튼을 두고 이 함수를 지운다.
+        private Button BuildTutorialButton()
+        {
+            if (quitButton == null || startButton == null) return null;
+
+            var quitRect = (RectTransform)quitButton.transform;
+            float step = quitRect.anchoredPosition.y - ((RectTransform)startButton.transform).anchoredPosition.y;
+
+            Button b = Instantiate(quitButton, quitRect.parent);
+            b.name = "Btn_Tutorial";
+            b.onClick = new Button.ButtonClickedEvent();   // 복제된 [종료] 연결을 끊는다
+            ((RectTransform)b.transform).anchoredPosition = quitRect.anchoredPosition;
+            quitRect.anchoredPosition += new Vector2(0f, step);
+
+            if (b.targetGraphic != null) b.targetGraphic.color = new Color(1f, 1f, 1f, 0f);
+
+            Text label = UiKit.NewText(b.transform, "Label", 40, UiTheme.TextMain, FontStyle.Bold);
+            label.text = "튜토리얼";
+            UiKit.Stretch(label.rectTransform);
+
+            return b;
         }
 
         private void Update()
@@ -41,7 +78,7 @@ namespace Prototype
             var es = EventSystem.current;
             if (es == null) return;
 
-            Button[] order = { startButton, quitButton };
+            Button[] order = { startButton, tutorialButton, quitButton };
             int current = System.Array.FindIndex(order,
                 b => b != null && es.currentSelectedGameObject == b.gameObject);
 
@@ -76,6 +113,16 @@ namespace Prototype
         {
             if (startButton != null) startButton.onClick.RemoveListener(OnStartClicked);
             if (quitButton != null) quitButton.onClick.RemoveListener(OnQuitClicked);
+            if (tutorialButton != null) tutorialButton.onClick.RemoveListener(OnTutorialClicked);
+        }
+
+        /// <summary>튜토리얼 1번 씬으로. 마을 · 지도를 거치지 않는다(<see cref="GameManager.StartTutorial"/>).</summary>
+        private void OnTutorialClicked()
+        {
+            if (GameManager.Instance == null || SceneLoader.Instance == null || SceneLoader.Instance.IsBusy) return;
+
+            GameManager.Instance.StartTutorial(SceneNames.Tutorials[0], SceneNames.MainMenu,
+                                               () => AudioManager.Instance?.PlayBattleBgm());
         }
 
         /// <summary>

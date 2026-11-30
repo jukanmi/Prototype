@@ -56,6 +56,18 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/RunMap.unity
     guid: 8ad2ba39f04e3084f98ee6c3b32b88c0
+  - enabled: 1
+    path: Assets/Scenes/Tutorial/Tutorial_01.unity
+    guid: 39776a3f37275cc4a868c28f78704a58
+  - enabled: 1
+    path: Assets/Scenes/Tutorial/Tutorial_02.unity
+    guid: b632f0c4625edc34986691a019c90b08
+  - enabled: 1
+    path: Assets/Scenes/Tutorial/Tutorial_03.unity
+    guid: 92a6ac56fafea13408d04719dc0efb04
+  - enabled: 1
+    path: Assets/Scenes/Tutorial/Tutorial_04.unity
+    guid: e534b16000e279a4385d6fb933678ca2
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

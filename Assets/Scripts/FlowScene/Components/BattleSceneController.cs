@@ -21,6 +21,13 @@ namespace Prototype
                  "방 크기 보정이 벽을 옮기고, 방이 여럿이면 마지막 방이 저 멀리 있으므로 고정값은 맞지 않는다.")]
         [SerializeField] private float exitX = StageOutcomeRules.ExitLine(RoomRect.Default.MaxX);
 
+        [Tooltip("튜토리얼 씬이면 이기고 출구를 넘었을 때 열 씬 이름. 비우면 일반 전투(지도로 돌아감).\n\n" +
+                 "채우면 지도 · 보상을 거치지 않고 그 씬을 바로 열고, 지면 결과창 없이 같은 씬을 다시 연다.")]
+        [SerializeField] private string tutorialNextScene = "";
+
+        /// <summary>튜토리얼 씬인가. 지도 칸 없이 씬끼리 줄지어 이어진다.</summary>
+        private bool IsTutorial => !string.IsNullOrWhiteSpace(tutorialNextScene);
+
         /// <summary>
         /// 이번 판이 끝나는 방의 바닥. 클리어 보상이 여기 떨어지고 출구선이 이 방의 오른쪽 벽에서 풀린다.
         /// <see cref="ResolveFinalArea"/>가 정한다.
@@ -94,7 +101,7 @@ namespace Prototype
                                              progress != null && progress.ThreatsRemaining);
 
         /// <summary>이 칸이 런의 마지막이다 — 이기면 다음 칸이 없다.</summary>
-        private bool RunEndsHere => flowEnabled && GameManager.Instance != null && !GameManager.Instance.HasNextNode;
+        private bool RunEndsHere => flowEnabled && !IsTutorial && GameManager.Instance != null && !GameManager.Instance.HasNextNode;
 
         private void OnEnable() => AssaultEditGate.Register(this);
 
@@ -139,7 +146,7 @@ namespace Prototype
 
             // 지도를 거치지 않고 이 씬이 떴다. 승리하면 갈 칸이 없어 전체 클리어로 보인다 —
             // Boot 에서 시작하면 생길 수 없는 상태라, 보이면 흐름이 어딘가 새고 있다는 뜻이다.
-            if (gm.CurrentNode == null)
+            if (gm.CurrentNode == null && !IsTutorial)
                 Debug.LogWarning($"[Battle] 들어가 있는 지도 칸이 없다({SceneName}). 이기면 전체 클리어로 처리된다.");
 
             Debug.Log($"[Battle] 전투 시작 {gm.FloorNumber}층 / {gm.FloorCount}층 ({SceneName}) — {gm.CurrentNodeModifier}");
@@ -169,7 +176,7 @@ namespace Prototype
             }
 
             // 이긴 뒤에는 출구만 본다. 진 뒤에는 버튼이 다음 행동을 정한다.
-            if (outcome != StageOutcome.Victory || !GameManager.Instance.HasNextNode) return;
+            if (outcome != StageOutcome.Victory || !(IsTutorial || GameManager.Instance.HasNextNode)) return;
 
             bool atExit = ExitReached();
             if (!exitArmed)
@@ -178,7 +185,10 @@ namespace Prototype
                 return;
             }
 
-            if (atExit) ReturnToMap();
+            if (!atExit) return;
+
+            if (IsTutorial) GoToNextTutorial();
+            else ReturnToMap();
         }
 
         private void Judge()
@@ -281,6 +291,14 @@ namespace Prototype
             // 시간이 멈춘 채(컷인 중 등) 마지막 적이 죽으면 Scale 이 0 인 채로 남아 출구까지 걸어갈 수가 없다.
             TimeControl.Reset();
 
+            // 튜토리얼은 보상도 지도도 없다. 걸어 나가면 다음 튜토리얼 씬이다.
+            if (IsTutorial)
+            {
+                Debug.Log($"[Battle] 튜토리얼 클리어 ({SceneName}) → {tutorialNextScene}");
+                resultUI?.ShowExitArrow("다음으로", "튜토리얼 클리어");
+                return;
+            }
+
             GameManager gm = GameManager.Instance;
 
             // 들어가 있는 칸이 없으면(지도를 안 거친 씬 — BeginStage가 이미 경고했다) 일반 전투로 친다.
@@ -337,6 +355,14 @@ namespace Prototype
             CastDirector.RecallScene();
             TimeControl.Reset();
             StopAllEnemies();
+
+            // 튜토리얼은 결과창 없이 같은 씬을 바로 다시 연다.
+            if (IsTutorial)
+            {
+                Debug.Log($"[Battle] 튜토리얼 패배 ({SceneName}) — 같은 씬 재시작");
+                ReloadTutorial();
+                return;
+            }
 
             Debug.Log($"[Battle] {GameManager.Instance.FloorNumber}층 패배");
 
@@ -403,6 +429,34 @@ namespace Prototype
             RunProgression.Current.Party.Capture(found[0]);
         }
 
+        /// <summary>
+        /// 튜토리얼 출구. 지도 · 파티 기록을 거치지 않는다 — 튜토리얼은 런이 아니라서 남길 진행이 없다.
+        /// 마지막 씬은 <c>tutorialNextScene</c>이 MainMenu 라 그대로 타이틀로 돌아간다.
+        /// </summary>
+        private void GoToNextTutorial()
+        {
+            if (isExiting || isRestarting) return;
+
+            bool toMenu = tutorialNextScene == SceneNames.MainMenu;
+            if (!GameManager.Instance.GoToScene(tutorialNextScene, SceneName,
+                                                toMenu ? OnReturnedToLobby : OnBattleReloaded)) return;
+
+            isExiting = true;
+            CleanupStage();
+            ClearSceneStatics();
+        }
+
+        /// <summary>튜토리얼 같은 씬 재시작. 패배와 일시정지 창 [처음부터]가 부른다.</summary>
+        private void ReloadTutorial()
+        {
+            if (isExiting || isRestarting) return;
+            if (!GameManager.Instance.GoToScene(SceneName, SceneName, OnBattleReloaded)) return;
+
+            isRestarting = true;
+            CleanupStage();
+            ClearSceneStatics();
+        }
+
         /// <summary>패배 후 [이 스테이지 재시작]. 스테이지 번호는 유지된다.</summary>
         private void RetryStage()
         {
@@ -436,6 +490,13 @@ namespace Prototype
                 ClearSceneStatics();
 
                 SceneManager.LoadScene(SceneName);
+                return;
+            }
+
+            // 튜토리얼에는 버릴 런이 없다 — [처음부터]는 이 씬을 처음부터다.
+            if (IsTutorial)
+            {
+                ReloadTutorial();
                 return;
             }
 

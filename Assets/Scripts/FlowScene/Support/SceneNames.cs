@@ -15,6 +15,12 @@ namespace Prototype
         public const string Lobby = "Lobby";
 
         /// <summary>
+        /// 튜토리얼 4씬. 메인화면 [튜토리얼]이 1번을 열고, 각 씬의 <c>BattleSceneController.tutorialNextScene</c>이
+        /// 다음을 정한다(4번은 MainMenu). 파일은 <c>Assets/Scenes/Tutorial/</c> — 만드는 곳은 <c>TutorialSceneBuilder</c>.
+        /// </summary>
+        public static readonly string[] Tutorials = { "Tutorial_01", "Tutorial_02", "Tutorial_03", "Tutorial_04" };
+
+        /// <summary>
         /// 전투 씬. 씬 파일명은 아직 SampleScene 이지만 나중에 Battle 로 바뀔 가능성이 높아
         /// 상수명은 용도 기준으로 둔다. 파일명이 바뀌면 이 한 줄만 고치면 된다.
         /// </summary>
