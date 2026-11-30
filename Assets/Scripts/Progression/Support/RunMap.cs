@@ -358,10 +358,11 @@ namespace Prototype
         {
             if (node == null) return EncounterModifier.None;
 
-            int elite = node.Kind == MapNodeKind.Elite ? EncounterModifierRules.EliteNodeEvery : 0;
+            // 정예 칸도 강화 보정을 걸지 않는다. 정예 칸은 전용 씬(S01_N05E 등)이 강화 개체를 직접 저작한다 —
+            // 보정까지 걸면 저작한 정예 위에 자동 강화가 겹친다(docs/레벨디자인 1스테이지).
             int room = GetsRoomModifier(node.Kind) ? node.RoomPercent : 0;
 
-            return new EncounterModifier(elite, room);
+            return new EncounterModifier(0, room);
         }
 
         /// <summary>싸우는 칸인가. 보정값 · 연속 금지가 이 갈래로 나뉜다.</summary>

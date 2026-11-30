@@ -47,10 +47,26 @@ namespace Prototype
             public bool elite;
             public SpawnMotion motion;
             public SpawnPlacement placement;
-            public float dueAt;      // 웨이브 경과 시간 기준
+            public float dueAt;      // 웨이브 경과 시간 기준. 잠긴 동안은 문이 열린 순간 기준의 상대값
 
             /// <summary>이미 띄웠는가. 매 프레임 다시 띄우면 표식이 쌓인다.</summary>
             public bool telegraphed;
+
+            /// <summary>남은 적이 <see cref="aliveAtMost"/> 이하가 되길 기다리는 중. 잠긴 동안은 예고도 몸도 안 나온다.</summary>
+            public bool gated;
+            public int aliveAtMost;
+
+            public static Pending Of(in WaveSpawnEntry entry, bool elite, SpawnMotion motion, in SpawnPlacement place)
+                => new Pending
+                {
+                    role = entry.role,
+                    elite = elite,
+                    motion = motion,
+                    placement = place,
+                    dueAt = place.appearAt,
+                    gated = entry.IsGated,
+                    aliveAtMost = entry.aliveAtMost,
+                };
         }
 
         private readonly List<Pending> pending = new List<Pending>();
@@ -270,6 +286,8 @@ namespace Prototype
 
             waveClock += dt;
 
+            OpenGates();
+
             // 예고가 먼저다. 같은 프레임에 표식과 몸이 같이 뜨면 예고가 아니다.
             ReleaseTelegraphs();
             ReleasePending();
@@ -318,8 +336,40 @@ namespace Prototype
                       $"(적 {pending.Count}기, 동시 공격 {wave.AttackTokens}기)");
 
             // 대기 0초짜리는 이번 프레임에 바로 나와야 한다. 안 그러면 웨이브 시작이 한 프레임 빈다.
+            OpenGates();
             ReleaseTelegraphs();
             ReleasePending();
+        }
+
+        /// <summary>
+        /// "남은 적 N 이하" 줄의 문을 연다. 열린 줄은 지금 시각부터 자기 <c>appearAt</c>을 센다.
+        ///
+        /// 남은 적 = 살아 있는 몸(진입 중 포함) + 이미 열려 아직 안 나온 예약. 예약을 안 세면
+        /// 웨이브 첫 프레임(아직 아무도 안 나옴)에 남은 적이 0이라 문이 전부 열려 버린다.
+        ///
+        /// 전멸하면 남은 적이 0이라 어떤 문턱이든 열린다 — 잠긴 줄 때문에 웨이브가 안 끝나는 일은 없다.
+        /// </summary>
+        private void OpenGates()
+        {
+            var census = new EncounterCensus();
+            SpawnCensus.CountBodies(spawned, ref census);
+
+            int remaining = census.entering + census.fighting;
+            for (int i = 0; i < pending.Count; i++)
+                if (!pending[i].gated) remaining++;
+
+            // ponytail: 한 프레임 스냅숏으로 판정한다. 문턱이 다른 두 묶음(≤1, ≤0)이 동시 처치로 같은 프레임에
+            // 둘 다 열릴 수 있다. 기획서 표엔 한 웨이브에 문턱 묶음이 하나뿐이라 그대로 둔다.
+            for (int i = 0; i < pending.Count; i++)
+            {
+                Pending p = pending[i];
+                if (!p.gated || remaining > p.aliveAtMost) continue;
+
+                p.gated = false;
+                p.dueAt += waveClock;
+                p.placement.telegraphAt += waveClock;
+                pending[i] = p;
+            }
         }
 
         /// <summary>
@@ -358,14 +408,9 @@ namespace Prototype
 
                 SpawnPlacement place = ArenaSpawnPlanner.PlanFromWall(in spawns[i], site.MinX, site.MaxX);
 
-                pending.Add(new Pending
-                {
-                    role = spawns[i].role,
-                    elite = EncounterModifierRules.IsElite(spawns[i].elite, spawns[i].role, i, in modifier),
-                    motion = SpawnMotion.FromWall,
-                    placement = place,
-                    dueAt = place.appearAt,
-                });
+                pending.Add(Pending.Of(in spawns[i],
+                                       EncounterModifierRules.IsElite(spawns[i].elite, spawns[i].role, i, in modifier),
+                                       SpawnMotion.FromWall, in place));
             }
         }
 
@@ -398,14 +443,9 @@ namespace Prototype
                     ? WaveSpawnPlanner.PlanAt(in entry, points[i], in room)
                     : WaveSpawnPlanner.PlanAuto(in entry, lanes[i], playerZ, in room);
 
-                pending.Add(new Pending
-                {
-                    role = entry.role,
-                    elite = EncounterModifierRules.IsElite(entry.elite, entry.role, i, in modifier),
-                    motion = entry.motion,
-                    placement = place,
-                    dueAt = place.appearAt,
-                });
+                pending.Add(Pending.Of(in entry,
+                                       EncounterModifierRules.IsElite(entry.elite, entry.role, i, in modifier),
+                                       entry.motion, in place));
             }
         }
 
@@ -451,7 +491,7 @@ namespace Prototype
             for (int i = 0; i < pending.Count; i++)
             {
                 Pending p = pending[i];
-                if (p.telegraphed || !p.placement.HasTelegraph) continue;
+                if (p.gated || p.telegraphed || !p.placement.HasTelegraph) continue;
                 if (p.placement.telegraphAt > waveClock) continue;
 
                 SpawnTelegraph.Show(p.placement.telegraphPoint,
@@ -480,7 +520,7 @@ namespace Prototype
         {
             for (int i = pending.Count - 1; i >= 0; i--)
             {
-                if (pending[i].dueAt > waveClock) continue;
+                if (pending[i].gated || pending[i].dueAt > waveClock) continue;
 
                 Pending p = pending[i];
                 pending.RemoveAt(i);

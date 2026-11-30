@@ -66,6 +66,26 @@ namespace Prototype
         Burrow = 2,
     }
 
+    // ══ SpawnGate ═══════════════════════════════════════════
+
+    /// <summary>
+    /// 한 줄이 <b>언제부터 시계를 세는가</b>.
+    ///
+    /// <see cref="Time"/>이 0번이라 이 필드가 없던 시절의 애셋은 그대로 시간 등장으로 읽힌다.
+    /// 문턱 숫자만 따로 추가했다면 기존 애셋이 전부 "남은 적 0일 때"로 바뀌었을 것이다.
+    /// </summary>
+    public enum SpawnGate
+    {
+        /// <summary>웨이브 시작부터 <c>appearAt</c>초 뒤.</summary>
+        Time = 0,
+
+        /// <summary>
+        /// 남은 적이 <c>aliveAtMost</c> 이하가 된 순간부터 <c>appearAt</c>초 뒤.
+        /// 남은 적 = 살아 있는 몸(진입 중 포함) + 이미 열려 아직 안 나온 예약.
+        /// </summary>
+        AliveAtMost = 1,
+    }
+
     // ══ WaveAdvance ═══════════════════════════════════════════
 
     /// <summary>
@@ -137,10 +157,19 @@ namespace Prototype
         [Range(0f, 1f)] public float alongWall;
 
         [Header("등장 시각 · 모션")]
-        [Tooltip("웨이브 시작 기준. 적이 싸우기 시작하는 시각이 아니라 연출이 시작되는 시각이다.")]
+        [Tooltip("Time: 웨이브 시작부터 센다. AliveAtMost: 남은 적이 문턱 이하가 된 순간부터 센다.")]
+        public SpawnGate gate;
+
+        [Tooltip("AliveAtMost 일 때의 문턱. '남은 적 1 이하'면 1.")]
+        [Min(0)] public int aliveAtMost;
+
+        [Tooltip("gate 가 열린 시점 기준. 적이 싸우기 시작하는 시각이 아니라 연출이 시작되는 시각이다.")]
         [Min(0f)] public float appearAt;
 
         public SpawnMotion motion;
+
+        /// <summary>남은 적 수를 기다리는 줄인가.</summary>
+        public bool IsGated => gate == SpawnGate.AliveAtMost;
 
         /// <summary>음수로 저작된 시각은 0으로 본다. 조우가 시작되기 전은 없다.</summary>
         public float AppearAt => Mathf.Max(0f, appearAt);
@@ -166,6 +195,15 @@ namespace Prototype
 
         /// <summary>저작이 온전한가. 거짓이면 그 줄은 자동 배치로 돈다.</summary>
         public bool IsWellFormed => origin != SpawnOrigin.Point || UsesPoint;
+
+        /// <summary>같은 줄을 "남은 적 <paramref name="n"/> 이하"에 등장하도록 바꾼 사본.</summary>
+        public WaveSpawnEntry WhenAliveAtMost(int n)
+        {
+            WaveSpawnEntry e = this;
+            e.gate = SpawnGate.AliveAtMost;
+            e.aliveAtMost = Mathf.Max(0, n);
+            return e;
+        }
 
         /// <summary>자동 배치 한 줄.</summary>
         public static WaveSpawnEntry Auto(EnemyRole role,

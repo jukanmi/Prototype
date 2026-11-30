@@ -205,9 +205,6 @@ namespace Prototype
     /// <summary>보정의 판단. 순수 함수라 씬 없이 검증한다.</summary>
     public static class EncounterModifierRules
     {
-        /// <summary>정예 칸에서 강화가 붙는 간격 — 대략 세 기 중 한 기.</summary>
-        public const int EliteNodeEvery = 3;
-
         /// <summary>
         /// 이 한 기가 강화로 나오는가.
         ///

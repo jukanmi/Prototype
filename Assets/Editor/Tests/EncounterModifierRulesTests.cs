@@ -1,4 +1,4 @@
-using NUnit.Framework;
+﻿using NUnit.Framework;
 
 namespace Prototype.Tests
 {
@@ -11,7 +11,8 @@ namespace Prototype.Tests
         private static MapNode Node(MapNodeKind kind, int roomPercent = 100)
             => new MapNode(0, 0, 0, kind, "Stage_X", null, roomPercent);
 
-        private static readonly EncounterModifier Elite = RunMapRules.EncounterOf(Node(MapNodeKind.Elite));
+        // 강화 규칙 자체를 보는 손 보정. 지도 칸은 더 이상 강화를 걸지 않는다(정예 칸은 씬이 직접 저작).
+        private static readonly EncounterModifier Elite = new EncounterModifier(3, 0);
 
         [Test]
         public void None_KeepsAuthoredValues()
@@ -48,13 +49,10 @@ namespace Prototype.Tests
         }
 
         [Test]
-        public void OnlyEliteKind_HasEliteModifier()
+        public void NoNodeKind_HasEliteModifier()
         {
-            Assert.That(Elite.HasElite, Is.True);
-            Assert.That(Elite.EliteEvery, Is.EqualTo(EncounterModifierRules.EliteNodeEvery));
-
-            foreach (MapNodeKind kind in new[] { MapNodeKind.Battle, MapNodeKind.Rest, MapNodeKind.Shop,
-                                                 MapNodeKind.Event, MapNodeKind.Boss })
+            foreach (MapNodeKind kind in new[] { MapNodeKind.Battle, MapNodeKind.Elite, MapNodeKind.Rest,
+                                                 MapNodeKind.Shop, MapNodeKind.Event, MapNodeKind.Boss })
             {
                 EncounterModifier m = RunMapRules.EncounterOf(Node(kind));
                 Assert.That(m.HasElite, Is.False, kind.ToString());
@@ -87,7 +85,7 @@ namespace Prototype.Tests
             Assert.That(RunMapRules.EncounterOf(null).IsNone, Is.True);
         }
 
-        /// <summary>칸이 굴린 방 크기가 그대로 건너온다. 전투 칸은 방만, 정예 칸은 둘 다.</summary>
+        /// <summary>칸이 굴린 방 크기가 그대로 건너온다. 정예 칸도 방 크기만 건너온다.</summary>
         [Test]
         public void For_CarriesTheNodesRoomPercent()
         {
@@ -99,7 +97,7 @@ namespace Prototype.Tests
 
             EncounterModifier elite = RunMapRules.EncounterOf(Node(MapNodeKind.Elite, 110));
             Assert.That(elite.RoomPercent, Is.EqualTo(110));
-            Assert.That(elite.EliteEvery, Is.EqualTo(EncounterModifierRules.EliteNodeEvery));
+            Assert.That(elite.HasElite, Is.False);
         }
 
         /// <summary>
@@ -133,9 +131,9 @@ namespace Prototype.Tests
         public void ToString_NamesWhatIsModified()
         {
             Assert.That(EncounterModifier.None.ToString(), Is.EqualTo("보정 없음"));
-            Assert.That(RunMapRules.EncounterOf(Node(MapNodeKind.Elite)).ToString(), Is.EqualTo("3기마다 강화"));
+            Assert.That(Elite.ToString(), Is.EqualTo("3기마다 강화"));
             Assert.That(RunMapRules.EncounterOf(Node(MapNodeKind.Battle, 90)).ToString(), Is.EqualTo("방 90%"));
-            Assert.That(RunMapRules.EncounterOf(Node(MapNodeKind.Elite, 110)).ToString(), Is.EqualTo("3기마다 강화 · 방 110%"));
+            Assert.That(new EncounterModifier(3, 110).ToString(), Is.EqualTo("3기마다 강화 · 방 110%"));
         }
     }
 }

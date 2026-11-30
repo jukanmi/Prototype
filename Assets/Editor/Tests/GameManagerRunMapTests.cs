@@ -206,7 +206,7 @@ namespace Prototype.Tests
                 if (n.Kind == MapNodeKind.Elite) gm.Progress.TrySelect(n.Id);
 
             Assert.That(gm.CurrentNode.Kind, Is.EqualTo(MapNodeKind.Elite));
-            Assert.That(gm.CurrentNodeModifier.EliteEvery, Is.EqualTo(EncounterModifierRules.EliteNodeEvery));
+            Assert.That(gm.CurrentNodeModifier.HasElite, Is.False, "정예 칸도 강화 보정 없음 — 씬이 직접 저작");
         }
 
         /// <summary>
