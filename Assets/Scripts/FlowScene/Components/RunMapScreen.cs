@@ -66,6 +66,7 @@ namespace Prototype
         private readonly Dictionary<int, Button> buttonOf = new Dictionary<int, Button>();
         private readonly List<Selectable> selectables = new List<Selectable>();
         private GameObject lastSelected;
+        private Button cornerButton;
 
         public RunMapProgress Progress => progress;
         public RunMapRecipe PreviewRecipe => previewRecipe;
@@ -365,7 +366,8 @@ namespace Prototype
         /// <summary>
         /// 좌상단 버튼. 미리보기면 [다시 굴리기], 실제 런이면 [마을로] —
         /// 지도 씬에는 전투 씬의 ESC 이탈이 없어서, 이게 없으면 런을 접을 방법이 없다.
-        /// 방향키가 칸 대신 이 버튼에 얹히지 않게 내비게이션에서 뺀다.
+        /// 키보드로도 닿게 첫 칸의 위에 잇는다 — 첫 칸에서 위를 누르면 여기, 아래를 누르면 다시 첫 칸.
+        /// 그 밖의 칸에서는 안 넘어온다(칸을 고르다 실수로 런을 접지 않게).
         /// </summary>
         private void DrawCornerButton()
         {
@@ -374,7 +376,18 @@ namespace Prototype
             Button b = UiKit.NewButton(mapRoot, "Btn_Corner", label, ButtonKind.Ghost, size);
             // 런 바 밑, 화면 왼쪽 여백에 맞춘다.
             UiKit.Place(b, new Vector2(0f, 1f), new Vector2(UiTheme.Space.Edge + size.x / 2f, -(RunBarUI.Height + 44f)), size);
-            b.navigation = new Navigation { mode = Navigation.Mode.None };
+            cornerButton = b;
+            if (selectables.Count > 0)
+            {
+                b.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnDown = selectables[0] };
+                Navigation first = selectables[0].navigation;
+                first.selectOnUp = b;
+                selectables[0].navigation = first;
+            }
+            else
+            {
+                b.navigation = new Navigation { mode = Navigation.Mode.None };
+            }
 
             if (preview) b.onClick.AddListener(() => StartPreview(Environment.TickCount));
             else b.onClick.AddListener(ReturnToLobby);
@@ -416,6 +429,12 @@ namespace Prototype
             if (selected == null || !nodeOf.ContainsKey(selected))
             {
                 if (selected == null) Select(selectables[0].gameObject);
+                else if (cornerButton != null && selected == cornerButton.gameObject && selected != lastSelected)
+                {
+                    // 모서리 버튼에 올라왔다 — 칸 테두리는 걷는다. Enter · 클릭으로 누른다.
+                    lastSelected = selected;
+                    focus.gameObject.SetActive(false);
+                }
                 return;
             }
 

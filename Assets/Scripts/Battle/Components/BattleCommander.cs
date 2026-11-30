@@ -28,7 +28,7 @@ namespace Prototype
             if (input == null || input.GameplaySuspended || bulletTime == null) return;
 
             // 총공격은 키를 눌러야만 나간다 — 게이지 · 적 · 슬롯은 컨트롤러가 본다(AssaultRules).
-            if (input.AssaultPressed)
+            if (input.AssaultPressed && !TimeControl.IsFrozen)
                 bulletTime.TryFireAssault();
 
             // 편집창은 칸 안 · 싸움 밖에서만 열린다(AssaultEditorUI.CanOpen).

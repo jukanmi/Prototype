@@ -82,6 +82,18 @@ namespace Prototype
 
         private readonly List<Row> _rows = new List<Row>();
 
+        /// <summary>키보드 이동 순서 — 줄의 [변경]을 위에서부터, 그 아래 바닥 줄 버튼들.</summary>
+        private readonly List<Button> _changeButtons = new List<Button>();
+
+        /// <summary>Enter로 [변경]을 눌렀다 — 그 키를 뗀 뒤에 받기 시작한다. 안 그러면 누른 Enter가 새 키로 들어간다.</summary>
+        private Row _pendingRow;
+
+        /// <summary>받기가 끝났다 — 키를 다 뗀 뒤 이 버튼을 다시 잡는다. 새 키(Space 등)가 곧바로 [변경]을 또 누르지 않게.</summary>
+        private Button _reselect;
+
+        private Button _waitingButton;
+        private GameObject _lastSelected;
+
         private RebindManager _manager;
         private InputActionAsset _actions;
 
@@ -172,6 +184,24 @@ namespace Prototype
             // 키를 받는 중에는 ESC가 대기 취소다. 그건 RebindManager가 디바이스에서 직접 듣는다.
             if (_manager != null && _manager.IsListening) return;
 
+            if (_pendingRow != null)
+            {
+                if (AnyKeyHeld()) return;
+                Row row = _pendingRow;
+                _pendingRow = null;
+                StartListening(row);
+                return;
+            }
+
+            if (_reselect != null)
+            {
+                if (AnyKeyHeld()) return;
+                NodeWindows.Focus(_reselect);
+                _reselect = null;
+            }
+
+            KeepSelectedVisible();
+
             if (_cancelAction != null && _cancelAction.WasPressedThisFrame())
             {
                 // 일시정지 창이 같은 ESC로 닫히지 않게 먹었다고 표시한다.
@@ -194,10 +224,16 @@ namespace Prototype
 
             RebuildRows();
             SetStatus("바꿀 키의 [변경]을 누른 뒤 새 키를 누른다.", SubColor);
+
+            // 첫 [변경]을 잡아 둔다 — 아무것도 안 잡혀 있으면 방향키 · Enter가 먹지 않는다.
+            _lastSelected = null;
+            NodeWindows.Focus(_changeButtons.Count > 0 ? _changeButtons[0] : _closeButton);
         }
 
         public void Close()
         {
+            _pendingRow = null;
+            _reselect = null;
             if (_manager != null && _manager.IsListening) _manager.Abort();
 
             _panelRoot.SetActive(false);
@@ -240,16 +276,31 @@ namespace Prototype
 
         // ── 키 받기 ──────────────────────────────────────
 
-        private void BeginRebind(Row row)
+        /// <summary>
+        /// [변경]을 눌렀다. 받기는 키를 다 뗀 뒤 <see cref="Update"/>에서 시작한다 — Enter로 눌렀으면
+        /// 그 Enter가 새 키로 들어가 버린다. 받는 동안은 선택을 풀어 새 키가 UI 제출로 새지 않게 한다.
+        /// </summary>
+        private void BeginRebind(Row row, Button from)
         {
-            if (_manager == null || _manager.IsListening) return;
+            if (_manager == null || _manager.IsListening || _pendingRow != null) return;
+
+            _pendingRow = row;
+            _waitingButton = from;
+            _reselect = null;
+            if (UnityEngine.EventSystems.EventSystem.current != null)
+                UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
 
             _listeningRoot.SetActive(true);
             SetStatus($"{InputDisplayNames.Binding(row.action, row.bindingIndex)} — 새 키를 누른다. ESC 취소.", HintColor);
+        }
 
+        private void StartListening(Row row)
+        {
             _manager.Begin(row.action, row.bindingIndex, result =>
             {
                 _listeningRoot.SetActive(false);
+                _reselect = _waitingButton;
+                _waitingButton = null;
                 RefreshKeys();
 
                 switch (result)
@@ -307,6 +358,7 @@ namespace Prototype
                 Destroy(_content.GetChild(i).gameObject);
 
             _rows.Clear();
+            _changeButtons.Clear();
 
             string currentMap = null;
             float y = 0f;
@@ -328,7 +380,76 @@ namespace Prototype
             // y는 줄을 쌓으며 아래로 내려간 값이라 음수다. 높이는 그 절댓값이다 —
             // 음수를 그대로 넣으면 ScrollRect가 내용이 없다고 보고 스크롤이 안 먹는다.
             _content.sizeDelta = new Vector2(_content.sizeDelta.x, -y);
+
+            WireNavigation();
         }
+
+        /// <summary>
+        /// 방향키 길을 손으로 잇는다 — [변경]은 위아래 한 줄, 맨 아래에서 바닥 줄로, 바닥 줄은 좌우.
+        /// 자동 내비게이션은 창 뒤(일시정지 창)의 버튼으로 새어 나간다.
+        /// </summary>
+        private void WireNavigation()
+        {
+            var footer = new List<Button>();
+            foreach (Transform child in _footerRow)
+                if (child.gameObject.activeSelf && child.TryGetComponent(out Button b)) footer.Add(b);
+
+            Button lastChange = _changeButtons.Count > 0 ? _changeButtons[_changeButtons.Count - 1] : null;
+            Button firstFooter = footer.Count > 0 ? footer[0] : null;
+
+            for (int i = 0; i < _changeButtons.Count; i++)
+            {
+                _changeButtons[i].navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnUp = i > 0 ? _changeButtons[i - 1] : null,
+                    selectOnDown = i + 1 < _changeButtons.Count ? _changeButtons[i + 1] : firstFooter,
+                };
+            }
+
+            for (int i = 0; i < footer.Count; i++)
+            {
+                footer[i].navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnLeft = i > 0 ? footer[i - 1] : null,
+                    selectOnRight = i + 1 < footer.Count ? footer[i + 1] : null,
+                    selectOnUp = lastChange,
+                };
+            }
+        }
+
+        /// <summary>선택한 [변경]이 스크롤 밖이면 목록을 당겨 보이게 한다. 방향키로 내려가다 화면 밖에서 길을 잃지 않게.</summary>
+        private void KeepSelectedVisible()
+        {
+            var events = UnityEngine.EventSystems.EventSystem.current;
+            GameObject selected = events != null ? events.currentSelectedGameObject : null;
+            if (selected == _lastSelected) return;
+            _lastSelected = selected;
+
+            if (selected == null || !selected.transform.IsChildOf(_content)) return;
+
+            ScrollRect scroll = _content.GetComponentInParent<ScrollRect>();
+            if (scroll == null) return;
+            RectTransform viewport = scroll.viewport != null ? scroll.viewport : (RectTransform)scroll.transform;
+
+            // 줄([변경]의 부모) 전체가 보이게 — 월드 좌표로 비교해 프리팹의 피벗 · 앵커에 기대지 않는다.
+            var row = (RectTransform)selected.transform.parent;
+            var v = new Vector3[4];
+            var r = new Vector3[4];
+            viewport.GetWorldCorners(v);
+            row.GetWorldCorners(r);
+
+            float dy = 0f;
+            if (r[1].y > v[1].y) dy = v[1].y - r[1].y;        // 위로 넘쳤다 → 내용을 내린다
+            else if (r[0].y < v[0].y) dy = v[0].y - r[0].y;   // 아래로 넘쳤다 → 내용을 올린다
+            if (dy == 0f) return;
+
+            scroll.StopMovement();
+            _content.position += new Vector3(0f, dy, 0f);
+        }
+
+        private static bool AnyKeyHeld() => Keyboard.current != null && Keyboard.current.anyKey.isPressed;
 
         private void RefreshKeys()
         {
@@ -372,7 +493,8 @@ namespace Prototype
             Button change = BuildButton(go.transform, "Change", "변경", ChangeWidth, RowHeight - 6f, ChangeColor);
             change.GetComponent<RectTransform>().anchoredPosition =
                 new Vector2(RowWidth / 2f - ChangeWidth / 2f - 12f, 0f);
-            change.onClick.AddListener(() => BeginRebind(row));
+            change.onClick.AddListener(() => BeginRebind(row, change));
+            _changeButtons.Add(change);
 
             y -= RowHeight + RowSpacing;
         }

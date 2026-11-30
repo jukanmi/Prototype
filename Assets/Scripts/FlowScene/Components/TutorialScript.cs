@@ -71,6 +71,7 @@ namespace Prototype
 
         private bool opened;
         private bool talking;
+        private System.Action afterTalk;
         private bool frozen;
         private bool succeeded;
         private bool pendingSuccess;
@@ -151,13 +152,21 @@ namespace Prototype
                 return;
             }
 
-            if (talking) return;
+            if (talking)
+            {
+                // ESC로 닫혔다 — 대화창은 ESC면 onFinished를 안 부른다. 끝까지 읽은 것과 똑같이 마무리한다.
+                if (!DialogueWindow.IsOpen) EndTalk();
+                return;
+            }
 
             if (frozen)
             {
                 TickFrozen();
                 return;
             }
+
+            // 다른 대화(NPC에게 직접 말 건 것 등)가 떠 있으면 기다린다. 그 위에 Talk 하면 창이 안 열린 채 시간만 멈춘다.
+            if (DialogueWindow.IsOpen) return;
 
             if (pendingSuccess)
             {
@@ -175,7 +184,7 @@ namespace Prototype
                 return;
             }
 
-            if (succeeded || DialogueWindow.IsOpen) return;
+            if (succeeded) return;
 
             float dt = TimeControl.DeltaTime;
 
@@ -200,12 +209,21 @@ namespace Prototype
             var shown = new string[lines.Length];
             for (int i = 0; i < lines.Length; i++) shown[i] = WithKeys(lines[i]);
 
-            DialogueWindow.Open(Speaker, shown, () =>
-            {
-                talking = false;
-                TimeControl.Scale = 1f;
-                then?.Invoke();
-            }, npc);
+            afterTalk = then;
+            DialogueWindow.Open(Speaker, shown, EndTalk, npc);
+        }
+
+        /// <summary>대사가 끝났다(끝까지 읽음 · ESC). 시간을 풀고 이어서 할 일을 부른다. 두 번 불려도 한 번만 돈다.</summary>
+        private void EndTalk()
+        {
+            if (!talking) return;
+
+            talking = false;
+            TimeControl.Scale = 1f;
+
+            System.Action then = afterTalk;
+            afterTalk = null;
+            then?.Invoke();
         }
 
         /// <summary>
