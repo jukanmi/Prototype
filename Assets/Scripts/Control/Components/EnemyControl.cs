@@ -187,6 +187,7 @@ namespace Prototype
             parameters.specialRange = data.specialRange;
             parameters.patrolRange = data.patrolRange;
             parameters.specialOnAttackTurn = data.specialOnAttackTurn;
+            parameters.noBasicAttack = data.noBasicAttack;
 
             // 0이면 사거리 판정에 영영 들어가지 않는다. 저작 실수를 조용히 넘기지 않는다.
             // leashRange는 0이 "무제한"이라는 정상값이므로 검사하지 않는다.
@@ -359,7 +360,7 @@ namespace Prototype
             bool willAttack = intent.kind == EnemyActionKind.Attack
                               || (holdsToken && attackTimer <= Owner.BasicAttackWindup);
 
-            bool inRange = ctx.target != null && ctx.distance <= ctx.p.attackRange
+            bool inRange = !ctx.p.noBasicAttack && ctx.target != null && ctx.distance <= ctx.p.attackRange
                            && (!ctx.IsRanged || ctx.LinedUp);
 
             Owner.SetTelegraph(willAttack && inRange);
@@ -629,7 +630,7 @@ namespace Prototype
                 target = target,
                 toTarget = toTarget,
                 distance = distance,
-                attackReady = attackTimer <= 0f,
+                attackReady = attackTimer <= 0f && !parameters.noBasicAttack,
                 specialReady = (readyMask & 1) != 0,
                 specialReadyMask = readyMask,
                 healthRatio = HealthRatio(),

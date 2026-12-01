@@ -32,6 +32,9 @@ namespace Prototype
 
         [Tooltip("켜면 0번 특수 행동이 평타 차례를 대신 쓴다(EnemyData.specialOnAttackTurn).")]
         public bool specialOnAttackTurn;
+
+        [Tooltip("켜면 평타를 치지 않는다(EnemyData.noBasicAttack).")]
+        public bool noBasicAttack;
     }
 
     /// <summary>브레인이 판단에 쓰는 입력. EnemyControl이 매 프레임 채운다.</summary>
@@ -56,7 +59,7 @@ namespace Prototype
 
         /// <summary>
         /// 0번 특수 행동의 쿨이 끝났는지. 평타 쿨과 따로 돈다.
-        /// 특수가 하나뿐인 적(돌진 멧돼지)을 위한 지름길이며,
+        /// 특수가 하나뿐인 적(늑대)을 위한 지름길이며,
         /// <see cref="specialReadyMask"/>의 0번 비트와 항상 같은 값이다.
         /// </summary>
         public bool specialReady;
