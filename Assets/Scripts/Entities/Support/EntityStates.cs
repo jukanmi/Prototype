@@ -331,6 +331,21 @@ namespace Prototype
         protected override bool Telegraphs => true;
         protected override string Label => "평타";
 
+        /// <summary>
+        /// 대시는 평타를 캔슬한다. 쿨은 명령을 낸 쪽(PlayerPilot)이 이미 태웠으므로 여기서 안 받으면 쿨만 날아간다.
+        /// Idle로 빠져(Exit이 히트박스 · 예고를 닫는다) 그 자리에서 공통 대시를 낸다.
+        /// </summary>
+        public override void Tick(float dt)
+        {
+            if (Entity.Command == Command.Dash && Entity.StateMachine.TryChangeState(Entity.IdleState))
+            {
+                HandleCommonCommands();
+                return;
+            }
+
+            base.Tick(dt);
+        }
+
         protected override void OnStageStart()
         {
             Physics.Move(Vector3.zero, 0f);
