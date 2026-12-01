@@ -28,8 +28,15 @@ namespace Prototype
     /// 콜백 안에서 이 컴포넌트를 만지지 않는다 — 실제 흐름에서는 전환이 끝날 때 이미 파괴돼 있다
     /// (<c>MainMenuController</c> 주석과 같은 함정). 미리보기만 같은 씬에서 다시 그린다.
     /// </summary>
-    public class RunMapScreen : MonoBehaviour
+    public class RunMapScreen : MonoBehaviour, IAssaultEditGate
     {
+        /// <summary>지도는 싸움이 없는 곳이라 총공격 편성이 늘 열린다 — 런 바의 총공격 칸을 누르면 편집창이 뜬다.</summary>
+        public bool AssaultEditable => true;
+
+        private void OnEnable() => AssaultEditGate.Register(this);
+
+        private void OnDisable() => AssaultEditGate.Unregister(this);
+
         [Header("미리보기 (GameManager 가 지도를 안 줄 때)")]
         [Tooltip("미리보기로 굴릴 레시피.")]
         [SerializeField] private RunMapRecipe previewRecipe;
@@ -416,6 +423,15 @@ namespace Prototype
         {
             if (EventSystem.current == null || selectables.Count == 0) return;
 
+            // 편집창이 떠 있는 동안 지도는 키를 안 받는다. 선택을 비워 둬야 Enter가 뒤의 칸까지 눌러 전투로 가지 않는다.
+            // 닫히면 아래 "선택 없음" 분기가 고르던 칸으로 되돌린다.
+            if (GameplayModal.IsOpen)
+            {
+                if (EventSystem.current.currentSelectedGameObject != null)
+                    EventSystem.current.SetSelectedGameObject(null);
+                return;
+            }
+
             GameObject selected = EventSystem.current.currentSelectedGameObject;
 
             // 상호작용 키 = 고른 칸 들어가기. 클릭 · Enter와 같은 길(onClick)로 들어간다.
@@ -428,7 +444,12 @@ namespace Prototype
 
             if (selected == null || !nodeOf.ContainsKey(selected))
             {
-                if (selected == null) Select(selectables[0].gameObject);
+                if (selected == null)
+                {
+                    GameObject back = lastSelected != null && nodeOf.ContainsKey(lastSelected) ? lastSelected : selectables[0].gameObject;
+                    lastSelected = null;   // 같은 칸으로 돌아와도 테두리를 다시 그리게
+                    Select(back);
+                }
                 else if (cornerButton != null && selected == cornerButton.gameObject && selected != lastSelected)
                 {
                     // 모서리 버튼에 올라왔다 — 칸 테두리는 걷는다. Enter · 클릭으로 누른다.

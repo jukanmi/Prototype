@@ -142,6 +142,9 @@ namespace Prototype
         {
             TimeControl.Reset();
 
+            // 총공격 칸이 비어 있으면 보유 스킬로 채운다 — 빈 채로 들어가면 총공격키가 헛돈다.
+            RunProgression.Current.FillEmptyAssaultSlots();
+
             GameManager gm = GameManager.Instance;
 
             // 지도를 거치지 않고 이 씬이 떴다. 승리하면 갈 칸이 없어 전체 클리어로 보인다 —

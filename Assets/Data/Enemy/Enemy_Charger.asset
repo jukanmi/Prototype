@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Enemy_Charger
   m_EditorClassIdentifier: Assembly-CSharp::Prototype.EnemyData
   enemyId: Enemy_Charger
-  enemyName: "\uB3CC\uC9C4 \uBA67\uB3FC\uC9C0"
+  enemyName: "\uB291\uB300"
   hp: 60
   atk: 7
   brain: {fileID: 11400000, guid: c3723a832cbe1a54192f9955658f878c, type: 2}
@@ -25,6 +25,8 @@ MonoBehaviour:
   preferredMinRange: 0
   specialRange: 7
   specialInterval: 4
+  specialOnAttackTurn: 0
+  noBasicAttack: 1
   basicProjectile: {fileID: 0}
   projectileSpeed: 0
   projectileRange: 0

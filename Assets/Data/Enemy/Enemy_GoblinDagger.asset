@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Enemy_GoblinDagger
   m_EditorClassIdentifier: Assembly-CSharp::Prototype.EnemyData
   enemyId: Enemy_GoblinDagger
-  enemyName: "\uB2E8\uB3C4 \uACE0\uBE14\uB9B0"
+  enemyName: "\uB3C4\uC801 \uACE0\uBE14\uB9B0"
   statSource: {fileID: 11400000, guid: a1314a978c310524f8f6a1d66b150956, type: 2}
   hp: 40
   atk: 5

@@ -32,8 +32,8 @@ namespace Prototype
         /// <summary>총공격 게이지. 전투 중 항상 떠 있는 바닥층.</summary>
         public const int Gauge = 0;
 
-        /// <summary>최근 피격 적 정보.</summary>
-        public const int RecentHitEnemy = 2;
+        /// <summary>최근 피격 적 체력 바. 전투 HUD 전부(파티 체력 · 보상 설명 포함) 위, 전면 창 · 일시정지 아래.</summary>
+        public const int RecentHitEnemy = 30;
 
         /// <summary>우측 상단 [ESC 일시정지] 안내 버튼. 전투 HUD와 같은 바닥층 무리 — 창이 뜨면 그 밑에 깔린다.</summary>
         public const int PauseHint = 4;

@@ -33,7 +33,7 @@ namespace Prototype
     /// 게이지가 차는 순간 · 다음 방의 적이 나타나는 순간 · 편집창을 닫는 순간에 저절로 나갔다 — 고친 버그다.
     ///
     /// <b>편성은 칸(노드) 안에서, 싸움 밖에서만</b> 바꾼다. 칸의 지휘자가 지금 상태를 아래 규칙에 넣어
-    /// <see cref="IAssaultEditGate"/>로 답한다. 마을도 문을 건다. 지도는 문 자체가 없다(<see cref="AssaultEditGate"/>).
+    /// <see cref="IAssaultEditGate"/>로 답한다. 마을 · 지도도 문을 건다(늘 열림, <see cref="AssaultEditGate"/>).
     /// </summary>
     public static class AssaultRules
     {

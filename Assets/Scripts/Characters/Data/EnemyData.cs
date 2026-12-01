@@ -50,6 +50,9 @@ namespace Prototype
                  "끄면 예전 규칙 그대로(평타 사거리 밖 · specialRange 안에서 따로 나간다).")]
         public bool specialOnAttackTurn = false;
 
+        [Tooltip("켜면 평타를 치지 않는다. 공격은 특수 행동(돌진)뿐이다.")]
+        public bool noBasicAttack = false;
+
         [Header("평타 — 원거리")]
         [Tooltip("넣으면 평타가 투사체가 된다. 비우면 근접 평타 그대로.")]
         public Projectile basicProjectile;

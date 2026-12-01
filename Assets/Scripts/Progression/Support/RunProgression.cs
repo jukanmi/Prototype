@@ -171,6 +171,28 @@ namespace Prototype
             OnChanged?.Invoke();
         }
 
+        /// <summary>
+        /// 빈 총공격 칸을 슬롯에 없는 보유 스킬로 앞에서부터 채운다. 전투에 들어갈 때 부른다 —
+        /// 편집창을 안 열었거나 비워 둔 채 들어가도 총공격이 나간다. 순서는 편집창 목록과 같다(역할 → 이름).
+        /// </summary>
+        public void FillEmptyAssaultSlots()
+        {
+            var names = new List<string>();
+            foreach (string name in skillCounts.Keys)
+                if (!IsInAssaultSlot(name)) names.Add(name);
+
+            names.Sort((a, b) =>
+            {
+                SkillData da = Resolve(a), db = Resolve(b);
+                int ra = da != null ? (int)da.role : 99;
+                int rb = db != null ? (int)db.role : 99;
+                return ra != rb ? ra.CompareTo(rb) : string.CompareOrdinal(a, b);
+            });
+
+            foreach (string name in names)
+                if (PushAssaultSlot(name) < 0) break;   // 가득 찼다
+        }
+
         public bool IsInAssaultSlot(string skillName)
         {
             if (skillName == null) return false;

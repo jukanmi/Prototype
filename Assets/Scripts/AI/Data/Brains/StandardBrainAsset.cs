@@ -55,8 +55,8 @@ namespace Prototype
         return EnemyIntent.None;
     }
 
-    // 3) 쿨타임 중 사거리 안이면 대기
-    if (ctx.distance <= ctx.p.attackRange)
+    // 3) 쿨타임 중 사거리 안이면 대기. 평타 없는 적은 돌진이 준비됐으면 붙어 있어도 돌진한다.
+    if (ctx.distance <= ctx.p.attackRange && !(ctx.p.noBasicAttack && ctx.specialReady))
         return EnemyIntent.None;
 
     // 4) 특수 행동 (돌진 등)

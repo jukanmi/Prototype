@@ -137,7 +137,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6631662371215184987, guid: 76d51418dce94105953f234ad847eb38, type: 3}
       propertyPath: 'lines.Array.data[0]'
-      value: "\uC774\uBC88\uC5D4 \uBA67\uB3FC\uC9C0\uC57C. \uBA38\uB9AC \uC704\uC5D0
+      value: "\uC774\uBC88\uC5D4 \uB291\uB300\uC57C. \uBA38\uB9AC \uC704\uC5D0
         !\uAC00 \uB728\uBA74 \uACE7 \uB3CC\uC9C4\uD55C\uB2E4\uB294 \uB73B\uC774\uC57C."
       objectReference: {fileID: 0}
     - target: {fileID: 6631662371215184987, guid: 76d51418dce94105953f234ad847eb38, type: 3}
@@ -1291,7 +1291,7 @@ MonoBehaviour:
   afterSuccessLines:
   - "\uC88B\uC544, \uADF8 \uAC10\uAC01\uC774\uC57C. \uD328\uB9C1\uC5D0 \uC131\uACF5\uD558\uBA74
     \uAC8C\uC774\uC9C0\uB3C4 \uCC28\uC624\uB974\uC9C0."
-  - "\uC774\uC81C\uBD80\uD130\uB294 \uD63C\uC790 \uD574 \uBD10. \uBA67\uB3FC\uC9C0\uB97C
+  - "\uC774\uC81C\uBD80\uD130\uB294 \uD63C\uC790 \uD574 \uBD10. \uB291\uB300\uB97C
     \uC4F0\uB7EC\uB728\uB9AC\uACE0 \uC624\uB978\uCABD\uC73C\uB85C."
   afterClearLines: []
   grantOnClear: []

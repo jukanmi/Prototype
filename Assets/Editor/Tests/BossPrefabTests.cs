@@ -515,7 +515,7 @@ namespace Prototype.Tests
             Assert.That(Prefab().GetComponent<EnemyControl>().Brain, Is.Not.Null, "폴백 브레인 미배정");
         }
 
-        /// <summary>일반 적보다 확실히 단단해야 보스로 읽힌다. 돌진 멧돼지가 60이다.</summary>
+        /// <summary>일반 적보다 확실히 단단해야 보스로 읽힌다. 늑대가 60이다.</summary>
         [Test]
         public void Data_IsBossGrade()
         {
