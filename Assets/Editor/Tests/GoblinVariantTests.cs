@@ -95,7 +95,7 @@ namespace Prototype.Tests
 
             variant.statSource = original;
             variant.hp = 999f; variant.attackInterval = 0.1f;          // 무시돼야 한다
-            variant.enemyName = "단도 고블린";
+            variant.enemyName = "도적 고블린";
             variant.specialOnAttackTurn = true;
             variant.specialInterval = 10f;
 
@@ -111,7 +111,7 @@ namespace Prototype.Tests
                 Assert.That(r.preferredMinRange, Is.EqualTo(3f));
                 Assert.That(r.projectileSpeed, Is.EqualTo(14f));
 
-                Assert.That(r.enemyName, Is.EqualTo("단도 고블린"));
+                Assert.That(r.enemyName, Is.EqualTo("도적 고블린"));
                 Assert.That(r.specialOnAttackTurn, Is.True);
                 Assert.That(r.specialInterval, Is.EqualTo(10f));
                 Assert.That(r.prefab, Is.SameAs(prefab));

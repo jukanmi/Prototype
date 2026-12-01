@@ -10,8 +10,8 @@ namespace Prototype.EditorTools
     /// 폭탄 투사체 · 스폰 서비스 연결까지 한 번에.
     ///
     /// <list type="bullet">
-    /// <item><b>단도 고블린</b> — 전사 자리에 50%로 대신 나온다. 그림 GoblinSoldier. 평타는 전사와 같고, 강타가 평타 차례를 가끔 대신 쓴다.</item>
-    /// <item><b>폭탄 고블린</b> — 마법사(원거리) 자리에 50%. 그림 GoblinBomber. 평타가 터지는 폭탄이고, 곡사 폭탄이 평타 차례를 가끔 대신 쓴다.</item>
+    /// <item><b>도적 고블린</b> — 전사 자리에 50%로 대신 나온다. 그림 GoblinSoldier. 평타는 전사와 같고, 강타가 평타 차례를 가끔 대신 쓴다.</item>
+    /// <item><b>폭탄광 고블린</b> — 마법사(원거리) 자리에 50%. 그림 GoblinBomber. 평타가 터지는 폭탄이고, 곡사 폭탄이 평타 차례를 가끔 대신 쓴다.</item>
     /// </list>
     ///
     /// 수치(체력 · 공격력 · 이동 · 사거리 · 쿨)는 원본 데이터를 가리키고(<see cref="EnemyData.statSource"/>),
@@ -69,7 +69,7 @@ namespace Prototype.EditorTools
         {
             art = "GoblinSoldier",
             enemyId = "Enemy_GoblinDagger",
-            displayName = "단도 고블린",
+            displayName = "도적 고블린",
             basePrefab = "Assets/Prefabs/Enemy_Melee.prefab",
             baseData = "Assets/Data/Enemy/Enemy_Melee.asset",
             targetHeight = 1.15f,
@@ -80,7 +80,7 @@ namespace Prototype.EditorTools
         {
             art = "GoblinBomber",
             enemyId = "Enemy_GoblinBomber",
-            displayName = "폭탄 고블린",
+            displayName = "폭탄광 고블린",
             basePrefab = "Assets/Prefabs/Enemy_Ranged.prefab",
             baseData = "Assets/Data/Enemy/Enemy_Ranged.asset",
             targetHeight = 1.05f,
@@ -98,7 +98,7 @@ namespace Prototype.EditorTools
             WireSpawners(dagger, bomber);
 
             AssetDatabase.SaveAssets();
-            Debug.Log("[Goblin] 단도 · 폭탄 고블린 완료 — 전사 · 마법사 자리에 " +
+            Debug.Log("[Goblin] 도적 · 폭탄광 고블린 완료 — 전사 · 마법사 자리에 " +
                       $"{VariantChance:P0} 확률로 섞인다(튜토리얼 제외).");
         }
 
@@ -224,7 +224,7 @@ namespace Prototype.EditorTools
                                  $"vs 이벤트 {hit:0.##}/{attack.duration:0.##}. 공격 속도는 원본과 같아야 하므로 수치는 그대로 둔다.");
         }
 
-        // ── 단도 고블린: 강타 ───────────────────────────
+        // ── 도적 고블린: 강타 ───────────────────────────
 
         private static void ConfigureDagger(GameObject root, Spec spec, SpineSkeleton sk, EnemyData data)
         {
@@ -287,7 +287,7 @@ namespace Prototype.EditorTools
             return attack;
         }
 
-        // ── 폭탄 고블린: 터지는 평타 + 곡사 폭탄 ─────────
+        // ── 폭탄광 고블린: 터지는 평타 + 곡사 폭탄 ─────────
 
         private static void ConfigureBomber(GameObject root, Spec spec, SpineSkeleton sk, EnemyData data)
         {

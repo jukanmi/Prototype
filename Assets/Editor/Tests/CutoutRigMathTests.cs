@@ -124,7 +124,7 @@ namespace Prototype.Tests
         [Test]
         public void AttachmentAt_NullKey_Hides()
         {
-            // 폭탄 고블린: 던지는 순간(0.56) 손의 폭탄이 사라지고 0.8에 다시 쥔다.
+            // 폭탄광 고블린: 던지는 순간(0.56) 손의 폭탄이 사라지고 0.8에 다시 쥔다.
             var keys = new List<SpineAttachmentKey>
             {
                 new SpineAttachmentKey { time = 0f, name = "Bomb" },
