@@ -242,9 +242,14 @@ namespace Prototype
             bar.root.SetAsLastSibling();
 
             // 강화 개체는 글자로도 말한다. 발밑 고리는 모양 신호라 "강화"라는 뜻까지는 여기가 전한다.
-            bool elite = target.Owner is Enemy enemy && enemy.IsElite;
+            Enemy enemy = target.Owner as Enemy;
+            bool elite = enemy != null && enemy.IsElite;
             bar.name.gameObject.SetActive(elite);
-            bar.name.text = EliteMarkRules.HudName(target.name, elite);
+            // 데이터의 한글 이름(enemyName)을 쓴다. 없으면 오브젝트 이름(영문 ID)으로 물러선다.
+            string display = enemy != null && enemy.Data != null && !string.IsNullOrEmpty(enemy.Data.enemyName)
+                ? enemy.Data.enemyName
+                : target.name;
+            bar.name.text = EliteMarkRules.HudName(display, elite);
             bar.name.color = elite ? EliteMarkRules.AuraColor : defaultNameColor;
 
             bar.onDead = () => Release(target);
@@ -394,7 +399,21 @@ namespace Prototype
 
             if (RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, null, out Vector2 local))
                 bar.root.anchoredPosition = local + new Vector2(0f, -FootGap);
+
+            // 강화 이름표는 발밑 막대가 아니라 머리 위에 띄운다 — 막대 위에 얹으면 체력 숫자와 겹친다.
+            // 몸을 따라 뜬다(띄우기 높이 포함). 상태 게이지(2.25~)보다 위.
+            if (bar.name.gameObject.activeSelf && owner != null && owner.Physics != null)
+            {
+                Vector3 head = cam.WorldToScreenPoint(
+                    EnemyStateLabel.LabelPosition(ground, owner.Physics.Height, NameHeadOffset));
+
+                if (RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, head, null, out Vector2 headLocal))
+                    bar.name.rectTransform.position = canvasRect.TransformPoint(headLocal);
+            }
         }
+
+        /// <summary>강화 이름표의 머리 위 높이(월드 단위). 상태 글자(1.9) · 상태 게이지(2.25)보다 위.</summary>
+        private const float NameHeadOffset = 2.7f;
 
         private static string PathFrom(Transform root, Transform child)
         {
