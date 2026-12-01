@@ -17,7 +17,7 @@ namespace Prototype
     /// 게임 조작은 열려 있는 동안 잠근다(<see cref="PlayerInputController.SetSuspended"/>).
     ///
     /// <b>칸(노드) 안에서, 싸움이 없을 때만 열린다</b>(<see cref="CanOpen"/>). E키와 런 바의 슬롯 버튼이 같은 문을 지난다.
-    /// 전투 중 · 지도 위 · 다른 창이 떠 있을 때는 열리지 않는다.
+    /// 지도 위에서도 열린다(마우스 · ESC만). 전투 중 · 다른 창이 떠 있을 때는 열리지 않는다.
     /// </summary>
     public class AssaultEditorUI : MonoBehaviour
     {
@@ -225,7 +225,12 @@ namespace Prototype
             if (!isOpen) return;
 
             PlayerInputController input = PlayerInputController.Instance;
-            if (input == null) return;
+            if (input == null)
+            {
+                // 지도 씬에는 조작 컨트롤러가 없다 — 마우스로 편성하고 ESC로만 닫는다.
+                if (UnityEngine.InputSystem.Keyboard.current?.escapeKey.wasPressedThisFrame == true) Close();
+                return;
+            }
 
             if (input.CancelPressed) { Close(); return; }
 
