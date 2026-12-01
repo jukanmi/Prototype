@@ -3,7 +3,8 @@
 수녀(`Ally_Tan`)처럼 **부위별 PNG를 뼈대에 붙여 움직이는 캐릭터**를 들여오는 규칙이다.
 고블린 3종(Soldier · Bomber · Horn)부터 이 규격으로 넣고, 이후 컷아웃 캐릭터는 전부 따른다.
 
-기준 구현: `Assets/Editor/NunAnimationBuilder.cs` · `Assets/Scripts/Entities/Components/LayeredCharacterVisual.cs`.
+기준 구현: `Assets/Editor/Cutout/CutoutRigBuilder.cs`(공통 파이프라인) · `Assets/Scripts/Entities/Components/LayeredCharacterVisual.cs`.
+캐릭터별 빌더(수녀 · 고블린 · 사냥개)는 다 굽고 지웠다 — 이제 구운 프리팹 · 클립 · 컨트롤러가 원본이다. 다시 구워야 하면 git 기록(`df29a362`)에서 꺼낸다.
 
 ---
 
@@ -33,8 +34,8 @@
 | 뼈 | `name · parent · x · y · rotation · length` (+ 선택 `scaleX/scaleY`). shear · `transform` 상속 모드 불가 |
 | 제약 | IK · transform · path 제약 불가 |
 | 스킨 | `default` 하나 |
-| 타임라인 | 뼈: `rotate · translate · scale` / 슬롯: `attachment` 만. `color` · `drawOrder` · `deform` 불가 |
-| 원점 | **발밑 = Spine 원점(0, 0).** 서 있는 자세에서 발바닥이 y = 0 줄에 닿는다 |
+| 타임라인 | 뼈: `rotate · translate · scale` / 슬롯: `attachment` / 애니: `drawOrder`(그리는 순서 — 부위 `m_SortingOrder` 계단 커브로 굽는다) 만. `color` · `deform` 불가 |
+| 원점 | **발밑 = Spine 원점(0, 0).** 서 있는 자세에서 발바닥이 y = 0 줄에 닿는다. x는 원본마다 어긋나 있어 `Orient` 위치로 맞춘다(3.1) |
 | 방향 | 한쪽 방향으로만 그린다. 어느 쪽인지 납품 때 알린다 (고블린 · 수녀: 왼쪽) |
 
 불가 항목이 들어 있으면 빌더가 **에러로 멈춘다** — 조용히 무시하면 원본과 다르게 움직인다.
@@ -104,6 +105,7 @@ Enemy_<Name>                    Entity · Animator · EntityAnimator · BeltScro
    └─ Sprite                    대리 SpriteRenderer(숨김) + LayeredCharacterVisual   ← 경로 "View/Sprite" 고정
       └─ <Name>Rig              SortingGroup. 좌우 반전 배율 — LayeredCharacterVisual 소유
          └─ Orient              원본 방향 보정. scale.x = 원본이 왼쪽이면 -1, 오른쪽이면 1. 빌더 소유 · 클립 금지
+                                position.x = 셋업 자세 두 발 접지 중심이 원점(그림자 중심)에 오게 — 원본 왼쪽이면 +FootX/PPU
             └─ root             Spine root 뼈 = 발밑. 이하 Spine 뼈 이름 그대로
                └─ hip ─ body ─ head …
                   └─ <Attachment>   부위 SpriteRenderer. 뼈의 자식
@@ -117,7 +119,7 @@ Enemy_<Name>                    Entity · Animator · EntityAnimator · BeltScro
 | `Sprite` | 없음 (0 · 단위값 고정) | — |
 | 대리 `SpriteRenderer` | `EnemyStateTint` · `DeadState` · `BeltScrollView` | color · flipX |
 | `<Name>Rig` | `LayeredCharacterVisual` | localScale.x/y 부호, 표시 여부 |
-| `Orient` | 빌더 | localScale.x (상수) |
+| `Orient` | 빌더 | localScale.x · localPosition.x (상수) |
 | `root` 이하 뼈 | 클립 | localPosition · localEulerAnglesRaw.z · localScale |
 | 부위 렌더러 | 클립 (sprite · enabled) / `LayeredCharacterVisual` (color) | |
 
@@ -239,11 +241,11 @@ Assets/Editor/Cutout/
     SpineSkeleton.cs       Spine 3.8 모델 + 읽기 + 불가 항목 검사(위반이면 예외)
     CutoutRigMath.cs       순수 계산 — 베지어, 회전(짧은 쪽), 첨부, 각도 이어 붙이기, 판정 시점 대조
     CutoutRigBuilder.cs    공통 파이프라인: 임포트 → 리그 → 클립 → 컨트롤러
-    GoblinEnemyBuilder.cs  고블린 2종의 설정 · 프리팹 · 데이터 · 공격 방식 · 스폰 연결 + 메뉴
+    (캐릭터별 빌더)        설정 · 프리팹 · 데이터 연결 + 메뉴 — 고블린 · 사냥개용은 다 굽고 지웠다
 ```
 
-> 구현 메모: 아래 `CutoutSpec` 표는 설계안이다. 지금은 캐릭터 설정을 `GoblinEnemyBuilder.Spec`이 들고 있다 —
-> 컷아웃 캐릭터가 셋 이상이 되면 공용 `CutoutSpec`으로 뺀다.
+> 구현 메모: 아래 `CutoutSpec` 표는 설계안이다. 고블린 · 사냥개 설정은 캐릭터별 빌더가 들고 있다가 빌더와 함께 지웠다 —
+> 다음 컷아웃 캐릭터를 들일 때 공용 `CutoutSpec`으로 뺀다.
 
 `CutoutSpec` 필드:
 
@@ -254,15 +256,16 @@ Assets/Editor/Cutout/
 | `PrefabPath` | 대상 프리팹 | `Assets/Prefabs/Enemy_GoblinSoldier.prefab` |
 | `Ppu` | 3.2 | 6장 표에서 계산 |
 | `FootY` | B 종류만. 발밑 y(px) | 0 |
+| `FootX` | 셋업 자세 두 발 접지 중심 x(px) → `Orient` 위치(3.1) | 174.5 |
 | `ArtFacesLeft` | `Orient` 부호 | true |
 | `StateMap` | Animator 상태 ← Spine 이름 / 파생 규칙 | 3.3 기본표 |
 | `AttackStages` | 평타 단계별 클립 이름 | `{ "Attack" }` |
 | `SkillMotions` | (SkillData GUID, 클립) | 없음 |
 | `Poses` | B 종류만. 관절 좌표 + 자세 함수 | — |
 
-- 메뉴: 지금은 `Prototype/Goblin/Build Goblins (단도 · 폭탄)` 하나.
+- 메뉴: 지금은 없다 — 캐릭터별 빌드 메뉴는 다 굽고 지웠다.
 - 빌드 끝에 한 줄 로그: 뼈 수 · 부위 수 · 굽은 클립 · 파생한 상태 · 판정 대조 결과.
-- `NunAnimationBuilder`는 지금 그대로 둔다. B 종류 경로가 안정되면 `CutoutSpec` 하나로 옮긴다.
+- 수녀(B 종류) 빌더도 굽고 지웠다. B 종류를 다시 들일 때 `CutoutSpec` 하나로 짓는다.
 
 ### 5.1 테스트 (`Assets/Editor/Tests/`, `Prototype.Tests`)
 
@@ -272,7 +275,8 @@ Assets/Editor/Cutout/
 - 각도 이어 붙이기: 170° → -170°가 20° 이동으로 이어짐
 - 셋업 합성: rotate는 더하기, translate는 ÷PPU 후 더하기, scale은 곱하기
 - 이벤트 비율 대조: 0.03 경계 안팎
-- `SpineJson` 검사: mesh · IK · drawOrder 타임라인이 있으면 예외
+- `SpineJson` 검사: mesh · IK가 있으면 예외. drawOrder는 읽되 없는 슬롯 · 범위 밖 오프셋이면 예외
+- 그리는 순서: Spine 규칙(오프셋 슬롯을 옮기고 나머지는 원래 순서로 채움), 키 전에는 셋업 순서
 
 ---
 
@@ -283,6 +287,7 @@ Assets/Editor/Cutout/
 | GoblinSoldier (단도 고블린) | A | 1449px | 1.15u (잠정) | 왼쪽 | `Enemy_Melee` | 입 교체 · 판정 0.56 |
 | GoblinBomber (폭탄 고블린) | A | 1490px | 1.05u (잠정) | 왼쪽 | `Enemy_Ranged` | `bomb` 뼈 · 폭탄 꺼짐 · 투척 0.56 |
 | GoblinHorn | B | ~1410px | — | 왼쪽 | — | **보류** |
+| Hound (사냥개) | A | 781px | 0.95u (잠정, 네발 — 길이 1436px) | 왼쪽 | `Enemy_Hound`(옛 `Enemy_Charger`) **그림만 교체** | 돌진 예고 = attack 앞부분, 발동 = dash · 다운/기상에 drawOrder |
 
 참고 높이: 플레이어 약 1.31u, 아군 약 1.36u, 보스 약 2.3u. 졸개는 플레이어보다 작게 읽혀야 한다.
 목표 키는 씬에서 확인한 뒤 확정하고 이 표를 고친다.

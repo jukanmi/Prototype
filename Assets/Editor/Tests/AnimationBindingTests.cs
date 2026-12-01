@@ -19,10 +19,10 @@ namespace Prototype.Tests
             // 경로가 아니라 컴포넌트로 찾는다 — 프리팹을 옮겨도 안 끊긴다.
             PrefabLocator.PlayerPath,
             PrefabLocator.AllyPath,
-            "Assets/Prefabs/enemy.prefab",
-            "Assets/Prefabs/Enemy_Melee.prefab",
-            "Assets/Prefabs/Enemy_Charger.prefab",
-            "Assets/Prefabs/Enemy_Ranged.prefab",
+            "Assets/Prefabs/Enemy/enemy.prefab",
+            "Assets/Prefabs/Enemy/Enemy_GoblinDagger.prefab",
+            "Assets/Prefabs/Enemy/Enemy_Hound.prefab",
+            "Assets/Prefabs/Enemy/Enemy_GoblinBomber.prefab",
         };
 
         [TestCaseSource(nameof(PrefabPaths))]

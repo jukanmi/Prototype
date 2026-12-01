@@ -5,7 +5,7 @@
 > 관련 코드: `Entities/Components/Projectile.cs`(`Update` · `Detonate`) · `Entities/Support/BombRules.cs` · `Entities/Support/EffectUtil.cs`(`AreaStrike`) ·
 > `Entities/Support/EntityContracts.cs`(`IBattleVfx.Burst`) · `Vfx/Support/BattleVfx.cs`(`Burst`) ·
 > `Entities/Components/BasicAttackProfile.cs` · `Entities/Components/Entity.cs`(`FireBasicProjectile`) ·
-> `AI/Components/EnemyPatternAction.cs`(`EnemyPattern` · `Throw`) · `Editor/Cutout/GoblinEnemyBuilder.cs`
+> `AI/Components/EnemyPatternAction.cs`(`EnemyPattern` · `Throw`) · `Prefabs/Enemy_GoblinBomber.prefab`(빌더는 굽고 지웠다)
 
 ---
 
@@ -72,7 +72,7 @@
   **폭발 중심에 ①② 를 한 번** 그린다 — `BattleVfxSink.Current?.Burst(바닥 중심, 높이, 반경, style)` (`detonateOnArrival`이면 높이 0, 아니면 `logical.y`).
 - 켜는 곳: `BasicAttackProfile`에 `projectileBurst`(평타 → `Entity.FireBasicProjectile`), `EnemyPattern`에 `throwBurst`(곡사 → `EnemyPatternAction.Throw`) — 둘 다 기본 꺼짐.
   `Launch`에 인자로 넘긴다. 기존 투사체는 아무도 안 켜므로 그림 불변.
-- 빌더(`GoblinEnemyBuilder`): 폭탄 고블린의 두 칸을 켜고, `VFX_Goblin_Bomb.asset`을 로드(없으면 `VFX_TK_대지강타` 프레임 복사 + `useSkillColor = true`로 생성)해 `BlastVfx()`의 `castClip`에 넣는다.
+- 빌더(`GoblinEnemyBuilder`, 굽고 지웠다 — 결과는 프리팹에 남았다): 폭탄 고블린의 두 칸을 켜고, `VFX_Goblin_Bomb.asset`을 로드(없으면 `VFX_TK_대지강타` 프레임 복사 + `useSkillColor = true`로 생성)해 `BlastVfx()`의 `castClip`에 넣는다.
 - **이 단계로 곡사 폭탄 빈 원 문제가 끝난다** — 곡사는 이미 도착에서 `Detonate`를 부르므로 그림만 붙으면 된다.
 
 ### 2단계 — 평타 폭탄이 사거리 끝 · 벽에서 터짐

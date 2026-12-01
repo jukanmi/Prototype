@@ -54,10 +54,24 @@ namespace Prototype.Tests
             Assert.Throws<InvalidOperationException>(() => SpineSkeleton.Parse(json, "test"));
         }
 
+        /// <summary>그리는 순서 타임라인은 읽는다(사냥개의 다운 · 기상) — 슬롯 순서를 굽는 클립이 받는다.</summary>
         [Test]
-        public void Parse_RejectsDrawOrderTimeline()
+        public void Parse_ReadsDrawOrderTimeline()
         {
-            string json = Minimal.Replace(@"""attack"": {", @"""attack"": { ""drawOrder"": [],");
+            string json = Minimal.Replace(@"""attack"": {",
+                @"""attack"": { ""drawOrder"": [ { ""time"": 0.3, ""offsets"": [ { ""slot"": ""Body"", ""offset"": 0 } ] }, { ""time"": 0.6 } ],");
+            SpineAnimation attack = SpineSkeleton.Parse(json, "test").animations["attack"];
+
+            Assert.That(attack.drawOrder.Count, Is.EqualTo(2));
+            Assert.That(attack.drawOrder[0].offsets[0].Key, Is.EqualTo("Body"));
+            Assert.That(attack.drawOrder[1].offsets, Is.Empty, "오프셋 없는 키는 셋업 순서로 돌아간다");
+        }
+
+        [Test]
+        public void Parse_RejectsDrawOrderToUnknownSlot()
+        {
+            string json = Minimal.Replace(@"""attack"": {",
+                @"""attack"": { ""drawOrder"": [ { ""time"": 0, ""offsets"": [ { ""slot"": ""Nope"", ""offset"": 1 } ] } ],");
             Assert.Throws<InvalidOperationException>(() => SpineSkeleton.Parse(json, "test"));
         }
 

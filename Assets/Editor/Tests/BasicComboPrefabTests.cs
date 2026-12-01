@@ -16,18 +16,28 @@ namespace Prototype.Tests
         /// <summary>연타를 저작하지 않아야 하는 프리팹.</summary>
         private static readonly string[] SingleHitPrefabs =
         {
-            "Assets/Prefabs/enemy.prefab",
-            "Assets/Prefabs/Enemy_Melee.prefab",
-            "Assets/Prefabs/Enemy_Ranged.prefab",
-            "Assets/Prefabs/Enemy_Charger.prefab",
-            "Assets/Prefabs/Enemy_Boss.prefab",
+            "Assets/Prefabs/Enemy/enemy.prefab",
+            "Assets/Prefabs/Enemy/Enemy_GoblinDagger.prefab",
+            "Assets/Prefabs/Enemy/Enemy_GoblinBomber.prefab",
+            "Assets/Prefabs/Enemy/Enemy_Hound.prefab",
+            "Assets/Prefabs/Enemy/Enemy_Boss.prefab",
         };
+
+        // 평타 클립을 굽던 빌더(BasicComboBuilder)는 다 굽고 지웠다. 아래 값은 그때 구운 그대로다.
+        private const int StageCount = 3;
+        private const string Stage3Clip = "Ally_Attack3";
+
+        /// <summary>3타는 <c>_AttackCombo2hit</c> 시트의 앞 스윙(0~4프레임)만 쓴다 — 히트박스가 한 번만 열린다.</summary>
+        private const int Stage3From = 0;
+        private const int Stage3To = 4;
+
+        private static string[] TargetPrefabs => new[] { PrefabLocator.PlayerPath, PrefabLocator.AllyPath };
 
         [Test]
         public void PlayerAndAlly_HaveThreeStages()
         {
             foreach (Entity e in ComboEntities())
-                Assert.That(e.BasicComboStageCount, Is.EqualTo(BasicComboBuilder.StageCount),
+                Assert.That(e.BasicComboStageCount, Is.EqualTo(StageCount),
                             $"{e.name}: 3연타 단계가 없다 — 프리팹 인스펙터의 Entity ▸ basicComboStages 를 채울 것");
         }
 
@@ -107,20 +117,20 @@ namespace Prototype.Tests
         [Test]
         public void Finisher_ShowsOneSwing()
         {
-            string path = $"Assets/Data/Animation/{BasicComboBuilder.Stage3Clip}.anim";
+            string path = $"Assets/Data/Animation/{Stage3Clip}.anim";
             var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
-            Assert.That(clip, Is.Not.Null, $"{path}가 없다 — Prototype ▸ 평타 - 3연타 클립 굽기 를 실행할 것");
+            Assert.That(clip, Is.Not.Null, $"{path}가 없다 — 구운 클립이 지워졌다");
 
             EditorCurveBinding[] bindings = AnimationUtility.GetObjectReferenceCurveBindings(clip);
             Assert.That(bindings, Is.Not.Empty, $"{path}에 스프라이트 커브가 없다");
 
             ObjectReferenceKeyframe[] keys = AnimationUtility.GetObjectReferenceCurve(clip, bindings[0]);
 
-            // 굽는 쪽이 마지막 프레임을 한 칸 더 찍어 제 몫의 시간을 준다(ArtImportBuilder.BuildSpriteClip).
-            int expected = BasicComboBuilder.Stage3To - BasicComboBuilder.Stage3From + 2;
+            // 굽는 쪽이 마지막 프레임을 한 칸 더 찍어 제 몫의 시간을 준다(옛 빌더의 규칙).
+            int expected = Stage3To - Stage3From + 2;
 
             Assert.That(keys.Length, Is.EqualTo(expected),
-                        $"{BasicComboBuilder.Stage3Clip}이 {keys.Length - 1}프레임이다 — " +
+                        $"{Stage3Clip}이 {keys.Length - 1}프레임이다 — " +
                         "시트를 통째로 구우면 마무리 한 타에 두 번 휘두른다");
         }
 
@@ -143,7 +153,7 @@ namespace Prototype.Tests
 
         private static IEnumerable<Entity> ComboEntities()
         {
-            foreach (string path in BasicComboBuilder.TargetPrefabs)
+            foreach (string path in TargetPrefabs)
             {
                 var root = AssetDatabase.LoadAssetAtPath<GameObject>(path);
                 Assert.That(root, Is.Not.Null, $"{path}를 찾지 못했다");

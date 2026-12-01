@@ -11,7 +11,7 @@ namespace Prototype.Tests
     public class DuelistPatternTests
     {
         private const string DataPath = "Assets/Data/Enemy/Enemy_Duelist.asset";
-        private const string MeleePrefab = "Assets/Prefabs/Enemy_Melee.prefab";
+        private const string MeleeDataPath = "Assets/Data/Enemy/Enemy_Melee.asset";
 
         private static EnemyData Load()
         {
@@ -57,11 +57,13 @@ namespace Prototype.Tests
         [Test]
         public void Duelist_DoesNotChangeTheMeleeEnemy()
         {
-            // 평타병 프리팹에 패턴을 달면 모든 근접 적이 회전 베기를 쓴다.
-            var melee = AssetDatabase.LoadAssetAtPath<GameObject>(MeleePrefab);
+            // 평타병 프리팹에 회전 베기를 달면 모든 근접 적이 쓴다 — 검객은 따로 프리팹을 둔다.
+            // 근접 자리 프리팹은 데이터로 찾는다(지금은 도적 고블린 — 제 강타 패턴은 따로 있다).
+            var melee = AssetDatabase.LoadAssetAtPath<EnemyData>(MeleeDataPath);
+            Assert.That(melee, Is.Not.Null, $"{MeleeDataPath} 가 없다");
+            Assert.That(melee.prefab, Is.Not.Null, "근접 데이터에 프리팹이 없다");
 
-            Assert.That(melee.GetComponent<EnemyPatternAction>(), Is.Null);
-            Assert.That(Load().prefab, Is.Not.SameAs(melee));
+            Assert.That(Load().prefab, Is.Not.SameAs(melee.prefab));
         }
     }
 }

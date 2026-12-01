@@ -16,11 +16,11 @@ namespace Prototype.Tests
         /// <summary>히트박스 위쪽 상한(발 기준).</summary>
         private const float MaxTop = 0.75f;
 
-        [TestCase("Assets/Prefabs/Enemy_Melee.prefab")]
-        [TestCase("Assets/Prefabs/Enemy_Ranged.prefab")]
-        [TestCase("Assets/Prefabs/Enemy_Charger.prefab")]
-        [TestCase("Assets/Prefabs/Enemy_Boss.prefab")]
-        [TestCase("Assets/Prefabs/Enemy_Dummy.prefab")]
+        [TestCase("Assets/Prefabs/Enemy/Enemy_GoblinDagger.prefab")]
+        [TestCase("Assets/Prefabs/Enemy/Enemy_GoblinBomber.prefab")]
+        [TestCase("Assets/Prefabs/Enemy/Enemy_Hound.prefab")]
+        [TestCase("Assets/Prefabs/Enemy/Enemy_Boss.prefab")]
+        [TestCase("Assets/Prefabs/Enemy/Enemy_Dummy.prefab")]
         public void EveryHitbox_IsLowEnoughToJumpOver(string path)
         {
             var root = AssetDatabase.LoadAssetAtPath<GameObject>(path);

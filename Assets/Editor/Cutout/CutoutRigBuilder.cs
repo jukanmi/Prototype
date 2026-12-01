@@ -42,7 +42,7 @@ namespace Prototype.EditorTools
 
     /// <summary>
     /// 컷아웃 캐릭터(docs/Cutout_Character_Spec.md)의 공통 파이프라인 — 임포트 → 리그 → 클립 → 컨트롤러.
-    /// 캐릭터별 설정과 프리팹 · 데이터 연결은 부르는 쪽(예: <see cref="GoblinEnemyBuilder"/>)이 한다.
+    /// 캐릭터별 설정과 프리팹 · 데이터 연결은 부르는 쪽(캐릭터별 빌더 — 고블린 · 사냥개용은 다 굽고 지웠다)이 한다.
     ///
     /// 여러 번 돌려도 같은 결과가 나온다. 클립 · 컨트롤러 애셋은 지우지 않고 덮어써 GUID가 유지된다.
     /// </summary>
@@ -273,6 +273,8 @@ namespace Prototype.EditorTools
                 SetCurve(clip, bonePath, typeof(Transform), "m_LocalScale.y", times, sy);
             }
 
+            List<string> slotNames = sk.slots.ConvertAll(s => s.name);
+
             // 슬롯 — 첨부가 바뀌면 그림과 함께 그 첨부의 자리 · 각도도 바뀐다(입 두 장은 위치가 다르다).
             //
             // 숨김은 <b>스프라이트를 비워서</b> 한다. m_Enabled를 굽지 않는 이유: LayeredCharacterVisual이
@@ -286,6 +288,8 @@ namespace Prototype.EditorTools
                 var rz = new float[times.Length];
                 var sx = new float[times.Length];
                 var sy = new float[times.Length];
+                var drawAt = new float[times.Length];
+                int slotIndex = slotNames.IndexOf(slot.name);
                 var sprites = new List<ObjectReferenceKeyframe>();
                 string lastName = null;
                 SpineRegion held = sk.Region(slot.name, slot.attachment);
@@ -301,6 +305,7 @@ namespace Prototype.EditorTools
                     rz[i] = held != null ? held.rotation : 0f;
                     sx[i] = held != null ? held.scaleX : 1f;
                     sy[i] = held != null ? held.scaleY : 1f;
+                    drawAt[i] = CutoutRigMath.DrawPosition(anim.drawOrder, t0 + times[i], slotNames, slotIndex);
 
                     string shown = region != null ? region.name : null;
                     if (sprites.Count == 0 || shown != lastName)
@@ -317,6 +322,9 @@ namespace Prototype.EditorTools
                 SetCurve(clip, slotPath, typeof(Transform), "localEulerAnglesRaw.z", times, rz, stepped: true);
                 SetCurve(clip, slotPath, typeof(Transform), "m_LocalScale.x", times, sx, stepped: true);
                 SetCurve(clip, slotPath, typeof(Transform), "m_LocalScale.y", times, sy, stepped: true);
+
+                // 그리는 순서도 모든 클립이 쓴다 — 안 쓰면 다운에서 바뀐 순서가 다음 클립까지 남는다. 리그 셋업 값은 슬롯 번호다.
+                SetCurve(clip, slotPath, typeof(SpriteRenderer), "m_SortingOrder", times, drawAt, stepped: true);
 
                 // 끝 시각에도 키를 둔다. 길이 계산(clip.length)이 PPtr 커브에도 걸린다.
                 sprites.Add(new ObjectReferenceKeyframe { time = length, value = sprites[sprites.Count - 1].value });

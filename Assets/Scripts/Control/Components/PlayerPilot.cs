@@ -165,7 +165,7 @@ namespace Prototype
             {
                 command = Command.Jump;
             }
-            else if (input.DashPressed && body.DashReady)
+            else if (input.DashPressed && body.CanDash)
             {
                 body.StartDashCooldown();
                 command = Command.Dash;

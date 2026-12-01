@@ -1105,10 +1105,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 6801876768427249891, guid: 8454646eff3b5bf499067249f040456e, type: 3}
-      propertyPath: variantChance
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 1097192933398347001, guid: 8454646eff3b5bf499067249f040456e, type: 3}
       propertyPath: m_Name
       value: StageDirector
@@ -1151,6 +1147,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4236167681916108474, guid: 8454646eff3b5bf499067249f040456e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6801876768427249891, guid: 8454646eff3b5bf499067249f040456e, type: 3}
+      propertyPath: variantChance
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -1302,11 +1302,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6631662371215184987, guid: 76d51418dce94105953f234ad847eb38, type: 3}
       propertyPath: 'lines.Array.data[0]'
-      value: "\uC800 \uB140\uC11D\uC740 \uBA40\uB9AC\uC11C \uD654\uC0B4\uC744 \uC3F4."
+      value: "\uC800 \uB140\uC11D\uC740 \uBA40\uB9AC\uC11C \uD3ED\uD0C4\uC744 \uB358\uC838."
       objectReference: {fileID: 0}
     - target: {fileID: 6631662371215184987, guid: 76d51418dce94105953f234ad847eb38, type: 3}
       propertyPath: 'lines.Array.data[1]'
-      value: "\uD654\uC0B4\uC740 \uB0AE\uAC8C \uB0A0\uC544\uC624\uB2C8\uAE4C {Jump}
+      value: "\uD3ED\uD0C4\uC740 \uB0AE\uAC8C \uB0A0\uC544\uC624\uB2C8\uAE4C {Jump}
         \uD0A4\uB85C \uC810\uD504\uD574\uC11C \uB118\uC73C\uBA74 \uB3FC."
       objectReference: {fileID: 0}
     - target: {fileID: 6631662371215184987, guid: 76d51418dce94105953f234ad847eb38, type: 3}
@@ -1413,7 +1413,7 @@ MonoBehaviour:
   projectileDistance: 2.5
   pausePrompt: "\uC9C0\uAE08! {Jump} \uD0A4\uB85C \uC810\uD504!"
   afterSuccessLines:
-  - "\uC798 \uD53C\uD588\uC5B4. \uC774\uC81C \uC800 \uAD81\uC218\uB97C \uCC98\uB9AC\uD574."
+  - "\uC798 \uD53C\uD588\uC5B4. \uC774\uC81C \uC800 \uACE0\uBE14\uB9B0\uC744 \uCC98\uB9AC\uD574."
   afterClearLines:
   - "\uC774\uC81C \uB3D9\uB8CC\uB4E4 \uC774\uC57C\uAE30\uB97C \uD574 \uBCFC\uAE4C.
     \uBC29\uAE08 \uB3D9\uB8CC\uB4E4\uC774 \uC2A4\uD0AC\uC744 \uB137 \uC775\uD614\uC5B4

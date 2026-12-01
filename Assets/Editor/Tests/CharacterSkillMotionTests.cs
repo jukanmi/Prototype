@@ -36,7 +36,7 @@ namespace Prototype.Tests
         [TestCase("f350a5b837d446148f3d2a368e433c2e", "Nun_Guard")]
         public void Tan_ResolvesLocalMotionEvenWhenSharedSkillHasNoAnimation(string guid, string expected)
         {
-            var animator = Create("Assets/Prefabs/Player/Allies/Ally_Tan.prefab");
+            var animator = Create("Assets/Prefabs/Ally/Ally_Tan.prefab");
             var skill = AssetDatabase.LoadAssetAtPath<SkillData>(AssetDatabase.GUIDToAssetPath(guid));
             AnimationClip original = skill.animation;
             animator.SetSkillClip(original, skill);
@@ -50,7 +50,7 @@ namespace Prototype.Tests
         [Test]
         public void CharacterWithoutLocalMotions_PreservesSharedClipAndNullFallback()
         {
-            var animator = Create("Assets/Prefabs/Player/Ally.prefab");
+            var animator = Create("Assets/Prefabs/Ally/Ally.prefab");
             temporaryClip = new AnimationClip { name = "SharedSkill" };
             temporarySkill = ScriptableObject.CreateInstance<SkillData>();
             animator.SetSkillClip(temporaryClip, temporarySkill);

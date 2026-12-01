@@ -469,6 +469,12 @@ namespace Prototype
 
         public bool DashReady => dashTimer <= 0f;
 
+        /// <summary>
+        /// 지금 대시를 낼 수 있는가 — 쿨이 돌았고 <b>땅 위</b>다. 공중 상태(점프 · 공중 평타)는 대시 명령을 안 받으므로,
+        /// 여기서 막지 않으면 명령을 낸 쪽이 쿨만 태우고 몸은 안 나간다.
+        /// </summary>
+        public bool CanDash => DashReady && Physics.PhysicsState == PhysicsState.Ground;
+
         private float dashTotal;
 
         public void StartDashCooldown() => dashTimer = dashTotal = stats.GetValue(StatType.DashCooldown, 0.6f);

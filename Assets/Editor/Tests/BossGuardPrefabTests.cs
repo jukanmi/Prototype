@@ -19,8 +19,8 @@ namespace Prototype.Tests
     /// </summary>
     public class BossGuardPrefabTests
     {
-        private const string BossPrefabPath = "Assets/Prefabs/Enemy_Boss.prefab";
-        private const string DummyPrefabPath = "Assets/Prefabs/Enemy_Dummy.prefab";
+        private const string BossPrefabPath = "Assets/Prefabs/Enemy/Enemy_Boss.prefab";
+        private const string DummyPrefabPath = "Assets/Prefabs/Enemy/Enemy_Dummy.prefab";
 
         /// <summary>보스 가드 총량. 옛 <c>BossPrefabBuilder.MaxGuard</c>.</summary>
         private const float BossMaxGuard = 60f;

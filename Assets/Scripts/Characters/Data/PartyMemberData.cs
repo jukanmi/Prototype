@@ -82,7 +82,7 @@ namespace Prototype
         public float bodyScale = 1f;
 
         [Tooltip("스프라이트에 얹는 직업 색. 흰색이면 건드리지 않는다.\n" +
-                 "지금까지 ArtImportBuilder 가 씬의 Ally 인스턴스에 직접 칠하던 값이다 — " +
+                 "예전 아트 임포트 빌더가 씬의 Ally 인스턴스에 직접 칠하던 값이다 — " +
                  "씬에 파티가 없어졌으므로 여기가 새 집이다.")]
         public Color spriteTint = Color.white;
 

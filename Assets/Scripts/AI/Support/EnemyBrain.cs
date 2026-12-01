@@ -59,7 +59,7 @@ namespace Prototype
 
         /// <summary>
         /// 0번 특수 행동의 쿨이 끝났는지. 평타 쿨과 따로 돈다.
-        /// 특수가 하나뿐인 적(늑대)을 위한 지름길이며,
+        /// 특수가 하나뿐인 적(사냥개)을 위한 지름길이며,
         /// <see cref="specialReadyMask"/>의 0번 비트와 항상 같은 값이다.
         /// </summary>
         public bool specialReady;

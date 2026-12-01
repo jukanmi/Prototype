@@ -133,5 +133,57 @@ namespace Prototype.EditorTools
             if (total <= 0f || clipLength <= 0f || eventTime < 0f) return false;
             return Mathf.Abs(windup / total - eventTime / clipLength) <= tolerance;
         }
+
+        /// <summary>
+        /// 그 시각에 슬롯 <paramref name="slot"/>이 그려지는 자리(0이 맨 뒤). 그 시각 이전 마지막 키를 따르고, 키가 없으면 셋업 자리다.
+        /// </summary>
+        public static int DrawPosition(List<SpineDrawOrderKey> keys, float time, IList<string> setupSlots, int slot)
+        {
+            SpineDrawOrderKey current = null;
+            if (keys != null)
+                foreach (SpineDrawOrderKey k in keys)
+                {
+                    if (k.time > time) break;
+                    current = k;
+                }
+
+            int[] order = ResolveDrawOrder(current, setupSlots);
+            int at = order != null ? System.Array.IndexOf(order, slot) : -1;
+            return at >= 0 ? at : slot;
+        }
+
+        /// <summary>
+        /// 키 하나를 그리는 순서로 편다 — 자리 i에 그릴 슬롯 번호. 키가 없거나 오프셋이 비면 셋업 순서다.
+        /// Spine 런타임 규칙 그대로: 오프셋이 있는 슬롯을 셋업 자리 + 오프셋으로 옮기고, 나머지는 원래 순서로 빈 자리를 채운다.
+        /// 없는 슬롯 · 셋업 순서가 아닌 오프셋 · 범위 밖 · 자리 겹침이면 null.
+        /// </summary>
+        public static int[] ResolveDrawOrder(SpineDrawOrderKey key, IList<string> setupSlots)
+        {
+            int count = setupSlots.Count;
+            var order = new int[count];
+            for (int i = 0; i < count; i++) order[i] = key == null || key.offsets.Count == 0 ? i : -1;
+            if (key == null || key.offsets.Count == 0) return order;
+            if (key.offsets.Count > count) return null;
+
+            var unchanged = new int[count - key.offsets.Count];
+            int original = 0, u = 0;
+            foreach (KeyValuePair<string, int> off in key.offsets)
+            {
+                int slot = setupSlots.IndexOf(off.Key);
+                if (slot < original) return null;   // 없는 슬롯이거나 셋업 순서를 거슬렀다
+
+                while (original != slot) unchanged[u++] = original++;
+
+                int target = original + off.Value;
+                if (target < 0 || target >= count || order[target] != -1) return null;
+                order[target] = original++;
+            }
+
+            while (original < count) unchanged[u++] = original++;
+            for (int i = count - 1; i >= 0; i--)
+                if (order[i] == -1) order[i] = unchanged[--u];
+
+            return order;
+        }
     }
 }

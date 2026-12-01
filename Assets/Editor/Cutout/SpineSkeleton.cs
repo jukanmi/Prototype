@@ -32,7 +32,7 @@ namespace Prototype.EditorTools
         private static readonly string[] AllowedRoot = { "skeleton", "bones", "slots", "skins", "animations", "events" };
         private static readonly string[] AllowedBone = { "name", "parent", "x", "y", "rotation", "length", "scaleX", "scaleY", "color" };
         private static readonly string[] AllowedRegion = { "x", "y", "rotation", "scaleX", "scaleY", "width", "height", "path", "name" };
-        private static readonly string[] AllowedAnimation = { "bones", "slots", "events" };
+        private static readonly string[] AllowedAnimation = { "bones", "slots", "events", "drawOrder" };
         private static readonly string[] AllowedBoneTimeline = { "rotate", "translate", "scale" };
         private static readonly string[] AllowedSlotTimeline = { "attachment" };
 
@@ -101,6 +101,12 @@ namespace Prototype.EditorTools
                         if (k.name != null && sk.Region(pair.Key, k.name) == null)
                             errors.Add($"애니 {a.name}: 슬롯 {pair.Key}에 첨부 {k.name}가 없다");
                 }
+
+                // 그리는 순서 — 없는 슬롯 · 범위 밖 오프셋은 굽는 중에 순서가 뒤엉킨다. 여기서 이름으로 알린다.
+                List<string> slotNames = sk.slots.ConvertAll(s => s.name);
+                foreach (SpineDrawOrderKey k in a.drawOrder)
+                    if (CutoutRigMath.ResolveDrawOrder(k, slotNames) == null)
+                        errors.Add($"애니 {a.name}: {k.time:0.##}초 그리는 순서가 슬롯 목록과 안 맞는다");
             }
 
             if (errors.Count > 0)
@@ -186,6 +192,14 @@ namespace Prototype.EditorTools
 
             foreach (object e in CutoutJson.Arr(o, "events") ?? new List<object>())
                 a.events.Add(new SpineEventKey { time = CutoutJson.Num(e, "time"), name = CutoutJson.Str(e, "name") });
+
+            foreach (object k in CutoutJson.Arr(o, "drawOrder") ?? new List<object>())
+            {
+                var key = new SpineDrawOrderKey { time = CutoutJson.Num(k, "time") };
+                foreach (object off in CutoutJson.Arr(k, "offsets") ?? new List<object>())
+                    key.offsets.Add(new KeyValuePair<string, int>(CutoutJson.Str(off, "slot"), (int)CutoutJson.Num(off, "offset")));
+                a.drawOrder.Add(key);
+            }
 
             a.duration = a.ComputeDuration();
             return a;
@@ -276,6 +290,16 @@ namespace Prototype.EditorTools
         public string name;
     }
 
+    /// <summary>
+    /// 그리는 순서 키 하나 — 슬롯을 셋업 자리에서 몇 칸 옮기는가(Spine 규칙). 오프셋이 비면 셋업 순서로 돌아간다.
+    /// 다음 키까지 그대로다(보간 없음).
+    /// </summary>
+    public sealed class SpineDrawOrderKey
+    {
+        public float time;
+        public readonly List<KeyValuePair<string, int>> offsets = new List<KeyValuePair<string, int>>();
+    }
+
     public sealed class SpineBoneTimelines
     {
         public List<SpineKey> rotate = new List<SpineKey>();
@@ -290,6 +314,7 @@ namespace Prototype.EditorTools
         public readonly Dictionary<string, SpineBoneTimelines> bones = new Dictionary<string, SpineBoneTimelines>();
         public readonly Dictionary<string, List<SpineAttachmentKey>> attachments = new Dictionary<string, List<SpineAttachmentKey>>();
         public readonly List<SpineEventKey> events = new List<SpineEventKey>();
+        public readonly List<SpineDrawOrderKey> drawOrder = new List<SpineDrawOrderKey>();
 
         /// <summary>이 이름의 이벤트 시각. 없으면 -1.</summary>
         public float EventTime(string eventName)
@@ -311,6 +336,7 @@ namespace Prototype.EditorTools
             foreach (var keys in attachments.Values)
                 foreach (SpineAttachmentKey k in keys) d = Math.Max(d, k.time);
             foreach (SpineEventKey e in events) d = Math.Max(d, e.time);
+            foreach (SpineDrawOrderKey k in drawOrder) d = Math.Max(d, k.time);
             return d;
         }
     }

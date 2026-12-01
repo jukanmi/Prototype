@@ -16,7 +16,7 @@ namespace Prototype
 
         /// <summary>
         /// 튜토리얼 4씬. 메인화면 [튜토리얼]이 1번을 열고, 각 씬의 <c>BattleSceneController.tutorialNextScene</c>이
-        /// 다음을 정한다(4번은 MainMenu). 파일은 <c>Assets/Scenes/Tutorial/</c> — 만드는 곳은 <c>TutorialSceneBuilder</c>.
+        /// 다음을 정한다(4번은 MainMenu). 파일은 <c>Assets/Scenes/Tutorial/</c>. 씬을 굽던 빌더는 다 굽고 지웠다 — 대사는 씬의 NPC가 들고 있다.
         /// </summary>
         public static readonly string[] Tutorials = { "Tutorial_01", "Tutorial_02", "Tutorial_03", "Tutorial_04" };
 

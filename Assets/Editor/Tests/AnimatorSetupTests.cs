@@ -10,23 +10,32 @@ using Prototype.EditorTools;
 namespace Prototype.Tests
 {
     /// <summary>
-    /// 컨트롤러는 <b>한 벌</b>이다. 6종이 같은 상태머신·같은 클립을 본다.
-    /// 캐릭터별 아트가 생기면 컨트롤러를 복사하는 게 아니라
-    /// AnimatorOverrideController 애셋으로 클립만 갈아끼운다.
+    /// 공용 컨트롤러 한 벌은 <b>시트 캐릭터</b>(동료 · 기준 적)가 같이 본다.
+    /// 플레이어 · 보스 · 컷아웃 적은 그림이 달라 자기 컨트롤러를 갖되 상태 이름은 같다
+    /// (컷아웃 적은 <c>CutoutEnemyPrefabTests</c>가 본다).
     /// </summary>
     public class AnimatorSetupTests
     {
         private const string ControllerPath = "Assets/Data/Animation/EntityAnimator.controller";
 
-        private static readonly string[] PrefabPaths =
+        /// <summary>공용 컨트롤러를 보는 프리팹.</summary>
+        private static readonly string[] SharedControllerPrefabs =
         {
             // 경로가 아니라 컴포넌트로 찾는다 — 프리팹을 옮겨도 안 끊긴다.
+            PrefabLocator.AllyPath,
+            "Assets/Prefabs/Enemy/enemy.prefab",
+        };
+
+        /// <summary>몸이 있는 프리팹 전부. 컨트롤러가 무엇이든 배선 규칙은 같다.</summary>
+        private static readonly string[] EntityPrefabs =
+        {
             PrefabLocator.PlayerPath,
             PrefabLocator.AllyPath,
-            "Assets/Prefabs/enemy.prefab",
-            "Assets/Prefabs/Enemy_Melee.prefab",
-            "Assets/Prefabs/Enemy_Charger.prefab",
-            "Assets/Prefabs/Enemy_Ranged.prefab",
+            "Assets/Prefabs/Enemy/enemy.prefab",
+            "Assets/Prefabs/Enemy/Enemy_GoblinDagger.prefab",
+            "Assets/Prefabs/Enemy/Enemy_GoblinBomber.prefab",
+            "Assets/Prefabs/Enemy/Enemy_Hound.prefab",
+            "Assets/Prefabs/Enemy/Enemy_Boss.prefab",
         };
 
         private static AnimatorController Controller()
@@ -38,25 +47,38 @@ namespace Prototype.Tests
 
         private static ChildAnimatorState[] States() => Controller().layers[0].stateMachine.states;
 
-        [TestCaseSource(nameof(PrefabPaths))]
-        public void EveryEntityPrefab_SharesOneController(string prefabPath)
+        private static Animator RootAnimator(string prefabPath)
         {
             var root = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
             Assert.That(root, Is.Not.Null, $"프리팹이 없다: {prefabPath}");
 
             var animator = root.GetComponent<Animator>();
             Assert.That(animator, Is.Not.Null, $"{root.name}: 루트에 Animator가 없다");
-            Assert.That(AssetDatabase.GetAssetPath(animator.runtimeAnimatorController),
-                Is.EqualTo(ControllerPath), $"{root.name}: 공용 컨트롤러를 안 본다");
+            return animator;
+        }
 
-            var entityAnimator = root.GetComponent<EntityAnimator>();
-            Assert.That(entityAnimator, Is.Not.Null, $"{root.name}: EntityAnimator가 없다");
+        [TestCaseSource(nameof(SharedControllerPrefabs))]
+        public void SheetEntities_ShareOneController(string prefabPath)
+        {
+            Animator animator = RootAnimator(prefabPath);
+            Assert.That(AssetDatabase.GetAssetPath(animator.runtimeAnimatorController),
+                Is.EqualTo(ControllerPath), $"{animator.name}: 공용 컨트롤러를 안 본다");
+        }
+
+        [TestCaseSource(nameof(EntityPrefabs))]
+        public void EveryEntityPrefab_WiresEntityAnimatorToRootAnimator(string prefabPath)
+        {
+            Animator animator = RootAnimator(prefabPath);
+            Assert.That(animator.runtimeAnimatorController, Is.Not.Null, $"{animator.name}: Animator에 컨트롤러가 비었다");
+
+            var entityAnimator = animator.GetComponent<EntityAnimator>();
+            Assert.That(entityAnimator, Is.Not.Null, $"{animator.name}: EntityAnimator가 없다");
 
             // 직렬화된 animator 필드가 비면 Awake의 GetComponentInChildren 폴백에 기대게 된다.
             // 그 폴백은 자식 순서에 의존하므로 프리팹에서는 명시 배선을 강제한다.
             var so = new SerializedObject(entityAnimator);
             Assert.That(so.FindProperty("animator").objectReferenceValue, Is.SameAs(animator),
-                $"{root.name}: EntityAnimator.animator가 루트 Animator를 안 가리킨다");
+                $"{animator.name}: EntityAnimator.animator가 루트 Animator를 안 가리킨다");
         }
 
         /// <summary>
