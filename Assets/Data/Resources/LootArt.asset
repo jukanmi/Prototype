@@ -23,3 +23,5 @@ MonoBehaviour:
   warriorScroll: {fileID: 21300000, guid: b11f852442a409e45aa3267525e676cd, type: 3}
   archerScroll: {fileID: 21300000, guid: a9f88631f4c29e644b02a21d6cd6b095, type: 3}
   wizardScroll: {fileID: 21300000, guid: 8c8a23d60bddb05499d269b373cf9337, type: 3}
+  food: {fileID: 21300000, guid: 87520cdf07de8b640a8d88c7ec4e9b0c, type: 3}
+  foodColor: {r: 0.95, g: 0.55, b: 0.35, a: 1}

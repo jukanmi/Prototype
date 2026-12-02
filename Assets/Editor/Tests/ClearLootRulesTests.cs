@@ -105,6 +105,7 @@ namespace Prototype.Tests
             Assert.That(art.ChestOf(false, true), Is.Not.Null, "열린 상자");
             Assert.That(art.ChestOf(true, false), Is.Not.Null, "정예 닫힌 상자");
             Assert.That(art.ChestOf(true, true), Is.Not.Null, "정예 열린 상자");
+            Assert.That(art.food, Is.Not.Null, "음식");
 
             foreach (Role role in System.Enum.GetValues(typeof(Role)))
                 Assert.That(art.ScrollOf(role), Is.Not.Null, $"{role} 두루마리");

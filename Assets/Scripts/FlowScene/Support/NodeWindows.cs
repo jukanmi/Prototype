@@ -96,6 +96,9 @@ namespace Prototype
     ///
     /// 키보드로 고른다(<see cref="KeyMenu"/>) — 좌우로 카드, 아래로 [닫기], F · Enter로 산다.
     /// 보고 있는 카드는 금색 테두리가 깜빡이고 조금 커진다. 마우스 클릭도 그대로 된다.
+    ///
+    /// 아래 줄 [닫기] 왼쪽에 <b>음식</b>이 있다 — 사면 바닥에 떨어지지 않고 그 자리에서 파티 전원이 회복한다(<see cref="PartyHeal"/>).
+    /// 값 · 회복량 · 개수는 <see cref="NodeSceneController"/>의 인스펙터에서 정한다.
     /// </summary>
     public class ShopWindow
     {
@@ -122,11 +125,27 @@ namespace Prototype
         private readonly Text notice;
         private readonly KeyMenu menu;
 
+        private static readonly Vector2 FoodSize = new Vector2(380f, 64f);
+
+        private readonly int foodPrice;
+        private readonly float foodHeal;
+        private int foodLeft;
+        private readonly Button foodButton;
+        private readonly Text foodLabel;
+
         private static RunProgression Run => RunProgression.Current;
 
+        /// <param name="foodPrice">음식 한 개의 값(할인 전).</param>
+        /// <param name="foodHeal">음식 하나가 회복하는 체력 비율.</param>
+        /// <param name="foodStock">살 수 있는 음식 개수. 0이면 음식 칸이 없다.</param>
         /// <param name="onClose">[닫기]. 창만 닫는다 — 칸은 오른쪽 벽으로 걸어가야 끝난다.</param>
-        public ShopWindow(Transform root, IReadOnlyList<PartyMemberData> roster, Action onClose)
+        public ShopWindow(Transform root, IReadOnlyList<PartyMemberData> roster,
+                          int foodPrice, float foodHeal, int foodStock, Action onClose)
         {
+            this.foodPrice = foodPrice;
+            this.foodHeal = foodHeal;
+            foodLeft = foodStock;
+
             // 화면을 덮지 않고 대화창 위에 뜬다. 조작 설명은 대화창에 적는다(Controls).
             RectTransform panel = NodeWindows.PanelAboveDialogue(root, "상점", Size);
             menu = new KeyMenu(panel);
@@ -165,6 +184,16 @@ namespace Prototype
             }
 
             if (offers.Count == 0) notice.text = "살 수 있는 카드가 없다.";
+
+            if (foodLeft > 0)
+            {
+                foodButton = UiKit.CreateButton(panel, "Btn_Food", "", NodeWindows.ButtonColor, FoodSize, 24);
+                UiKit.Place(foodButton, new Vector2(0.5f, 0f),
+                            new Vector2(-(NodeWindows.ExitSize.x + FoodSize.x) * 0.5f - 30f, 60f), FoodSize);
+                foodButton.onClick.AddListener(BuyFood);
+                foodLabel = foodButton.GetComponentInChildren<Text>();
+                menu.Add((RectTransform)foodButton.transform, 1, CanBuyFood, BuyFood);
+            }
 
             Button exit = NodeWindows.BottomButton(panel, "닫기", NodeWindows.ExitColor, onClose);
             menu.Add((RectTransform)exit.transform, 1, null, onClose);
@@ -208,9 +237,43 @@ namespace Prototype
             Refresh();
         }
 
+        private bool CanBuyFood() => foodLeft > 0 && Run.Gold >= GoldRules.PriceNow(foodPrice);
+
+        /// <summary>음식을 산다 — 바닥에 떨어뜨리지 않고 그 자리에서 파티 전원을 회복한다.</summary>
+        private void BuyFood()
+        {
+            if (foodLeft <= 0) return;
+
+            int price = GoldRules.PriceNow(foodPrice);
+            if (!Run.TrySpendGold(price))
+            {
+                notice.text = $"골드가 모자라다 ({Run.Gold} / {price})";
+                return;
+            }
+
+            foodLeft--;
+            PartyHeal.Apply(foodHeal);
+            notice.text = $"음식을 먹었다 — 파티 체력 +{foodHeal:0%}";
+
+            Debug.Log($"[Shop] 음식 구매 — {price}골드 · 체력 +{foodHeal:0%} (남은 골드 {Run.Gold} · 남은 음식 {foodLeft})");
+            Refresh();
+        }
+
         private void Refresh()
         {
             gold.text = $"골드 {Run.Gold}";
+
+            if (foodButton != null)
+            {
+                int price = GoldRules.PriceNow(foodPrice);
+                bool affordable = Run.Gold >= price;
+
+                foodButton.interactable = foodLeft > 0 && affordable;
+                foodLabel.text = foodLeft > 0
+                    ? $"음식 (체력 +{foodHeal:0%})  {price} 골드  ×{foodLeft}"
+                    : "음식 품절";
+                foodLabel.color = foodLeft <= 0 ? NodeWindows.SubColor : affordable ? UiTheme.TextMain : NodeWindows.WarnColor;
+            }
 
             for (int i = 0; i < offers.Count; i++)
             {

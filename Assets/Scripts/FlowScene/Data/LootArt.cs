@@ -34,6 +34,12 @@ namespace Prototype
         public Sprite archerScroll;
         public Sprite wizardScroll;
 
+        [Header("음식")]
+        [Tooltip("음식 그림. 비우면 금화의 원 그림을 이 색으로 칠해 쓴다.")]
+        public Sprite food;
+        [Tooltip("음식 그림이 비었을 때 원 그림에 칠하는 색. 그림이 있으면 쓰지 않는다.")]
+        public Color foodColor = new Color(0.95f, 0.55f, 0.35f);
+
         public Sprite ChestOf(bool elite, bool open)
         {
             Sprite eliteSprite = open ? eliteChestOpen : eliteChestClosed;
