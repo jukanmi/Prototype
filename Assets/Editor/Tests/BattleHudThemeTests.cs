@@ -57,7 +57,7 @@ namespace Prototype.Tests
         [Test]
         public void PartyHealth_BarColorsMatchGauge()
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player/BattleInput.prefab");
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/BattleInput.prefab");
             Assert.That(prefab, Is.Not.Null);
             PartyHealthHUD source = prefab.GetComponentInChildren<PartyHealthHUD>(true);
             Assert.That(source, Is.Not.Null, "BattleInput 에 PartyHealthHUD 가 없다.");

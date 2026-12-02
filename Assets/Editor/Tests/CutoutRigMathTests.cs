@@ -170,5 +170,58 @@ namespace Prototype.Tests
             Assert.That(CutoutRigMath.TimingMatches(0.2f, 0.9f, 0.56f, 1f), Is.False);
             Assert.That(CutoutRigMath.TimingMatches(0.5f, 0.9f, -1f, 1f), Is.False, "이벤트가 없으면 일치가 아니다");
         }
+
+        // ── 그리는 순서 ──
+
+        private static readonly string[] HoundSlots =
+        {
+            "UpperArm_R", "LowerArm_R", "ForePaw_R", "HindPaw_R", "LowerLeg_R", "UpperLeg_R", "Tail", "Body",
+            "HindPaw_L", "LowerLeg_L", "UpperLeg_L", "UpperArm_L", "LowerArm_L", "ForePaw_L", "Head",
+        };
+
+        /// <summary>사냥개 다운: 왼 앞다리 세 슬롯이 한 칸씩 뒤로 — 머리가 그 앞(자리 11)으로 와서 다리가 머리 위에 그려진다.</summary>
+        private static SpineDrawOrderKey HoundDown()
+        {
+            var key = new SpineDrawOrderKey { time = 0.3f };
+            key.offsets.Add(new KeyValuePair<string, int>("UpperArm_L", 1));
+            key.offsets.Add(new KeyValuePair<string, int>("LowerArm_L", 1));
+            key.offsets.Add(new KeyValuePair<string, int>("ForePaw_L", 1));
+            return key;
+        }
+
+        [Test]
+        public void ResolveDrawOrder_MovesOffsetSlots_FillsTheRestInOrder()
+        {
+            int[] order = CutoutRigMath.ResolveDrawOrder(HoundDown(), HoundSlots);
+
+            Assert.That(order, Is.EqualTo(new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 11, 12, 13 }));
+        }
+
+        [Test]
+        public void ResolveDrawOrder_EmptyKey_IsSetupOrder()
+        {
+            int[] order = CutoutRigMath.ResolveDrawOrder(new SpineDrawOrderKey(), HoundSlots);
+
+            for (int i = 0; i < order.Length; i++) Assert.That(order[i], Is.EqualTo(i));
+        }
+
+        [Test]
+        public void ResolveDrawOrder_RejectsOutOfRange()
+        {
+            var key = new SpineDrawOrderKey();
+            key.offsets.Add(new KeyValuePair<string, int>("Head", 1));   // 맨 앞에서 한 칸 더
+
+            Assert.That(CutoutRigMath.ResolveDrawOrder(key, HoundSlots), Is.Null);
+        }
+
+        [Test]
+        public void DrawPosition_FollowsTheLastKeyBeforeTheTime()
+        {
+            var keys = new List<SpineDrawOrderKey> { HoundDown() };
+            int head = System.Array.IndexOf(HoundSlots, "Head");
+
+            Assert.That(CutoutRigMath.DrawPosition(keys, 0.1f, HoundSlots, head), Is.EqualTo(14), "키 전에는 셋업 자리");
+            Assert.That(CutoutRigMath.DrawPosition(keys, 0.5f, HoundSlots, head), Is.EqualTo(11), "키 뒤에는 다리 아래로");
+        }
     }
 }

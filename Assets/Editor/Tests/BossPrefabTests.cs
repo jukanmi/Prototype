@@ -17,11 +17,10 @@ namespace Prototype.Tests
     /// </summary>
     public class BossPrefabTests
     {
-        private const string PrefabPath = "Assets/Prefabs/Enemy_Boss.prefab";
+        private const string PrefabPath = "Assets/Prefabs/Enemy/Enemy_Boss.prefab";
         private const string DataPath = "Assets/Data/Enemy/Enemy_Boss.asset";
         private const string BrainPath = "Assets/Data/Enemy/Brain_Boss.asset";
         private const string ControllerPath = "Assets/Data/Animation/BossAnimator.controller";
-        private const string BasePrefabPath = "Assets/Prefabs/Enemy_Melee.prefab";
         private const string SheetFolder = "Assets/Art/Character/BossWarrior";
 
         // ── 프리팹에 박혀 있어야 할 값 (옛 BossPrefabBuilder 상수) ──
@@ -30,12 +29,11 @@ namespace Prototype.Tests
         private const string RadialHitboxName = "RadialHitbox";
         private const float RadialHitboxRadius = 3.2f;
 
-        [OneTimeSetUp]
-        public void BuildOnce()
-        {
-            // 아트 파이프라인은 남아 있다 — 클립·컨트롤러는 여기서 굽는다.
-            BossArtImportBuilder.BuildAll();
-        }
+        // 보스 아트(시트 슬라이스 · 클립 · 컨트롤러)는 다 굽고 빌더를 지웠다. 아래 값은 그때 구운 그대로다:
+        // 시트 한 칸 150px, 발이 칸 바닥에서 55px, PPU 18, 서 있는 키 41px.
+        private const float FootPivotY = 55f / 150f;
+        private const int PixelsPerUnit = 18;
+        private const float StandingHeight = 41f / PixelsPerUnit;
 
         private static GameObject Prefab()
         {
@@ -159,7 +157,7 @@ namespace Prototype.Tests
             Assert.That(first, Is.Not.Null, "Idle.png 슬라이스 결과가 없다");
             Assert.That(first.pivot.y, Is.GreaterThan(1f), "피벗이 셀 바닥에 붙어 있다 — 보스가 뜬다");
             Assert.That(first.pivot.y / first.rect.height,
-                        Is.EqualTo(BossArtImportBuilder.FootPivotY).Within(0.001f));
+                        Is.EqualTo(FootPivotY).Within(0.001f));
             Assert.That(first.pivot.x / first.rect.width, Is.EqualTo(0.5f).Within(0.001f));
         }
 
@@ -168,14 +166,14 @@ namespace Prototype.Tests
         {
             Sprite first = FirstSprite($"{SheetFolder}/Idle.png");
 
-            Assert.That(first.pixelsPerUnit, Is.EqualTo(BossArtImportBuilder.PixelsPerUnit).Within(0.001f));
+            Assert.That(first.pixelsPerUnit, Is.EqualTo(PixelsPerUnit).Within(0.001f));
         }
 
         /// <summary>보스가 동료만 하면 보스로 안 읽힌다. 동료는 약 1.36유닛이다.</summary>
         [Test]
         public void Boss_IsTallerThanAnAlly()
         {
-            Assert.That(BossArtImportBuilder.StandingHeight, Is.GreaterThan(1.8f));
+            Assert.That(StandingHeight, Is.GreaterThan(1.8f));
         }
 
         private static Sprite FirstSprite(string sheetPath)
@@ -450,7 +448,7 @@ namespace Prototype.Tests
             Assert.That(capsule, Is.Not.Null);
             Assert.That(capsule.center.y, Is.EqualTo(capsule.height * 0.5f).Within(0.001f),
                         "발이 바닥(y=0)에 닿아야 한다");
-            Assert.That(capsule.height, Is.EqualTo(BossArtImportBuilder.StandingHeight).Within(0.01f));
+            Assert.That(capsule.height, Is.EqualTo(StandingHeight).Within(0.01f));
         }
 
         /// <summary>루트가 Y축으로 도는데 스프라이트가 붙어 있으면 옆면이 보여 사라진다.</summary>
@@ -515,7 +513,7 @@ namespace Prototype.Tests
             Assert.That(Prefab().GetComponent<EnemyControl>().Brain, Is.Not.Null, "폴백 브레인 미배정");
         }
 
-        /// <summary>일반 적보다 확실히 단단해야 보스로 읽힌다. 늑대가 60이다.</summary>
+        /// <summary>일반 적보다 확실히 단단해야 보스로 읽힌다. 사냥개가 60이다.</summary>
         [Test]
         public void Data_IsBossGrade()
         {
@@ -572,17 +570,6 @@ namespace Prototype.Tests
         }
 
         // ── 안전장치 ────────────────────────────────────
-
-        /// <summary>기준 프리팹을 갈아엎으면 SampleScene의 참조가 통째로 날아간다.</summary>
-        [Test]
-        public void BasePrefab_IsLeftAlone()
-        {
-            var basePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(BasePrefabPath);
-
-            Assert.That(basePrefab, Is.Not.Null);
-            Assert.That(basePrefab.name, Is.EqualTo("Enemy_Melee"));
-            Assert.That(basePrefab.GetComponent<EnemyPatternAction>(), Is.Null, "기준 프리팹에 보스 패턴이 붙었다");
-        }
 
         /// <summary>보스 데이터 애셋이 한 벌만 있어야 한다. 복제본이 늘면 어느 쪽이 물리는지 알 수 없다.</summary>
         [Test]

@@ -13,10 +13,11 @@ namespace Prototype.Tests
     /// </summary>
     public class EnemyPrefabTests
     {
-        private const string MeleePath = "Assets/Prefabs/Enemy_Melee.prefab";
-        private const string RangedPath = "Assets/Prefabs/Enemy_Ranged.prefab";
-        private const string ChargerPath = "Assets/Prefabs/Enemy_Charger.prefab";
-        private const string BasePath = "Assets/Prefabs/enemy.prefab";
+        // 근접 · 원거리 자리는 고블린이 맡는다 — Enemy_Melee/Ranged 데이터가 이 프리팹을 가리킨다.
+        private const string MeleePath = "Assets/Prefabs/Enemy/Enemy_GoblinDagger.prefab";
+        private const string RangedPath = "Assets/Prefabs/Enemy/Enemy_GoblinBomber.prefab";
+        private const string ChargerPath = "Assets/Prefabs/Enemy/Enemy_Hound.prefab";
+        private const string BasePath = "Assets/Prefabs/Enemy/enemy.prefab";
 
         private static GameObject Load(string path)
         {
@@ -77,37 +78,6 @@ namespace Prototype.Tests
                 Assert.That(c, Is.Not.Null, $"{path} 에 missing script가 있다");
         }
 
-        private static Material BodyMaterial(GameObject go)
-        {
-            Transform body = go.transform.Find("Body");
-            Assert.That(body, Is.Not.Null, "Body 메쉬가 없다");
-            return body.GetComponent<MeshRenderer>().sharedMaterial;
-        }
-
-        /// <summary>색이 같으면 씬에서 어느 적인지 구분이 안 된다.</summary>
-        [Test]
-        public void Variants_HaveDistinctColors()
-        {
-            Color melee = BodyMaterial(Load(MeleePath)).color;
-            Color ranged = BodyMaterial(Load(RangedPath)).color;
-            Color charger = BodyMaterial(Load(ChargerPath)).color;
-
-            Assert.That(melee, Is.Not.EqualTo(ranged));
-            Assert.That(ranged, Is.Not.EqualTo(charger));
-            Assert.That(melee, Is.Not.EqualTo(charger));
-        }
-
-        [TestCase(MeleePath)]
-        [TestCase(RangedPath)]
-        [TestCase(ChargerPath)]
-        public void EveryVariant_HasOwnMaterial(string path)
-        {
-            Material mat = BodyMaterial(Load(path));
-
-            Assert.That(mat, Is.Not.Null);
-            Assert.That(AssetDatabase.GetAssetPath(mat), Does.StartWith("Assets/Prefabs/Materials/M_Enemy_"));
-        }
-
         // ── 지오메트리 규약 ─────────────────────────────
         // Physics.Apply가 LookRotation(Facing)으로 루트를 돌린다. 정면은 로컬 +Z다.
         // ±X에 히트박스를 두면 회전 후 깊이축으로 빠져 옆에 선 대상에게 영영 닿지 않는다.
@@ -124,29 +94,30 @@ namespace Prototype.Tests
             // 높이는 EnemyHitboxHeightTests가 본다 — 점프로 넘을 수 있게 낮게 깐다.
         }
 
-        /// <summary>몸통 캡슐이 바닥(y=0) 위에 서야 다른 캐릭터의 히트박스 높이와 겹친다.</summary>
+        /// <summary>몸통 캡슐은 발 기준 −0.5 ~ +0.5다. 적 히트박스 높이 상한(EnemyHitboxHeightTests)이 이 치수를 전제한다.</summary>
         [TestCase(MeleePath)]
         [TestCase(RangedPath)]
         [TestCase(ChargerPath)]
-        public void EveryVariant_StandsOnGround(string path)
+        public void EveryVariant_HasStandardBodyCapsule(string path)
         {
             var capsule = Load(path).GetComponent<CapsuleCollider>();
 
             Assert.That(capsule, Is.Not.Null);
-            Assert.That(capsule.center.y, Is.EqualTo(1f).Within(0.001f));
-            Assert.That(capsule.height, Is.EqualTo(2f).Within(0.001f));
+            Assert.That(capsule.center.y, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(capsule.height, Is.EqualTo(1f).Within(0.001f));
+            Assert.That(capsule.radius, Is.EqualTo(0.5f).Within(0.001f));
         }
 
-        /// <summary>루트가 Y축으로 도는데 스프라이트를 붙이면 옆면이 보여 사라진다.</summary>
+        /// <summary>루트가 Y축으로 도는데 스프라이트를 붙이면 옆면이 보여 사라진다. 그림은 View/Sprite 아래에 둔다.</summary>
         [TestCase(MeleePath)]
         [TestCase(RangedPath)]
         [TestCase(ChargerPath)]
-        public void EveryVariant_UsesMeshBodyNotSprite(string path)
+        public void EveryVariant_KeepsSpritesOffTheRotatingRoot(string path)
         {
             GameObject go = Load(path);
 
             Assert.That(go.GetComponent<SpriteRenderer>(), Is.Null, "회전하는 루트에 스프라이트가 남아 있다");
-            Assert.That(go.transform.Find("Body"), Is.Not.Null);
+            Assert.That(go.transform.Find("View/Sprite"), Is.Not.Null);
         }
 
         // ── 종류별 ──────────────────────────────────────
@@ -158,7 +129,7 @@ namespace Prototype.Tests
 
             Assert.That(go.GetComponent<Enemy>().Data.brain, Is.TypeOf<StandardBrainAsset>());
             Assert.That(go.GetComponent<Enemy>().BasicIsRanged, Is.False);
-            Assert.That(go.GetComponent<EnemyPatternAction>(), Is.Null, "근접에 특수 행동 실행기가 붙어 있다");
+            // 강타(특수 행동)는 도적 고블린 몫이다 — CutoutEnemyPrefabTests가 본다.
         }
 
         [Test]

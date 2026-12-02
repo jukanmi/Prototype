@@ -2299,7 +2299,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8205942163614616472, guid: 597eabee1a19a184fa846ab0429eef36, type: 3}
       propertyPath: m_Name
-      value: Enemy_Charger
+      value: Enemy_Hound
       objectReference: {fileID: 0}
     - target: {fileID: 8205942163614616472, guid: 597eabee1a19a184fa846ab0429eef36, type: 3}
       propertyPath: m_Layer
