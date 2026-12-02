@@ -67,6 +67,16 @@ namespace Prototype
                  "어떤 패턴을 쓰는지는 적 프리팹의 EnemyPatternAction이 정한다(검객: Enemy_Duelist).")]
         [SerializeField] private bool fightElite = true;
 
+        [Header("상점 — 음식 (OpenShop)")]
+        [Tooltip("음식 한 개의 값(골드). 카드처럼 유산 제단의 상점 할인이 걸린다(GoldRules.PriceNow).")]
+        [Min(0)] [SerializeField] private int foodPrice = 30;
+
+        [Tooltip("사는 즉시 파티 전원이 회복하는 체력(최대 체력 대비 비율). 모닥불 · 드랍 음식과 같은 방식이다.")]
+        [Range(0f, 1f)] [SerializeField] private float foodHealRatio = 0.25f;
+
+        [Tooltip("한 번 방문에 살 수 있는 음식 개수. 다 사면 \"품절\"로 잠긴다.")]
+        [Min(0)] [SerializeField] private int foodStock = 1;
+
         private readonly Dictionary<string, GameObject> windows = new Dictionary<string, GameObject>();
         private GameObject openWindow;
         private bool rested;
@@ -175,7 +185,7 @@ namespace Prototype
         /// <summary>카드 상점 창. 처음 열 때 한 번 뽑고, 닫았다 다시 열어도 같은 물건이다.</summary>
         public void OpenShop()
         {
-            if (!Show("Shop", root => new ShopWindow(root, Roster, CloseWindow))) return;
+            if (!Show("Shop", root => new ShopWindow(root, Roster, foodPrice, foodHealRatio, foodStock, CloseWindow))) return;
 
             // 상점 창은 화면을 덮지 않고 대화창 위에 뜬다. 아래 대화창에는 조작 설명이 남는다.
             Interactable who = Interactable.Current;

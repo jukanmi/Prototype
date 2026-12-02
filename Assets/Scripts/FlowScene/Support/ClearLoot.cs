@@ -57,20 +57,44 @@ namespace Prototype
         /// 앞이 벽에 막히면 뒤로 놓는다. 줄 전체를 방 · 출구선 안으로 민다.
         /// </summary>
         public static Vector3[] SkillRow(Vector3 chest, RoomRect room, float exitLine, int count)
+            => Row(chest, room, exitLine, count, SkillGap, -SkillRowDepth);
+
+        /// <summary>음식 사이 간격. 두루마리와 같다 — 이름표("[F] 음식 (+20%)")가 옆과 안 겹치는 폭이다.</summary>
+        public const float FoodGap = SkillGap;
+
+        /// <summary>음식 줄이 한가운데에서 떨어지는 깊이. 화면 위(안쪽)로 올려 앞쪽 두루마리 줄과 안 겹친다.</summary>
+        public const float FoodRowDepth = 1.6f;
+
+        public const float FoodRadius = 0.8f;
+
+        /// <summary>
+        /// 음식 <paramref name="count"/>개가 놓일 자리. 금화 · 상자 한가운데(<see cref="Center"/>)의 뒤(안쪽)에 가로로 늘어선다.
+        /// 뒤가 벽에 막히면 앞으로 놓는다. 줄 전체를 방 · 출구선 안으로 민다.
+        /// </summary>
+        public static Vector3[] FoodRow(Vector3 center, RoomRect room, float exitLine, int count)
+            => Row(center, room, exitLine, count, FoodGap, FoodRowDepth);
+
+        /// <summary>
+        /// <paramref name="anchor"/>에서 z로 <paramref name="depth"/>만큼 떨어진 가로 줄. 그쪽이 벽에 막히면 반대편으로 놓는다.
+        /// </summary>
+        private static Vector3[] Row(Vector3 anchor, RoomRect room, float exitLine, int count, float gap, float depth)
         {
             var row = new Vector3[Mathf.Max(0, count)];
             if (row.Length == 0) return row;
 
-            float span = SkillGap * (row.Length - 1) * 0.5f;
+            float span = gap * (row.Length - 1) * 0.5f;
             float left = room.MinX + WallClearance;
             float right = Mathf.Min(room.MaxX - WallClearance, exitLine - ExitClearance);
-            float mid = Fit(chest.x, left + span, right - span);
+            float mid = Fit(anchor.x, left + span, right - span);
 
-            float front = chest.z - SkillRowDepth;
-            float z = front >= room.MinZ + WallClearance * 0.5f ? front : chest.z + SkillRowDepth;
+            float wanted = anchor.z + depth;
+            bool fits = depth < 0f
+                ? wanted >= room.MinZ + WallClearance * 0.5f
+                : wanted <= room.MaxZ - WallClearance * 0.5f;
+            float z = fits ? wanted : anchor.z - depth;
 
             for (int i = 0; i < row.Length; i++)
-                row[i] = new Vector3(mid - span + SkillGap * i, chest.y, z);
+                row[i] = new Vector3(mid - span + gap * i, anchor.y, z);
 
             return row;
         }
@@ -89,6 +113,7 @@ namespace Prototype
     /// <item><b>금화</b> — 주우면 그 칸의 클리어 골드(<see cref="GoldRules.StageClearReward"/>)가 들어온다.</item>
     /// <item><b>상자</b> — 열면 스킬 두루마리 셋이 튀어나온다(<see cref="CardOfferRules"/>로 뽑는다).
     /// 하나를 주우면 런 덱과 지금 손패에 들어가고 나머지 둘은 사라진다. 상자는 여는 순간 사라진다.</item>
+    /// <item><b>음식</b> — 개수는 <see cref="FoodRules.DropCount"/>가 뽑는다. 먹으면 사라지고 파티 전원이 회복한다(<see cref="PartyHeal"/>).</item>
     /// </list>
     ///
     /// 줍지 않고 출구로 가도 된다 — 그 보상은 버린 것이다.
@@ -100,19 +125,27 @@ namespace Prototype
 
         private const float CoinSize = 0.55f;
         private const float ChestSize = 1.15f;
+        private static readonly Color FoodTextColor = new Color(0.55f, 1f, 0.55f);
+
         private const float ScrollSize = 0.8f;
+        private const float FoodSize = 0.6f;
         private const float FlySeconds = 0.45f;
 
         /// <param name="spot">보상이 놓일 한가운데 — 끝나는 방의 한가운데를 준다.</param>
         /// <param name="gold">금화 하나에 든 골드. 0 이하면 금화를 안 놓는다.</param>
         /// <param name="chest">상자를 놓는가(일반 전투 · 정예).</param>
         /// <param name="elite">정예 칸 — 빨간 상자.</param>
-        public static void Drop(Vector3 spot, RoomRect room, float exitLine, int gold, bool chest, bool elite)
+        /// <param name="food">음식 개수 표와 회복량. null이면 음식을 안 놓는다.</param>
+        public static void Drop(Vector3 spot, RoomRect room, float exitLine, int gold, bool chest, bool elite,
+                                FoodDropTable food)
         {
             LootArt art = LootArt.Get();
             Vector3 center = ClearLootRules.Center(spot, room, exitLine);
 
             if (gold > 0) DropGold(ClearLootRules.GoldAt(center), gold, art);
+
+            int foodCount = FoodRules.DropCount(food, Random.value);
+            if (foodCount > 0) DropFood(ClearLootRules.FoodRow(center, room, exitLine, foodCount), food.healRatio, art);
 
             if (chest)
             {
@@ -124,7 +157,31 @@ namespace Prototype
                                   box => OpenChest(box, room, exitLine));
             }
 
-            Debug.Log($"[Loot] 보상 — 금화 {gold} · 상자 {(chest ? (elite ? "정예" : "일반") : "없음")} @ {center}");
+            Debug.Log($"[Loot] 보상 — 금화 {gold} · 상자 {(chest ? (elite ? "정예" : "일반") : "없음")} · 음식 {foodCount} @ {center}");
+        }
+
+        // ── 음식 ────────────────────────────────────────
+
+        private static void DropFood(Vector3[] seats, float healRatio, LootArt art)
+        {
+            Sprite sprite = art != null ? (art.food != null ? art.food : art.coin) : null;
+            // 그림이 있으면 제 색 그대로, 없으면 원 그림을 음식 색으로 칠한다.
+            Color color = art != null && art.food != null ? Color.white
+                        : art != null ? art.foodColor : new Color(0.95f, 0.55f, 0.35f);
+
+            for (int i = 0; i < seats.Length; i++)
+                LootPickup.Create($"Loot_Food_{i}", seats[i], sprite, color, FoodSize, 0.2f,
+                                  $"음식 (+{healRatio:0%})", ClearLootRules.FoodRadius,
+                                  picked => EatFood(picked, healRatio));
+        }
+
+        private static void EatFood(LootPickup food, float healRatio)
+        {
+            PartyHeal.Apply(healRatio);
+            LootPickup.Popup(food.transform.position, $"체력 +{healRatio:0%}", FoodTextColor);
+
+            Debug.Log($"[Loot] 음식 — 파티 체력 +{healRatio:0%}");
+            Object.Destroy(food.gameObject);
         }
 
         private static void DropGold(Vector3 at, int gold, LootArt art)

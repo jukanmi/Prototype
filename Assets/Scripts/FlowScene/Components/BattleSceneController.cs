@@ -25,6 +25,9 @@ namespace Prototype
                  "채우면 지도 · 보상을 거치지 않고 그 씬을 바로 열고, 지면 결과창 없이 같은 씬을 다시 연다.")]
         [SerializeField] private string tutorialNextScene = "";
 
+        [Tooltip("전투 칸 클리어 보상으로 떨어지는 음식 — 확정 개수 · 추가 확률과 개수 · 하나당 회복량.")]
+        [SerializeField] private FoodDropTable foodDrop = new FoodDropTable();
+
         /// <summary>튜토리얼 씬인가. 지도 칸 없이 씬끼리 줄지어 이어진다.</summary>
         private bool IsTutorial => !string.IsNullOrWhiteSpace(tutorialNextScene);
 
@@ -347,7 +350,8 @@ namespace Prototype
             // 끝나는 방 한가운데 — 마지막으로 서 있던 자리에 떨어지면 벽 · 출구 쪽에 몰려 글이 겹치거나 가린다.
             Vector3 at = new Vector3(finalArea.CenterX, 0f, finalArea.CenterZ);
 
-            ClearLoot.Drop(at, finalArea, exitLine, gold, ClearRewardRules.GrantsCard(kind), kind == MapNodeKind.Elite);
+            ClearLoot.Drop(at, finalArea, exitLine, gold, ClearRewardRules.GrantsCard(kind), kind == MapNodeKind.Elite,
+                           foodDrop);
 
             if (ClearRewardRules.GrantsRelic(kind))
                 Debug.Log("[Battle] 클리어 보상 유물 1개 (Mock — 효과 없음)");

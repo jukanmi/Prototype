@@ -431,8 +431,11 @@ namespace Prototype
         /// <summary>
         /// 상점에서 카드 한 장의 값. 유산 제단의 상점 할인이 걸린다(<see cref="MetaRules.ShopDiscountPercent"/>).
         /// </summary>
-        public static int CardPriceNow()
-            => MetaRules.Discounted(CardPrice,
+        public static int CardPriceNow() => PriceNow(CardPrice);
+
+        /// <summary>상점 물건 하나의 값 — 카드 · 음식 모두 같은 상점 할인이 걸린다.</summary>
+        public static int PriceNow(int basePrice)
+            => MetaRules.Discounted(basePrice,
                                     MetaRules.ShopDiscountPercent(MetaProgression.Current.LevelOf(MetaUpgrade.ShopDiscount)));
     }
 
