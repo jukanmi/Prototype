@@ -1,0 +1,181 @@
+{
+ "skeleton": {
+  "hash": "",
+  "spine": "3.8.99",
+  "x": -413.5,
+  "y": 0,
+  "width": 827,
+  "height": 2433,
+  "images": "./images/",
+  "audio": ""
+ },
+ "bones": [
+  {
+   "name": "root"
+  },
+  {
+   "name": "torso",
+   "parent": "root",
+   "x": 0,
+   "y": 1100
+  },
+  {
+   "name": "neck",
+   "parent": "torso",
+   "x": -62,
+   "y": 900
+  },
+  {
+   "name": "shoulder_r",
+   "parent": "torso",
+   "x": -289,
+   "y": 730
+  },
+  {
+   "name": "shoulder_l",
+   "parent": "torso",
+   "x": 181,
+   "y": 730
+  }
+ ],
+ "slots": [
+  {
+   "name": "backpack",
+   "bone": "torso",
+   "attachment": "backpack"
+  },
+  {
+   "name": "hair_back",
+   "bone": "neck",
+   "attachment": "hair_back"
+  },
+  {
+   "name": "arm_r",
+   "bone": "shoulder_r",
+   "attachment": "arm_r"
+  },
+  {
+   "name": "leg_r",
+   "bone": "root",
+   "attachment": "leg_r"
+  },
+  {
+   "name": "leg_l",
+   "bone": "root",
+   "attachment": "leg_l"
+  },
+  {
+   "name": "body",
+   "bone": "torso",
+   "attachment": "body"
+  },
+  {
+   "name": "arm_l",
+   "bone": "shoulder_l",
+   "attachment": "arm_l"
+  },
+  {
+   "name": "head",
+   "bone": "neck",
+   "attachment": "head"
+  },
+  {
+   "name": "hair_side_r",
+   "bone": "neck",
+   "attachment": "hair_side_r"
+  },
+  {
+   "name": "hair_side_l",
+   "bone": "neck",
+   "attachment": "hair_side_l"
+  }
+ ],
+ "skins": [
+  {
+   "name": "default",
+   "attachments": {
+    "backpack": {
+     "backpack": {
+      "x": 26.5,
+      "y": 555.5,
+      "width": 774,
+      "height": 905
+     }
+    },
+    "hair_back": {
+     "hair_back": {
+      "x": 15.0,
+      "y": 160.5,
+      "width": 623,
+      "height": 545
+     }
+    },
+    "arm_r": {
+     "arm_r": {
+      "x": 0.0,
+      "y": -438.0,
+      "width": 249,
+      "height": 934
+     }
+    },
+    "leg_r": {
+     "leg_r": {
+      "x": -155.5,
+      "y": 620.5,
+      "width": 390,
+      "height": 1223
+     }
+    },
+    "leg_l": {
+     "leg_l": {
+      "x": 29.0,
+      "y": 604.5,
+      "width": 331,
+      "height": 1209
+     }
+    },
+    "body": {
+     "body": {
+      "x": -31.0,
+      "y": 442.0,
+      "width": 641,
+      "height": 1060
+     }
+    },
+    "arm_l": {
+     "arm_l": {
+      "x": 0.0,
+      "y": -229.0,
+      "width": 335,
+      "height": 520
+     }
+    },
+    "head": {
+     "head": {
+      "x": 0.0,
+      "y": 148.5,
+      "width": 367,
+      "height": 417
+     }
+    },
+    "hair_side_r": {
+     "hair_side_r": {
+      "x": -138.5,
+      "y": 124.5,
+      "width": 168,
+      "height": 437
+     }
+    },
+    "hair_side_l": {
+     "hair_side_l": {
+      "x": 113.5,
+      "y": 121.5,
+      "width": 188,
+      "height": 437
+     }
+    }
+   }
+  }
+ ],
+ "animations": {}
+}
