@@ -155,9 +155,15 @@ namespace Prototype
             if (damageLabel != null) damageLabel.color = UiTheme.TextMain;
             if (detailLabel != null) detailLabel.color = UiTheme.TextSub;
 
-            // "타" 같은 접미사는 타수와 한 덩어리로 읽혀야 한다.
             foreach (Text t in GetComponentsInChildren<Text>(true))
+            {
+                // "타" 같은 접미사는 타수와 한 덩어리로 읽혀야 한다.
                 if (t.name == "HitsSuffix") t.color = UiTheme.Gold;
+
+                // Text는 줄 높이가 rect보다 크면 Truncate에서 글자를 통째로 안 그린다.
+                // 118pt 타수는 Spoqa 줄 높이 147 > rect 130이라 숫자가 사라졌다.
+                t.verticalOverflow = VerticalWrapMode.Overflow;
+            }
         }
 
         /// <summary>인스펙터에서 음수를 넣어도 판정이 뒤집히지 않게 막는다.</summary>
