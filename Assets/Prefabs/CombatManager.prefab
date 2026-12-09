@@ -1720,7 +1720,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 12800000, guid: e2224186cc9eaae4bac5a8d5bc087e41, type: 3}
-    m_FontSize: 56
+    m_FontSize: 46
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 1
@@ -2940,7 +2940,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 12800000, guid: e2224186cc9eaae4bac5a8d5bc087e41, type: 3}
-    m_FontSize: 118
+    m_FontSize: 92
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 0
