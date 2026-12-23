@@ -69,7 +69,13 @@ namespace Prototype
         /// <summary>떠 있는가. 마을이 이걸 보고 조작을 잠근다.</summary>
         public bool IsOpen => gameObject.activeSelf;
 
-        public void Show() => gameObject.SetActive(true);
+        /// <summary>열 때마다 다시 그린다 — 닫혀 있는 동안 제단에서 기억 조각을 썼을 수 있다.</summary>
+        public void Show()
+        {
+            gameObject.SetActive(true);
+            if (rosterHeader != null) Refresh();
+        }
+
         public void Hide() => gameObject.SetActive(false);
 
         /// <summary>
@@ -397,10 +403,17 @@ namespace Prototype
         {
             MetaProgression meta = MetaProgression.Current;
 
-            // 잠긴 동료는 누르면 고용한다. 모자라면 아무 일도 없다 — 줄에 값이 이미 적혀 있다.
+            // 잠긴 동료는 누르면 고용한다. 모자라면 명단 머리글에 알린다 — 다음 조작이 다시 그리며 지운다.
             if (!meta.IsUnlocked(member))
             {
-                if (meta.TryHire(member)) Refresh();
+                if (meta.TryHire(member))
+                {
+                    Refresh();
+                    return;
+                }
+
+                rosterHeader.text = MetaRules.ShortText(meta.Currency, MetaRules.HireCost);
+                rosterHeader.color = WarnColor;
                 return;
             }
 
@@ -458,6 +471,7 @@ namespace Prototype
             MetaProgression meta = MetaProgression.Current;
 
             rosterHeader.text = $"동료 {rosterCount}명 · 기억 조각 {meta.Currency}";
+            rosterHeader.color = DimText;
 
             foreach ((PartyMemberData m, Image bg, Text mark, Text cards) in rows)
             {

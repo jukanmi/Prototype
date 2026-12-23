@@ -247,6 +247,8 @@ namespace Prototype
 
             Line(panel, "Currency", $"기억 조각 {meta.Currency}", -120f, 24, NodeWindows.SubColor);
 
+            Text shortage = Line(panel, "Shortage", "", -415f, 22, NodeWindows.WarnColor);
+
             Button first = null;
             MetaUpgrade[] all = (MetaUpgrade[])System.Enum.GetValues(typeof(MetaUpgrade));
 
@@ -270,12 +272,13 @@ namespace Prototype
                                               can ? NodeWindows.ButtonColor : NodeWindows.ExitColor,
                                               new Vector2(180f, 50f), 20);
                 UiKit.Place(b, new Vector2(0.5f, 1f), new Vector2(250f, y), new Vector2(180f, 50f));
-                b.interactable = can;
+                b.interactable = cost > 0;   // 모자라도 눌린다 — 왜 안 되는지 알려 준다
 
                 MetaUpgrade captured = u;
                 b.onClick.AddListener(() =>
                 {
                     if (MetaProgression.Current.TryUpgrade(captured)) OpenAltar();   // 다시 그린다
+                    else shortage.text = MetaRules.ShortText(MetaProgression.Current.Currency, cost);
                 });
 
                 if (can && first == null) first = b;

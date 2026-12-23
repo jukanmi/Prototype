@@ -73,6 +73,9 @@ namespace Prototype
         public static int Discounted(int price, int discountPercent)
             => Math.Max(1, price * (100 - Mathf.Clamp(discountPercent, 0, 100)) / 100);
 
+        /// <summary>기억 조각이 모자랄 때의 안내. 제단과 고용이 같은 글을 쓴다.</summary>
+        public static string ShortText(int have, int cost) => $"기억 조각이 부족하다 ({have} / {cost})";
+
         public static string Label(MetaUpgrade u)
         {
             switch (u)
@@ -301,7 +304,7 @@ namespace Prototype
 
             try
             {
-                File.WriteAllText(FilePath, JsonUtility.ToJson(data, prettyPrint: true));
+                SafeFile.WriteAllText(FilePath, JsonUtility.ToJson(data, prettyPrint: true));
             }
             catch (Exception e)
             {
