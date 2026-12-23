@@ -109,3 +109,13 @@ InitTestScene*.unity*
 # Added by code-review-graph
 .code-review-graph/
 .claude/
+
+# 개인 설정 — AI 도구
+CLAUDE.md
+CLAUDE.local.md
+.mcp.json
+.superpowers/
+
+# 개인 설정 — 에디터
+.idea/
+.vscode/
