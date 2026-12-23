@@ -209,6 +209,8 @@ namespace Prototype
             int startGold = MetaRules.StartGold(Meta.LevelOf(MetaUpgrade.StartGold));
             if (startGold > 0) Run.AddGold(startGold);
 
+            PlayLog.BeginRun(seed, map.FloorCount, DescribeParty(Loadout));
+
             RestoreTime();
 
             // 방 크기는 모양 문자열과 따로 찍는다 — Describe 는 "같은 모양인가"를 비교하는 용도다.
@@ -218,11 +220,21 @@ namespace Prototype
             return true;
         }
 
+        private static string DescribeParty(PartyLoadout loadout)
+        {
+            var names = new List<string>();
+            if (loadout != null)
+                foreach (PartyMemberData m in loadout.Members)
+                    if (m != null) names.Add(m.Label);
+            return string.Join(" · ", names);
+        }
+
         /// <summary>
         /// 런을 끝내고 로비로 갈 때 호출(클리어 · 패배 · ESC 이탈). 정산한 뒤 런 데이터를 폐기한다.
         /// </summary>
         public void EndRun()
         {
+            PlayLog.EndRun();
             SettleRun(100);
 
             IsRunActive = false;
@@ -277,10 +289,12 @@ namespace Prototype
                 }
 
                 Progress.TrySelect(nodeId);
+                PlayLog.EnterNode(node);
                 Run.FireScrolls(ScrollTrigger.Rest);
                 Run.Party.ChangeHp(NodeRules.RestHealRatio, Loadout != null ? Loadout.Members : null);
                 Progress.CompletePending();
                 Run.EndBattle();
+                PlayLog.LeaveNode(PlayNode.Cleared);
 
                 Debug.Log($"[GameManager] {node.Floor + 1}층 {node} — 지도에서 바로 회복");
                 return true;
@@ -290,6 +304,7 @@ namespace Prototype
 
             Progress.TrySelect(nodeId);
             Run.MarkScrolls();
+            PlayLog.EnterNode(node);
             IsRunActive = true;
             RestoreTime();
 
@@ -310,6 +325,7 @@ namespace Prototype
             MapNode done = Progress.PendingNode;
             Progress.CompletePending();
             Run.EndBattle();
+            PlayLog.LeaveNode(PlayNode.Cleared);
 
             Debug.Log($"[GameManager] {done} 완료 → 지도");
             Swap(SceneNames.RunMap, fromScene, onComplete);
@@ -331,6 +347,7 @@ namespace Prototype
             RestoreTime();
 
             Run.RestoreScrolls();
+            PlayLog.EnterNode(node);
 
             Debug.Log($"[GameManager] {node} 재시작");
             Swap(node.Scene, fromScene, onComplete);
@@ -345,6 +362,7 @@ namespace Prototype
         {
             if (!CanSwap()) return false;
 
+            PlayLog.EndRun(PlayRun.Restarted);   // 덱 · 편성이 초기화되기 전에
             SettleRun(MetaRules.RestartPercent);
             if (!StartNewRun()) return false;
 
@@ -375,6 +393,7 @@ namespace Prototype
         {
             if (!CanSwap()) return false;
 
+            PlayLog.EndRun();
             Progress = null;
             IsRunActive = false;
             if (Loadout == null) Loadout = defaultLoadout;

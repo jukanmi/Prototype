@@ -233,6 +233,7 @@ namespace Prototype
             sold[index] = true;
             notice.text = card != null ? $"{card.Data.skillName} 을(를) 샀다." : "";
 
+            PlayLog.Bought(offers[index].data.skillName, price);
             Debug.Log($"[Shop] 구매 — {offers[index].data.skillName} {price}골드 (남은 골드 {Run.Gold})");
             Refresh();
         }
@@ -255,6 +256,7 @@ namespace Prototype
             PartyHeal.Apply(foodHeal);
             notice.text = $"음식을 먹었다 — 파티 체력 +{foodHeal:0%}";
 
+            PlayLog.Bought("음식", price);
             Debug.Log($"[Shop] 음식 구매 — {price}골드 · 체력 +{foodHeal:0%} (남은 골드 {Run.Gold} · 남은 음식 {foodLeft})");
             Refresh();
         }

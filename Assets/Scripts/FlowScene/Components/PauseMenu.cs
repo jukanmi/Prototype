@@ -274,6 +274,14 @@ namespace Prototype
                 restartButton = ActionButton(m.Buttons, RestartLabel, ButtonKind.Danger, AskRestart);
             ActionButton(m.Buttons, exitLabel, ButtonKind.Normal, Exit);
 
+            // 설문지에 옮겨 적을 코드. 참가자가 스스로 볼 수 있는 자리가 여기뿐이다.
+            if (PlayLog.Session != null)
+            {
+                Text code = UiKit.NewText(m.Backdrop.transform, "PlayCode", UiTheme.Size.Body, UiTheme.TextSub, FontStyle.Normal);
+                code.text = $"플레이 코드 {UiText.Kw(PlayLog.Session.code)}   ·   {DebugKeys.PlayLogLabel} 플레이 기록";
+                UiKit.Place(code, new Vector2(0.5f, 0.5f), new Vector2(0f, -PanelSize.y * 0.5f - 36f), new Vector2(PanelSize.x, 40f));
+            }
+
             if (onRestart != null) BuildConfirm();
 
             first = resume;

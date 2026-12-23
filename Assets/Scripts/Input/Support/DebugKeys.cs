@@ -1,0 +1,13 @@
+using UnityEngine.InputSystem;
+
+namespace Prototype
+{
+    /// <summary>개발 · 플레이 테스트용 고정 키. 리바인드 대상이 아니라 장치를 바로 읽는다(그래서 입력 층에 있다).</summary>
+    public static class DebugKeys
+    {
+        public const string PlayLogLabel = "F8";
+
+        /// <summary>플레이 기록 창 여닫기.</summary>
+        public static bool PlayLogPressed => Keyboard.current != null && Keyboard.current.f8Key.wasPressedThisFrame;
+    }
+}

@@ -192,6 +192,7 @@ namespace Prototype
                     used = RunProgression.Current.FireScrolls(ScrollTrigger.Shop);
                     new ShopWindow(root, Roster, foodPrice, foodHealRatio, foodStock, CloseWindow);
                 })) return;
+            PlayLog.ShopOpened();
 
             // 상점 창은 화면을 덮지 않고 대화창 위에 뜬다. 아래 대화창에는 조작 설명이 남는다.
             Interactable who = Interactable.Current;
@@ -290,6 +291,8 @@ namespace Prototype
                 return;
             }
 
+            PlayLog.EventPicked(choice.label);
+
             string summary = choice.fight ? $"이기면 {RunEventRules.Summary(in choice)}" : RunEventRules.Summary(in choice);
             if (card != null) summary += $"\n{card.Data.skillName} 카드를 얻었다.";
 
@@ -334,6 +337,7 @@ namespace Prototype
         {
             if (openWindow == null) return;
 
+            PlayLog.ShopClosed();
             DialogueWindow.Release();   // 창과 함께 띄운 조작 설명
             openWindow.SetActive(false);
             openWindow = null;
@@ -421,6 +425,7 @@ namespace Prototype
             resultUI?.HideExitArrow();
             resultUI?.ShowDefeat(Retry, ExitToLobby);
 
+            PlayLog.NodeResult(PlayNode.Defeated);
             Debug.Log("[Node] 싸움 패배", this);
         }
 

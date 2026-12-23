@@ -94,6 +94,9 @@ namespace Prototype
         /// <summary>툴팁(<see cref="UiTooltip"/>). 어느 창 위에서 호버해도 보여야 한다 — 전환 페이드만 그 위.</summary>
         public const int Tooltip = 900;
 
+        /// <summary>플레이 기록 창. 테스트 진행자가 어느 화면에서든 연다 — 게임 창 전부보다 위.</summary>
+        public const int PlaytestWindow = 950;
+
         /// <summary>
         /// 씬 전환 페이드. 무엇보다도 위 — 전환 중엔 아무것도 안 보여야 한다.
         ///

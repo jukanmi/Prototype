@@ -298,6 +298,8 @@ namespace Prototype
                 return;
             }
 
+            PlayLog.NodeResult(PlayNode.Cleared);
+
             GameManager gm = GameManager.Instance;
 
             // 들어가 있는 칸이 없으면(지도를 안 거친 씬 — BeginStage가 이미 경고했다) 일반 전투로 친다.
@@ -371,6 +373,7 @@ namespace Prototype
                 return;
             }
 
+            PlayLog.NodeResult(PlayNode.Defeated);
             Debug.Log($"[Battle] {GameManager.Instance.FloorNumber}층 패배");
 
             resultUI?.ShowDefeat(RetryStage, ExitToLobby);
