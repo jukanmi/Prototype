@@ -112,6 +112,7 @@ namespace Prototype
 
             TickEditor(s, dt);
             if (PlayLog.ShopOpen) s.shopSeconds += dt;
+            if (RelicSwapUI.IsOpen) s.relicSwapSeconds += dt;
 
             if (Time.timeScale <= 0f) return;   // 일시정지 · 기록 창
 

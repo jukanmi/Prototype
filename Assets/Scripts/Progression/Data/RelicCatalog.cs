@@ -16,8 +16,8 @@ namespace Prototype
         [Tooltip("나올 수 있는 유물 전부.")]
         [SerializeField] private List<RelicData> relics = new List<RelicData>();
 
-        [Tooltip("한 런에 가질 수 있는 개수(겹친 것도 하나씩 센다). 0이면 제한 없음 — 기획 미정(TBD).")]
-        [Min(0)] [SerializeField] private int maxHeld;
+        [Tooltip("한 런에 가질 수 있는 개수(겹친 것도 하나씩 센다). 0이면 제한 없음. 임시값 — 기획 미정(TBD).")]
+        [Min(0)] [SerializeField] private int maxHeld = 5;
 
         [Header("등급이 뽑힐 비중 — 임시값(기획 미정)")]
         [Min(0f)] [SerializeField] private float common = 60f;

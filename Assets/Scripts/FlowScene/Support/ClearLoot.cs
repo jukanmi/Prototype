@@ -59,7 +59,7 @@ namespace Prototype
         public static Vector3[] SkillRow(Vector3 chest, RoomRect room, float exitLine, int count)
             => Row(chest, room, exitLine, count, SkillGap, -SkillRowDepth);
 
-        /// <summary>음식 사이 간격. 두루마리와 같다 — 이름표("[F] 음식 (+20%)")가 옆과 안 겹치는 폭이다.</summary>
+        /// <summary>뒷줄(음식 · 스크롤 · 유물) 사이 간격. 두루마리와 같다 — 이름표("[F] 음식 (+20%)")가 옆과 안 겹치는 폭이다.</summary>
         public const float FoodGap = SkillGap;
 
         /// <summary>음식 줄이 한가운데에서 떨어지는 깊이. 화면 위(안쪽)로 올려 앞쪽 두루마리 줄과 안 겹친다.</summary>
@@ -68,7 +68,7 @@ namespace Prototype
         public const float FoodRadius = 0.8f;
 
         /// <summary>
-        /// 음식 <paramref name="count"/>개가 놓일 자리. 금화 · 상자 한가운데(<see cref="Center"/>)의 뒤(안쪽)에 가로로 늘어선다.
+        /// 음식 · 스크롤 · 유물 <paramref name="count"/>개가 놓일 자리. 금화 · 상자 한가운데(<see cref="Center"/>)의 뒤(안쪽)에 가로로 늘어선다.
         /// 뒤가 벽에 막히면 앞으로 놓는다. 줄 전체를 방 · 출구선 안으로 민다.
         /// </summary>
         public static Vector3[] FoodRow(Vector3 center, RoomRect room, float exitLine, int count)
@@ -76,15 +76,17 @@ namespace Prototype
 
         /// <summary>
         /// <paramref name="anchor"/>에서 z로 <paramref name="depth"/>만큼 떨어진 가로 줄. 그쪽이 벽에 막히면 반대편으로 놓는다.
+        /// 줄이 방보다 길면 간격을 좁힌다 — 벽 속이나 출구선 너머에 놓이지 않게.
         /// </summary>
         private static Vector3[] Row(Vector3 anchor, RoomRect room, float exitLine, int count, float gap, float depth)
         {
             var row = new Vector3[Mathf.Max(0, count)];
             if (row.Length == 0) return row;
 
-            float span = gap * (row.Length - 1) * 0.5f;
             float left = room.MinX + WallClearance;
             float right = Mathf.Min(room.MaxX - WallClearance, exitLine - ExitClearance);
+            if (row.Length > 1) gap = Mathf.Min(gap, Mathf.Max(0f, right - left) / (row.Length - 1));
+            float span = gap * (row.Length - 1) * 0.5f;
             float mid = Fit(anchor.x, left + span, right - span);
 
             float wanted = anchor.z + depth;
@@ -114,6 +116,8 @@ namespace Prototype
     /// <item><b>상자</b> — 열면 스킬 두루마리 셋이 튀어나온다(<see cref="CardOfferRules"/>로 뽑는다).
     /// 하나를 주우면 런 덱과 지금 손패에 들어가고 나머지 둘은 사라진다. 상자는 여는 순간 사라진다.</item>
     /// <item><b>음식</b> — 개수는 <see cref="FoodRules.DropCount"/>가 뽑는다. 먹으면 사라지고 파티 전원이 회복한다(<see cref="PartyHeal"/>).</item>
+    /// <item><b>스크롤</b> — 확률로 하나(<see cref="ScrollDropRules"/>). 주우면 버프칸에 들어가 조건이 되면 저절로 쓰인다.</item>
+    /// <item><b>유물</b> — 보유 한도가 찼을 때만 바닥에 놓인다(자리가 있으면 바로 들어온다). 주우면 교체 창(<see cref="RelicSwapUI"/>)이 뜬다.</item>
     /// </list>
     ///
     /// 줍지 않고 출구로 가도 된다 — 그 보상은 버린 것이다.
@@ -136,8 +140,10 @@ namespace Prototype
         /// <param name="chest">상자를 놓는가(일반 전투 · 정예).</param>
         /// <param name="elite">정예 칸 — 빨간 상자.</param>
         /// <param name="food">음식 개수 표와 회복량. null이면 음식을 안 놓는다.</param>
+        /// <param name="scroll">떨어진 스크롤. 없으면 null.</param>
+        /// <param name="relic">한도가 차서 못 들어온 유물. 없으면 null.</param>
         public static void Drop(Vector3 spot, RoomRect room, float exitLine, int gold, bool chest, bool elite,
-                                FoodDropTable food)
+                                FoodDropTable food, ScrollData scroll, RelicData relic)
         {
             LootArt art = LootArt.Get();
             Vector3 center = ClearLootRules.Center(spot, room, exitLine);
@@ -145,7 +151,12 @@ namespace Prototype
             if (gold > 0) DropGold(ClearLootRules.GoldAt(center), gold, art);
 
             int foodCount = FoodRules.DropCount(food, Random.value);
-            if (foodCount > 0) DropFood(ClearLootRules.FoodRow(center, room, exitLine, foodCount), food.healRatio, art);
+            int count = foodCount + (scroll != null ? 1 : 0) + (relic != null ? 1 : 0);
+            Vector3[] back = ClearLootRules.FoodRow(center, room, exitLine, count);
+
+            if (foodCount > 0) DropFood(back, foodCount, food.healRatio, art);
+            if (scroll != null) DropScroll(back[foodCount], scroll, art);
+            if (relic != null) DropRelic(back[count - 1], relic, art);
 
             if (chest)
             {
@@ -157,19 +168,20 @@ namespace Prototype
                                   box => OpenChest(box, room, exitLine));
             }
 
-            Debug.Log($"[Loot] 보상 — 금화 {gold} · 상자 {(chest ? (elite ? "정예" : "일반") : "없음")} · 음식 {foodCount} @ {center}");
+            Debug.Log($"[Loot] 보상 — 금화 {gold} · 상자 {(chest ? (elite ? "정예" : "일반") : "없음")} · 음식 {foodCount} · " +
+                      $"스크롤 {(scroll != null ? scroll.Label : "없음")} · 놓인 유물 {(relic != null ? relic.Label : "없음")} @ {center}");
         }
 
         // ── 음식 ────────────────────────────────────────
 
-        private static void DropFood(Vector3[] seats, float healRatio, LootArt art)
+        private static void DropFood(Vector3[] seats, int count, float healRatio, LootArt art)
         {
             Sprite sprite = art != null ? (art.food != null ? art.food : art.coin) : null;
             // 그림이 있으면 제 색 그대로, 없으면 원 그림을 음식 색으로 칠한다.
             Color color = art != null && art.food != null ? Color.white
                         : art != null ? art.foodColor : new Color(0.95f, 0.55f, 0.35f);
 
-            for (int i = 0; i < seats.Length; i++)
+            for (int i = 0; i < count; i++)
                 LootPickup.Create($"Loot_Food_{i}", seats[i], sprite, color, FoodSize, 0.2f,
                                   $"음식 (+{healRatio:0%})", ClearLootRules.FoodRadius,
                                   picked => EatFood(picked, healRatio));
@@ -182,6 +194,48 @@ namespace Prototype
 
             Debug.Log($"[Loot] 음식 — 파티 체력 +{healRatio:0%}");
             Object.Destroy(food.gameObject);
+        }
+
+        // ── 스크롤 · 유물 ───────────────────────────────
+
+        private static void DropScroll(Vector3 at, ScrollData scroll, LootArt art)
+        {
+            // 아이콘이 아직 없는 스크롤은 스킬 두루마리 그림을 다른 색으로 빌린다.
+            bool own = scroll.icon != null;
+            LootPickup.Create("Loot_Scroll", at, own ? scroll.icon : art != null ? art.ScrollOf(Role.Wizard) : null,
+                              own ? Color.white : UiTheme.Buff, ScrollSize, 0.35f,
+                              scroll.Label, ClearLootRules.FoodRadius, picked => PickScroll(picked, scroll));
+        }
+
+        private static void PickScroll(LootPickup picked, ScrollData scroll)
+        {
+            RunProgression.Current.AddScroll(scroll);
+            PlayLog.ScrollGained(scroll.Label);
+            LootPickup.Popup(picked.transform.position, $"{scroll.Label} 획득 — {ScrollText.Trigger(scroll)}에 발동", UiTheme.Buff);
+
+            Debug.Log($"[Loot] 스크롤 — {scroll.Label}");
+            Object.Destroy(picked.gameObject);
+        }
+
+        private static void DropRelic(Vector3 at, RelicData relic, LootArt art)
+        {
+            bool own = relic.icon != null;
+            LootPickup.Create("Loot_Relic", at, own ? relic.icon : art != null ? art.coin : null,
+                              own ? Color.white : RelicText.RarityColor(relic.rarity), ScrollSize, 0.35f,
+                              $"유물 — {relic.Label}", ClearLootRules.FoodRadius,
+                              picked => RelicSwapUI.Open(relic, result => RelicDecided(picked, relic, result)));
+        }
+
+        /// <summary>교체 창이 닫혔다. 결정을 미뤘으면 바닥에 그대로 남아 다시 주울 수 있다.</summary>
+        private static void RelicDecided(LootPickup picked, RelicData relic, RelicSwapResult result)
+        {
+            if (result == RelicSwapResult.Later || picked == null) return;
+
+            if (result == RelicSwapResult.Replaced)
+                LootPickup.Popup(picked.transform.position, $"유물 — {relic.Label}", UiTheme.Gold);
+
+            Debug.Log($"[Loot] 유물 {relic.Label} — {(result == RelicSwapResult.Replaced ? "교체" : "포기")}");
+            Object.Destroy(picked.gameObject);
         }
 
         private static void DropGold(Vector3 at, int gold, LootArt art)

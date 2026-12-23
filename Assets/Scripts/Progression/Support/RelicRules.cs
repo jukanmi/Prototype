@@ -15,6 +15,30 @@ namespace Prototype
             return relic.stackable || !Contains(held, relic);
         }
 
+        /// <summary>
+        /// <paramref name="index"/>번째를 새 유물로 바꾼 뒤의 보유 목록. 원래 목록은 안 건드린다 — 교체 창의 미리보기도 이걸 쓴다.
+        /// 자리가 없거나 남는 유물과 겹치면 null.
+        /// </summary>
+        public static List<RelicData> Replaced(IReadOnlyList<RelicData> held, int index, RelicData relic)
+        {
+            if (index < 0 || index >= held.Count) return null;
+
+            var after = new List<RelicData>(held);
+            after.RemoveAt(index);
+            if (!CanHold(after, relic, 0)) return null;
+
+            after.Insert(index, relic);
+            return after;
+        }
+
+        /// <summary>전투가 시작할 때마다 저절로 쓰는 무작위 스크롤 개수의 합.</summary>
+        public static int TotalBattleStartScrolls(IReadOnlyList<RelicData> held)
+        {
+            int sum = 0;
+            for (int i = 0; i < held.Count; i++) sum += held[i].battleStartScrolls;
+            return sum;
+        }
+
         /// <summary>보유 유물이 그 스탯에 거는 비율의 합. 0.2면 +20%. -100% 아래로는 안 내려간다.</summary>
         public static float TotalPercent(IReadOnlyList<RelicData> held, RelicStat stat)
         {

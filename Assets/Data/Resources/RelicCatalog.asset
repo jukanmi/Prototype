@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Prototype.RelicCatalog
   relics:
   - {fileID: 11400000, guid: 33679a1982c64b5e8bc542167188f21b, type: 2}
-  maxHeld: 0
+  maxHeld: 5
   common: 60
   rare: 25
   epic: 12

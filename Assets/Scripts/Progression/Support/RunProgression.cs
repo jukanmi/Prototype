@@ -270,15 +270,30 @@ namespace Prototype
             return true;
         }
 
-        /// <summary>표(<see cref="RelicCatalog"/>)에서 하나 뽑아 얻는다. 나올 유물이 없으면 null.</summary>
-        public RelicData GrantRandomRelic()
+        /// <summary>
+        /// 표(<see cref="RelicCatalog"/>)에서 하나 뽑는다. <b>아직 얻지는 않는다</b> — 한도가 차 있어도 나오고,
+        /// 그때는 받는 쪽이 교체 창을 연다. 나올 유물이 없으면 null.
+        /// </summary>
+        public RelicData RollRelic()
         {
             RelicCatalog catalog = RelicCatalog.Get();
             if (catalog == null) return null;
 
-            RelicData relic = RelicRules.Pick(catalog.Relics, relics, catalog.MaxHeld, catalog.WeightOf,
-                                              UnityEngine.Random.value, UnityEngine.Random.value);
-            return AddRelic(relic, catalog.MaxHeld) ? relic : null;
+            return RelicRules.Pick(catalog.Relics, relics, 0, catalog.WeightOf,
+                                   UnityEngine.Random.value, UnityEngine.Random.value);
+        }
+
+        /// <summary><paramref name="index"/>번째 유물을 버리고 그 자리에 새 유물을 넣는다. 못 바꾸면 거짓이고 아무 일도 없다.</summary>
+        public bool ReplaceRelic(int index, RelicData relic)
+        {
+            List<RelicData> after = RelicRules.Replaced(relics, index, relic);
+            if (after == null) return false;
+
+            relics.Clear();
+            relics.AddRange(after);
+            OnRelicsChanged?.Invoke();
+            OnChanged?.Invoke();
+            return true;
         }
 
         // ── 스크롤 ──────────────────────────────────────
@@ -336,8 +351,7 @@ namespace Prototype
 
             List<ScrollData> fired = TakeScrolls(ScrollTrigger.BattleStart, int.MaxValue, null);
 
-            int free = 0;
-            foreach (RelicData r in relics) free += r.battleStartScrolls;
+            int free = RelicRules.TotalBattleStartScrolls(relics);
             fired.AddRange(ScrollCatalog.PickBattleStart(pool, free, fired, roll));
 
             Fire(fired);

@@ -61,6 +61,10 @@ namespace Prototype
 
         // ── 3. 스크롤 · 상점 · 이벤트 ──
         public List<NamedCount> scrolls = new List<NamedCount>();
+        public List<NamedCount> scrollsGained = new List<NamedCount>();
+        public int relicSwapOpens;         // 유물 교체 창을 연 횟수
+        public int relicSwaps;             // 그중 실제로 바꾼 횟수
+        public float relicSwapSeconds;
         public int shopVisits;
         public float shopSeconds;
         public int shopGold;
@@ -99,6 +103,9 @@ namespace Prototype
             guardBreaks += o.guardBreaks;
             frames += o.frames;
             slowFrames += o.slowFrames;
+            relicSwapOpens += o.relicSwapOpens;
+            relicSwaps += o.relicSwaps;
+            relicSwapSeconds += o.relicSwapSeconds;
             shopVisits += o.shopVisits;
             shopSeconds += o.shopSeconds;
             shopGold += o.shopGold;
@@ -106,6 +113,7 @@ namespace Prototype
 
             Merge(autoSkillNames, o.autoSkillNames);
             Merge(scrolls, o.scrolls);
+            Merge(scrollsGained, o.scrollsGained);
             Merge(shopItems, o.shopItems);
             Merge(eventChoices, o.eventChoices);
         }
@@ -346,6 +354,21 @@ namespace Prototype
             if (Stats == null) return;
             Stats.shopGold += gold;
             NamedCount.Add(Stats.shopItems, item);
+        }
+
+        public static void ScrollGained(string scroll)
+        {
+            if (Stats != null) NamedCount.Add(Stats.scrollsGained, scroll);
+        }
+
+        public static void RelicSwapOpened()
+        {
+            if (Stats != null) Stats.relicSwapOpens++;
+        }
+
+        public static void RelicSwapped()
+        {
+            if (Stats != null) Stats.relicSwaps++;
         }
 
         public static void EventPicked(string choice)

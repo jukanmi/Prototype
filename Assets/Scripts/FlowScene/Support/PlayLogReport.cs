@@ -38,7 +38,8 @@ namespace Prototype
             b.AppendLine($"강인도를 깎은 적 {t.guardTargets}명   그로기 {t.guardBreaks}번");
 
             Head(b, "3. 편의성");
-            b.AppendLine($"발동한 스크롤  {Top(t.scrolls)}");
+            b.AppendLine($"얻은 스크롤 {t.scrollsGained.Sum(i => i.count)}개   발동한 스크롤  {Top(t.scrolls)}");
+            b.AppendLine($"유물 교체 창 {t.relicSwapOpens}번 열어 {t.relicSwaps}번 바꿈   머문 시간 {t.relicSwapSeconds:0}초");
             b.AppendLine($"상점 창 {t.shopVisits}번 열어 {t.shopItems.Sum(i => i.count)}개 구매 ({t.shopGold}골드)   머문 시간 {t.shopSeconds:0}초");
 
             Head(b, "4. 난이도 · 템포");
@@ -148,7 +149,11 @@ namespace Prototype
             ("받은 피해", t => Num(t.damageTaken)),
             ("강인도 깎은 적", t => Num(t.guardTargets)),
             ("그로기 수", t => Num(t.guardBreaks)),
+            ("얻은 스크롤", t => Names(t.scrollsGained)),
             ("발동한 스크롤", t => Names(t.scrolls)),
+            ("유물 교체 창 연 횟수", t => Num(t.relicSwapOpens)),
+            ("유물 바꾼 횟수", t => Num(t.relicSwaps)),
+            ("유물 교체 창 시간(초)", t => Num(t.relicSwapSeconds)),
             ("상점 연 횟수", t => Num(t.shopVisits)),
             ("상점 시간(초)", t => Num(t.shopSeconds)),
             ("산 것", t => Names(t.shopItems)),

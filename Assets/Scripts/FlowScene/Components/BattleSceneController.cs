@@ -28,6 +28,9 @@ namespace Prototype
         [Tooltip("전투 칸 클리어 보상으로 떨어지는 음식 — 확정 개수 · 추가 확률과 개수 · 하나당 회복량.")]
         [SerializeField] private FoodDropTable foodDrop = new FoodDropTable();
 
+        [Tooltip("전투 칸 클리어 보상으로 스크롤 1개가 떨어질 확률 — 일반 전투 · 정예. 임시값.")]
+        [SerializeField] private ScrollDropTable scrollDrop = new ScrollDropTable();
+
         /// <summary>튜토리얼 씬인가. 지도 칸 없이 씬끼리 줄지어 이어진다.</summary>
         private bool IsTutorial => !string.IsNullOrWhiteSpace(tutorialNextScene);
 
@@ -336,9 +339,10 @@ namespace Prototype
         /// <b>끝나는 방(<see cref="finalArea"/>) 안에 떨어진다.</b> 방이 여럿이면 마지막 방이다 — 중간 방을 깰 때는
         /// 이기지 않으므로(<see cref="StageProgressSource.ThreatsRemaining"/>) 여기까지 안 온다.
         ///
-        /// 층이 깊을수록 금화가 크고, 정예 칸이면 배율이 붙고 상자가 빨갛다. 유물은 줍지 않고 바로 들어온다.
+        /// 층이 깊을수록 금화가 크고, 정예 칸이면 배율이 붙고 상자가 빨갛다. 유물은 줍지 않고 바로 들어온다 —
+        /// 보유 한도가 찼을 때만 바닥에 놓이고, 주우면 교체 창이 뜬다.
         /// </summary>
-        /// <returns>얻은 유물. 없으면 null.</returns>
+        /// <returns>나온 유물. 없으면 null.</returns>
         private RelicData DropLoot(int floor, MapNodeKind kind)
         {
             int gold = GoldRules.StageClearReward(floor, kind);
@@ -346,11 +350,18 @@ namespace Prototype
             // 끝나는 방 한가운데 — 마지막으로 서 있던 자리에 떨어지면 벽 · 출구 쪽에 몰려 글이 겹치거나 가린다.
             Vector3 at = new Vector3(finalArea.CenterX, 0f, finalArea.CenterZ);
 
-            ClearLoot.Drop(at, finalArea, exitLine, gold, ClearRewardRules.GrantsCard(kind), kind == MapNodeKind.Elite,
-                           foodDrop);
+            bool elite = kind == MapNodeKind.Elite;
+            ScrollData scroll = ScrollDropRules.Roll(scrollDrop, elite, ScrollCatalog.All(),
+                                                     UnityEngine.Random.value, UnityEngine.Random.value);
 
-            RelicData relic = ClearRewardRules.GrantsRelic(kind) ? RunProgression.Current.GrantRandomRelic() : null;
-            if (relic != null)
+            RunProgression run = RunProgression.Current;
+            RelicData relic = ClearRewardRules.GrantsRelic(kind) ? run.RollRelic() : null;
+            bool taken = relic != null && run.AddRelic(relic, RelicCatalog.Get().MaxHeld);
+
+            ClearLoot.Drop(at, finalArea, exitLine, gold, ClearRewardRules.GrantsCard(kind), elite,
+                           foodDrop, scroll, taken ? null : relic);
+
+            if (taken)
             {
                 LootPickup.Popup(at, $"유물 — {relic.Label}", UiTheme.Gold);
                 Debug.Log($"[Battle] 클리어 보상 유물 — {relic.Label} ({relic.rarity})");
