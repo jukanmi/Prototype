@@ -209,8 +209,9 @@ namespace Prototype
             if (sequence == null || !sequence.IsRunning) return;
 
             EnemySpecialPhase before = sequence.Phase;
-            sequence.Tick(dt, aim);
+            sequence.Tick(IsWindup(before) ? dt * owner.WindupSpeedScale : dt, aim);
             EnemySpecialPhase after = sequence.Phase;
+            owner.ActionPace = IsWindup(after) ? owner.WindupSpeedScale : 1f;
 
             if (before != after) HandleTransition(after);
 
@@ -237,6 +238,10 @@ namespace Prototype
             }
         }
 
+        /// <summary>전조인가 — 차징과 예고. 전조 감속(<see cref="Entity.WindupSpeedScale"/>)이 걸리는 구간이다.</summary>
+        private static bool IsWindup(EnemySpecialPhase phase)
+            => phase == EnemySpecialPhase.Charge || phase == EnemySpecialPhase.Telegraph;
+
         public void Cancel()
         {
             if (sequence == null || !sequence.IsRunning) return;
@@ -248,6 +253,7 @@ namespace Prototype
             sequence.Cancel();
             Teardown();
             owner.SetTelegraph(false);
+            owner.ActionPace = 1f;
             current = -1;
             target = null;
 

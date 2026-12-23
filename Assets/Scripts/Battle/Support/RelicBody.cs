@@ -9,6 +9,9 @@ namespace Prototype
     /// </summary>
     public class RelicBody
     {
+        /// <summary>동작 빠르기의 바닥. 0이면 공격이 영영 안 끝난다.</summary>
+        public const float MinPace = 0.1f;
+
         private readonly Entity body;
         private readonly float maxHealth;
         private readonly float attackPower;
@@ -40,6 +43,8 @@ namespace Prototype
 
             float dash = run != null ? run.ScrollTotal(ScrollStat.DashCooldown) : 0f;
             body.Stats.Set(StatType.DashCooldown, dashCooldown * Math.Max(0f, 1f + dash));
+
+            body.AttackSpeedScale = Math.Max(MinPace, 1f + (run != null ? run.ScrollTotal(ScrollStat.AttackSpeed) : 0f));
 
             // 최대 체력이 0이 되면 살아 있는 채로 체력이 빈다.
             SetMaxHealth(Math.Max(1f, (maxHealth + extraMaxHealth) * Scale(RelicStat.MaxHealth)));

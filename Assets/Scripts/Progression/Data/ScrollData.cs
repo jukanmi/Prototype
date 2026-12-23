@@ -55,6 +55,16 @@ namespace Prototype
 
         /// <summary>주인공 최대 체력(양). 런이 끝날 때까지 간다.</summary>
         MaxHealth,
+
+        // ── 걸려 있는 동안 (비율) — 위와 같은 종류지만 맨 뒤에 붙여야 해서 여기 있다
+        /// <summary>평타 빠르기.</summary>
+        AttackSpeed,
+
+        /// <summary>모든 적의 걷기 속도. -0.3이면 30% 감속.</summary>
+        EnemyMoveSpeed,
+
+        /// <summary>모든 적의 공격 전조 속도. -0.3이면 30% 감속.</summary>
+        EnemyWindupSpeed,
     }
 
     /// <summary>스크롤 효과 한 줄.</summary>

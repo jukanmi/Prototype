@@ -247,6 +247,71 @@ namespace Prototype.Tests
         }
 
         [Test]
+        public void Swiftness_SpeedsUpAttacks_UntilTheBattleEnds()
+        {
+            Entity body = NewBody<Ally>();
+            var relics = new RelicBody(body);
+            var run = new RunProgression();
+            run.AddScroll(Asset("Swiftness"));
+            Battle(run);
+
+            relics.Apply(run.Relics, run);
+            Assert.That(body.AttackSpeedScale, Is.EqualTo(1.35f).Within(0.001f));
+
+            run.EndBattle();
+            relics.Apply(run.Relics, run);
+            Assert.That(body.AttackSpeedScale, Is.EqualTo(1f));
+        }
+
+        [Test]
+        public void Sticky_SlowsEveryEnemy_IncludingLateOnes_ThenLetsGo()
+        {
+            Entity first = NewBody<Enemy>(), late = NewBody<Enemy>();
+            var run = new RunProgression();
+            run.AddScroll(Asset("Sticky"));
+            Battle(run);
+            var watcher = new ScrollWatcher();
+
+            watcher.Tick(run, null, new[] { first }, 1f);
+            watcher.Tick(run, null, new[] { first, late }, 1f);
+            foreach (Entity e in new[] { first, late })
+            {
+                Assert.That(e.WalkSpeedScale, Is.EqualTo(0.7f).Within(0.001f));
+                Assert.That(e.WindupSpeedScale, Is.EqualTo(0.7f).Within(0.001f));
+            }
+
+            watcher.Tick(run, null, new[] { first, late }, 8.1f);
+            Assert.That(first.WalkSpeedScale, Is.EqualTo(1f));
+            Assert.That(late.WindupSpeedScale, Is.EqualTo(1f));
+        }
+
+        /// <summary>전조 감속은 선딜만 늘리고, 공격 속도는 전체를 줄인다.</summary>
+        [TestCase(1f, 1f)]
+        [TestCase(1.35f, 1f)]
+        [TestCase(1f, 0.7f)]
+        public void BasicAttack_TakesTheScaledTime(float attackSpeed, float windupSpeed)
+        {
+            Entity body = NewBody<Enemy>();
+            BasicAttackTiming t = body.GetBasicStageTiming(0);
+            Assume.That(t.windup, Is.GreaterThan(0f));
+            body.AttackSpeedScale = attackSpeed;
+            body.WindupSpeedScale = windupSpeed;
+
+            body.StateMachine.TryChangeState(body.AttackState);
+            const float dt = 0.001f;
+            float time = 0f;
+            while (body.StateMachine.CurState == body.AttackState && time < 10f)
+            {
+                body.StateMachine.CurState.Tick(dt);
+                time += dt;
+            }
+
+            float expected = (t.windup / windupSpeed + (t.total - t.windup)) / attackSpeed;
+            Assert.That(time, Is.EqualTo(expected).Within(0.01f));
+            Assert.That(body.ActionPace, Is.EqualTo(1f), "끝나면 모션 빠르기가 돌아온다");
+        }
+
+        [Test]
         public void EffectTime_StopsWhileNoEnemyIsAlive()
         {
             var run = new RunProgression();
@@ -325,7 +390,7 @@ namespace Prototype.Tests
         [Test]
         public void EveryScrollAsset_IsFilledAndInCatalog()
         {
-            Assert.That(ScrollCatalog.All(), Has.Count.EqualTo(8));
+            Assert.That(ScrollCatalog.All(), Has.Count.EqualTo(10));
             Assert.That(ScrollCatalog.All(), Has.None.Null, "표에 빈 칸이 있다");
 
             foreach (string path in AssetDatabase.FindAssets("t:ScrollData").Select(AssetDatabase.GUIDToAssetPath))

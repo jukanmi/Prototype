@@ -403,6 +403,21 @@ namespace Prototype
         /// <summary>이번 프레임 이동 속도 배율. 프레임마다 ClearCommand가 1로 되돌린다.</summary>
         public float MoveSpeedScale { get; set; } = 1f;
 
+        // ── 빠르기 (스크롤이 건다) ───────────────────────
+        // 스탯이 아니라 따로 둔다 — 보스 패턴이 이동 속도 스탯에 직접 곱하므로 거기 섞으면 되돌릴 기준이 없다.
+
+        /// <summary>평타 빠르기. 1.35면 35% 빠르다. 선딜 · 판정 · 후딜과 모션이 같이 줄고, 앞으로 미는 거리는 그대로다.</summary>
+        public float AttackSpeedScale { get; set; } = 1f;
+
+        /// <summary>공격 전조(평타 선딜 · 특수 행동의 차징과 예고)의 빠르기. 0.7이면 30% 느리다. 휘두르기 시작하면 원래 속도다.</summary>
+        public float WindupSpeedScale { get; set; } = 1f;
+
+        /// <summary>걷기 빠르기. <see cref="MoveSpeedScale"/>과 달리 프레임마다 안 지워진다. 돌진 같은 공격의 전진에는 안 걸린다.</summary>
+        public float WalkSpeedScale { get; set; } = 1f;
+
+        /// <summary>지금 하는 공격 동작의 빠르기. 공격을 굴리는 쪽이 매 틱 적고 끝나면 1로 되돌린다. 애니메이터가 따라간다.</summary>
+        public float ActionPace { get; set; } = 1f;
+
         /// <summary>이번 프레임 의도를 비운다. 선입력은 건드리지 않는다.</summary>
         public void ClearCommand()
         {

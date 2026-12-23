@@ -125,7 +125,8 @@ namespace Prototype
             float frozen = entity != null && entity.HasDebuff(Debuff.Freeze | Debuff.AirBind) ? 0f : 1f;
 
             // 시간 정지에 같이 멈춘다. Time.timeScale은 건드리지 않는다.
-            animator.speed = (entity != null ? entity.LocalTimeScale : TimeControl.Scale) * stateSpeed * frozen;
+            float pace = entity != null ? entity.ActionPace : 1f;
+            animator.speed = (entity != null ? entity.LocalTimeScale : TimeControl.Scale) * stateSpeed * frozen * pace;
         }
 
         /// <summary>

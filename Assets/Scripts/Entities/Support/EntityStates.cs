@@ -112,7 +112,7 @@ namespace Prototype
                 return;
             }
 
-            float speed = Entity.Stats.GetValue(StatType.MoveSpeed, 6f) * Entity.MoveSpeedScale;
+            float speed = Entity.Stats.GetValue(StatType.MoveSpeed, 6f) * Entity.MoveSpeedScale * Entity.WalkSpeedScale;
             Entity.IsRunning = Entity.WantsRun;
             if (Entity.IsRunning) speed *= RunMultiplier;
             Physics.Move(dir, speed);
@@ -227,8 +227,12 @@ namespace Prototype
 
             BasicAttackTiming t = Entity.GetBasicStageTiming(stage);
 
+            // 빠르기는 시간을 빨리 · 늦게 흘리는 것이다. 표의 숫자(선딜 · 캔슬 시점)는 그대로라 규칙이 안 바뀐다.
+            float pace = PaceAt(timer, in t);
+            Entity.ActionPace = pace;
+
             float prev = timer;
-            timer += dt;
+            timer += dt * pace;
 
             bool windupCrossed = prev < t.windup && timer >= t.windup;
 
@@ -242,7 +246,7 @@ namespace Prototype
             float advance = stageAdvance;
             if (advance > 0f)
             {
-                if (timer < t.activeEnd) Physics.Dash(Physics.Facing, advance);
+                if (timer < t.activeEnd) Physics.Dash(Physics.Facing, advance * pace);   // 짧아진 만큼 빨리 밀어 거리를 지킨다
                 else if (prev < t.activeEnd) Physics.Move(Vector3.zero, 0f);
             }
 
@@ -273,6 +277,13 @@ namespace Prototype
                     Entity.StateMachine.TryChangeState(Entity.IdleState);
                     break;
             }
+        }
+
+        /// <summary>지금 시각의 빠르기. 전조 감속은 선딜에만 걸린다.</summary>
+        private float PaceAt(float time, in BasicAttackTiming t)
+        {
+            bool windingUp = !FiresOnStageStart && time < t.windup;
+            return Entity.AttackSpeedScale * (windingUp ? Entity.WindupSpeedScale : 1f);
         }
 
         /// <summary>
@@ -312,6 +323,7 @@ namespace Prototype
             if (Telegraphs) Entity.SetTelegraph(false);
             Entity.BasicAttack?.End();
             Entity.RunAttack = false;
+            Entity.ActionPace = 1f;
 
             // 상태를 벗어나면 콤보는 끊긴다. 별도의 콤보 타임아웃이 필요 없는 이유가 이것이다 —
             // 피격 · 이동 · 대시로 빠지면 다음 Enter가 1타부터 다시 시작한다.

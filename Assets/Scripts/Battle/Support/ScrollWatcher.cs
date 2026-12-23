@@ -21,6 +21,7 @@ namespace Prototype
             if (AnyAlive(enemies)) run.TickScrolls(dt);
 
             WatchElites(run, enemies);
+            SlowEnemies(run, enemies);
             WatchHealth(run, hero, dt);
         }
 
@@ -35,6 +36,20 @@ namespace Prototype
             float scale = Mathf.Max(0f, 1f + run.ScrollTotal(ScrollStat.EliteDamage));
             for (int i = 0; i < enemies.Count; i++)
                 if (enemies[i] is Enemy e && IsEliteOrBoss(e)) e.Combat.OutgoingDamageScale = scale;
+        }
+
+        /// <summary>매 프레임 다시 적는다 — 효과 도중에 나온 적도 걸리고, 끝나면 저절로 풀린다.</summary>
+        private static void SlowEnemies(RunProgression run, IReadOnlyList<Entity> enemies)
+        {
+            float walk = Mathf.Max(0f, 1f + run.ScrollTotal(ScrollStat.EnemyMoveSpeed));
+            float windup = Mathf.Max(RelicBody.MinPace, 1f + run.ScrollTotal(ScrollStat.EnemyWindupSpeed));
+
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                if (enemies[i] == null) continue;
+                enemies[i].WalkSpeedScale = walk;
+                enemies[i].WindupSpeedScale = windup;
+            }
         }
 
         private void WatchHealth(RunProgression run, Combat hero, float dt)
