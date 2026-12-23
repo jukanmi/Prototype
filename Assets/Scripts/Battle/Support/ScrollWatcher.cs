@@ -120,7 +120,7 @@ namespace Prototype
             return false;
         }
 
-        /// <summary>보스 표시가 따로 없어 두뇌로 가린다 — 보스 표(EnemyData)만 보스 두뇌를 쓴다.</summary>
-        private static bool IsEliteOrBoss(Enemy e) => e.IsElite || (e.Data != null && e.Data.brain is BossBrainAsset);
+        private static bool IsEliteOrBoss(Enemy e)
+            => e.IsElite || (e.Data != null && e.Data.brain != null && e.Data.brain.IsBoss);
     }
 }

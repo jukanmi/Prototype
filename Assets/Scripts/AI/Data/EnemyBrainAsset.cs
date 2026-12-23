@@ -12,6 +12,17 @@ namespace Prototype
     {
         public abstract EnemyIntent Decide(in EnemyBrainContext ctx);
 
+        // ── 성격 ── 밖에서 브레인의 종류(타입)를 묻지 않게 여기서 답한다.
+
+        /// <summary>보스인가. 강화 개체와 같은 취급을 받는다(스크롤 발동 · 약화).</summary>
+        public virtual bool IsBoss => false;
+
+        /// <summary>공격하는 적인가. 아니면 평타 예고(!)를 켜지 않는다.</summary>
+        public virtual bool Attacks => true;
+
+        /// <summary>공격 차례를 기다리는 동안 대상 둘레를 도는가. 자기 접근 규칙이 있는 브레인은 끈 채로 둔다.</summary>
+        public virtual bool Patrols => false;
+
         /// <summary>
         /// 모든 판단의 공통 서두. 대상이 없거나 목줄(<c>leashRange</c>, 0은 무제한) 밖이면 false —
         /// 아무것도 안 한다. 아니면 대상 쪽 단위 방향을 준다.

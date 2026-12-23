@@ -13,6 +13,8 @@ namespace Prototype
     [CreateAssetMenu(menuName = "Prototype/Brain/Dummy", fileName = "Brain_Dummy")]
     public class DummyBrainAsset : EnemyBrainAsset
     {
+        public override bool Attacks => false;
+
         public override EnemyIntent Decide(in EnemyBrainContext ctx) => EnemyIntent.None;
     }
 }

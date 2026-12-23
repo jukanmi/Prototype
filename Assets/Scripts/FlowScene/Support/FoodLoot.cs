@@ -79,9 +79,7 @@ namespace Prototype
 
             RunProgression run = RunProgression.Current;
 
-            // 비활성까지 본다 — 주인공을 못 찾으면 동료 기록까지 통째로 못 찍는다(BattleSceneController와 같은 이유).
-            Player[] found = Object.FindObjectsByType<Player>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            if (found.Length > 0) run.Party.Capture(found[0]);
+            PartyBodies.Capture();
 
             IReadOnlyList<PartyMemberData> roster =
                 GameManager.Instance != null && GameManager.Instance.Loadout != null
@@ -89,8 +87,7 @@ namespace Prototype
                     : null;
             run.Party.ChangeHp(ratio, roster);
 
-            PartyAssembler assembler = Object.FindAnyObjectByType<PartyAssembler>();
-            if (assembler != null) assembler.RestoreFromRecord();
+            PartyBodies.Restore();
         }
     }
 }

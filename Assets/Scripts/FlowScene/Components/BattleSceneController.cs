@@ -227,15 +227,7 @@ namespace Prototype
             else HandleDefeat();
         }
 
-        /// <summary>
-        /// 파티가 전멸했는가. <b>명부에 묻고</b>, 명부가 없는 씬에서만 등록 목록으로 떨어진다.
-        /// 어느 쪽을 믿을지는 <see cref="StageOutcomeRules.PartyWiped"/>가 정한다.
-        /// </summary>
-        private bool PartyWiped()
-            => StageOutcomeRules.PartyWiped(
-                party != null ? party.Roster.Count : 0,
-                party != null ? party.AliveCount : 0,
-                BattleRegistry.AliveAllyCount());
+        private bool PartyWiped() => PartyBodies.Wiped(party);
 
         /// <summary>
         /// 조작 중인 몸이 출구선을 넘었는가.
@@ -425,24 +417,7 @@ namespace Prototype
         /// 동료의 사망은 런이 끝날 때까지 영구다. 다음 스테이지에서
         /// <see cref="Prototype.PartyAssembler"/>가 그 슬롯을 아예 비운다.
         /// </summary>
-        private static void CapturePartyState()
-        {
-            // <b>비활성까지 본다.</b> 인자 없는 FindAnyObjectByType 은 비활성 GameObject 를 거르므로,
-            // 주인공이 꺼져 있는 순간이면 null 이 온다. 주인공 하나를 못 찾은 대가로
-            // <b>파티 다섯 명분 기록이 통째로 날아간다</b> — Capture 가 주인공을 통해
-            // 동료를 훑기 때문이다. 증상은 "다음 스테이지에서 전원 만피"다.
-            Player[] found = FindObjectsByType<Player>(
-                FindObjectsInactive.Include, FindObjectsSortMode.None);
-
-            if (found.Length == 0)
-            {
-                Debug.LogError("[Battle] Player 를 못 찾아 파티 상태를 못 찍었다 — " +
-                               "다음 스테이지에서 전원이 만피로 부활한다.");
-                return;
-            }
-
-            RunProgression.Current.Party.Capture(found[0]);
-        }
+        private static void CapturePartyState() => PartyBodies.Capture();
 
         /// <summary>
         /// 튜토리얼 출구. 지도 · 파티 기록을 거치지 않는다 — 튜토리얼은 런이 아니라서 남길 진행이 없다.

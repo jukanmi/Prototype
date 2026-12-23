@@ -15,6 +15,8 @@ namespace Prototype
     [CreateAssetMenu(menuName = "Prototype/Enemy Brain/Standard", fileName = "Brain_Standard")]
     public class StandardBrainAsset : EnemyBrainAsset
     {
+        public override bool Patrols => true;
+
         public override EnemyIntent Decide(in EnemyBrainContext ctx)
 {
     if (!TryAim(in ctx, out Vector3 dir)) return EnemyIntent.None;

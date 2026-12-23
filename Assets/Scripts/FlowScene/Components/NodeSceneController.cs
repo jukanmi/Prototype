@@ -227,7 +227,7 @@ namespace Prototype
             }
 
             // 고르기 전에 몸 → 기록. 선택지가 바꾸는 체력이 지금 몸에서 출발해야 한다.
-            CapturePartyState();
+            PartyBodies.Capture();
 
             int gold = RunProgression.Current.Gold;
             var options = new List<DialogueChoice>(eventAsset.choices.Length);
@@ -252,9 +252,9 @@ namespace Prototype
             {
                 rested = true;
                 List<ScrollData> used = RunProgression.Current.FireScrolls(ScrollTrigger.Rest);
-                CapturePartyState();
+                PartyBodies.Capture();
                 RunProgression.Current.Party.ChangeHp(NodeRules.RestHealRatio, Roster);
-                RestorePartyHealth();
+                PartyBodies.Restore();
 
                 line = $"모닥불 앞에서 숨을 고른다.\n<color=#FFDB73>파티 전원의 체력이 {NodeRules.RestHealRatio:0%} 회복됐다.</color>";
                 foreach (ScrollData s in used)
@@ -297,7 +297,7 @@ namespace Prototype
             eventResult = new[] { $"{story}<color=#FFDB73>{summary}</color>" };
 
             if (choice.fight) pendingFight = choice;
-            else RestorePartyHealth();   // 선택지가 기록의 체력을 바꿨다 — 몸에도 보이게
+            else PartyBodies.Restore();   // 선택지가 기록의 체력을 바꿨다 — 몸에도 보이게
 
             Debug.Log($"[Event] 선택 — {choice.label} · {summary} (골드 {RunProgression.Current.Gold})", this);
             DialogueWindow.Open(speaker, eventResult, null, face);
@@ -387,7 +387,7 @@ namespace Prototype
 
         private void TickFight()
         {
-            if (PartyWiped()) Lose();
+            if (PartyBodies.Wiped(party)) Lose();
             else if (foe == null || foe.Combat.IsDead) Win();
         }
 
@@ -398,10 +398,10 @@ namespace Prototype
             // 컷인 중에 끝나면 시간이 멈춘 채로 남아 출구까지 못 걷는다(BattleSceneController.HandleVictory와 같다).
             TimeControl.Reset();
 
-            CapturePartyState();
+            PartyBodies.Capture();
             RunEventRules.Apply(in reward, RunProgression.Current, Roster, NodeWindows.CardPool(Roster),
                                 () => UnityEngine.Random.value, out ComboCard card);
-            RestorePartyHealth();
+            PartyBodies.Restore();
 
             string cardName = card != null ? $" · {card.Data.skillName}" : "";
             resultUI?.ShowExitArrow($"{RunEventRules.Summary(in reward)}{cardName} · 지도로", "승리");
@@ -423,13 +423,6 @@ namespace Prototype
 
             Debug.Log("[Node] 싸움 패배", this);
         }
-
-        /// <summary>파티가 전멸했는가 — <see cref="BattleSceneController"/>와 같은 규칙.</summary>
-        private bool PartyWiped()
-            => StageOutcomeRules.PartyWiped(
-                party != null ? party.Roster.Count : 0,
-                party != null ? party.AliveCount : 0,
-                BattleRegistry.AliveAllyCount());
 
         // ── 출구 ────────────────────────────────────────
 
@@ -463,7 +456,7 @@ namespace Prototype
         {
             if (leaving) return;
 
-            CapturePartyState();
+            PartyBodies.Capture();
             Transition(gm =>
             {
                 if (gm.CompleteNodeAndReturnToMap(SceneName, PlayMenuBgm)) return true;
@@ -505,21 +498,5 @@ namespace Prototype
         }
 
         private static void PlayMenuBgm() => AudioManager.Instance?.PlayMenuBgm();
-
-        // ── 체력: 몸 ↔ 기록 ─────────────────────────────
-
-        /// <summary>몸 → 기록. 이 방에서 다친 것까지 기록에 남긴다.</summary>
-        private static void CapturePartyState()
-        {
-            Player hero = FindAnyObjectByType<Player>();
-            if (hero != null) RunProgression.Current.Party.Capture(hero);
-        }
-
-        /// <summary>기록 → 몸. 기록을 바꾼 뒤(모닥불 · 이벤트) 화면의 체력바도 따라오게.</summary>
-        private static void RestorePartyHealth()
-        {
-            PartyAssembler assembler = FindAnyObjectByType<PartyAssembler>();
-            if (assembler != null) assembler.RestoreFromRecord();
-        }
     }
 }

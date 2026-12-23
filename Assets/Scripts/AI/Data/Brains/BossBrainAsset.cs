@@ -10,6 +10,8 @@ namespace Prototype
     [CreateAssetMenu(menuName = "Prototype/Enemy Brain/Boss", fileName = "Brain_Boss")]
     public class BossBrainAsset : EnemyBrainAsset
     {
+        public override bool IsBoss => true;
+
         /// <summary>패턴 하나를 언제 쓸지의 조건. 실행 방법은 <see cref="EnemyPattern"/>이 갖는다.</summary>
         [Serializable]
         public struct PatternRule

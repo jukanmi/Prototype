@@ -344,7 +344,7 @@ namespace Prototype
             if (Owner.StateMachine != null && Owner.StateMachine.CurState == Owner.AttackState) return;
 
             // 허수아비, 원거리 후퇴 중, 특수기 선택 시에는 평타 예고를 켜지 않는다.
-            if (brain is DummyBrainAsset || intent.kind == EnemyActionKind.Special)
+            if (!brain.Attacks || intent.kind == EnemyActionKind.Special)
             {
                 Owner.SetTelegraph(false);
                 return;
@@ -439,7 +439,7 @@ namespace Prototype
         /// </summary>
         private bool CanPatrol(in EnemyBrainContext ctx)
         {
-            if (!(brain is StandardBrainAsset)) return false;
+            if (!brain.Patrols) return false;
             if (ctx.target == null || ctx.p.patrolRange <= 0f) return false;
             if (ctx.p.preferredMinRange > 0f || (Owner != null && Owner.BasicIsRanged)) return false;
 
