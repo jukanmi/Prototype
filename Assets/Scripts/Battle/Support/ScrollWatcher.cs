@@ -15,6 +15,12 @@ namespace Prototype
         private readonly HashSet<Enemy> seen = new HashSet<Enemy>();
         private float lowHealthTimer;
 
+        /// <summary>가시로 되돌린 뒤 적이 굳는 시간(초). 밀리는 게 보일 만큼만.</summary>
+        public const float ThornsStun = 0.2f;
+
+        private readonly List<(Combat attacker, Combat victim, float damage)> thorns =
+            new List<(Combat, Combat, float)>();
+
         public void Tick(RunProgression run, Combat hero, IReadOnlyList<Entity> enemies, float dt)
         {
             // 적이 있을 때만 시간이 흐른다 — 화면이 열리는 동안이나 방 사이 통로에서 10초짜리가 닳지 않게.
@@ -23,6 +29,47 @@ namespace Prototype
             WatchElites(run, enemies);
             SlowEnemies(run, enemies);
             WatchHealth(run, hero, dt);
+            ReturnThorns(run);
+        }
+
+        /// <summary>
+        /// 피해가 들어갔다(<see cref="CombatEvents.OnAnyDamageDealt"/>). 적에게 맞은 아군이면 적어 뒀다가 다음 <see cref="Tick"/>에 되돌린다 —
+        /// 여기서 바로 때리면 아직 처리 중인 타격 한가운데서 때린 쪽이 죽거나 밀린다.
+        /// </summary>
+        public void OnDamage(RunProgression run, Combat attacker, Combat victim, float damage)
+        {
+            if (attacker == null || victim == null || attacker.Owner == null || victim.Owner == null) return;
+            if (victim.Owner.Faction != Faction.Ally || attacker.Owner.Faction != Faction.Enemy) return;
+            if (run.ScrollTotal(ScrollStat.Thorns) <= 0f) return;
+
+            thorns.Add((attacker, victim, damage));
+        }
+
+        /// <summary>평타 적중이 아니라 <see cref="Combat.Hit"/>를 직접 부른다 — 게이지 보상 · 동료 스킬 추첨이 붙으면 안 된다.</summary>
+        private void ReturnThorns(RunProgression run)
+        {
+            if (thorns.Count == 0) return;
+
+            float ratio = run.ScrollTotal(ScrollStat.Thorns);
+            float push = run.ScrollTotal(ScrollStat.ThornsPush);
+
+            foreach ((Combat attacker, Combat victim, float damage) in thorns)
+            {
+                if (attacker == null || victim == null || attacker.IsDead) continue;
+
+                var hit = new HitData
+                {
+                    damageData = new DamageData(damage * ratio),
+                    targetState = CombatState.Neutral,
+                    nextState = CombatState.LightHit,
+                    mode = KnockbackMode.AwayFromCaster,
+                    pushDistance = push,
+                    hitStunDuration = ThornsStun,
+                };
+                attacker.Hit(in hit, victim);
+            }
+
+            thorns.Clear();
         }
 
         private void WatchElites(RunProgression run, IReadOnlyList<Entity> enemies)

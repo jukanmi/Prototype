@@ -65,6 +65,12 @@ namespace Prototype
 
         /// <summary>모든 적의 공격 전조 속도. -0.3이면 30% 감속.</summary>
         EnemyWindupSpeed,
+
+        /// <summary>맞은 피해 중 때린 적에게 되돌리는 비율. 1이면 받은 만큼 돌려준다.</summary>
+        Thorns,
+
+        /// <summary>되돌릴 때 미는 거리(양).</summary>
+        ThornsPush,
     }
 
     /// <summary>스크롤 효과 한 줄.</summary>
@@ -73,7 +79,7 @@ namespace Prototype
     {
         public ScrollStat stat;
 
-        [Tooltip("골드 · 최대 체력은 양, 나머지는 비율이다(0.3 = +30%).")]
+        [Tooltip("골드 · 최대 체력 · ThornsPush는 양, 나머지는 비율이다(0.3 = +30%).")]
         public float value;
     }
 

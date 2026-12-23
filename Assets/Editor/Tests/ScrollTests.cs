@@ -264,6 +264,52 @@ namespace Prototype.Tests
         }
 
         [Test]
+        public void Strength_RaisesAttackPower_UntilTheBattleEnds()
+        {
+            Entity body = NewBody<Ally>();
+            float atk = body.Stats.GetValue(StatType.AttackPower);
+            var relics = new RelicBody(body);
+            var run = new RunProgression();
+            run.AddScroll(Asset("Strength"));
+            Battle(run);
+
+            relics.Apply(run.Relics, run);
+            Assert.That(body.Stats.GetValue(StatType.AttackPower), Is.EqualTo(atk * 1.2f).Within(0.001f));
+
+            run.EndBattle();
+            relics.Apply(run.Relics, run);
+            Assert.That(body.Stats.GetValue(StatType.AttackPower), Is.EqualTo(atk).Within(0.001f));
+        }
+
+        [Test]
+        public void Thorns_ReturnsDamageOnce_OnTheNextTick()
+        {
+            Combat enemy = NewBody<Enemy>().Combat, hero = NewBody<Ally>().Combat;
+            var run = new RunProgression();
+            run.AddScroll(Asset("Thorns"));
+            var watcher = new ScrollWatcher();
+            var none = new Entity[0];
+            float full = enemy.Health.CurValue;
+
+            watcher.OnDamage(run, enemy, hero, 5f);
+            watcher.Tick(run, hero, none, 0.1f);
+            Assert.That(enemy.Health.CurValue, Is.EqualTo(full), "효과가 돌기 전에는 안 돌려준다");
+
+            Battle(run);
+            watcher.OnDamage(run, hero, enemy, 5f);
+            watcher.Tick(run, hero, none, 0.1f);
+            Assert.That(enemy.Health.CurValue, Is.EqualTo(full), "내가 때린 건 안 돌려준다");
+
+            watcher.OnDamage(run, enemy, hero, 5f);
+            Assert.That(enemy.Health.CurValue, Is.EqualTo(full), "타격 처리 중에는 안 때린다");
+
+            watcher.Tick(run, hero, none, 0.1f);
+            watcher.Tick(run, hero, none, 0.1f);
+            Assert.That(enemy.Health.CurValue, Is.EqualTo(full - 5f).Within(0.001f));
+            Assert.That(enemy.CombatState, Is.EqualTo(CombatState.LightHit));
+        }
+
+        [Test]
         public void Sticky_SlowsEveryEnemy_IncludingLateOnes_ThenLetsGo()
         {
             Entity first = NewBody<Enemy>(), late = NewBody<Enemy>();
@@ -390,7 +436,7 @@ namespace Prototype.Tests
         [Test]
         public void EveryScrollAsset_IsFilledAndInCatalog()
         {
-            Assert.That(ScrollCatalog.All(), Has.Count.EqualTo(10));
+            Assert.That(ScrollCatalog.All(), Has.Count.EqualTo(12));
             Assert.That(ScrollCatalog.All(), Has.None.Null, "표에 빈 칸이 있다");
 
             foreach (string path in AssetDatabase.FindAssets("t:ScrollData").Select(AssetDatabase.GUIDToAssetPath))

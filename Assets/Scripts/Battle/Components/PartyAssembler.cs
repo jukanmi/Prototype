@@ -132,6 +132,12 @@ namespace Prototype
             => scrollWatcher.Tick(RunProgression.Current, Hero != null ? Hero.Combat : null,
                                   BattleRegistry.Enemies, TimeControl.DeltaTime);
 
+        private void OnEnable() => CombatEvents.OnAnyDamageDealt += HandleDamage;
+        private void OnDisable() => CombatEvents.OnAnyDamageDealt -= HandleDamage;
+
+        private void HandleDamage(Combat attacker, Combat victim, float damage)
+            => scrollWatcher.OnDamage(RunProgression.Current, attacker, victim, damage);
+
         private void OnDestroy()
         {
             if (relicRun == null) return;
