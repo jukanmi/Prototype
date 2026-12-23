@@ -97,6 +97,9 @@ namespace Prototype
         /// <summary>덱 편성.</summary>
         public const int DeckBuilder = 220;
 
+        /// <summary>컷신(<see cref="CutsceneUI"/>). 게임 창과 HUD 전부를 덮고 툴팁 · 씬 페이드보다 아래.</summary>
+        public const int Cutscene = 240;
+
         /// <summary>툴팁(<see cref="UiTooltip"/>). 어느 창 위에서 호버해도 보여야 한다 — 전환 페이드만 그 위.</summary>
         public const int Tooltip = 900;
 

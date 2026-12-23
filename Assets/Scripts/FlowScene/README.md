@@ -33,6 +33,8 @@ ESC 일시정지 [마을로]  → 런 종료 → Lobby
 
 | 파일 | 역할 |
 |---|---|
+| `Data/CutsceneData.cs` | 컷신 한 편(에셋)과 고르는 규칙. `Assets/Data/Resources/Cutscenes/`에 두기만 하면 등록된다 |
+| `Components/CutsceneUI.cs` | 컷신 화면. 런 시작 · 칸 입장 · 전투 승리에서 `Cutscenes.Play`가 부른다 |
 | `Support/SceneNames.cs` | 씬 이름 상수. `Battle` = `"SampleScene"` |
 | `Components/SceneLoader.cs` | 씬의 **존재 자체**. Additive 로드/언로드 + 페이드 + `IsBusy` 잠금 |
 | `Components/GameManager.cs` | 런 단위 데이터와 런 지도 위의 진행. 씬 오브젝트는 절대 참조하지 않는다. 마을에서 편성이 바뀌면 시작 덱을 다시 뿌린다(`RunProgression.ReseedDeck`) |

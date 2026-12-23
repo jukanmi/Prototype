@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 614c40d400a346e385a3b7f1c5886640, type: 3}
+  m_Name: Cutscene_BossEnter
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.CutsceneData
+  use: 1
+  moment: 1
+  floor: 0
+  onlyKind: 1
+  kind: 5
+  everyRun: 0
+  order: 0
+  pages:
+  - speaker: "Player"
+    text: "(\uc784\uc2dc) \ubcf4\uc2a4\ub97c \ub9cc\ub0ac\uc744 \ub54c\uc758 \ub300\uc0ac \uc790\ub9ac\uc785\ub2c8\ub2e4. \uadf8\ub9bc\uc744 \ube44\uc6b0\uba74 \uc804\ud22c \ud654\uba74\uc774 \uadf8\ub300\ub85c \ubcf4\uc785\ub2c8\ub2e4."
+    picture: {fileID: 0}
+    portrait: {fileID: 21300000, guid: 8697ed94123d4284b8400441d19d8f1c, type: 3}
+    portraitOnRight: 0

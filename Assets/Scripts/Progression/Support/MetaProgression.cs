@@ -129,6 +129,9 @@ namespace Prototype
         /// <summary>가장 깊이 간 층 번호(1부터). 0이면 기록 없음.</summary>
         public int bestFloor;
 
+        /// <summary>끝까지 봤거나 건너뛴 컷신의 에셋 이름. "처음 한 번만" 컷신이 다시 안 나오게 한다.</summary>
+        public List<string> cutscenes = new List<string>();
+
         [Serializable]
         public struct UpgradeLevel
         {
@@ -142,7 +145,7 @@ namespace Prototype
     /// <summary>
     /// 런을 넘어 남는 진행. <c>GameManager</c>가 소유하고 Awake에서 읽는다.
     ///
-    /// <b>쓰는 시점은 두 번뿐이다</b> — 런 정산 직후와 구매 직후. 씬 전환마다 쓰지 않는다.
+    /// <b>쓰는 시점은 셋뿐이다</b> — 런 정산 직후, 구매 직후, 처음 본 컷신이 끝난 직후. 씬 전환마다 쓰지 않는다.
     /// <b>플레이 중에만 디스크를 만진다.</b> EditMode 테스트가 사용자의 진짜 저장 파일을 덮으면 안 된다.
     /// </summary>
     public class MetaProgression
@@ -235,6 +238,18 @@ namespace Prototype
             return true;
         }
 
+        // ── 컷신 ────────────────────────────────────────
+
+        public bool SawCutscene(string id) => data.cutscenes.Contains(id);
+
+        /// <summary>본 것으로 남긴다. 이미 있으면 저장도 안 한다.</summary>
+        public void MarkCutscene(string id)
+        {
+            if (data.cutscenes.Contains(id)) return;
+            data.cutscenes.Add(id);
+            Commit();
+        }
+
         private bool TrySpend(int amount)
         {
             if (amount < 0 || data.currency < amount) return false;
@@ -285,6 +300,7 @@ namespace Prototype
 
                 loaded.unlocked = loaded.unlocked ?? new List<string>();
                 loaded.upgrades = loaded.upgrades ?? new List<MetaSave.UpgradeLevel>();
+                loaded.cutscenes = loaded.cutscenes ?? new List<string>();
                 data = loaded;
 
                 Debug.Log($"[Meta] 불러옴 — 기억 조각 {data.currency} · 런 {data.runs} · 최고 {data.bestFloor}층");

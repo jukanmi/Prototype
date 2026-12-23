@@ -93,6 +93,7 @@ namespace Prototype
             {
                 preview = false;
                 Show(gm.Progress, EnterNode);
+                if (gm.Progress.Visited.Count == 0) Cutscenes.Play(CutsceneMoment.RunStart);
 
                 // [처음부터]로 버린 런의 정산. 지우지 않는다 — 마을에 들어갈 때 합쳐서 다시 띄운다.
                 if (gm.Meta.LastSettlement > 0 && gm.Progress.Visited.Count == 0)

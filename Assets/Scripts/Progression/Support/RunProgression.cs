@@ -571,9 +571,17 @@ namespace Prototype
         /// </summary>
         public PartyState Party { get; } = new PartyState();
 
+        private readonly HashSet<string> seenCutscenes = new HashSet<string>();
+
+        /// <summary>이번 런에서 본 컷신인가. 지고 같은 칸을 다시 해도 또 나오지 않게 한다.</summary>
+        public bool SawCutscene(string id) => seenCutscenes.Contains(id);
+
+        public void MarkCutscene(string id) => seenCutscenes.Add(id);
+
         /// <summary>새 런. <c>GameManager.StartNewRun</c>이 부른다.</summary>
         public void Reset()
         {
+            seenCutscenes.Clear();
             Gold = 0;
             Seeded = false;
             ClearSkills();

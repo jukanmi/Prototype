@@ -152,6 +152,7 @@ namespace Prototype
             ShowExit();
 
             Debug.Log($"[Node] {kind} 칸 진입 ({SceneName}) — 골드 {RunProgression.Current.Gold}");
+            if (GameManager.Instance != null) Cutscenes.Play(CutsceneMoment.NodeEnter, GameManager.Instance.CurrentNode);
         }
 
         private void OnDestroy()

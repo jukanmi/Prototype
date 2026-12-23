@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 614c40d400a346e385a3b7f1c5886640, type: 3}
+  m_Name: Cutscene_BossClear
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.CutsceneData
+  use: 1
+  moment: 2
+  floor: 0
+  onlyKind: 1
+  kind: 5
+  everyRun: 0
+  order: 0
+  pages:
+  - speaker: 
+    text: "(\uc784\uc2dc) \ubcf4\uc2a4\ub97c \uc4f0\ub7ec\ub728\ub9b0 \ub4a4\uc758 \uc5d4\ub529 \uc790\ub9ac\uc785\ub2c8\ub2e4."
+    picture: {fileID: -6333596949982947533, guid: 95e812a451de4624da314e9f39e5be78, type: 3}
+    portrait: {fileID: 0}
+    portraitOnRight: 0

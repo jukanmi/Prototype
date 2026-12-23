@@ -160,6 +160,8 @@ namespace Prototype
                 Debug.LogWarning($"[Battle] 들어가 있는 지도 칸이 없다({SceneName}). 이기면 전체 클리어로 처리된다.");
 
             Debug.Log($"[Battle] 전투 시작 {gm.FloorNumber}층 / {gm.FloorCount}층 ({SceneName}) — {gm.CurrentNodeModifier}");
+
+            Cutscenes.Play(CutsceneMoment.NodeEnter, gm.CurrentNode);
         }
 
         private void Update()
@@ -303,6 +305,13 @@ namespace Prototype
 
             PlayLog.NodeResult(PlayNode.Cleared);
 
+            // 컷신이 있으면 다 보고 나서 보상 · 전체 클리어 창이 나온다. 없으면 바로 이어진다.
+            Cutscenes.Play(CutsceneMoment.NodeClear, GameManager.Instance.CurrentNode, FinishVictory);
+        }
+
+        /// <summary>이긴 뒤의 보상과 안내. 보스 칸이면 런 종료 창.</summary>
+        private void FinishVictory()
+        {
             GameManager gm = GameManager.Instance;
 
             // 들어가 있는 칸이 없으면(지도를 안 거친 씬 — BeginStage가 이미 경고했다) 일반 전투로 친다.
