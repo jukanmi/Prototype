@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Prototype
@@ -98,7 +99,39 @@ namespace Prototype
         /// 이 컴포넌트는 실행 순서 -200이라 <c>PartyRoster.Start</c>(0)보다도 먼저 돈다 —
         /// 첫 몸이 무대에 서기 전에 체력이 확정된다.
         /// </summary>
-        private void Start() => RestoreFromRecord();
+        private void Start()
+        {
+            // 체력 복원은 비율이라 최대 체력이 먼저 정해져야 한다.
+            BindRelics();
+            RestoreFromRecord();
+        }
+
+        private void OnDestroy()
+        {
+            if (relicRun != null) relicRun.OnRelicsChanged -= ApplyRelics;
+        }
+
+        // ── 유물 ────────────────────────────────────────
+
+        private readonly List<RelicBody> relicBodies = new List<RelicBody>();
+        private RunProgression relicRun;
+
+        /// <summary>선 몸들의 기준값을 잡고 보유 유물을 건다. 방 안에서 유물을 얻으면 그 자리에서 다시 건다.</summary>
+        private void BindRelics()
+        {
+            if (Hero != null) relicBodies.Add(new RelicBody(Hero));
+            foreach (Ally a in Members)
+                if (a != null) relicBodies.Add(new RelicBody(a));
+
+            relicRun = RunProgression.Current;
+            relicRun.OnRelicsChanged += ApplyRelics;
+            ApplyRelics();
+        }
+
+        private void ApplyRelics()
+        {
+            foreach (RelicBody b in relicBodies) b.Apply(relicRun.Relics);
+        }
 
         /// <summary>
         /// 런 기록(<see cref="PartyState"/>)의 체력을 지금 선 몸에 맞춘다. <see cref="Start"/>가 한 번 부르고,

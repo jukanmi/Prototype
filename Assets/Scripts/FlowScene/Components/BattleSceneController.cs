@@ -314,13 +314,13 @@ namespace Prototype
 
             if (gm.HasNextNode)
             {
-                DropLoot(gm.FloorNumber, kind);
+                RelicData gained = DropLoot(gm.FloorNumber, kind);
 
                 // 안내만 띄우고 조작은 막지 않는다. 걸어가야 넘어가는 방식이다. 안내 칸은 폭 260이라 짧게 쓴다.
                 // 정예는 배율 · 유물을 보여 준다 — 정예를 고른 값을 받았다는 것이 화면에서 확인돼야 다음에도 고른다.
                 // ×는 기본 폰트에 글리프가 있다는 보장이 없어 x로 쓴다(CardOfferView의 "데미지 x1.5"와 같은 이유).
                 bool elite = kind == MapNodeKind.Elite;
-                string relic = ClearRewardRules.GrantsRelic(kind) ? " · 유물 1개" : "";
+                string relic = gained != null ? " · 유물 1개" : "";
                 string label = elite
                     ? $"금화 x{GoldRules.ClearRewardPercent(kind) / 100f:0.##}{relic} · 지도로"
                     : "보상을 줍고 지도로";
@@ -341,9 +341,10 @@ namespace Prototype
         /// <b>끝나는 방(<see cref="finalArea"/>) 안에 떨어진다.</b> 방이 여럿이면 마지막 방이다 — 중간 방을 깰 때는
         /// 이기지 않으므로(<see cref="StageProgressSource.ThreatsRemaining"/>) 여기까지 안 온다.
         ///
-        /// 층이 깊을수록 금화가 크고, 정예 칸이면 배율이 붙고 상자가 빨갛다. 유물은 Mock이라 로그와 안내 문구뿐이다.
+        /// 층이 깊을수록 금화가 크고, 정예 칸이면 배율이 붙고 상자가 빨갛다. 유물은 줍지 않고 바로 들어온다.
         /// </summary>
-        private void DropLoot(int floor, MapNodeKind kind)
+        /// <returns>얻은 유물. 없으면 null.</returns>
+        private RelicData DropLoot(int floor, MapNodeKind kind)
         {
             int gold = GoldRules.StageClearReward(floor, kind);
 
@@ -353,8 +354,14 @@ namespace Prototype
             ClearLoot.Drop(at, finalArea, exitLine, gold, ClearRewardRules.GrantsCard(kind), kind == MapNodeKind.Elite,
                            foodDrop);
 
-            if (ClearRewardRules.GrantsRelic(kind))
-                Debug.Log("[Battle] 클리어 보상 유물 1개 (Mock — 효과 없음)");
+            RelicData relic = ClearRewardRules.GrantsRelic(kind) ? RunProgression.Current.GrantRandomRelic() : null;
+            if (relic != null)
+            {
+                LootPickup.Popup(at, $"유물 — {relic.Label}", UiTheme.Gold);
+                Debug.Log($"[Battle] 클리어 보상 유물 — {relic.Label} ({relic.rarity})");
+            }
+
+            return relic;
         }
 
         private void HandleDefeat()

@@ -248,6 +248,39 @@ namespace Prototype
             return true;
         }
 
+        // ── 유물 ────────────────────────────────────────
+
+        private readonly List<RelicData> relics = new List<RelicData>();
+
+        /// <summary>보유 유물. 얻은 순서대로이고, 겹치는 유물은 개수만큼 들어 있다.</summary>
+        public IReadOnlyList<RelicData> Relics => relics;
+
+        /// <summary>보유 유물이 바뀌면 발화. 서 있는 몸이 스탯을 다시 계산한다(<c>PartyAssembler</c>).</summary>
+        public event Action OnRelicsChanged;
+
+        /// <summary>유물을 얻는다. 이미 있거나(겹치지 않는 유물) 한도가 찼으면 거짓이고 아무 일도 없다.</summary>
+        /// <param name="maxHeld">보유 한도(<see cref="RelicCatalog.MaxHeld"/>). 0이면 제한 없음.</param>
+        public bool AddRelic(RelicData relic, int maxHeld = 0)
+        {
+            if (!RelicRules.CanHold(relics, relic, maxHeld)) return false;
+
+            relics.Add(relic);
+            OnRelicsChanged?.Invoke();
+            OnChanged?.Invoke();
+            return true;
+        }
+
+        /// <summary>표(<see cref="RelicCatalog"/>)에서 하나 뽑아 얻는다. 나올 유물이 없으면 null.</summary>
+        public RelicData GrantRandomRelic()
+        {
+            RelicCatalog catalog = RelicCatalog.Get();
+            if (catalog == null) return null;
+
+            RelicData relic = RelicRules.Pick(catalog.Relics, relics, catalog.MaxHeld, catalog.WeightOf,
+                                              UnityEngine.Random.value, UnityEngine.Random.value);
+            return AddRelic(relic, catalog.MaxHeld) ? relic : null;
+        }
+
         // ── 런 덱 ───────────────────────────────────────
 
         /// <summary>
@@ -380,6 +413,9 @@ namespace Prototype
             // 빠뜨리기 쉬운 자리다 — 안 비우면 새 런이 지난 런의 시체를 물고 시작한다.
             Party.Clear();
 
+            relics.Clear();
+            OnRelicsChanged?.Invoke();
+
             OnChanged?.Invoke();
         }
     }
@@ -444,7 +480,7 @@ namespace Prototype
     /// <summary>
     /// 전투 칸을 깼을 때 받는 <b>물건</b>. 골드(<see cref="GoldRules"/>)와 별개다.
     /// 일반 전투 · 정예는 상자 하나(스킬 셋 중 한 장)를 받고, 정예는 유물 한 개를 더 받는다.
-    /// 유물은 아직 Mock이다 — 받았다는 사실만 알리고 효과는 없다.
+    /// 유물은 <see cref="RelicCatalog"/>에서 뽑는다 — 표가 비었으면 안 나온다.
     /// </summary>
     public static class ClearRewardRules
     {
