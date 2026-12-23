@@ -12,12 +12,29 @@ namespace Prototype
     // ══ MetaUpgrade ═══════════════════════════════════════════
 
     /// <summary>
-    /// 유산 제단에서 사는 강화. <b>효과를 걸 자리가 이미 있는 것만</b> 1차로 둔다(계획서 1.4) —
-    /// 최대 체력 · 게이지 시작치는 스탯 보정 경로가 생기면 더한다.
-    /// 저장 파일에는 이름으로 들어가므로 순서를 바꿔도 된다.
+    /// 유산 제단에서 사는 강화. 제단에 이 순서대로 뜬다.
+    /// 저장 파일에는 이름으로 들어가므로 순서는 바꿔도 되지만 <b>이름을 바꾸면 산 것이 사라진다.</b>
     /// </summary>
     public enum MetaUpgrade
     {
+        // ── 몸 — 파티 전원에게 걸린다(RelicBody)
+        MaxHealth,
+
+        /// <summary>평타 피해. 스킬 피해는 스킬 에셋의 값이라 이걸로 안 오른다.</summary>
+        AttackPower,
+
+        AttackSpeed,
+
+        /// <summary>받는 피해 감소.</summary>
+        Defense,
+
+        MoveSpeed,
+        DashCooldown,
+
+        /// <summary>런마다 주인공이 되살아나는 횟수.</summary>
+        Revive,
+
+        // ── 런
         StartGold,
         ShopDiscount,
         RestHeal,
@@ -49,10 +66,17 @@ namespace Prototype
         public const int UpgradeCostPerLevel = 50;
         public const int MaxUpgradeLevel = 3;
 
+        /// <summary>부활은 한 번이 스탯 한 단계보다 훨씬 세다 — 비싸고 적게.</summary>
+        public const int ReviveCostPerLevel = 150;
+        public const int MaxReviveLevel = 2;
+
         // 효과량 — 단계당
         public const int StartGoldPerLevel = 30;
         public const int ShopDiscountPercentPerLevel = 10;
         public const float RestHealPerLevel = 0.1f;
+
+        /// <summary>제단 부활로 일어날 때의 체력 비율. 부활 스크롤과 같다.</summary>
+        public const float ReviveHpRatio = 0.3f;
 
         /// <summary>런 하나를 끝냈을 때 받는 기억 조각.</summary>
         public static int Reward(int completedNodes, bool bossCleared, int percent)
@@ -61,9 +85,29 @@ namespace Prototype
             return full * Mathf.Clamp(percent, 0, 100) / 100;
         }
 
+        public static int MaxLevel(MetaUpgrade u) => u == MetaUpgrade.Revive ? MaxReviveLevel : MaxUpgradeLevel;
+
         /// <summary>지금 단계에서 다음 단계로 올리는 값. 최대 단계면 0.</summary>
-        public static int UpgradeCost(int currentLevel)
-            => currentLevel >= MaxUpgradeLevel ? 0 : UpgradeCostPerLevel * (currentLevel + 1);
+        public static int UpgradeCost(MetaUpgrade u, int currentLevel)
+            => currentLevel >= MaxLevel(u) ? 0
+                : (u == MetaUpgrade.Revive ? ReviveCostPerLevel : UpgradeCostPerLevel) * (currentLevel + 1);
+
+        /// <summary>몸 강화가 기본값 대비 거는 비율(0.05 = +5%). 몸에 거는 강화가 아니면 0.</summary>
+        public static float StatBonus(MetaUpgrade u, int level)
+        {
+            switch (u)
+            {
+                case MetaUpgrade.MaxHealth:    return 0.05f * Clamp(level);
+                case MetaUpgrade.AttackPower:  return 0.05f * Clamp(level);
+                case MetaUpgrade.AttackSpeed:  return 0.04f * Clamp(level);
+                case MetaUpgrade.Defense:      return -0.04f * Clamp(level);
+                case MetaUpgrade.MoveSpeed:    return 0.03f * Clamp(level);
+                case MetaUpgrade.DashCooldown: return -0.05f * Clamp(level);
+                default:                       return 0f;
+            }
+        }
+
+        public static int Revives(int level) => Mathf.Clamp(level, 0, MaxReviveLevel);
 
         public static int StartGold(int level) => StartGoldPerLevel * Clamp(level);
         public static int ShopDiscountPercent(int level) => ShopDiscountPercentPerLevel * Clamp(level);
@@ -80,6 +124,13 @@ namespace Prototype
         {
             switch (u)
             {
+                case MetaUpgrade.MaxHealth:    return "최대 체력";
+                case MetaUpgrade.AttackPower:  return "평타 피해";
+                case MetaUpgrade.AttackSpeed:  return "평타 빠르기";
+                case MetaUpgrade.Defense:      return "받는 피해";
+                case MetaUpgrade.MoveSpeed:    return "이동 속도";
+                case MetaUpgrade.DashCooldown: return "대시 쿨타임";
+                case MetaUpgrade.Revive:       return "부활 횟수";
                 case MetaUpgrade.StartGold:    return "시작 골드";
                 case MetaUpgrade.ShopDiscount: return "상점 할인";
                 case MetaUpgrade.RestHeal:     return "휴식 회복량";
@@ -92,10 +143,11 @@ namespace Prototype
         {
             switch (u)
             {
+                case MetaUpgrade.Revive:       return $"런마다 {Revives(level)}번";
                 case MetaUpgrade.StartGold:    return $"+{StartGold(level)} 골드";
                 case MetaUpgrade.ShopDiscount: return $"-{ShopDiscountPercent(level)}%";
                 case MetaUpgrade.RestHeal:     return $"+{RestHealBonus(level):0%}";
-                default:                       return "";
+                default:                       return $"{StatBonus(u, level) * 100f:+0;-0;0}%";
             }
         }
 
@@ -195,11 +247,14 @@ namespace Prototype
             return 0;
         }
 
+        /// <summary>산 만큼의 몸 강화 비율(<see cref="MetaRules.StatBonus"/>).</summary>
+        public float StatBonus(MetaUpgrade u) => MetaRules.StatBonus(u, LevelOf(u));
+
         /// <summary>한 단계 올린다. 최대 단계거나 기억 조각이 모자라면 거짓.</summary>
         public bool TryUpgrade(MetaUpgrade u)
         {
             int level = LevelOf(u);
-            int cost = MetaRules.UpgradeCost(level);
+            int cost = MetaRules.UpgradeCost(u, level);
             if (cost <= 0 || !TrySpend(cost)) return false;
 
             string id = u.ToString();

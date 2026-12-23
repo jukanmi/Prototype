@@ -240,28 +240,35 @@ namespace Prototype
         // ── 유산 제단 ───────────────────────────────────
 
         /// <summary>유산 제단 — 기억 조각으로 영구 강화.</summary>
-        public void OpenAltar()
+        public void OpenAltar() => DrawAltar(null);
+
+        private const float AltarTop = 165f;
+        private const float AltarRow = 58f;
+
+        /// <param name="bought">방금 올린 강화. 다시 그려도 커서가 그 줄에 남아 이어서 올릴 수 있다.</param>
+        private void DrawAltar(MetaUpgrade? bought)
         {
-            RectTransform panel = OpenWindow("유산 제단", new Vector2(760f, 560f));
+            var all = (MetaUpgrade[])System.Enum.GetValues(typeof(MetaUpgrade));
+            float listBottom = AltarTop + all.Length * AltarRow;
+
+            RectTransform panel = OpenWindow("유산 제단", new Vector2(760f, listBottom + 180f));
             MetaProgression meta = MetaProgression.Current;
 
-            Line(panel, "Currency", $"기억 조각 {meta.Currency}", -120f, 24, NodeWindows.SubColor);
+            Line(panel, "Currency", $"기억 조각 {meta.Currency}", -110f, 24, NodeWindows.SubColor);
 
-            Text shortage = Line(panel, "Shortage", "", -415f, 22, NodeWindows.WarnColor);
+            Text shortage = Line(panel, "Shortage", "", -listBottom, 22, NodeWindows.WarnColor);
 
             Button first = null;
-            MetaUpgrade[] all = (MetaUpgrade[])System.Enum.GetValues(typeof(MetaUpgrade));
-
             for (int i = 0; i < all.Length; i++)
             {
                 MetaUpgrade u = all[i];
                 int level = meta.LevelOf(u);
-                int cost = MetaRules.UpgradeCost(level);
-                float y = -190f - i * 80f;
+                int cost = MetaRules.UpgradeCost(u, level);
+                float y = -AltarTop - i * AltarRow;
 
                 string now = level > 0 ? MetaRules.Effect(u, level) : "없음";
                 string next = cost > 0 ? $" → {MetaRules.Effect(u, level + 1)}" : "";
-                Text label = Line(panel, "Row_" + u, $"{MetaRules.Label(u)}  {level}/{MetaRules.MaxUpgradeLevel}   {now}{next}",
+                Text label = Line(panel, "Row_" + u, $"{MetaRules.Label(u)}  {level}/{MetaRules.MaxLevel(u)}   {now}{next}",
                                   y, 22, NodeWindows.BodyColor);
                 label.alignment = TextAnchor.MiddleLeft;
                 UiKit.Place(label, new Vector2(0.5f, 1f), new Vector2(-110f, y), new Vector2(480f, 50f));
@@ -277,11 +284,11 @@ namespace Prototype
                 MetaUpgrade captured = u;
                 b.onClick.AddListener(() =>
                 {
-                    if (MetaProgression.Current.TryUpgrade(captured)) OpenAltar();   // 다시 그린다
+                    if (MetaProgression.Current.TryUpgrade(captured)) DrawAltar(captured);   // 다시 그린다
                     else shortage.text = MetaRules.ShortText(MetaProgression.Current.Currency, cost);
                 });
 
-                if (can && first == null) first = b;
+                if (can && (first == null || u == bought)) first = b;
             }
 
             Button close = NodeWindows.BottomButton(panel, "닫기", NodeWindows.ExitColor, CloseWindows);

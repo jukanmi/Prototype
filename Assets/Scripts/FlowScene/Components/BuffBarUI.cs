@@ -144,22 +144,31 @@ namespace Prototype
         {
             run = RunProgression.Current;
             run.OnScrollsFired += Announce;
+            run.OnReviveUsed += AnnounceRevive;
         }
 
         private void OnDisable()
         {
-            if (run != null) run.OnScrollsFired -= Announce;
+            if (run != null)
+            {
+                run.OnScrollsFired -= Announce;
+                run.OnReviveUsed -= AnnounceRevive;
+            }
             run = null;
         }
 
-        /// <summary>몸이 없는 화면(지도)에서는 안 띄운다.</summary>
         private static void Announce(IReadOnlyList<ScrollData> fired)
+            => Popup(string.Join(" · ", fired.Select(s => s.Label)) + " 발동!");
+
+        private void AnnounceRevive() => Popup($"부활! 남은 횟수 {run.Revives}");
+
+        /// <summary>몸이 없는 화면(지도)에서는 안 띄운다.</summary>
+        private static void Popup(string text)
         {
             PartyAssembler party = FindAnyObjectByType<PartyAssembler>();
             if (party == null || party.Hero == null) return;
 
-            LootPickup.Popup(party.Hero.Physics.GroundPosition,
-                             string.Join(" · ", fired.Select(s => s.Label)) + " 발동!", UiTheme.Buff);
+            LootPickup.Popup(party.Hero.Physics.GroundPosition, text, UiTheme.Buff);
         }
     }
 }

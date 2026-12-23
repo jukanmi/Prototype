@@ -205,9 +205,10 @@ namespace Prototype
 
             Run.Reset();
 
-            // 유산 제단의 시작 골드. Reset 이 골드를 0으로 되돌린 뒤에 얹어야 한다.
+            // 유산 제단의 시작 골드 · 부활. Reset 이 0으로 되돌린 뒤에 얹어야 한다.
             int startGold = MetaRules.StartGold(Meta.LevelOf(MetaUpgrade.StartGold));
             if (startGold > 0) Run.AddGold(startGold);
+            Run.SetRevives(MetaRules.Revives(Meta.LevelOf(MetaUpgrade.Revive)));
 
             PlayLog.BeginRun(seed, map.FloorCount, DescribeParty(Loadout));
 

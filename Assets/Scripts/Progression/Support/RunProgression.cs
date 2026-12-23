@@ -395,19 +395,21 @@ namespace Prototype
             return sum;
         }
 
-        /// <summary>칸에 들어간다. 여기서 지고 재시작하면 <see cref="RestoreScrolls"/>가 이때로 되돌린다.</summary>
+        /// <summary>칸에 들어간다. 스크롤과 남은 부활을 적어 둔다. 여기서 지고 재시작하면 <see cref="RestoreScrolls"/>가 이때로 되돌린다.</summary>
         public void MarkScrolls()
         {
             scrollsAtEntry = new List<ScrollData>(scrolls);
             maxHealthAtEntry = BonusMaxHealth;
+            revivesAtEntry = Revives;
         }
 
-        /// <summary>칸을 처음부터 다시 한다 — 체력처럼 스크롤도 들어올 때로 돌아간다.</summary>
+        /// <summary>칸을 처음부터 다시 한다 — 체력처럼 스크롤과 남은 부활도 들어올 때로 돌아간다.</summary>
         public void RestoreScrolls()
         {
             scrolls.Clear();
             scrolls.AddRange(scrollsAtEntry);
             BonusMaxHealth = maxHealthAtEntry;
+            Revives = revivesAtEntry;
             activeScrolls.Clear();
             NotifyScrolls();
         }
@@ -565,6 +567,32 @@ namespace Prototype
             return removed;
         }
 
+        private int revivesAtEntry;
+
+        /// <summary>이번 런에 남은 제단 부활 횟수(<see cref="MetaUpgrade.Revive"/>). 부활 스크롤은 따로 센다.</summary>
+        public int Revives { get; private set; }
+
+        /// <summary>제단 부활을 하나 썼다. 화면의 "부활!" 글이 받는다.</summary>
+        public event Action OnReviveUsed;
+
+        /// <summary>런을 시작할 때 채운다. <see cref="Reset"/> 뒤에 부른다.</summary>
+        public void SetRevives(int count)
+        {
+            Revives = Math.Max(0, count);
+            OnChanged?.Invoke();
+        }
+
+        /// <summary>하나 쓴다. 남은 것이 없으면 거짓.</summary>
+        public bool TryUseRevive()
+        {
+            if (Revives <= 0) return false;
+
+            Revives--;
+            OnReviveUsed?.Invoke();
+            OnChanged?.Invoke();
+            return true;
+        }
+
         /// <summary>
         /// 스테이지를 넘어가는 파티의 몸 상태 — 잔여 체력과 생사.
         /// 런 덱과 같은 이유로 여기 산다(씬 오브젝트가 아니어야 스테이지를 넘어간다).
@@ -595,6 +623,7 @@ namespace Prototype
             scrolls.Clear();
             activeScrolls.Clear();
             BonusMaxHealth = 0f;
+            Revives = 0;
             MarkScrolls();
             OnScrollsChanged?.Invoke();
 

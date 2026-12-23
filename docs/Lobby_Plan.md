@@ -83,7 +83,9 @@ Stage_Training으로 보낼지"는 고민할 필요가 없다 — 복제하면 �
 | 상점 할인 N% | `GoldRules.PriceOf` | 할인율을 인자로 받거나 `MetaProgression.Current`를 읽는다 |
 | 휴식 회복량 +N% | `NodeRules.RestHealRatio`를 쓰는 두 자리(`EnterNode` 씬 없는 휴식 · 휴식 창) | 상수 → 함수 |
 | 동료 해금 | `PartySelectUI`가 명단을 그릴 때 잠긴 동료를 걸러 낸다 | story의 "용병 고용"이 이것이다 |
-| ~~최대 체력 +10%~~ | `PartyAssembler.Start` 근처에 스탯 보정이 필요 | **2차.** 스탯 경로를 새로 파야 한다 |
+| 최대 체력 · 평타 피해 · 평타 빠르기 · 이동 속도 · 대시 쿨타임 | `RelicBody.Apply` — 유물 · 스크롤과 같은 자리에서 더한다 | 파티 전원. 2차로 넣었다 |
+| 받는 피해 | `Combat.IncomingDamageScale` | 파티 전원. 2차로 넣었다 |
+| 부활 횟수 | `StartNewRun`의 `Run.SetRevives` → `PartyAssembler.TryRevive` | 주인공만. 부활 스크롤을 먼저 쓴다. 진 칸을 재시작하면 들어올 때 횟수로 돌아간다 |
 | ~~불릿타임 게이지 시작치~~ | `TacticGauge` | **2차.** 같은 이유 |
 
 ### 1.5 해금 — 처음엔 기본 조합만 열려 있다
@@ -197,7 +199,7 @@ story에 있지만 지금 하지 않는 것. 자리만 적어 둔다.
 | 보스 영입(사슬수녀 · 궁수) | `SettleRun`에서 보스 처치 → 해금 (1.5) |
 | 긴급 귀환 대사 · NPC 대사 분기 | 로비 진입 시 `MetaSave` 플래그 · `runs`로 분기 |
 | 순환 모드(유산 계승 · 회차별 강화) | `EncounterModifier`에 회차 보정. **지금은 난이도 고정이라 하지 않는다** |
-| 최대 체력 · 게이지 강화 | 스탯 보정 경로가 생기면 (1.4) |
+| 게이지 강화 | 스탯 보정 경로는 생겼다(1.4). 게이지 시작치를 정하면 |
 
 ---
 
@@ -205,7 +207,7 @@ story에 있지만 지금 하지 않는 것. 자리만 적어 둔다.
 
 1. **재화 이름: 기억 조각.** 코드 이름은 `MetaCurrency`, 화면 문구만 "기억 조각".
 2. **수치는 임시값으로 간다** — 밸런스는 나중에 같이 잡는다. 전부 `MetaRules` 상수:
-   `PerNode` 10 · `BossBonus` 50 · `RestartPercent` 50 · 고용 100 · 강화 단계당 50 · 최대 3단계.
+   `PerNode` 10 · `BossBonus` 50 · `RestartPercent` 50 · 고용 100 · 강화 단계당 50 · 최대 3단계(부활은 단계당 150 · 최대 2단계).
 3. **[처음부터]는 일부만 준다**(1.3, `RestartPercent`).
 
 ---

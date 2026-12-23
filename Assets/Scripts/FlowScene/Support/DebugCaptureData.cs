@@ -132,7 +132,10 @@ namespace Prototype
                 sb.AppendLine("칸: 없음");
 
             RunProgression run = RunProgression.Current;
-            sb.AppendLine($"골드: {run.Gold}");
+            sb.AppendLine($"골드: {run.Gold} · 남은 부활: {run.Revives}");
+
+            MetaProgression meta = MetaProgression.Current;
+            sb.AppendLine($"제단: {Join((MetaUpgrade[])Enum.GetValues(typeof(MetaUpgrade)), u => $"{MetaRules.Label(u)} {meta.LevelOf(u)}")}");
             sb.AppendLine($"총공격 편성: {Join(run.AssaultSlots, s => string.IsNullOrEmpty(s) ? "-" : s)}");
             sb.AppendLine($"스킬: {Join(run.SkillCounts, p => $"{p.Key} x{p.Value}")}");
             sb.AppendLine($"유물: {Join(run.Relics, r => r.Label)}");

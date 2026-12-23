@@ -136,6 +136,9 @@ namespace Prototype
         /// <summary>이 몸이 주는 모든 피해에 곱한다(평타 · 특수 행동 · 투사체). 스크롤의 공격력 감소가 쓴다.</summary>
         public float OutgoingDamageScale { get; set; } = 1f;
 
+        /// <summary>받는 피해 배율. 0.9면 10% 덜 아프다. 보호막도 줄어든 만큼만 닳는다.</summary>
+        public float IncomingDamageScale { get; set; } = 1f;
+
         /// <summary>
         /// 가드 게이지. <see cref="Health"/>와 같은 이유로 첫 접근에 만든다 —
         /// Awake 없이 접근하는 경로(에디터 테스트 · 생성기)가 있다.
@@ -567,7 +570,7 @@ namespace Prototype
         {
             if (IsDead) return;
 
-            float dmg = damageData.damage;
+            float dmg = damageData.damage * IncomingDamageScale;
 
             // 보호막이 먼저 닳는다.
             if (shield > 0f)

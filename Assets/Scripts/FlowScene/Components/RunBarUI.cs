@@ -42,7 +42,7 @@ namespace Prototype
 
         private Mode mode;
 
-        private Text hp, gold, floor;
+        private Text hp, gold, floor, revives;
         private Text skillListLabel;
         private Button skillList;
         private GameObject hpGroup;
@@ -63,6 +63,8 @@ namespace Prototype
         public Mode CurrentMode => mode;
         public Text Gold => gold;
         public Text Floor => floor;
+        /// <summary>남은 제단 부활. 없으면 빈 글자다.</summary>
+        public Text Revives => revives;
         /// <summary>[스킬 목록] 버튼과 그 글자.</summary>
         public Button SkillList => skillList;
         public Text SkillListLabel => skillListLabel;
@@ -144,6 +146,11 @@ namespace Prototype
             slotLabel.text = "총공격";
             slotLabel.alignment = TextAnchor.MiddleLeft;
             LeftAt(slotLabel.rectTransform, x, 80f);
+            x += 80f;
+
+            revives = UiKit.NewText(p, "Revives", UiTheme.Size.Caption, UiTheme.Buff, FontStyle.Bold);
+            revives.alignment = TextAnchor.MiddleLeft;
+            LeftAt(revives.rectTransform, x, 80f);
 
             // ── 가운데: 층
             floor = UiKit.IconStat(p, "Floor", UiTheme.Art.IconFloor, "", UiTheme.TextMain);
@@ -244,6 +251,7 @@ namespace Prototype
             //if (mode == Mode.Battle) RefreshAssaultHint();
 
             gold.text = run.Gold.ToString();
+            revives.text = run.Revives > 0 ? $"부활 {run.Revives}" : "";
             hp.text = Mathf.RoundToInt(run.Party.HeroHpRatio * 100f) + "%";
             floor.text = FloorLabel();
             // 런 밖(씬 단독 실행)엔 층이 없다 — 계단 아이콘만 덩그러니 남지 않게 통째로 숨긴다.
