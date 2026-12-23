@@ -305,9 +305,13 @@ namespace Prototype
         ///
         /// 스택 규칙은 <see cref="StatusEffects.Apply"/> 그대로 <b>긴 쪽이 남는다</b>.
         /// 벽스턴 1.2초 위에 스킬 스턴 0.5초를 얹어도 1.2초다.
+        ///
+        /// <b>바인드된 몸에는 바인드만 다시 걸린다</b> — 고정이 풀릴 때까지 데미지만 받는다는 기획(사슬 속박)이다.
+        /// 받아 두면 고정이 풀리는 순간 그동안 쌓인 빙결 · 스턴이 이어서 나온다.
         /// </summary>
         public void ApplyDebuff(Debuff mask, float duration)
         {
+            if (HasDebuff(Debuff.AirBind)) mask &= Debuff.AirBind;
             if (IsDead || mask == Debuff.None || duration <= 0f) return;
 
             for (int i = 0; i < StatusRules.Bits.Length; i++)

@@ -119,7 +119,7 @@ namespace Prototype.EditorTools
                 state = "Pattern_Sweep", windupState = "Pattern_Sweep_Windup",
                 chargeState = "Pattern_Sweep_Hold",
                 chargeTime = 2.4f,
-                telegraph = 0.35f, active = 0.35f, recovery = 1.1f,
+                telegraph = 0.40f, active = 0.35f, recovery = 1.1f,
                 hitCount = 1, hitDuration = 0.24f, damageScale = 3.5f, hitboxKind = HitboxKind.Radial,
                 minRange = 0f, maxRange = 6f, cooldown = 14f, maxHealthRatio = 0.6f,
             },
@@ -152,7 +152,7 @@ namespace Prototype.EditorTools
             {
                 label = "삼연참", sheet = "Attack1",
                 state = "Pattern_Combo", windupState = "Pattern_Combo_Windup",
-                telegraph = 0.35f, active = 0.60f, recovery = 0.55f,
+                telegraph = 0.40f, active = 0.60f, recovery = 0.55f,
                 hitCount = 3, hitDuration = 0.12f, damageScale = 0.7f, hitboxKind = HitboxKind.Basic,
                 minRange = 0f, maxRange = 3.2f, cooldown = 3.5f,
             },

@@ -225,6 +225,38 @@ namespace Prototype.Tests
                         "물리를 멈추는 쪽이 위다 — 빙결이 가리면 몸이 떨어진다");
         }
 
+        /// <summary>기획: 고정된 적은 풀릴 때까지 데미지만 입고 다른 피격이상에 영향을 받지 않는다(사슬 속박).</summary>
+        [Test]
+        public void AirBound_IgnoresOtherDebuffs()
+        {
+            Combat attacker = NewBody("Attacker");
+            Combat victim = NewBody("Victim");
+
+            victim.ApplyDebuff(Debuff.AirBind, 1f);
+            float hp = victim.Health.CurValue;
+
+            attacker.Attack(victim, in FreezingJab);
+
+            Assert.That(victim.Health.CurValue, Is.LessThan(hp), "데미지는 받는다");
+            Assert.That(victim.HasDebuff(Debuff.Freeze), Is.False, "고정 중에는 빙결이 안 걸린다");
+
+            victim.Tick(1.1f);
+
+            Assert.That(victim.HasDebuff(Debuff.ActionBlocking), Is.False, "풀린 뒤에 이어서 굳으면 안 된다");
+        }
+
+        [Test]
+        public void AirBound_CanBeBoundAgain()
+        {
+            Combat c = NewBody("Victim");
+
+            c.ApplyDebuff(Debuff.AirBind, 0.5f);
+            c.ApplyDebuff(Debuff.AirBind, 2f);
+
+            Assert.That(c.Statuses.Remaining(StatusKind.AirBind), Is.EqualTo(2f).Within(0.0001f),
+                        "막는 것은 '다른' 디버프다 — 재시전은 긴 쪽으로 늘어난다");
+        }
+
         // ── 시간 규칙 ───────────────────────────────────
 
         [Test]

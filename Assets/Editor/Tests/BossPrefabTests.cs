@@ -300,6 +300,29 @@ namespace Prototype.Tests
             }
         }
 
+        /// <summary>회의 결정: 적의 전조는 0.4초. 이보다 짧은 패턴은 보고 피할 수 없다. 더 긴 예고는 막지 않는다.</summary>
+        [Test]
+        public void EnemyPrefabs_PatternsWarnAtLeastFourTenths()
+        {
+            const float minTelegraph = 0.4f;
+            int seen = 0;
+
+            foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Prefabs/Enemy" }))
+            {
+                var go = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+                var action = go.GetComponent<EnemyPatternAction>();
+                if (action == null) continue;
+
+                foreach (EnemyPattern p in action.Patterns)
+                {
+                    seen++;
+                    Assert.That(p.telegraph, Is.GreaterThanOrEqualTo(minTelegraph - 0.0001f), $"{go.name} '{p.label}'");
+                }
+            }
+
+            Assert.That(seen, Is.GreaterThan(0), "패턴을 하나도 못 읽었다");
+        }
+
         /// <summary>
         /// 둘레 판정은 제자리 패턴만 쓴다. 전진하면 구가 쓸고 간 자리 전체가 위험 구역인데
         /// 표시는 원 하나만 그리므로 "표시 밖인데 맞았다"가 된다.

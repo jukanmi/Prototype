@@ -644,7 +644,7 @@ MonoBehaviour:
   - label: "\uD6A1\uBCA0\uAE30"
     chargeTime: 2.4
     chargeClip: Pattern_Sweep_Hold
-    telegraph: 0.35
+    telegraph: 0.4
     active: 0.35
     recovery: 1.1
     firstHitDelay: 0
@@ -812,7 +812,7 @@ MonoBehaviour:
   - label: "\uC0BC\uC5F0\uCC38"
     chargeTime: 0
     chargeClip: 
-    telegraph: 0.35
+    telegraph: 0.4
     active: 0.6
     recovery: 0.55
     firstHitDelay: 0
