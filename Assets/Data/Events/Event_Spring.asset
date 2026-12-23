@@ -28,3 +28,11 @@ MonoBehaviour:
     grantCard: 1
     outcome: "\uBB3C\uBE5B\uC774 \uBC88\uCA4D\uC774\uB354\uB2C8 \uC190\uC5D0 \uBB34\uC5B8\uAC00\uAC00
       \uC950\uC5B4\uC84C\uB2E4."
+  - label: "\uC0D8\uBB3C\uC5D0 \uAE30\uC220 \uD558\uB098\uB97C \uD758\uB824\uBCF4\uB0B8\uB2E4"
+    goldDelta: 0
+    hpDelta: 0
+    grantCard: 0
+    scrolls: []
+    removeSkill: 1
+    fight: 0
+    outcome: "\uC190\uC5D0 \uC775\uC740 \uAC10\uAC01 \uD558\uB098\uAC00 \uBB3C\uACB0\uC744 \uB530\uB77C \uC0AC\uB77C\uC9C4\uB2E4."

@@ -77,6 +77,13 @@ namespace Prototype
         [Tooltip("한 번 방문에 살 수 있는 음식 개수. 다 사면 \"품절\"로 잠긴다.")]
         [Min(0)] [SerializeField] private int foodStock = 1;
 
+        [Header("상점 — 스킬 삭제 (OpenShop)")]
+        [Tooltip("스킬 하나를 지우는 값(골드). 상점 할인이 걸린다. 임시값.")]
+        [Min(0)] [SerializeField] private int removePrice = 50;
+
+        [Tooltip("한 번 방문에 지울 수 있는 횟수. 0이면 삭제 칸이 없다. 임시값.")]
+        [Min(0)] [SerializeField] private int removeStock = 1;
+
         private readonly Dictionary<string, GameObject> windows = new Dictionary<string, GameObject>();
         private GameObject openWindow;
         private bool rested;
@@ -156,6 +163,7 @@ namespace Prototype
         private void Update()
         {
             if (leaving || defeated) return;
+            if (SkillRemoveUI.IsOpen) return;   // 상점 위에 겹쳐 뜬다 — ESC는 그 창 것이다
 
             if (openWindow != null)
             {
@@ -190,7 +198,8 @@ namespace Prototype
             if (!Show("Shop", root =>
                 {
                     used = RunProgression.Current.FireScrolls(ScrollTrigger.Shop);
-                    new ShopWindow(root, Roster, foodPrice, foodHealRatio, foodStock, CloseWindow);
+                    new ShopWindow(root, Roster, foodPrice, foodHealRatio, foodStock,
+                                   removePrice, removeStock, CloseWindow);
                 })) return;
             PlayLog.ShopOpened();
 
@@ -234,6 +243,12 @@ namespace Prototype
             var options = new List<DialogueChoice>(eventAsset.choices.Length);
             foreach (RunEventChoice c in eventAsset.choices)
             {
+                if (RunEventRules.LacksSkillToRemove(in c, RunProgression.Current))
+                {
+                    options.Add(new DialogueChoice($"{c.label}  (삭제할 스킬 없음)", false));
+                    continue;
+                }
+
                 bool can = RunEventRules.CanChoose(in c, gold);
                 options.Add(new DialogueChoice(can ? c.label : $"{c.label}  (골드 {-c.goldDelta} 필요)", can));
             }
@@ -275,13 +290,31 @@ namespace Prototype
         private bool CanTalk() => !leaving && !defeated && !fighting && openWindow == null && !DialogueWindow.IsOpen;
 
         /// <summary>
-        /// 선택지를 골랐다. 싸움이 아니면 지금 적용하고, 싸움이면 이겼을 때 준다(<see cref="Win"/>).
-        /// 결과는 같은 대화창에 한 장으로 — 이야기 한 줄과 수치 한 줄.
+        /// 선택지를 골랐다. 스킬을 지우는 선택지면 어느 것인지 먼저 묻는다 — 취소하면 고르지 않은 것이라
+        /// 골드도 안 나가고, 다시 말을 걸면 선택지가 그대로 있다.
         /// </summary>
         private void OnEventPicked(int index, string speaker, Npc face)
         {
             RunEventChoice choice = eventAsset.choices[index];
+            if (!choice.removeSkill || choice.fight)
+            {
+                ApplyChoice(choice, null, speaker, face);
+                return;
+            }
 
+            SkillRemoveUI.Open(skill =>
+            {
+                if (skill != null) ApplyChoice(choice, skill, speaker, face);
+            });
+        }
+
+        /// <summary>
+        /// 고른 선택지의 결과. 싸움이 아니면 지금 적용하고, 싸움이면 이겼을 때 준다(<see cref="Win"/>).
+        /// 결과는 같은 대화창에 한 장으로 — 이야기 한 줄과 수치 한 줄.
+        /// </summary>
+        /// <param name="removed">지우기로 한 스킬. 없으면 null.</param>
+        private void ApplyChoice(RunEventChoice choice, string removed, string speaker, Npc face)
+        {
             ComboCard card = null;
             if (!choice.fight && !RunEventRules.Apply(in choice, RunProgression.Current, Roster, NodeWindows.CardPool(Roster),
                                                      () => UnityEngine.Random.value, out card))
@@ -291,9 +324,11 @@ namespace Prototype
                 return;
             }
 
+            if (removed != null) RunProgression.Current.RemoveSkill(removed);
             PlayLog.EventPicked(choice.label);
 
             string summary = choice.fight ? $"이기면 {RunEventRules.Summary(in choice)}" : RunEventRules.Summary(in choice);
+            if (removed != null) summary += $"\n{removed} 스킬이 사라졌다.";
             if (card != null) summary += $"\n{card.Data.skillName} 카드를 얻었다.";
 
             string story = string.IsNullOrWhiteSpace(choice.outcome) ? "" : choice.outcome + "\n";
@@ -406,6 +441,13 @@ namespace Prototype
             RunEventRules.Apply(in reward, RunProgression.Current, Roster, NodeWindows.CardPool(Roster),
                                 () => UnityEngine.Random.value, out ComboCard card);
             PartyBodies.Restore();
+
+            // 지울 스킬이 없으면 안 열리고, 취소하면 삭제 없이 끝난다.
+            if (reward.removeSkill)
+                SkillRemoveUI.Open(skill =>
+                {
+                    if (RunProgression.Current.RemoveSkill(skill)) Debug.Log($"[Node] 싸움 보상 스킬 삭제 — {skill}", this);
+                });
 
             string cardName = card != null ? $" · {card.Data.skillName}" : "";
             resultUI?.ShowExitArrow($"{RunEventRules.Summary(in reward)}{cardName} · 지도로", "승리");

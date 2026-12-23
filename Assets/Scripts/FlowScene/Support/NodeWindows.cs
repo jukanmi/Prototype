@@ -98,6 +98,7 @@ namespace Prototype
     /// 보고 있는 카드는 금색 테두리가 깜빡이고 조금 커진다. 마우스 클릭도 그대로 된다.
     ///
     /// 아래 줄 [닫기] 왼쪽에 <b>음식</b>이 있다 — 사면 바닥에 떨어지지 않고 그 자리에서 파티 전원이 회복한다(<see cref="PartyHeal"/>).
+    /// [닫기] 오른쪽은 <b>스킬 삭제</b>(UC16) — 창(<see cref="SkillRemoveUI"/>)에서 골라 확인한 뒤에 골드가 빠진다. 취소하면 공짜다.
     /// 값 · 회복량 · 개수는 <see cref="NodeSceneController"/>의 인스펙터에서 정한다.
     /// </summary>
     public class ShopWindow
@@ -133,18 +134,29 @@ namespace Prototype
         private readonly Button foodButton;
         private readonly Text foodLabel;
 
+        private readonly int removePrice;
+        private int removeLeft;
+        private readonly Button removeButton;
+        private readonly Text removeLabel;
+        private readonly KeyMenuHost keys;
+
         private static RunProgression Run => RunProgression.Current;
 
         /// <param name="foodPrice">음식 한 개의 값(할인 전).</param>
         /// <param name="foodHeal">음식 하나가 회복하는 체력 비율.</param>
         /// <param name="foodStock">살 수 있는 음식 개수. 0이면 음식 칸이 없다.</param>
+        /// <param name="removePrice">스킬 삭제 한 번의 값(할인 전).</param>
+        /// <param name="removeStock">지울 수 있는 횟수. 0이면 삭제 칸이 없다.</param>
         /// <param name="onClose">[닫기]. 창만 닫는다 — 칸은 오른쪽 벽으로 걸어가야 끝난다.</param>
         public ShopWindow(Transform root, IReadOnlyList<PartyMemberData> roster,
-                          int foodPrice, float foodHeal, int foodStock, Action onClose)
+                          int foodPrice, float foodHeal, int foodStock,
+                          int removePrice, int removeStock, Action onClose)
         {
             this.foodPrice = foodPrice;
             this.foodHeal = foodHeal;
             foodLeft = foodStock;
+            this.removePrice = removePrice;
+            removeLeft = removeStock;
 
             // 화면을 덮지 않고 대화창 위에 뜬다. 조작 설명은 대화창에 적는다(Controls).
             RectTransform panel = NodeWindows.PanelAboveDialogue(root, "상점", Size);
@@ -198,6 +210,17 @@ namespace Prototype
             Button exit = NodeWindows.BottomButton(panel, "닫기", NodeWindows.ExitColor, onClose);
             menu.Add((RectTransform)exit.transform, 1, null, onClose);
 
+            // 같은 줄은 넣은 순서대로 좌우로 움직인다 — [닫기] 오른쪽이라 뒤에 넣는다.
+            if (removeLeft > 0)
+            {
+                removeButton = UiKit.CreateButton(panel, "Btn_Remove", "", NodeWindows.ButtonColor, FoodSize, 24);
+                UiKit.Place(removeButton, new Vector2(0.5f, 0f),
+                            new Vector2((NodeWindows.ExitSize.x + FoodSize.x) * 0.5f + 30f, 60f), FoodSize);
+                removeButton.onClick.AddListener(PickRemoval);
+                removeLabel = removeButton.GetComponentInChildren<Text>();
+                menu.Add((RectTransform)removeButton.transform, 1, CanBuyRemoval, PickRemoval);
+            }
+
             menu.Moved += (from, to) =>
             {
                 Scale(from, 1f);
@@ -205,7 +228,7 @@ namespace Prototype
             };
 
             Refresh();
-            KeyMenuHost.Attach(root.gameObject, menu);
+            keys = KeyMenuHost.Attach(root.gameObject, menu);
         }
 
         private bool CanBuy(int index)
@@ -261,6 +284,39 @@ namespace Prototype
             Refresh();
         }
 
+        private bool CanBuyRemoval() => removeLeft > 0 && Run.Gold >= GoldRules.PriceNow(removePrice);
+
+        /// <summary>지울 스킬을 고르러 간다. 값은 정해진 뒤에 받는다(<see cref="Remove"/>).</summary>
+        private void PickRemoval()
+        {
+            if (!CanBuyRemoval()) return;
+
+            if (!SkillRemoveUI.Open(Remove))
+            {
+                notice.text = "삭제할 스킬이 없다.";
+                return;
+            }
+
+            keys.enabled = false;   // 위 창의 키가 상점까지 새지 않게
+        }
+
+        private void Remove(string skill)
+        {
+            keys.enabled = true;
+            if (skill == null) return;
+
+            int price = GoldRules.PriceNow(removePrice);
+            if (Run.CountOf(skill) <= 0 || !Run.TrySpendGold(price)) return;
+
+            Run.RemoveSkill(skill);
+            removeLeft--;
+            notice.text = $"{skill} 을(를) 삭제했다.";
+
+            PlayLog.Bought("스킬 삭제", price);
+            Debug.Log($"[Shop] 스킬 삭제 — {skill} {price}골드 (남은 골드 {Run.Gold} · 남은 스킬 {Run.SkillCounts.Count}종)");
+            Refresh();
+        }
+
         private void Refresh()
         {
             gold.text = $"골드 {Run.Gold}";
@@ -275,6 +331,15 @@ namespace Prototype
                     ? $"음식 (체력 +{foodHeal:0%})  {price} 골드  ×{foodLeft}"
                     : "음식 품절";
                 foodLabel.color = foodLeft <= 0 ? NodeWindows.SubColor : affordable ? UiTheme.TextMain : NodeWindows.WarnColor;
+            }
+
+            if (removeButton != null)
+            {
+                bool can = CanBuyRemoval();
+
+                removeButton.interactable = can;
+                removeLabel.text = removeLeft > 0 ? $"스킬 삭제  {GoldRules.PriceNow(removePrice)} 골드" : "스킬 삭제 완료";
+                removeLabel.color = removeLeft <= 0 ? NodeWindows.SubColor : can ? UiTheme.TextMain : NodeWindows.WarnColor;
             }
 
             for (int i = 0; i < offers.Count; i++)

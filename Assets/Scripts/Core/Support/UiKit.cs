@@ -80,6 +80,9 @@ namespace Prototype
         /// <summary>유물 교체(<see cref="RelicSwapUI"/>). 바닥의 유물을 주우면 뜨는 전면 창 — 스킬 목록과 같은 무리다.</summary>
         public const int RelicSwap = 196;
 
+        /// <summary>스킬 삭제(<see cref="SkillRemoveUI"/>). 상점 창 위에 겹쳐 뜬다.</summary>
+        public const int SkillRemove = 197;
+
         /// <summary>스테이지 종료 화면.</summary>
         public const int StageResult = 200;
 

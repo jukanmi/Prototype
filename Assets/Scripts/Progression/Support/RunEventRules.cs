@@ -17,9 +17,16 @@ namespace Prototype
             => choice.goldDelta >= 0 || gold >= -choice.goldDelta;
 
         /// <summary>
+        /// 스킬을 지우는 선택지인데 지울 스킬이 없는가. 싸움은 이긴 뒤에 지우므로 미리 막지 않는다.
+        /// </summary>
+        public static bool LacksSkillToRemove(in RunEventChoice choice, RunProgression run)
+            => choice.removeSkill && !choice.fight && !run.HasDeck;
+
+        /// <summary>
         /// 선택지를 적용한다. 고를 수 없으면 <b>아무것도 안 바꾸고</b> 거짓이다.
         ///
         /// 카드는 <paramref name="pool"/>에서 한 장을 뽑는다.
+        /// 스킬 삭제(<see cref="RunEventChoice.removeSkill"/>)는 여기서 안 한다 — 어느 것을 지울지 플레이어가 창에서 고른다.
         /// 모집단이 비어 있으면 카드만 빠지고 나머지는 적용된다 — 표 배선이 빠진 것이지
         /// 플레이어가 고른 것을 되돌릴 이유는 아니다.
         /// </summary>
@@ -56,6 +63,8 @@ namespace Prototype
             if (choice.goldDelta != 0) parts.Add($"골드 {choice.goldDelta:+#;-#}");
             if (!Mathf.Approximately(choice.hpDelta, 0f)) parts.Add($"체력 {choice.hpDelta:+0%;-0%}");
             if (choice.grantCard) parts.Add("카드 1장");
+
+            if (choice.removeSkill) parts.Add("스킬 1개 삭제");
 
             if (choice.scrolls != null)
                 foreach (ScrollData s in choice.scrolls)

@@ -11,11 +11,13 @@ namespace Prototype
         private KeyMenu menu;
 
         /// <summary>창의 칸을 다 더한 뒤에 부른다 — 붙이는 순간 커서를 첫 칸에 둔다.</summary>
-        public static void Attach(GameObject window, KeyMenu menu)
+        /// <returns>위에 다른 창을 겹칠 때 꺼 두면(<c>enabled</c>) 키가 이 창까지 새지 않는다. 다시 켜면 커서를 새로 잡는다.</returns>
+        public static KeyMenuHost Attach(GameObject window, KeyMenu menu)
         {
             var host = window.AddComponent<KeyMenuHost>();
             host.menu = menu;
             menu.Open();
+            return host;
         }
 
         private void OnEnable() => menu?.Open();

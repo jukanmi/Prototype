@@ -132,6 +132,19 @@ namespace Prototype
             OnChanged?.Invoke();
         }
 
+        /// <summary>
+        /// 스킬 하나를 <b>개수째 전부</b> 지우고 총공격 편성에서도 뺀다(UC16). 다른 스킬과 뒤 칸은 그대로다.
+        /// 안 가진 스킬이면 거짓이고 아무 일도 없다.
+        /// </summary>
+        public bool RemoveSkill(string skillName)
+        {
+            if (skillName == null || !skillCounts.Remove(skillName)) return false;
+
+            ClearSlotsOf(skillName);
+            OnChanged?.Invoke();
+            return true;
+        }
+
         /// <summary>한 칸을 채운다(null이면 비운다). 빈 칸을 비워도 뒤 칸은 안 당긴다.</summary>
         public bool SetAssaultSlot(int index, string skillName)
         {
