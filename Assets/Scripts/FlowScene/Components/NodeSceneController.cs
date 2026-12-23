@@ -185,11 +185,20 @@ namespace Prototype
         /// <summary>카드 상점 창. 처음 열 때 한 번 뽑고, 닫았다 다시 열어도 같은 물건이다.</summary>
         public void OpenShop()
         {
-            if (!Show("Shop", root => new ShopWindow(root, Roster, foodPrice, foodHealRatio, foodStock, CloseWindow))) return;
+            // 창을 처음 지을 때 한 번만 쓴다 — 여닫을 때마다 쓰이면 안 된다. 창이 골드를 읽기 전이어야 한다.
+            var used = new List<ScrollData>();
+            if (!Show("Shop", root =>
+                {
+                    used = RunProgression.Current.FireScrolls(ScrollTrigger.Shop);
+                    new ShopWindow(root, Roster, foodPrice, foodHealRatio, foodStock, CloseWindow);
+                })) return;
 
             // 상점 창은 화면을 덮지 않고 대화창 위에 뜬다. 아래 대화창에는 조작 설명이 남는다.
             Interactable who = Interactable.Current;
-            DialogueWindow.Hold(who != null ? who.Label : "상점", ShopWindow.Controls());
+            string text = ShopWindow.Controls();
+            foreach (ScrollData s in used)
+                text = $"<color=#FFDB73>상인에게 던졌다: {s.Label} · 골드 +{s.Sum(ScrollStat.Gold):0}</color>\n{text}";
+            DialogueWindow.Hold(who != null ? who.Label : "상점", text);
         }
 
         /// <summary>
@@ -242,11 +251,14 @@ namespace Prototype
             if (!rested)
             {
                 rested = true;
+                List<ScrollData> used = RunProgression.Current.FireScrolls(ScrollTrigger.Rest);
                 CapturePartyState();
                 RunProgression.Current.Party.ChangeHp(NodeRules.RestHealRatio, Roster);
                 RestorePartyHealth();
 
                 line = $"모닥불 앞에서 숨을 고른다.\n<color=#FFDB73>파티 전원의 체력이 {NodeRules.RestHealRatio:0%} 회복됐다.</color>";
+                foreach (ScrollData s in used)
+                    line += $"\n<color=#FFDB73>{s.Label} — 최대 체력 +{s.Sum(ScrollStat.MaxHealth):0}</color>";
             }
             else
             {

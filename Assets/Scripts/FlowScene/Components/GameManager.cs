@@ -277,9 +277,10 @@ namespace Prototype
                 }
 
                 Progress.TrySelect(nodeId);
+                Run.FireScrolls(ScrollTrigger.Rest);
                 Run.Party.ChangeHp(NodeRules.RestHealRatio, Loadout != null ? Loadout.Members : null);
                 Progress.CompletePending();
-                Run.PassNode();
+                Run.EndBattle();
 
                 Debug.Log($"[GameManager] {node.Floor + 1}층 {node} — 지도에서 바로 회복");
                 return true;
@@ -288,6 +289,7 @@ namespace Prototype
             if (!CanSwap()) return false;
 
             Progress.TrySelect(nodeId);
+            Run.MarkScrolls();
             IsRunActive = true;
             RestoreTime();
 
@@ -307,7 +309,7 @@ namespace Prototype
 
             MapNode done = Progress.PendingNode;
             Progress.CompletePending();
-            Run.PassNode();
+            Run.EndBattle();
 
             Debug.Log($"[GameManager] {done} 완료 → 지도");
             Swap(SceneNames.RunMap, fromScene, onComplete);
@@ -327,6 +329,8 @@ namespace Prototype
 
             IsRunActive = true;
             RestoreTime();
+
+            Run.RestoreScrolls();
 
             Debug.Log($"[GameManager] {node} 재시작");
             Swap(node.Scene, fromScene, onComplete);

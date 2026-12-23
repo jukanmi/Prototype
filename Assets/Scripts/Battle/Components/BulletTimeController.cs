@@ -215,6 +215,10 @@ namespace Prototype
 
         private void Update()
         {
+            RunProgression run = RunProgression.Current;
+            budget.ChargeScale = Mathf.Max(0f, 1f + run.ScrollTotal(ScrollStat.GaugeCharge));
+            basicProcRoller.ChanceScale = Mathf.Max(0f, 1f + run.ScrollTotal(ScrollStat.SkillChance));
+
             // 게이지와 쿨타임은 전투 시간으로 흐른다 — TimeControl이 멈추면 같이 멈춘다.
             // 총공격은 여기서 내지 않는다. 키를 눌렀을 때만 나간다(TryFireAssault).
             budget.Tick(TimeControl.DeltaTime);

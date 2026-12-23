@@ -281,84 +281,144 @@ namespace Prototype
             return AddRelic(relic, catalog.MaxHeld) ? relic : null;
         }
 
-        // ── 버프 스크롤 ─────────────────────────────────
+        // ── 스크롤 ──────────────────────────────────────
 
-        private readonly List<ActiveBuff> buffs = new List<ActiveBuff>();
+        private readonly List<ScrollData> scrolls = new List<ScrollData>();
+        private readonly List<ActiveScroll> activeScrolls = new List<ActiveScroll>();
 
-        /// <summary>지금 걸려 있는 버프. 쓴 순서대로다.</summary>
-        public IReadOnlyList<ActiveBuff> Buffs => buffs;
+        private List<ScrollData> scrollsAtEntry = new List<ScrollData>();
+        private float maxHealthAtEntry;
 
-        /// <summary>걸린 버프가 바뀌면 발화. 서 있는 몸이 스탯을 다시 계산한다(<c>PartyAssembler</c>).</summary>
-        public event Action OnBuffsChanged;
+        /// <summary>버프칸에서 기다리는 스크롤. 얻은 순서대로이고, 겹치면 개수만큼 들어 있다.</summary>
+        public IReadOnlyList<ScrollData> Scrolls => scrolls;
 
-        /// <summary>
-        /// 버프 스크롤을 얻는다 = 쓴다. <b>보관하지 않는다</b> — 어디서 얻든 이걸 부르면 그 자리에서 효과가 걸린다.
-        /// 같은 스크롤을 또 얻으면 따로 하나 더 걸려 효과가 더해진다.
-        /// </summary>
-        public bool UseBuffScroll(BuffScrollData scroll)
+        /// <summary>쓰여서 지금 효과가 도는 스크롤. 같은 종류는 한 번에 하나뿐이다.</summary>
+        public IReadOnlyList<ActiveScroll> ActiveScrolls => activeScrolls;
+
+        /// <summary>스크롤이 주인공에게 얹은 최대 체력(양).</summary>
+        public float BonusMaxHealth { get; private set; }
+
+        /// <summary>기다리는 스크롤이나 도는 효과가 바뀌면 발화. 서 있는 몸이 스탯을 다시 계산한다(<c>PartyAssembler</c>).</summary>
+        public event Action OnScrollsChanged;
+
+        /// <summary>방금 쓰인 스크롤. 화면의 "발동!" 글이 받는다.</summary>
+        public event Action<IReadOnlyList<ScrollData>> OnScrollsFired;
+
+        public void AddScroll(ScrollData scroll)
         {
-            if (scroll == null) return false;
+            if (scroll == null) return;
 
-            buffs.Add(new ActiveBuff(scroll));
-            NotifyBuffs();
-            return true;
+            scrolls.Add(scroll);
+            NotifyScrolls();
         }
 
         /// <summary>
-        /// 전투가 시작됐다. 보유 유물이 정한 개수만큼 무작위 버프 스크롤을 쓰고, 쓴 것을 돌려준다.
-        /// 지난 전투의 것은 먼저 지운다 — 같은 칸을 재시작할 때마다 쌓이지 않게.
+        /// 이 조건의 스크롤을 <b>종류마다 하나씩</b> 쓰고, 쓴 것을 돌려준다. 이미 효과가 도는 종류는 아낀다.
+        /// 골드 · 최대 체력은 여기서 들어가고, 회복 · 부활은 몸을 아는 쪽이 돌려받은 목록으로 한다.
+        /// </summary>
+        /// <param name="limit">최대 몇 종류까지. 부활처럼 하나면 되는 조건이 1을 준다.</param>
+        /// <param name="when">더 따질 조건. 비우면 전부.</param>
+        public List<ScrollData> FireScrolls(ScrollTrigger trigger, int limit = int.MaxValue, Predicate<ScrollData> when = null)
+        {
+            List<ScrollData> fired = TakeScrolls(trigger, limit, when);
+            Fire(fired);
+            return fired;
+        }
+
+        /// <summary>
+        /// 전투가 시작됐다. 기다리던 전투 시작 스크롤을 쓰고, 보유 유물이 정한 개수만큼 무작위로 더 쓴다(보유분은 안 줄어든다).
+        /// 지난 전투의 효과는 먼저 지운다 — 같은 칸을 재시작할 때마다 쌓이지 않게.
         /// </summary>
         /// <param name="roll">[0, 1) 난수.</param>
-        public List<BuffScrollData> BeginBattle(IReadOnlyList<BuffScrollData> pool, Func<float> roll)
+        public List<ScrollData> BeginBattle(IReadOnlyList<ScrollData> pool, Func<float> roll)
         {
-            int removed = buffs.RemoveAll(b => b.BattleOnly);
+            EndBattle();
 
-            int count = 0;
-            foreach (RelicData r in relics) count += r.battleStartScrolls;
+            List<ScrollData> fired = TakeScrolls(ScrollTrigger.BattleStart, int.MaxValue, null);
 
-            List<BuffScrollData> used = BuffScrollCatalog.Pick(pool, count, roll);
-            foreach (BuffScrollData s in used) buffs.Add(new ActiveBuff(s, battleOnly: true));
+            int free = 0;
+            foreach (RelicData r in relics) free += r.battleStartScrolls;
+            fired.AddRange(ScrollCatalog.PickBattleStart(pool, free, fired, roll));
 
-            if (removed > 0 || used.Count > 0) NotifyBuffs();
-            return used;
+            Fire(fired);
+            return fired;
         }
 
-        /// <summary>지도 칸 하나를 끝냈다. 버프의 남은 칸을 줄이고 다 된 것을 푼다. <c>GameManager</c>가 부른다.</summary>
-        public void PassNode()
+        /// <summary>도는 효과를 전부 끝낸다. 칸을 끝낼 때 <c>GameManager</c>가 부른다.</summary>
+        public void EndBattle()
         {
-            if (buffs.Count == 0) return;
+            if (activeScrolls.Count == 0) return;
 
-            buffs.RemoveAll(b => b.PassNode());
-            NotifyBuffs();
+            activeScrolls.Clear();
+            NotifyScrolls();
         }
 
-        private void NotifyBuffs()
+        /// <summary>효과 시간이 흐른다.</summary>
+        public void TickScrolls(float dt)
         {
-            OnBuffsChanged?.Invoke();
+            if (dt > 0f && activeScrolls.RemoveAll(a => a.Tick(dt)) > 0) NotifyScrolls();
+        }
+
+        /// <summary>도는 스크롤이 그 효과에 거는 합. 없으면 0.</summary>
+        public float ScrollTotal(ScrollStat stat)
+        {
+            float sum = 0f;
+            for (int i = 0; i < activeScrolls.Count; i++) sum += activeScrolls[i].Data.Sum(stat);
+            return sum;
+        }
+
+        /// <summary>칸에 들어간다. 여기서 지고 재시작하면 <see cref="RestoreScrolls"/>가 이때로 되돌린다.</summary>
+        public void MarkScrolls()
+        {
+            scrollsAtEntry = new List<ScrollData>(scrolls);
+            maxHealthAtEntry = BonusMaxHealth;
+        }
+
+        /// <summary>칸을 처음부터 다시 한다 — 체력처럼 스크롤도 들어올 때로 돌아간다.</summary>
+        public void RestoreScrolls()
+        {
+            scrolls.Clear();
+            scrolls.AddRange(scrollsAtEntry);
+            BonusMaxHealth = maxHealthAtEntry;
+            activeScrolls.Clear();
+            NotifyScrolls();
+        }
+
+        /// <summary>보유분에서 종류마다 하나씩 뺀다. 알리지는 않는다 — <see cref="Fire"/>가 한다.</summary>
+        private List<ScrollData> TakeScrolls(ScrollTrigger trigger, int limit, Predicate<ScrollData> when)
+        {
+            var taken = new List<ScrollData>();
+            foreach (ScrollData s in scrolls)
+            {
+                if (taken.Count >= limit) break;
+                if (s.trigger != trigger || taken.Contains(s) || activeScrolls.Exists(a => a.Data == s)) continue;
+                if (when == null || when(s)) taken.Add(s);
+            }
+
+            foreach (ScrollData s in taken) scrolls.Remove(s);
+            return taken;
+        }
+
+        private void Fire(List<ScrollData> fired)
+        {
+            if (fired.Count == 0) return;
+
+            foreach (ScrollData s in fired)
+            {
+                if (s.Lingers) activeScrolls.Add(new ActiveScroll(s));
+
+                AddGold(Mathf.RoundToInt(s.Sum(ScrollStat.Gold)));
+                BonusMaxHealth += s.Sum(ScrollStat.MaxHealth);
+            }
+
+            NotifyScrolls();
+            OnScrollsFired?.Invoke(fired);
+        }
+
+        private void NotifyScrolls()
+        {
+            OnScrollsChanged?.Invoke();
             OnChanged?.Invoke();
-        }
-
-        // ── 부활 스크롤 ─────────────────────────────────
-
-        /// <summary>보유한 부활 스크롤. 여러 개 가질 수 있고 주인공이 쓰러질 때 하나씩 자동으로 쓰인다(<c>PartyAssembler</c>).</summary>
-        public int ReviveScrolls { get; private set; }
-
-        public void AddReviveScroll(int count = 1)
-        {
-            if (count <= 0) return;
-
-            ReviveScrolls += count;
-            OnChanged?.Invoke();
-        }
-
-        /// <summary>하나 쓴다. 없으면 거짓이다.</summary>
-        public bool TryUseReviveScroll()
-        {
-            if (ReviveScrolls <= 0) return false;
-
-            ReviveScrolls--;
-            OnChanged?.Invoke();
-            return true;
         }
 
         // ── 런 덱 ───────────────────────────────────────
@@ -493,11 +553,14 @@ namespace Prototype
             // 빠뜨리기 쉬운 자리다 — 안 비우면 새 런이 지난 런의 시체를 물고 시작한다.
             Party.Clear();
 
-            ReviveScrolls = 0;
             relics.Clear();
             OnRelicsChanged?.Invoke();
-            buffs.Clear();
-            OnBuffsChanged?.Invoke();
+
+            scrolls.Clear();
+            activeScrolls.Clear();
+            BonusMaxHealth = 0f;
+            MarkScrolls();
+            OnScrollsChanged?.Invoke();
 
             OnChanged?.Invoke();
         }

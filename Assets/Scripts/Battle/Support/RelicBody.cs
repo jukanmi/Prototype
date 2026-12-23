@@ -1,9 +1,10 @@
+using System;
 using System.Collections.Generic;
 
 namespace Prototype
 {
     /// <summary>
-    /// 몸 하나에 보유 유물과 버프 스크롤의 효과를 건다. <b>아무것도 안 걸렸을 때의 값</b>을 기억해 두고 매번 거기서 다시 계산하므로
+    /// 몸 하나에 보유 유물과 스크롤의 효과를 건다. <b>아무것도 안 걸렸을 때의 값</b>을 기억해 두고 매번 거기서 다시 계산하므로
     /// 몇 번을 불러도 겹쳐 쌓이지 않는다. 표(<see cref="PlayerData"/> · <see cref="PartyMemberData"/>)가 적용된 뒤에 만들 것.
     /// </summary>
     public class RelicBody
@@ -12,6 +13,7 @@ namespace Prototype
         private readonly float maxHealth;
         private readonly float attackPower;
         private readonly float moveSpeed;
+        private readonly float dashCooldown;
 
         public RelicBody(Entity body)
         {
@@ -19,20 +21,28 @@ namespace Prototype
             maxHealth = body.Combat.Health.MaxValue;
             attackPower = body.Stats.GetValue(StatType.AttackPower);
             moveSpeed = body.Stats.GetValue(StatType.MoveSpeed);
+            dashCooldown = body.Stats.GetValue(StatType.DashCooldown);
         }
 
-        private static readonly ActiveBuff[] NoBuffs = new ActiveBuff[0];
-
-        public void Apply(IReadOnlyList<RelicData> held, IReadOnlyList<ActiveBuff> buffs = null)
+        /// <param name="run">스크롤 효과를 읽는 곳. 비우면 유물만 건다.</param>
+        /// <param name="extraMaxHealth">최대 체력에 비율보다 먼저 더하는 양.</param>
+        public void Apply(IReadOnlyList<RelicData> held, RunProgression run = null, float extraMaxHealth = 0f)
         {
             if (body == null) return;   // 씬이 내려가는 중이다
 
-            buffs = buffs ?? NoBuffs;
-            body.Stats.Set(StatType.AttackPower, attackPower * Scale(held, buffs, RelicStat.AttackPower));
-            body.Stats.Set(StatType.MoveSpeed, moveSpeed * Scale(held, buffs, RelicStat.MoveSpeed));
+            // 유물과 스크롤은 둘 다 기본값 대비라 서로 곱하지 않고 더한다.
+            float Scale(RelicStat relic, ScrollStat? scroll = null)
+                => Math.Max(0f, 1f + RelicRules.TotalPercent(held, relic) +
+                                (run != null && scroll.HasValue ? run.ScrollTotal(scroll.Value) : 0f));
+
+            body.Stats.Set(StatType.AttackPower, attackPower * Scale(RelicStat.AttackPower, ScrollStat.AttackPower));
+            body.Stats.Set(StatType.MoveSpeed, moveSpeed * Scale(RelicStat.MoveSpeed, ScrollStat.MoveSpeed));
+
+            float dash = run != null ? run.ScrollTotal(ScrollStat.DashCooldown) : 0f;
+            body.Stats.Set(StatType.DashCooldown, dashCooldown * Math.Max(0f, 1f + dash));
 
             // 최대 체력이 0이 되면 살아 있는 채로 체력이 빈다.
-            SetMaxHealth(System.Math.Max(1f, maxHealth * Scale(held, buffs, RelicStat.MaxHealth)));
+            SetMaxHealth(Math.Max(1f, (maxHealth + extraMaxHealth) * Scale(RelicStat.MaxHealth)));
         }
 
         /// <summary>잔여 <b>비율</b>을 지킨다 — 런 기록(<see cref="PartyState"/>)이 비율이라, 양을 지키면 방을 옮길 때 체력이 바뀐다.</summary>
@@ -45,8 +55,5 @@ namespace Prototype
             body.Combat.SetMaxHealth(value, refill: false);
             health.SetRatio(ratio);
         }
-
-        private static float Scale(IReadOnlyList<RelicData> held, IReadOnlyList<ActiveBuff> buffs, RelicStat stat)
-            => 1f + RelicRules.TotalPercent(held, buffs, stat);
     }
 }

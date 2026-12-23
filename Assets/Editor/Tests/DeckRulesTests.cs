@@ -87,6 +87,24 @@ namespace Prototype.Tests
         }
 
         [Test]
+        public void BasicAttackProc_ChanceScale_DoublesTheAverageRate_AndGoesBack()
+        {
+            var roller = new BasicAttackProcRoller();
+            float initial = roller.CurrentChance;
+            var random = new System.Random(19482);
+
+            roller.ChanceScale = 2f;
+            int successes = 0;
+            for (int i = 0; i < 100000; i++)
+                if (roller.TryRoll((float)random.NextDouble())) successes++;
+            Assert.That(successes / 100000f, Is.InRange(0.495f, 0.505f));
+
+            roller.ChanceScale = 1f;
+            roller.Reset();
+            Assert.That(roller.CurrentChance, Is.EqualTo(initial));
+        }
+
+        [Test]
         public void BasicAttackProc_ResetAndInvalidRollsDoNotCarryFailureHistory()
         {
             var roller = new BasicAttackProcRoller();

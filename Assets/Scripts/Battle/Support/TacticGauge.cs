@@ -51,6 +51,9 @@ namespace Prototype
 
         public Energy Gauge { get; }
 
+        /// <summary>게이지가 차는 속도 배율. 자연 회복과 모든 보상에 걸린다. 스크롤이 올린다.</summary>
+        public float ChargeScale { get; set; } = 1f;
+
         /// <summary>진입에 필요한 게이지 비율. 막대 위 임계 눈금이 여기 선다.</summary>
         public float RequiredRatio => cfg.RequiredRatio;
 
@@ -66,7 +69,7 @@ namespace Prototype
         public void Tick(float dt)
         {
             if (cooldownTimer > 0f) cooldownTimer -= dt;
-            Gauge.Recover(cfg.Regen * dt);
+            Gauge.Recover(cfg.Regen * dt * ChargeScale);
         }
 
         /// <summary>자원이 모자라 진입할 수 없는 이유. 진입할 수 있으면 null.</summary>
@@ -120,10 +123,11 @@ namespace Prototype
         {
             if (defender == null || !EarnsGauge(defender.Owner)) return;
 
-            Gauge.Recover(cfg.ParryReward);
+            float reward = cfg.ParryReward * ChargeScale;
+            Gauge.Recover(reward);
 
             BattleLog.Log(LogCategory.Combo,
-                $"{BattleLog.Name(defender.Owner)} 패링 보상 — 게이지 +{cfg.ParryReward:0.#} " +
+                $"{BattleLog.Name(defender.Owner)} 패링 보상 — 게이지 +{reward:0.#} " +
                 $"({Gauge.Ratio * 100f:0}%)", logContext);
         }
 
@@ -140,7 +144,7 @@ namespace Prototype
             if (!EarnsBasicHitGauge(attacker.Owner, victim.Owner)) return false;
             if (!basicHitLedger.TryClaim(attacker, swing)) return false;
 
-            if (cfg.BasicHitReward > 0f) Gauge.Recover(cfg.BasicHitReward);
+            if (cfg.BasicHitReward > 0f) Gauge.Recover(cfg.BasicHitReward * ChargeScale);
             return true;
         }
     }

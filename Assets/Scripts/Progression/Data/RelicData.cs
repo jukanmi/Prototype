@@ -60,7 +60,7 @@ namespace Prototype
         [Header("효과")]
         public List<RelicBonus> bonuses = new List<RelicBonus>();
 
-        [Tooltip("전투가 시작할 때마다 저절로 쓰는 무작위 버프 스크롤 개수. 효과는 그 전투에서만 간다. 0이면 없음.")]
+        [Tooltip("전투가 시작할 때마다 저절로 쓰는 무작위 전투 시작 스크롤 개수. 가진 스크롤은 안 줄어든다. 0이면 없음.")]
         [Min(0)] public int battleStartScrolls;
 
         /// <summary>화면에 적을 이름. 비워 둔 에셋은 파일 이름으로 나온다.</summary>

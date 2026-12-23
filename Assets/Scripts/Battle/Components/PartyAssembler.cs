@@ -57,9 +57,6 @@ namespace Prototype
         [SerializeField] private PartyLoadout standaloneLoadout;
 
         [Header("부활 스크롤 — 임시값(기획 미정)")]
-        [Tooltip("되살아날 때의 체력(최대 체력 대비 비율).")]
-        [Range(0.01f, 1f)] [SerializeField] private float reviveHealthRatio = 0.5f;
-
         [Tooltip("되살아난 직후 무적인 시간(초).")]
         [Min(0f)] [SerializeField] private float reviveInvulnSeconds = 2f;
 
@@ -118,31 +115,37 @@ namespace Prototype
         /// <summary>주인공이 쓰러지는 순간 부활 스크롤이 있으면 하나 쓰고 일으킨다. 동료에게는 안 걸린다.</summary>
         private bool UseReviveScroll()
         {
-            RunProgression run = RunProgression.Current;
-            if (!run.TryUseReviveScroll()) return false;
+            List<ScrollData> fired = RunProgression.Current.FireScrolls(ScrollTrigger.Death, 1);
+            if (fired.Count == 0) return false;
 
-            Hero.Combat.Revive(reviveHealthRatio, reviveInvulnSeconds);
+            Hero.Combat.Revive(fired[0].Sum(ScrollStat.Revive), reviveInvulnSeconds);
 
             SkillVfx style = SkillVfx.Default;
             BattleVfxSink.Current?.Burst(Hero.Physics.GroundPosition, Hero.Physics.Height, 2f, in style);
-            BattleLog.Log(LogCategory.State, $"부활 스크롤 사용 — 남은 {run.ReviveScrolls}개", this);
+            BattleLog.Log(LogCategory.State, $"{fired[0].Label} 사용", this);
             return true;
         }
+
+        private readonly ScrollWatcher scrollWatcher = new ScrollWatcher();
+
+        private void Update()
+            => scrollWatcher.Tick(RunProgression.Current, Hero != null ? Hero.Combat : null,
+                                  BattleRegistry.Enemies, TimeControl.DeltaTime);
 
         private void OnDestroy()
         {
             if (relicRun == null) return;
 
             relicRun.OnRelicsChanged -= ApplyRelics;
-            relicRun.OnBuffsChanged -= ApplyRelics;
+            relicRun.OnScrollsChanged -= ApplyRelics;
         }
 
-        // ── 유물 · 버프 스크롤 ────────────────────────────────────────
+        // ── 유물 · 스크롤 ────────────────────────────────────────
 
         private readonly List<RelicBody> relicBodies = new List<RelicBody>();
         private RunProgression relicRun;
 
-        /// <summary>선 몸들의 기준값을 잡고 보유 유물과 버프를 건다. 방 안에서 얻으면 그 자리에서 다시 건다.</summary>
+        /// <summary>선 몸들의 기준값을 잡고 보유 유물과 스크롤 효과를 건다. 방 안에서 얻으면 그 자리에서 다시 건다.</summary>
         private void BindRelics()
         {
             if (Hero != null) relicBodies.Add(new RelicBody(Hero));
@@ -151,13 +154,15 @@ namespace Prototype
 
             relicRun = RunProgression.Current;
             relicRun.OnRelicsChanged += ApplyRelics;
-            relicRun.OnBuffsChanged += ApplyRelics;
+            relicRun.OnScrollsChanged += ApplyRelics;
             ApplyRelics();
         }
 
         private void ApplyRelics()
         {
-            foreach (RelicBody b in relicBodies) b.Apply(relicRun.Relics, relicRun.Buffs);
+            // 주인공이 있으면 언제나 첫 번째다(BindRelics). 최대 체력 스크롤은 주인공 것이다.
+            for (int i = 0; i < relicBodies.Count; i++)
+                relicBodies[i].Apply(relicRun.Relics, relicRun, Hero != null && i == 0 ? relicRun.BonusMaxHealth : 0f);
         }
 
         /// <summary>

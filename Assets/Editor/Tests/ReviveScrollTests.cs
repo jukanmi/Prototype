@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace Prototype.Tests
 {
-    /// <summary>부활 스크롤 — 보유 · 사망 직전 가로채기 · 부활 무적.</summary>
+    /// <summary>부활 스크롤 — 사망 직전 가로채기 · 부활 무적.</summary>
     public class ReviveScrollTests
     {
         private readonly List<GameObject> spawned = new List<GameObject>();
@@ -17,44 +18,6 @@ namespace Prototype.Tests
             spawned.Clear();
         }
 
-        // ── 보유 ────────────────────────────────────────
-
-        [Test]
-        public void Scrolls_StackAndAreUsedOneByOne()
-        {
-            var run = new RunProgression();
-            run.AddReviveScroll();
-            run.AddReviveScroll();
-
-            Assert.That(run.TryUseReviveScroll(), Is.True);
-            Assert.That(run.ReviveScrolls, Is.EqualTo(1));
-            Assert.That(run.TryUseReviveScroll(), Is.True);
-            Assert.That(run.TryUseReviveScroll(), Is.False, "없으면 못 쓴다");
-        }
-
-        [Test]
-        public void NewRun_LosesScrolls()
-        {
-            var run = new RunProgression();
-            run.AddReviveScroll(3);
-
-            run.Reset();
-
-            Assert.That(run.ReviveScrolls, Is.Zero);
-        }
-
-        [Test]
-        public void EventChoice_GivesScrolls()
-        {
-            var run = new RunProgression();
-            var choice = new RunEventChoice { reviveScrolls = 2 };
-
-            RunEventRules.Apply(in choice, run, null, null, null, out _);
-
-            Assert.That(run.ReviveScrolls, Is.EqualTo(2));
-            Assert.That(RunEventRules.Summary(in choice), Is.EqualTo("부활 스크롤 2개"));
-        }
-
         // ── 몸 ──────────────────────────────────────────
 
         [Test]
@@ -62,7 +25,7 @@ namespace Prototype.Tests
         {
             Combat attacker = NewBody<Enemy>(), hero = NewBody<Ally>();
             var run = new RunProgression();
-            run.AddReviveScroll();
+            run.AddScroll(Revive);
             Guard(hero, run);
 
             int deaths = 0;
@@ -72,9 +35,9 @@ namespace Prototype.Tests
 
             Assert.That(hero.IsDead, Is.False);
             Assert.That(deaths, Is.Zero, "OnDead가 새면 총공격이 끊기고 패배로 읽힌다");
-            Assert.That(hero.Health.Ratio, Is.EqualTo(0.5f).Within(0.001f));
+            Assert.That(hero.Health.Ratio, Is.EqualTo(0.3f).Within(0.001f));
             Assert.That(hero.CombatState, Is.EqualTo(CombatState.Neutral), "되살린 그 타격에 경직되면 안 된다");
-            Assert.That(run.ReviveScrolls, Is.Zero);
+            Assert.That(run.Scrolls, Is.Empty);
         }
 
         [Test]
@@ -82,7 +45,7 @@ namespace Prototype.Tests
         {
             Combat attacker = NewBody<Enemy>(), hero = NewBody<Ally>();
             var run = new RunProgression();
-            run.AddReviveScroll();
+            run.AddScroll(Revive);
             Guard(hero, run);
 
             attacker.Attack(hero, in Lethal);
@@ -96,6 +59,8 @@ namespace Prototype.Tests
 
         // ── 준비물 ──────────────────────────────────────
 
+        private static ScrollData Revive => AssetDatabase.LoadAssetAtPath<ScrollData>("Assets/Data/Scrolls/Scroll_Revive.asset");
+
         private static readonly HitData Lethal = new HitData
         {
             damageData = new DamageData(99999f),
@@ -106,8 +71,9 @@ namespace Prototype.Tests
         /// <summary><c>PartyAssembler</c>가 주인공에게 거는 것과 같은 모양.</summary>
         private static void Guard(Combat body, RunProgression run) => body.DeathGuard = () =>
         {
-            if (!run.TryUseReviveScroll()) return false;
-            body.Revive(0.5f, 2f);
+            List<ScrollData> fired = run.FireScrolls(ScrollTrigger.Death, 1);
+            if (fired.Count == 0) return false;
+            body.Revive(fired[0].Sum(ScrollStat.Revive), 2f);
             return true;
         };
 

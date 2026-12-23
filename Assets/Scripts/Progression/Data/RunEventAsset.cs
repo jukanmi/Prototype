@@ -28,11 +28,8 @@ namespace Prototype
         [Tooltip("켜면 이 파티가 쓸 수 있는 카드 중 한 장을 무작위로 받는다.")]
         public bool grantCard;
 
-        [Tooltip("받는 부활 스크롤 개수.")]
-        [Min(0)] public int reviveScrolls;
-
-        [Tooltip("받는 버프 스크롤. 받는 즉시 쓰인다. 비우면 없음.")]
-        public BuffScrollData buffScroll;
+        [Tooltip("받는 스크롤. 버프칸에 떠 있다가 조건이 되면 저절로 쓰인다. 같은 것을 여러 번 넣으면 그만큼 받는다.")]
+        public ScrollData[] scrolls;
 
         [Tooltip("켜면 고른 뒤 이 이벤트의 NPC와 싸운다. 골드 · 체력 · 카드는 이겼을 때 받는다.\n" +
                  "싸울 상대는 씬의 NodeSceneController(적으로 돌아설 NPC · 그 자리에 설 적)가 정한다.")]

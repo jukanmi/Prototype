@@ -133,6 +133,9 @@ namespace Prototype
         /// <summary>가드 시스템을 쓰는 개체인가. 잡몹은 false다.</summary>
         public bool HasGuard => GuardM.Enabled;
 
+        /// <summary>이 몸이 주는 모든 피해에 곱한다(평타 · 특수 행동 · 투사체). 스크롤의 공격력 감소가 쓴다.</summary>
+        public float OutgoingDamageScale { get; set; } = 1f;
+
         /// <summary>
         /// 가드 게이지. <see cref="Health"/>와 같은 이유로 첫 접근에 만든다 —
         /// Awake 없이 접근하는 경로(에디터 테스트 · 생성기)가 있다.
@@ -413,9 +416,13 @@ namespace Prototype
         /// 없었다. 그래서 흘려낸 공격에도 타격 이펙트가 뜨고, 투사체 관통이 소모되고,
         /// 보스 돌진이 명중한 것처럼 끊겼다 — 전부 여기서 false가 새어 나가지 못한 탓이다.
         /// </returns>
-        public bool Attack(IHittable target, in HitData hit)
+        public bool Attack(IHittable target, in HitData source)
         {
             if (target == null || IsDead) return false;
+
+            HitData hit = source;
+            hit.damageData.damage *= OutgoingDamageScale;
+
             if (ReferenceEquals(target, this)) return false;
             if (target is Combat friendly && friendly.Owner != null && Owner != null &&
                 friendly.Owner.Faction == Owner.Faction) return false;

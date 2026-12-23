@@ -328,8 +328,25 @@ namespace Prototype
         // P(success on attempt n since last proc) = min(1, increment * n).
         // Calibrate 1 / E(attempts until success) to DrawChance, rather than adding
         // 25 percentage points per failure (which would inflate the average rate).
-        private static readonly float increment = Calibrate(BasicAttackDrawRules.DrawChance);
+        private static readonly float baseIncrement = Calibrate(BasicAttackDrawRules.DrawChance);
+        private float increment = baseIncrement;
+        private float chanceScale = 1f;
         private int failures;
+
+        /// <summary>평균 확률의 배율. 2면 평균이 두 배다 — 증가폭을 두 배로 하면 평균은 그만큼 안 올라서 다시 맞춘다.</summary>
+        public float ChanceScale
+        {
+            get => chanceScale;
+            set
+            {
+                if (Mathf.Approximately(chanceScale, value)) return;
+
+                chanceScale = value;
+                increment = Mathf.Approximately(value, 1f)
+                    ? baseIncrement
+                    : Calibrate(Mathf.Clamp01(BasicAttackDrawRules.DrawChance * value));
+            }
+        }
 
         public int ConsecutiveFailures => failures;
         public float CurrentChance => Mathf.Min(1f, increment * (failures + 1));

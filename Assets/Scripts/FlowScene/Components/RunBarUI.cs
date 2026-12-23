@@ -9,7 +9,7 @@ namespace Prototype
     ///
     /// <code>
     /// ┌───────────────────────────────────────────────────────────────────────────┐
-    /// │ ■ 체력 72%  ■ 골드 288   [▣][▣][▣][▣] 총공격    층 3 / 12    [■ 스킬 목록]  [ESC] 설정 │
+    /// │ ■ 체력 72%  ■ 골드 288   [▣][▣][▣][▣] 총공격    층 3 / 12  [버프칸]  [■ 스킬 목록]  [ESC] 설정 │
     /// └───────────────────────────────────────────────────────────────────────────┘
     /// </code>
     ///
@@ -50,6 +50,7 @@ namespace Prototype
         private readonly Text[] slotLetters = new Text[RunProgression.AssaultSlotCount];
         private Button[] slotButtons = new Button[RunProgression.AssaultSlotCount];
         private Button settings;
+        private BuffBarUI buffs;
 
         /// <summary>전투 우하단 [키] 총공격 안내 — 총공격을 <b>내는</b> 키(기본 Space)다. 키 이름이 바뀌면(리바인드) 다시 짓는다.</summary>
         private RectTransform assaultHint;
@@ -70,6 +71,7 @@ namespace Prototype
         public Text Hp => hp;
         public bool HpVisible => hpGroup != null && hpGroup.activeSelf;
         public Button Settings => settings;
+        public BuffBarUI Buffs => buffs;
         public IReadOnlyList<Button> SlotButtons => slotButtons;
         public RectTransform AssaultHint => assaultHint;
 
@@ -146,6 +148,8 @@ namespace Prototype
             // ── 가운데: 층
             floor = UiKit.IconStat(p, "Floor", UiTheme.Art.IconFloor, "", UiTheme.TextMain);
             UiKit.Place(floor.transform.parent, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(220f, UiKit.StatIconSize));
+
+            buffs = BuffBarUI.Create(p);
 
             // ── 오른쪽: 스킬 목록 · 설정
             float rx = UiTheme.Space.Edge;
@@ -244,6 +248,8 @@ namespace Prototype
             floor.text = FloorLabel();
             // 런 밖(씬 단독 실행)엔 층이 없다 — 계단 아이콘만 덩그러니 남지 않게 통째로 숨긴다.
             floor.transform.parent.gameObject.SetActive(floor.text.Length > 0);
+
+            buffs.Refresh();
 
             // 슬롯은 편성할 수 있을 때만 눌린다. 키(E)와 같은 문이라 둘이 다른 답을 하지 않는다.
             bool editable = AssaultEditorUI.CanOpen;
