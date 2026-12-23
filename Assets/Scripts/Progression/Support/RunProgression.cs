@@ -281,6 +281,63 @@ namespace Prototype
             return AddRelic(relic, catalog.MaxHeld) ? relic : null;
         }
 
+        // ── 버프 스크롤 ─────────────────────────────────
+
+        private readonly List<ActiveBuff> buffs = new List<ActiveBuff>();
+
+        /// <summary>지금 걸려 있는 버프. 쓴 순서대로다.</summary>
+        public IReadOnlyList<ActiveBuff> Buffs => buffs;
+
+        /// <summary>걸린 버프가 바뀌면 발화. 서 있는 몸이 스탯을 다시 계산한다(<c>PartyAssembler</c>).</summary>
+        public event Action OnBuffsChanged;
+
+        /// <summary>
+        /// 버프 스크롤을 얻는다 = 쓴다. <b>보관하지 않는다</b> — 어디서 얻든 이걸 부르면 그 자리에서 효과가 걸린다.
+        /// 같은 스크롤을 또 얻으면 따로 하나 더 걸려 효과가 더해진다.
+        /// </summary>
+        public bool UseBuffScroll(BuffScrollData scroll)
+        {
+            if (scroll == null) return false;
+
+            buffs.Add(new ActiveBuff(scroll));
+            NotifyBuffs();
+            return true;
+        }
+
+        /// <summary>
+        /// 전투가 시작됐다. 보유 유물이 정한 개수만큼 무작위 버프 스크롤을 쓰고, 쓴 것을 돌려준다.
+        /// 지난 전투의 것은 먼저 지운다 — 같은 칸을 재시작할 때마다 쌓이지 않게.
+        /// </summary>
+        /// <param name="roll">[0, 1) 난수.</param>
+        public List<BuffScrollData> BeginBattle(IReadOnlyList<BuffScrollData> pool, Func<float> roll)
+        {
+            int removed = buffs.RemoveAll(b => b.BattleOnly);
+
+            int count = 0;
+            foreach (RelicData r in relics) count += r.battleStartScrolls;
+
+            List<BuffScrollData> used = BuffScrollCatalog.Pick(pool, count, roll);
+            foreach (BuffScrollData s in used) buffs.Add(new ActiveBuff(s, battleOnly: true));
+
+            if (removed > 0 || used.Count > 0) NotifyBuffs();
+            return used;
+        }
+
+        /// <summary>지도 칸 하나를 끝냈다. 버프의 남은 칸을 줄이고 다 된 것을 푼다. <c>GameManager</c>가 부른다.</summary>
+        public void PassNode()
+        {
+            if (buffs.Count == 0) return;
+
+            buffs.RemoveAll(b => b.PassNode());
+            NotifyBuffs();
+        }
+
+        private void NotifyBuffs()
+        {
+            OnBuffsChanged?.Invoke();
+            OnChanged?.Invoke();
+        }
+
         // ── 부활 스크롤 ─────────────────────────────────
 
         /// <summary>보유한 부활 스크롤. 여러 개 가질 수 있고 주인공이 쓰러질 때 하나씩 자동으로 쓰인다(<c>PartyAssembler</c>).</summary>
@@ -439,6 +496,8 @@ namespace Prototype
             ReviveScrolls = 0;
             relics.Clear();
             OnRelicsChanged?.Invoke();
+            buffs.Clear();
+            OnBuffsChanged?.Invoke();
 
             OnChanged?.Invoke();
         }

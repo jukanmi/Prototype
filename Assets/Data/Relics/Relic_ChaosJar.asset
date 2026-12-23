@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 247802901ca24155b54c57d8b7d1c290, type: 3}
+  m_Name: Relic_ChaosJar
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.RelicData
+  relicName: "\uD63C\uB3C8\uC758 \uC5F0\uAE08\uC220 \uD56D\uC544\uB9AC"
+  icon: {fileID: 0}
+  description: "\uC804\uD22C\uB97C \uC2DC\uC791\uD560 \uB54C\uB9C8\uB2E4 \uBB34\uC791\uC704 \uBC84\uD504 \uC2A4\uD06C\uB864 2\uAC1C\uB97C \uC4F4\uB2E4. \uD6A8\uACFC\uB294 \uADF8 \uC804\uD22C \uB3D9\uC548 \uAC04\uB2E4."
+  rarity: 4
+  stackable: 0
+  bonuses: []
+  battleStartScrolls: 2

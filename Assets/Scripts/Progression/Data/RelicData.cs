@@ -11,6 +11,9 @@ namespace Prototype
         Rare,
         Epic,
         Legendary,
+
+        /// <summary>보스 전용 보상. 정예 보상 같은 일반 뽑기에는 안 나온다(<see cref="RelicCatalog.WeightOf"/>가 0).</summary>
+        Boss,
     }
 
     /// <summary>유물이 올릴 수 있는 것. 직렬화된 정수가 밀리지 않게 항상 맨 뒤에 붙인다.</summary>
@@ -56,6 +59,9 @@ namespace Prototype
 
         [Header("효과")]
         public List<RelicBonus> bonuses = new List<RelicBonus>();
+
+        [Tooltip("전투가 시작할 때마다 저절로 쓰는 무작위 버프 스크롤 개수. 효과는 그 전투에서만 간다. 0이면 없음.")]
+        [Min(0)] public int battleStartScrolls;
 
         /// <summary>화면에 적을 이름. 비워 둔 에셋은 파일 이름으로 나온다.</summary>
         public string Label => string.IsNullOrEmpty(relicName) ? name : relicName;

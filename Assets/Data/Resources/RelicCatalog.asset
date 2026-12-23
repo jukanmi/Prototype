@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4767d182614d4940b7b48a7f5e14db49, type: 3}
   m_Name: RelicCatalog
   m_EditorClassIdentifier: Assembly-CSharp::Prototype.RelicCatalog
-  relics: []
+  relics:
+  - {fileID: 11400000, guid: 33679a1982c64b5e8bc542167188f21b, type: 2}
   maxHeld: 0
   common: 60
   rare: 25

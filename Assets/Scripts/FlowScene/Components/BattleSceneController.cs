@@ -147,6 +147,7 @@ namespace Prototype
 
             // 총공격 칸이 비어 있으면 보유 스킬로 채운다 — 빈 채로 들어가면 총공격키가 헛돈다.
             RunProgression.Current.FillEmptyAssaultSlots();
+            BattleStart.Fire();
 
             GameManager gm = GameManager.Instance;
 

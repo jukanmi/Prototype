@@ -131,15 +131,18 @@ namespace Prototype
 
         private void OnDestroy()
         {
-            if (relicRun != null) relicRun.OnRelicsChanged -= ApplyRelics;
+            if (relicRun == null) return;
+
+            relicRun.OnRelicsChanged -= ApplyRelics;
+            relicRun.OnBuffsChanged -= ApplyRelics;
         }
 
-        // ── 유물 ────────────────────────────────────────
+        // ── 유물 · 버프 스크롤 ────────────────────────────────────────
 
         private readonly List<RelicBody> relicBodies = new List<RelicBody>();
         private RunProgression relicRun;
 
-        /// <summary>선 몸들의 기준값을 잡고 보유 유물을 건다. 방 안에서 유물을 얻으면 그 자리에서 다시 건다.</summary>
+        /// <summary>선 몸들의 기준값을 잡고 보유 유물과 버프를 건다. 방 안에서 얻으면 그 자리에서 다시 건다.</summary>
         private void BindRelics()
         {
             if (Hero != null) relicBodies.Add(new RelicBody(Hero));
@@ -148,12 +151,13 @@ namespace Prototype
 
             relicRun = RunProgression.Current;
             relicRun.OnRelicsChanged += ApplyRelics;
+            relicRun.OnBuffsChanged += ApplyRelics;
             ApplyRelics();
         }
 
         private void ApplyRelics()
         {
-            foreach (RelicBody b in relicBodies) b.Apply(relicRun.Relics);
+            foreach (RelicBody b in relicBodies) b.Apply(relicRun.Relics, relicRun.Buffs);
         }
 
         /// <summary>

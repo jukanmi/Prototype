@@ -279,6 +279,7 @@ namespace Prototype
                 Progress.TrySelect(nodeId);
                 Run.Party.ChangeHp(NodeRules.RestHealRatio, Loadout != null ? Loadout.Members : null);
                 Progress.CompletePending();
+                Run.PassNode();
 
                 Debug.Log($"[GameManager] {node.Floor + 1}층 {node} — 지도에서 바로 회복");
                 return true;
@@ -306,6 +307,7 @@ namespace Prototype
 
             MapNode done = Progress.PendingNode;
             Progress.CompletePending();
+            Run.PassNode();
 
             Debug.Log($"[GameManager] {done} 완료 → 지도");
             Swap(SceneNames.RunMap, fromScene, onComplete);

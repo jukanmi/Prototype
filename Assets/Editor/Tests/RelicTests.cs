@@ -85,6 +85,18 @@ namespace Prototype.Tests
             Assert.That(Pick(new RelicData[0], 0f), Is.Null);
         }
 
+        /// <summary>보스 유물은 표에 있어도 정예 보상 뽑기에 안 나온다.</summary>
+        [Test]
+        public void BossRelic_NeverComesFromTheNormalRoll()
+        {
+            var catalog = ScriptableObject.CreateInstance<RelicCatalog>();
+            spawned.Add(catalog);
+            Assert.That(catalog.WeightOf(RelicRarity.Boss), Is.Zero);
+
+            var pool = new[] { Relic("보스", RelicRarity.Boss) };
+            Assert.That(RelicRules.Pick(pool, new RelicData[0], 0, catalog.WeightOf, 0f, 0f), Is.Null);
+        }
+
         private static RelicData Pick(RelicData[] pool, float roll, params RelicData[] held)
             => RelicRules.Pick(pool, held, 0, r => r == RelicRarity.Common ? 75f : 25f, roll, 0.5f);
 
@@ -140,7 +152,7 @@ namespace Prototype.Tests
                 var relic = AssetDatabase.LoadAssetAtPath<RelicData>(path);
 
                 Assert.That(relic.relicName, Is.Not.Empty, $"{path}: 이름이 없다");
-                Assert.That(relic.bonuses, Is.Not.Empty, $"{path}: 효과가 없다");
+                Assert.That(relic.bonuses.Count > 0 || relic.battleStartScrolls > 0, Is.True, $"{path}: 효과가 없다");
                 Assert.That(catalog.Relics.Contains(relic), Is.True, $"{path}: RelicCatalog에 안 넣어 게임에 안 나온다");
             }
         }

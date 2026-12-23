@@ -19,11 +19,28 @@ namespace Prototype
         public static float TotalPercent(IReadOnlyList<RelicData> held, RelicStat stat)
         {
             float sum = 0f;
-            for (int i = 0; i < held.Count; i++)
-                foreach (RelicBonus b in held[i].bonuses)
-                    if (b.stat == stat) sum += b.percent;
+            for (int i = 0; i < held.Count; i++) sum += Sum(held[i].bonuses, stat);
 
             return Math.Max(-1f, sum);
+        }
+
+        /// <summary>보유 유물과 걸린 버프를 합친 비율. 둘 다 기본값 대비라 서로 곱하지 않고 더한다.</summary>
+        public static float TotalPercent(IReadOnlyList<RelicData> held, IReadOnlyList<ActiveBuff> buffs, RelicStat stat)
+        {
+            float sum = 0f;
+            for (int i = 0; i < held.Count; i++) sum += Sum(held[i].bonuses, stat);
+            for (int i = 0; i < buffs.Count; i++) sum += Sum(buffs[i].Data.bonuses, stat);
+
+            return Math.Max(-1f, sum);
+        }
+
+        private static float Sum(List<RelicBonus> bonuses, RelicStat stat)
+        {
+            float sum = 0f;
+            foreach (RelicBonus b in bonuses)
+                if (b.stat == stat) sum += b.percent;
+
+            return sum;
         }
 
         /// <summary>

@@ -367,6 +367,7 @@ namespace Prototype
 
             reward = choice;
             fighting = true;
+            BattleStart.Fire();
             resultUI?.HideExitArrow();
 
             Debug.Log($"[Node] 싸움 시작 — {fightEnemy.name}", this);

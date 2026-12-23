@@ -37,6 +37,7 @@ namespace Prototype
             run.Party.ChangeHp(choice.hpDelta, roster);
 
             run.AddReviveScroll(choice.reviveScrolls);
+            run.UseBuffScroll(choice.buffScroll);
 
             if (choice.grantCard && roll != null)
             {
@@ -56,6 +57,8 @@ namespace Prototype
             if (!Mathf.Approximately(choice.hpDelta, 0f)) parts.Add($"체력 {choice.hpDelta:+0%;-0%}");
             if (choice.grantCard) parts.Add("카드 1장");
             if (choice.reviveScrolls > 0) parts.Add($"부활 스크롤 {choice.reviveScrolls}개");
+
+            if (choice.buffScroll != null) parts.Add($"{choice.buffScroll.Label} 사용 — 다음 {Mathf.Max(1, choice.buffScroll.nodes)}칸");
 
             return parts.Count > 0 ? string.Join(" · ", parts) : "아무 일도 없었다";
         }
