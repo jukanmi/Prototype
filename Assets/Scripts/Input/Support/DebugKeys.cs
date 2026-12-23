@@ -9,5 +9,10 @@ namespace Prototype
 
         /// <summary>플레이 기록 창 여닫기.</summary>
         public static bool PlayLogPressed => Keyboard.current != null && Keyboard.current.f8Key.wasPressedThisFrame;
+
+        public const string CaptureLabel = "F9";
+
+        /// <summary>지금 화면 · 로그 · 게임 상태를 폴더 하나로 저장.</summary>
+        public static bool CapturePressed => Keyboard.current != null && Keyboard.current.f9Key.wasPressedThisFrame;
     }
 }

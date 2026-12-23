@@ -278,7 +278,7 @@ namespace Prototype
             if (PlayLog.Session != null)
             {
                 Text code = UiKit.NewText(m.Backdrop.transform, "PlayCode", UiTheme.Size.Body, UiTheme.TextSub, FontStyle.Normal);
-                code.text = $"플레이 코드 {UiText.Kw(PlayLog.Session.code)}   ·   {DebugKeys.PlayLogLabel} 플레이 기록";
+                code.text = $"플레이 코드 {UiText.Kw(PlayLog.Session.code)}   ·   {DebugKeys.PlayLogLabel} 플레이 기록   ·   {DebugKeys.CaptureLabel} 화면 · 로그 저장";
                 UiKit.Place(code, new Vector2(0.5f, 0.5f), new Vector2(0f, -PanelSize.y * 0.5f - 36f), new Vector2(PanelSize.x, 40f));
             }
 

@@ -65,6 +65,7 @@ namespace Prototype
             DontDestroyOnLoad(go);
             go.AddComponent<PlayLogRecorder>();
             go.AddComponent<PlayLogWindow>();
+            go.AddComponent<DebugCapture>();
         }
 
         private void OnEnable()
