@@ -287,12 +287,13 @@ namespace Prototype
         /// 표(<see cref="RelicCatalog"/>)에서 하나 뽑는다. <b>아직 얻지는 않는다</b> — 한도가 차 있어도 나오고,
         /// 그때는 받는 쪽이 교체 창을 연다. 나올 유물이 없으면 null.
         /// </summary>
-        public RelicData RollRelic()
+        /// <param name="kind">깬 칸. 보스는 보스 등급만, 나머지는 일반 등급만 나온다(<see cref="RelicCatalog.WeightOf"/>).</param>
+        public RelicData RollRelic(MapNodeKind kind)
         {
             RelicCatalog catalog = RelicCatalog.Get();
             if (catalog == null) return null;
 
-            return RelicRules.Pick(catalog.Relics, relics, 0, catalog.WeightOf,
+            return RelicRules.Pick(catalog.Relics, relics, 0, r => catalog.WeightOf(r, kind),
                                    UnityEngine.Random.value, UnityEngine.Random.value);
         }
 
@@ -652,7 +653,8 @@ namespace Prototype
 
     /// <summary>
     /// 전투 칸을 깼을 때 받는 <b>물건</b>. 골드(<see cref="GoldRules"/>)와 별개다.
-    /// 일반 전투 · 정예는 상자 하나(스킬 셋 중 한 장)를 받고, 정예는 유물 한 개를 더 받는다.
+    /// 일반 전투 · 정예는 상자 하나(스킬 셋 중 한 장)를 받고, 유물은 <b>정예와 보스에서만</b> 하나 나온다.
+    /// 보스가 런의 마지막 칸이면 가져갈 다음이 없어 보상 자체가 안 떨어진다(<c>BattleSceneController</c>).
     /// 유물은 <see cref="RelicCatalog"/>에서 뽑는다 — 표가 비었으면 안 나온다.
     /// </summary>
     public static class ClearRewardRules
@@ -660,7 +662,7 @@ namespace Prototype
         public static bool GrantsCard(MapNodeKind kind)
             => kind == MapNodeKind.Battle || kind == MapNodeKind.Elite;
 
-        public static bool GrantsRelic(MapNodeKind kind) => kind == MapNodeKind.Elite;
+        public static bool GrantsRelic(MapNodeKind kind) => kind == MapNodeKind.Elite || kind == MapNodeKind.Boss;
     }
 
     // ══ NodeRules ═══════════════════════════════════════════

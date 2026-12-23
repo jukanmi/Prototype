@@ -355,7 +355,7 @@ namespace Prototype
                                                      UnityEngine.Random.value, UnityEngine.Random.value);
 
             RunProgression run = RunProgression.Current;
-            RelicData relic = ClearRewardRules.GrantsRelic(kind) ? run.RollRelic() : null;
+            RelicData relic = ClearRewardRules.GrantsRelic(kind) ? run.RollRelic(kind) : null;
             bool taken = relic != null && run.AddRelic(relic, RelicCatalog.Get().MaxHeld);
 
             ClearLoot.Drop(at, finalArea, exitLine, gold, ClearRewardRules.GrantsCard(kind), elite,

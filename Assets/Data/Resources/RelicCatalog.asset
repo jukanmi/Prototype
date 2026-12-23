@@ -14,6 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Prototype.RelicCatalog
   relics:
   - {fileID: 11400000, guid: 33679a1982c64b5e8bc542167188f21b, type: 2}
+  - {fileID: 11400000, guid: cf367dde272b457aaf742e8dc43c1342, type: 2}
+  - {fileID: 11400000, guid: c1506ff3c44a403c8b7d41d3ec1ff691, type: 2}
+  - {fileID: 11400000, guid: af5c4ca90bc444729e013869e75fa3fe, type: 2}
+  - {fileID: 11400000, guid: 23fed7e78cd14bb9bcb7a6ac0a80d981, type: 2}
+  - {fileID: 11400000, guid: 7cd7a968b39341db850041e703d2d1c8, type: 2}
+  - {fileID: 11400000, guid: 4e7b007b51de426f938dfa28e1f2f230, type: 2}
+  - {fileID: 11400000, guid: 7ce281b75c8c47909d9068b45d409fd6, type: 2}
+  - {fileID: 11400000, guid: 5162ce06a26e4d22b4bca857024c083a, type: 2}
   maxHeld: 5
   common: 60
   rare: 25

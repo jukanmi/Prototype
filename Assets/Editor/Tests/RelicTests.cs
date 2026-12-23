@@ -85,6 +85,30 @@ namespace Prototype.Tests
             Assert.That(Pick(new RelicData[0], 0f), Is.Null);
         }
 
+        [TestCase(MapNodeKind.Battle, false)]
+        [TestCase(MapNodeKind.Elite, true)]
+        [TestCase(MapNodeKind.Rest, false)]
+        [TestCase(MapNodeKind.Shop, false)]
+        [TestCase(MapNodeKind.Event, false)]
+        [TestCase(MapNodeKind.Boss, true)]
+        public void OnlyEliteAndBoss_GrantARelic(MapNodeKind kind, bool grants)
+            => Assert.That(ClearRewardRules.GrantsRelic(kind), Is.EqualTo(grants));
+
+        [Test]
+        public void BossNode_RollsOnlyBossRelics()
+        {
+            var catalog = ScriptableObject.CreateInstance<RelicCatalog>();
+            spawned.Add(catalog);
+            RelicData common = Relic("커먼"), boss = Relic("보스", RelicRarity.Boss);
+            var pool = new[] { common, boss };
+
+            foreach (float roll in new[] { 0f, 0.999f })
+            {
+                Assert.That(RelicRules.Pick(pool, new RelicData[0], 0, r => catalog.WeightOf(r, MapNodeKind.Boss), roll, 0f), Is.SameAs(boss));
+                Assert.That(RelicRules.Pick(pool, new RelicData[0], 0, r => catalog.WeightOf(r, MapNodeKind.Elite), roll, 0f), Is.SameAs(common));
+            }
+        }
+
         /// <summary>보스 유물은 표에 있어도 정예 보상 뽑기에 안 나온다.</summary>
         [Test]
         public void BossRelic_NeverComesFromTheNormalRoll()

@@ -40,6 +40,10 @@ namespace Prototype
             }
         }
 
+        /// <summary>그 칸에서 이 등급이 뽑힐 비중. 보스 칸은 보스 등급만 나온다.</summary>
+        public float WeightOf(RelicRarity rarity, MapNodeKind kind)
+            => kind == MapNodeKind.Boss ? (rarity == RelicRarity.Boss ? 1f : 0f) : WeightOf(rarity);
+
         private static RelicCatalog cached;
         private static bool loaded;
 
