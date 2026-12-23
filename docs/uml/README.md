@@ -67,6 +67,8 @@ Input을 Agent 아래로 내린 이유: 장치 입력은 게임 규칙을 몰라
 이름이 겹치는 `Entry` · `Row` · `Result`(각 폴더의 중첩 타입) · `Phase` · `Control`(속성 이름) · `Sample`(메서드 이름)은
 각각 확인 후 제외했다. 결과 **0건**, `Assembly-CSharp` · `Assembly-CSharp-Editor` 컴파일 오류 0.
 
+지금은 `Assets/Editor/Tests/LayerDependencyTests.cs`가 새 위반을 막는다. 위 0건 뒤에 생긴 위반 7건은 그 파일의 `Known` 목록에 있다 — 고치면 목록에서 지운다.
+
 ## 끊은 내역
 
 ### 옮김 (클래스가 엉뚱한 층에 있었다)
