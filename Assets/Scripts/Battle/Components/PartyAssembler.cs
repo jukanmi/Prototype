@@ -56,6 +56,13 @@ namespace Prototype
                  "여기 값은 무시된다. BulletTimeController 의 standaloneStartupMode 와 같은 규칙이다.")]
         [SerializeField] private PartyLoadout standaloneLoadout;
 
+        [Header("부활 스크롤 — 임시값(기획 미정)")]
+        [Tooltip("되살아날 때의 체력(최대 체력 대비 비율).")]
+        [Range(0.01f, 1f)] [SerializeField] private float reviveHealthRatio = 0.5f;
+
+        [Tooltip("되살아난 직후 무적인 시간(초).")]
+        [Min(0f)] [SerializeField] private float reviveInvulnSeconds = 2f;
+
         /// <summary>실제로 쓰인 조합. 파티 선택 UI · 디버그 HUD가 읽는다.</summary>
         public PartyLoadout Loadout { get; private set; }
 
@@ -104,6 +111,22 @@ namespace Prototype
             // 체력 복원은 비율이라 최대 체력이 먼저 정해져야 한다.
             BindRelics();
             RestoreFromRecord();
+
+            if (Hero != null) Hero.Combat.DeathGuard = UseReviveScroll;
+        }
+
+        /// <summary>주인공이 쓰러지는 순간 부활 스크롤이 있으면 하나 쓰고 일으킨다. 동료에게는 안 걸린다.</summary>
+        private bool UseReviveScroll()
+        {
+            RunProgression run = RunProgression.Current;
+            if (!run.TryUseReviveScroll()) return false;
+
+            Hero.Combat.Revive(reviveHealthRatio, reviveInvulnSeconds);
+
+            SkillVfx style = SkillVfx.Default;
+            BattleVfxSink.Current?.Burst(Hero.Physics.GroundPosition, Hero.Physics.Height, 2f, in style);
+            BattleLog.Log(LogCategory.State, $"부활 스크롤 사용 — 남은 {run.ReviveScrolls}개", this);
+            return true;
         }
 
         private void OnDestroy()

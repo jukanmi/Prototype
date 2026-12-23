@@ -281,6 +281,29 @@ namespace Prototype
             return AddRelic(relic, catalog.MaxHeld) ? relic : null;
         }
 
+        // ── 부활 스크롤 ─────────────────────────────────
+
+        /// <summary>보유한 부활 스크롤. 여러 개 가질 수 있고 주인공이 쓰러질 때 하나씩 자동으로 쓰인다(<c>PartyAssembler</c>).</summary>
+        public int ReviveScrolls { get; private set; }
+
+        public void AddReviveScroll(int count = 1)
+        {
+            if (count <= 0) return;
+
+            ReviveScrolls += count;
+            OnChanged?.Invoke();
+        }
+
+        /// <summary>하나 쓴다. 없으면 거짓이다.</summary>
+        public bool TryUseReviveScroll()
+        {
+            if (ReviveScrolls <= 0) return false;
+
+            ReviveScrolls--;
+            OnChanged?.Invoke();
+            return true;
+        }
+
         // ── 런 덱 ───────────────────────────────────────
 
         /// <summary>
@@ -413,6 +436,7 @@ namespace Prototype
             // 빠뜨리기 쉬운 자리다 — 안 비우면 새 런이 지난 런의 시체를 물고 시작한다.
             Party.Clear();
 
+            ReviveScrolls = 0;
             relics.Clear();
             OnRelicsChanged?.Invoke();
 

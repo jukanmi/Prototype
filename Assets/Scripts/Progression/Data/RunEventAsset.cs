@@ -12,7 +12,7 @@ namespace Prototype
 {
     // ══ RunEventChoice ═══════════════════════════════════════════
 
-    /// <summary>선택지 한 줄. 고르면 칸 셋이 한꺼번에 적용된다.</summary>
+    /// <summary>선택지 한 줄. 고르면 아래 보상이 한꺼번에 적용된다.</summary>
     [Serializable]
     public struct RunEventChoice
     {
@@ -27,6 +27,9 @@ namespace Prototype
 
         [Tooltip("켜면 이 파티가 쓸 수 있는 카드 중 한 장을 무작위로 받는다.")]
         public bool grantCard;
+
+        [Tooltip("받는 부활 스크롤 개수.")]
+        [Min(0)] public int reviveScrolls;
 
         [Tooltip("켜면 고른 뒤 이 이벤트의 NPC와 싸운다. 골드 · 체력 · 카드는 이겼을 때 받는다.\n" +
                  "싸울 상대는 씬의 NodeSceneController(적으로 돌아설 NPC · 그 자리에 설 적)가 정한다.")]

@@ -211,6 +211,15 @@ namespace Prototype
         public event Action<CombatState, CombatState> OnCombatStateChanged;
         public event Action OnDead;
 
+        /// <summary>
+        /// 체력이 0이 됐을 때 <b>사망이 확정되기 전에</b> 묻는다. 참이면 죽지 않는다 — 참을 줄 때는 <see cref="Revive"/>를 부른 뒤여야 한다.
+        /// 죽은 뒤에 되살리면 <see cref="OnDead"/>를 들은 쪽(총공격 중단 · 패배 판정)을 전부 되돌려야 해서 여기서 막는다.
+        /// </summary>
+        public Func<bool> DeathGuard { get; set; }
+
+        /// <summary>부활 직후의 무적 구간인지.</summary>
+        public bool IsReviveInvulnerable => Defense.IsReviveInvulnerable;
+
         private void Awake()
         {
             physics = GetComponent<Physics>();
@@ -430,7 +439,7 @@ namespace Prototype
 
         public bool Hit(in HitData hit, Combat attacker)
         {
-            if (IsDead || AssistInvulnerable) return false;
+            if (IsDead || AssistInvulnerable || IsReviveInvulnerable) return false;
 
             // 무적 판정 — 다운/기상은 OTG를 제외하면 통과하지 않는다.
             if (CombatStateRules.IsInvincible(CombatState, hit.canOtg))
@@ -464,7 +473,8 @@ namespace Prototype
 
             ReportDamageDealt(attacker, poolBefore);
 
-            if (IsDead) return true;
+            // 이 타격에 되살아났으면(무적은 위에서 걸렀으니 방금 열린 것이다) 경직 · 넉백은 없다.
+            if (IsDead || IsReviveInvulnerable) return true;
 
             // 가드를 먼저 깎는다. 이 타격이 가드를 0으로 만들면 아래 아머 검사가 이미 풀려 있어
             // <b>깨뜨린 그 타격부터</b> 경직이 걸린다 — 브레이크가 한 대 늦게 열리지 않는다.
@@ -568,7 +578,7 @@ namespace Prototype
             if (dmg > 0f)
                 Health.Lose(dmg);
 
-            if (Health.IsEmpty)
+            if (Health.IsEmpty && (DeathGuard == null || !DeathGuard()))
                 Die();
         }
 
@@ -679,6 +689,23 @@ namespace Prototype
             };
 
             attacker.Hit(in counter, this);
+        }
+
+        /// <summary>
+        /// 쓰러지기 직전의 몸을 일으킨다. 경직 · 디버프를 지우고 체력을 채운 뒤 무적을 연다.
+        /// <see cref="DeathGuard"/> 안에서 부른다 — 이미 죽은 몸에는 아무것도 하지 않는다.
+        /// </summary>
+        public void Revive(float healthRatio, float invulnSeconds)
+        {
+            if (IsDead) return;
+
+            ClearHitStun();
+            ClearDebuffs();
+            Health.SetRatio(healthRatio);
+            Defense.OpenReviveInvuln(invulnSeconds);   // ClearHitStun이 창을 닫으므로 그 뒤에
+
+            BattleLog.Log(LogCategory.Combat,
+                $"<b>{name} 부활</b> — 체력 {healthRatio:P0} · 무적 {invulnSeconds:0.##}s", this);
         }
 
         private void Die()
