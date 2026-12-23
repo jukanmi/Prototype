@@ -74,25 +74,6 @@ namespace Prototype.Tests
         }
 
         [Test]
-        public void ReactionClock_OnlyRunsForHitEnemyInCurrentResolution()
-        {
-            var enemy = NewBody<Enemy>("ReactionEnemy");
-            TimeControl.Scale = 0f;
-            enemy.BeginAssistReaction();
-            Assert.That(enemy.LocalTimeScale, Is.Zero, "Selection does not run reactions");
-            TimeControl.BeginAssistResolution();
-            Assert.That(enemy.LocalTimeScale, Is.Zero);
-            hero.BeginAssistReaction();
-            Assert.That(hero.LocalTimeScale, Is.Zero);
-            enemy.BeginAssistReaction();
-            Assert.That(enemy.LocalTimeScale, Is.EqualTo(1f));
-            TimeControl.EndAssistResolution();
-            Assert.That(enemy.LocalTimeScale, Is.Zero);
-            TimeControl.BeginAssistResolution();
-            Assert.That(enemy.LocalTimeScale, Is.Zero, "Earlier impacts must not unfreeze a new selection");
-        }
-
-        [Test]
         public void ChainTarget_FollowsMovedEnemy_AndReplacesDeadTarget()
         {
             var enemy = NewBody<Enemy>("ChainEnemy");

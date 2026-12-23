@@ -26,22 +26,7 @@ namespace Prototype
 
         public static bool IsFrozen => Scale <= 0.0001f;
 
-        public static bool AssistResolutionActive { get; private set; }
-        public static int AssistResolutionVersion { get; private set; }
-
-        public static void BeginAssistResolution()
-        {
-            AssistResolutionVersion++;
-            AssistResolutionActive = true;
-        }
-
-        public static void EndAssistResolution() => AssistResolutionActive = false;
-
-        public static void Reset()
-        {
-            EndAssistResolution();
-            Scale = 1f;
-        }
+        public static void Reset() => Scale = 1f;
 
         /// <summary>
         /// Domain Reload가 꺼져 있으면 static이 플레이 세션을 넘어 살아남는다.

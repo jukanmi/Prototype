@@ -451,9 +451,6 @@ namespace Prototype
             // 대시 패링 — 데미지가 들어가기 전에 본다. 막았으면 맞지 않은 것으로 친다.
             if (TryParry(in hit, attacker)) return false;
 
-            if (attacker != null && attacker.Owner != null && attacker.Owner.TimeDomain == TimeDomain.Cast)
-                owner?.BeginAssistReaction();
-
             // 방어력 · 보호막 · 피해감소가 다 적용된 <b>실제로 들어간 양</b>을 재려면
             // TakeDamage 앞뒤를 재는 수밖에 없다 — 그 안에서 값이 여러 번 깎인다.
             // 보호막이 먹은 몫도 "들어간 피해"로 친다. 화면에 뜨는 숫자는 때린 쪽 기준이다.

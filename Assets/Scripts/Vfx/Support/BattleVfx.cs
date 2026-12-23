@@ -177,6 +177,8 @@ namespace Prototype
 
             public void WallBounce(Vector3 ground, float height, Vector3 normal, float radius)
                 => BattleVfx.WallBounce(ground, height, normal, radius);
+
+            public void Dash(Entity body) => DashAfterimage.Play(body);
         }
     }
 }

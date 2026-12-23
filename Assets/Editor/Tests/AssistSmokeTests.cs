@@ -161,7 +161,6 @@ namespace Prototype.Tests
             Assert.That(data.firstCastFrame - startFrame, Is.LessThanOrEqualTo(2), "첫 스킬이 기다렸다.");
             Assert.That(data.allPreparedOnFirstCast, Is.True, "첫 스킬 때 나머지 동료가 아직 자리에 없다.");
             Assert.That(data.firstGoneOnSecondCast, Is.True, "때리고 사라져야 할 첫 시전자가 남아 있다.");
-            Assert.That(TimeControl.AssistResolutionActive, Is.False);
             Assert.That(a.gameObject.activeSelf || b.gameObject.activeSelf, Is.False);
             Object.Destroy(data);
             Object.Destroy(director.gameObject);

@@ -342,19 +342,8 @@ namespace Prototype
         /// </summary>
         public IControl Control { get; private set; }
         public TimeDomain TimeDomain { get; set; } = TimeDomain.Battle;
-        private int assistReactionVersion = -1;
-        public bool IsAssistReacting => TimeDomain == TimeDomain.Battle && TimeControl.IsFrozen &&
-            TimeControl.AssistResolutionActive && assistReactionVersion == TimeControl.AssistResolutionVersion;
         public float LocalDeltaTime => Time.deltaTime * LocalTimeScale;
-        public float LocalTimeScale => IsAssistReacting ? 1f : TimeControl.ScaleFor(TimeDomain);
-
-        public void BeginAssistReaction()
-        {
-            if (Faction != Faction.Enemy || !TimeControl.IsFrozen || !TimeControl.AssistResolutionActive) return;
-            if (!IsAssistReacting) Physics.ResetInertia();
-            Physics.Move(Vector3.zero, 0f);
-            assistReactionVersion = TimeControl.AssistResolutionVersion;
-        }
+        public float LocalTimeScale => TimeControl.ScaleFor(TimeDomain);
 
         public void SetControl(IControl control) => Control = control;
 
@@ -602,19 +591,6 @@ namespace Prototype
         protected virtual void Update()
         {
             float dt = LocalDeltaTime;
-
-            // A struck enemy may react during the card sequence; its AI/attacks stay frozen.
-            if (IsAssistReacting)
-            {
-                ClearCommand();
-                IState state = StateMachine.CurState;
-                if (state == HitState || state == AerialHitState || state == DownState ||
-                    state == GetupState || state == DeadState || state == StunState ||
-                    state == FrozenState || state == AirBoundState)
-                    StateMachine.Tick(dt);
-                Combat.Tick(dt);
-                return;
-            }
 
             // 등장 연출이 도는 동안에는 AI가 몸을 몰지 않는다. 안 막으면 화면 밖에서
             // 날아 들어오는 도중에 제 판단으로 걸어 나가 궤적이 어긋난다.

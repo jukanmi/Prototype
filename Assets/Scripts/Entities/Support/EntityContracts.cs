@@ -56,7 +56,7 @@ namespace Prototype
     }
 
     // ══ IBattleVfx ══════════════════════════════════════════════════
-    // 전투 연출 창구(시전 · 적중 · 벽 바운드). 아래층(Entities · Skill)은 이 인터페이스로만 연출을 요청하고,
+    // 전투 연출 창구(시전 · 적중 · 벽 바운드 · 대시 잔상). 아래층(Entities · Skill)은 이 인터페이스로만 연출을 요청하고,
     // 맨 위 표현층(Vfx)이 구현을 꽂는다 — BattleVfx.InstallSink.
     // 본게임에서 연출을 갈아 끼울 때 바꿀 곳은 구현 하나다.
     public interface IBattleVfx
@@ -75,6 +75,9 @@ namespace Prototype
 
         /// <summary>벽 바운드 파편. <paramref name="normal"/>은 벽 바깥쪽.</summary>
         void WallBounce(Vector3 ground, float height, Vector3 normal, float radius);
+
+        /// <summary>이 몸이 대시를 시작했다.</summary>
+        void Dash(Entity body);
     }
 
     /// <summary>

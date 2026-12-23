@@ -100,7 +100,7 @@ MonoBehaviour · ScriptableObject 파일은 `.meta` 째 `git mv` — GUID가 그
 | `Entities/Support/EntityContracts.cs` — `IHittable` | 1 | `Combat` | Core `HitData.cs` → `Combat` |
 | `Entities/Support/EntityContracts.cs` — `IControl` | 1 | `Control` | `Entity.Control` → Control |
 | `Entities/Support/EntityContracts.cs` — `IAnimatedState` | 1 | `SkillState` · `AssistReady/MoveState` | `EntityAnimator` → Skill · Agent 상태 |
-| `Entities/Support/EntityContracts.cs` — `IBattleVfx` (+`BattleVfxSink`) | 1 | `BattleVfx.Sink` | Entities · Skill → `BattleVfx.Cast/Impact/WallBounce` |
+| `Entities/Support/EntityContracts.cs` — `IBattleVfx` (+`BattleVfxSink`) | 1 | `BattleVfx.Sink` | Entities · Skill → `BattleVfx.Cast/Impact/WallBounce` · `DashAfterimage.Play` |
 | `Skill/Support/ISkillFx.cs` (+`ISkillFxFactory` · `SkillFxSink`) | 2 | `SkillFx` | `SkillState` → `SkillFx` |
 | `Stage/Support/StageEncounter.cs` — `IStageContext` (+`StageContext`) | 4 | `GameManager` | `StageDirector` · `StageRoom` → `GameManager` · `MapNode` |
 | `Progression/Support/IRunHost.cs` (+`RunHost`) | 5 | `GameManager` | `RunProgression.Current` · `BulletTimeController` · `PartyAssembler` → `GameManager` |
