@@ -77,6 +77,10 @@ namespace Prototype
         [Tooltip("방 크기 상한(%). 굴릴 때 하한~상한에서 5 단위로 고른다.")]
         [Range(0, RoomRules.MaxPercent)] public int roomPercentMax;
 
+        [Tooltip("이 층 전투 · 정예 칸이 도는 웨이브 수의 상한. 씬에 저작한 목록의 앞에서부터 이만큼만 돈다. 0이면 전부.\n\n" +
+                 "같은 씬이 여러 층에 나오므로 층마다 다르게 줄일 때 쓴다.")]
+        [Min(0)] public int maxWaves;
+
         public int CandidateCount => candidates != null ? candidates.Length : 0;
 
         /// <summary>방 크기 범위를 저작했는가. 둘 다 0이면 100% 고정이다(기존 레시피 애셋은 필드가 없어 0으로 읽힌다).</summary>
@@ -118,6 +122,9 @@ namespace Prototype
         /// </summary>
         public int RoomPercent { get; }
 
+        /// <summary>이 칸이 도는 웨이브 수의 상한. 층 규칙(<see cref="FloorRule.maxWaves"/>)에서 온다. 0이면 전부.</summary>
+        public int MaxWaves { get; }
+
         public bool HasScene => Scene.Length > 0;
 
         /// <param name="roomPercent">
@@ -126,7 +133,7 @@ namespace Prototype
         /// 넘겼는지는 생성기 테스트가 본다.
         /// </param>
         public MapNode(int id, int floor, int column, MapNodeKind kind, string scene, IReadOnlyList<int> next,
-                       int roomPercent = RoomRules.FullPercent)
+                       int roomPercent = RoomRules.FullPercent, int maxWaves = 0)
         {
             Id = id;
             Floor = floor;
@@ -135,6 +142,7 @@ namespace Prototype
             Scene = scene != null ? scene.Trim() : "";
             Next = next != null ? new List<int>(next).ToArray() : new int[0];
             RoomPercent = RoomRules.Normalize(roomPercent);
+            MaxWaves = Mathf.Max(0, maxWaves);
         }
 
         public override string ToString() => HasScene ? $"#{Id} {Kind} {Scene}" : $"#{Id} {Kind}";
@@ -347,7 +355,7 @@ namespace Prototype
     public static class RunMapRules
     {
         /// <summary>
-        /// 칸이 거는 보정. 정예면 강화, 방 크기 보정을 받는 칸(<see cref="GetsRoomModifier"/>)이면 그 칸의 방 크기.
+        /// 칸이 거는 보정. 보정을 받는 칸(<see cref="GetsRoomModifier"/>)이면 그 칸의 방 크기와 웨이브 상한.
         /// 칸이 없으면(씬 단독 실행 · 런 밖) <see cref="EncounterModifier.None"/>.
         ///
         /// <b>칸 종류만 받는 서명은 지웠다.</b> 남겨 두면 그걸 부르는 자리가 방 크기를 빠뜨린 채 조용히 100%로 돈다.
@@ -360,9 +368,9 @@ namespace Prototype
 
             // 정예 칸도 강화 보정을 걸지 않는다. 정예 칸은 전용 씬(S01_N05E 등)이 강화 개체를 직접 저작한다 —
             // 보정까지 걸면 저작한 정예 위에 자동 강화가 겹친다(docs/레벨디자인 1스테이지).
-            int room = GetsRoomModifier(node.Kind) ? node.RoomPercent : 0;
+            if (!GetsRoomModifier(node.Kind)) return EncounterModifier.None;
 
-            return new EncounterModifier(0, room);
+            return new EncounterModifier(0, node.RoomPercent, node.MaxWaves);
         }
 
         /// <summary>싸우는 칸인가. 보정값 · 연속 금지가 이 갈래로 나뉜다.</summary>
@@ -842,7 +850,7 @@ namespace Prototype
                     int id = offset[f] + c;
                     int room = RollRoomPercent(rules[f], p.kind, seed, id);
 
-                    floors[f][c] = new MapNode(id, f, c, p.kind, p.Scene, next, room);
+                    floors[f][c] = new MapNode(id, f, c, p.kind, p.Scene, next, room, rules[f].maxWaves);
                 }
             }
 

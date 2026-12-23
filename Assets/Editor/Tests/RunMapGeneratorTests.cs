@@ -471,6 +471,22 @@ namespace Prototype.Tests
         }
 
         /// <summary>
+        /// 초반 두 층만 웨이브를 2개로 줄인다(QA). Stage_01 · Stage_03은 뒤층에도 나오므로 씬이 아니라 층이 정한다.
+        /// Stage_01의 강화 개체는 3번째 웨이브에 있어 이 상한이 1층의 강화 개체도 같이 막는다.
+        /// </summary>
+        [Test]
+        public void MainRecipe_OnlyTheFirstTwoFloors_LimitWaves()
+        {
+            var recipe = AssetDatabase.LoadAssetAtPath<RunMapRecipe>(MainRecipePath);
+            Assert.That(recipe, Is.Not.Null);
+            Assert.That(recipe.floors.Select(f => f.maxWaves), Is.EqualTo(new[] { 2, 2, 0, 0, 0 }));
+
+            Assert.That(recipe.TryGenerate(1, out RunMap map, out _), Is.True);
+            foreach (MapNode n in map.Nodes)
+                Assert.That(n.MaxWaves, Is.EqualTo(recipe.floors[n.Floor].maxWaves), n.ToString());
+        }
+
+        /// <summary>
         /// 입문은 고정이다(계획서 2.2) — 학습 곡선의 첫 칸이 굴림에 따라 바뀌면 안 된다.
         /// 레시피 값이 바뀌면 이 테스트도 같이 바꾼다. 조용히 바뀌는 것만 막는다.
         /// </summary>

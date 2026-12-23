@@ -21,6 +21,7 @@ MonoBehaviour:
       weight: 1
     roomPercentMin: 0
     roomPercentMax: 0
+    maxWaves: 2
   - minNodes: 2
     maxNodes: 2
     candidates:
@@ -32,6 +33,7 @@ MonoBehaviour:
       weight: 1
     roomPercentMin: 0
     roomPercentMax: 0
+    maxWaves: 2
   - minNodes: 2
     maxNodes: 3
     candidates:
@@ -55,6 +57,7 @@ MonoBehaviour:
       weight: 1
     roomPercentMin: 90
     roomPercentMax: 110
+    maxWaves: 0
   - minNodes: 2
     maxNodes: 2
     candidates:
@@ -78,6 +81,7 @@ MonoBehaviour:
       weight: 3
     roomPercentMin: 80
     roomPercentMax: 100
+    maxWaves: 0
   - minNodes: 1
     maxNodes: 1
     candidates:
@@ -86,3 +90,4 @@ MonoBehaviour:
       weight: 1
     roomPercentMin: 0
     roomPercentMax: 0
+    maxWaves: 0

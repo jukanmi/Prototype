@@ -37,7 +37,7 @@ MonoBehaviour:
   - damageData:
       damage: 12
     castDelay: 0
-    castRangeScale: {x: 5, y: 1.1, z: 4}
+    castRangeScale: {x: 3.5, y: 1.1, z: 2.8}
     castConeAngle: 360
     fixedOrigin: 0
     targetState: 0
@@ -58,7 +58,7 @@ MonoBehaviour:
   - damageData:
       damage: 15
     castDelay: 0.4
-    castRangeScale: {x: 5, y: 1.1, z: 4}
+    castRangeScale: {x: 3.5, y: 1.1, z: 2.8}
     castConeAngle: 360
     fixedOrigin: 0
     targetState: 0
@@ -79,7 +79,7 @@ MonoBehaviour:
   - damageData:
       damage: 20
     castDelay: 0.4
-    castRangeScale: {x: 5, y: 1.1, z: 4}
+    castRangeScale: {x: 3.5, y: 1.1, z: 2.8}
     castConeAngle: 360
     fixedOrigin: 0
     targetState: 0

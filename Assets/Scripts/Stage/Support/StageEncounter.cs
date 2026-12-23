@@ -168,14 +168,18 @@ namespace Prototype
         /// </summary>
         private readonly int roomPercent;
 
+        /// <summary>도는 웨이브 수의 상한. 0이면 저작한 만큼 전부.</summary>
+        public readonly int MaxWaves;
+
         /// <summary>
-        /// 두 값을 다 받는다. 한쪽만 받는 생성자를 두지 않는다 — 정예 간격만 넘기는 호출이 남으면
+        /// 값을 전부 받는다. 일부만 받는 생성자를 두지 않는다 — 정예 간격만 넘기는 호출이 남으면
         /// 그 경로만 방 크기를 조용히 100%로 돈다(docs/Room_Size_Plan.md 6단계).
         /// </summary>
-        public EncounterModifier(int eliteEvery, int roomPercent)
+        public EncounterModifier(int eliteEvery, int roomPercent, int maxWaves)
         {
             EliteEvery = Mathf.Max(0, eliteEvery);
             this.roomPercent = Mathf.Max(0, roomPercent);
+            MaxWaves = Mathf.Max(0, maxWaves);
         }
 
         /// <summary>저작 그대로. 씬 단독 실행과 보정 없는 칸이 이것이다.</summary>
@@ -190,15 +194,21 @@ namespace Prototype
         /// <summary>방 크기 보정이 있는가.</summary>
         public bool HasRoom => RoomPercent != RoomRules.FullPercent;
 
-        public bool IsNone => !HasElite && !HasRoom;
+        /// <summary>웨이브 수를 줄이는가.</summary>
+        public bool HasWaveLimit => MaxWaves > 0;
+
+        public bool IsNone => !HasElite && !HasRoom && !HasWaveLimit;
 
         public override string ToString()
         {
             if (IsNone) return "보정 없음";
-            if (!HasRoom) return $"{EliteEvery}기마다 강화";
-            if (!HasElite) return $"방 {RoomPercent}%";
 
-            return $"{EliteEvery}기마다 강화 · 방 {RoomPercent}%";
+            var parts = new List<string>();
+            if (HasElite) parts.Add($"{EliteEvery}기마다 강화");
+            if (HasRoom) parts.Add($"방 {RoomPercent}%");
+            if (HasWaveLimit) parts.Add($"웨이브 최대 {MaxWaves}개");
+
+            return string.Join(" · ", parts);
         }
     }
 
@@ -209,7 +219,7 @@ namespace Prototype
         /// 이 한 기가 강화로 나오는가.
         ///
         /// <b>보스는 보정으로 강화하지 않는다.</b> 강화 배율은 역할을 가리지 않아서, 규칙이 안 막으면
-        /// 레시피에 보스 씬을 정예로 넣는 순간 체력 2.5배 보스가 나온다. 저작에서 직접 켠 강화는 그대로 둔다.
+        /// 레시피에 보스 씬을 정예로 넣는 순간 체력 2배 보스가 나온다. 저작에서 직접 켠 강화는 그대로 둔다.
         /// </summary>
         /// <param name="ordinal">조우 안에서 몇 번째 줄인가(증원은 증원 번호). 0부터.</param>
         public static bool IsElite(bool authored, EnemyRole role, int ordinal, in EncounterModifier modifier)
@@ -222,6 +232,10 @@ namespace Prototype
 
             return ordinal % modifier.EliteEvery == 0;
         }
+
+        /// <summary>저작한 웨이브가 <paramref name="authored"/>개일 때 실제로 돌 개수. 앞에서부터 센다.</summary>
+        public static int WaveCount(int authored, in EncounterModifier modifier)
+            => modifier.HasWaveLimit ? Mathf.Min(authored, modifier.MaxWaves) : authored;
     }
 
     // ══ IStageContext ═══════════════════════════════════════════════

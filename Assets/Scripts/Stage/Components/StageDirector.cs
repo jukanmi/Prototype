@@ -232,6 +232,10 @@ namespace Prototype
                 if (e.content != null) list.Add(e);
             }
 
+            // 층이 웨이브 수를 줄였으면 뒤를 자른다. 여기서 잘라야 승리 판정 · 마지막 방 · 웨이브 수 표시가 다 같은 목록을 본다.
+            int count = EncounterModifierRules.WaveCount(list.Count, in modifier);
+            list.RemoveRange(count, list.Count - count);
+
             return list.ToArray();
         }
 

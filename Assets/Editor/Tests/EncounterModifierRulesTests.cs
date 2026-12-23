@@ -12,7 +12,7 @@ namespace Prototype.Tests
             => new MapNode(0, 0, 0, kind, "Stage_X", null, roomPercent);
 
         // 강화 규칙 자체를 보는 손 보정. 지도 칸은 더 이상 강화를 걸지 않는다(정예 칸은 씬이 직접 저작).
-        private static readonly EncounterModifier Elite = new EncounterModifier(3, 0);
+        private static readonly EncounterModifier Elite = new EncounterModifier(3, 0, 0);
 
         [Test]
         public void None_KeepsAuthoredValues()
@@ -64,8 +64,8 @@ namespace Prototype.Tests
         public void NegativeOrdinal_AndNegativeValues_AreSafe()
         {
             Assert.That(EncounterModifierRules.IsElite(false, EnemyRole.Melee, -1, Elite), Is.False);
-            Assert.That(new EncounterModifier(-3, -5).IsNone, Is.True);
-            Assert.That(new EncounterModifier(-3, -5).RoomPercent, Is.EqualTo(100));
+            Assert.That(new EncounterModifier(-3, -5, -1).IsNone, Is.True);
+            Assert.That(new EncounterModifier(-3, -5, -1).RoomPercent, Is.EqualTo(100));
         }
 
         // ── 방 크기 ─────────────────────────────────────
@@ -133,7 +133,29 @@ namespace Prototype.Tests
             Assert.That(EncounterModifier.None.ToString(), Is.EqualTo("보정 없음"));
             Assert.That(Elite.ToString(), Is.EqualTo("3기마다 강화"));
             Assert.That(RunMapRules.EncounterOf(Node(MapNodeKind.Battle, 90)).ToString(), Is.EqualTo("방 90%"));
-            Assert.That(new EncounterModifier(3, 110).ToString(), Is.EqualTo("3기마다 강화 · 방 110%"));
+            Assert.That(new EncounterModifier(3, 110, 0).ToString(), Is.EqualTo("3기마다 강화 · 방 110%"));
+            Assert.That(new EncounterModifier(0, 0, 2).ToString(), Is.EqualTo("웨이브 최대 2개"));
+        }
+
+        // ── 웨이브 상한 ─────────────────────────────────
+
+        [TestCase(3, 0, 3)]   // 상한 없음
+        [TestCase(3, 2, 2)]
+        [TestCase(1, 2, 1)]   // 저작이 더 적으면 그대로
+        [TestCase(0, 2, 0)]
+        public void WaveCount_CutsOnlyWhenOverTheLimit(int authored, int max, int expected)
+        {
+            Assert.That(EncounterModifierRules.WaveCount(authored, new EncounterModifier(0, 0, max)), Is.EqualTo(expected));
+        }
+
+        [TestCase(MapNodeKind.Battle, 2)]
+        [TestCase(MapNodeKind.Elite, 2)]
+        [TestCase(MapNodeKind.Boss, 0)]
+        [TestCase(MapNodeKind.Event, 0)]
+        public void For_CarriesTheWaveLimit_OnlyOnBattleNodes(MapNodeKind kind, int expected)
+        {
+            var node = new MapNode(0, 0, 0, kind, "Stage_X", null, maxWaves: 2);
+            Assert.That(RunMapRules.EncounterOf(node).MaxWaves, Is.EqualTo(expected));
         }
     }
 }

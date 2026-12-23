@@ -36,9 +36,9 @@ namespace Prototype
 
         [Header("강화 개체")]
         [Tooltip("elite 표시가 붙은 적의 체력 배율.")]
-        [SerializeField] private float eliteHealthScale = 2.5f;
+        [SerializeField] private float eliteHealthScale = 2f;
         [Tooltip("elite 표시가 붙은 적의 공격력 배율.")]
-        [SerializeField] private float eliteAttackScale = 1.4f;
+        [SerializeField] private float eliteAttackScale = 1.25f;
 
         /// <summary>
         /// 소환 대기실. <b>비활성</b> 오브젝트다.

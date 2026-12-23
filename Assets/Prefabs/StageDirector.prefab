@@ -53,8 +53,8 @@ MonoBehaviour:
   rangedVariant: {fileID: 11400000, guid: 9d1df011de5f73248b6c3d3757fae30b, type: 2}
   variantChance: 0.5
   entrySeconds: 0.35
-  eliteHealthScale: 2.5
-  eliteAttackScale: 1.4
+  eliteHealthScale: 2
+  eliteAttackScale: 1.25
 --- !u!114 &8721814505743237408
 MonoBehaviour:
   m_ObjectHideFlags: 0
