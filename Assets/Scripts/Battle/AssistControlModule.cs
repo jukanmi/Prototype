@@ -228,10 +228,11 @@ namespace Prototype
 
         private readonly Vector3 target;
         private readonly float speed;
+        private readonly float bodyRadius;
         private float elapsed;
         public bool IsFinished { get; private set; }
         public AssistMoveState(Entity entity, Vector3 target, float speed) : base(entity)
-        { this.target = target; this.speed = speed; }
+        { this.target = target; this.speed = speed; bodyRadius = WalkBlockers.BodyRadiusOf(entity); }
         public override bool CanBeInterrupted => false;
         public override void Enter() { Physics.ResetInertia(); Physics.Suspended = false; }
         public override void Tick(float dt)
@@ -247,8 +248,10 @@ namespace Prototype
                 IsFinished = true;
                 return;
             }
-            Physics.Face(delta);
-            Physics.Move(delta.normalized, Mathf.Min(speed, delta.magnitude / Mathf.Max(dt, 0.001f)));
+            // 장애물 · 파괴물은 돌아간다. 못 돌아가면 위의 제한 시간이 순간이동으로 푼다.
+            Vector3 dir = WalkBlockers.Direction(Physics.GroundPosition, target, bodyRadius);
+            Physics.Face(dir);
+            Physics.Move(dir, Mathf.Min(speed, delta.magnitude / Mathf.Max(dt, 0.001f)));
         }
         public override void Exit() => Physics.Move(Vector3.zero, 0f);
     }

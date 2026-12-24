@@ -175,7 +175,9 @@ namespace Prototype
 
             point.x = Mathf.Clamp(point.x, minX, maxX);
             point.z = Mathf.Clamp(point.z, room.MinZ + RoomMargin, room.MaxZ - RoomMargin);
-            return point;
+
+            // 장애물 · 파괴물 속에 자리를 잡으면 끼어서 튕겨 나온다. 바로 옆으로 뺀다.
+            return WalkBlockers.StandPoint(point, WalkBlockers.DefaultBodyRadius);
         }
 
         public void Recycle(AssistControlModule control)

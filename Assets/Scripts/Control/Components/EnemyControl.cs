@@ -319,7 +319,10 @@ namespace Prototype
                     Owner.MoveSpeedScale = KiteSpeedScale;
             }
 
-            Drive(intent.command, intent.moveDirection);
+            if (intent.kind == EnemyActionKind.Move)
+                DriveToward(MoveGoal(in ctx, intent.moveDirection));
+            else
+                Drive(intent.command, intent.moveDirection);
 
             // 쿨 소모는 여기서 판단한다. 브레인이 별도 플래그를 돌려주면 항상 이 조건과 같은 값이 되어 중복이다.
             if (intent.command == Command.Attack)
@@ -386,7 +389,7 @@ namespace Prototype
 
             if (dir.sqrMagnitude > 0.0001f)
             {
-                Drive(Command.Move, dir);
+                DriveToward(entry.Target);
             }
 
             return true;
@@ -428,6 +431,29 @@ namespace Prototype
             tokenGrace = TokenGrace;
             approachTime = 0f;
             return true;
+        }
+
+        // ── 길 돌아가기 ──────────────────────────────────
+
+        /// <summary>브레인이 대상 쪽이 아닌 곳(후퇴 · 줄 맞추기)을 고르면 이만큼 앞을 목표로 본다.</summary>
+        private const float FreeMoveLookahead = 1.5f;
+
+        private float bodyRadius;
+
+        private float BodyRadius => bodyRadius > 0f ? bodyRadius : bodyRadius = WalkBlockers.BodyRadiusOf(this);
+
+        /// <summary>브레인은 방향만 준다. 돌아가려면 어디까지 가려는지를 알아야 한다.</summary>
+        private Vector3 MoveGoal(in EnemyBrainContext ctx, Vector3 direction)
+        {
+            bool chasing = ctx.target != null && Vector3.Dot(direction, ctx.toTarget) > 0.99f * ctx.distance;
+            return chasing ? ctx.target.transform.position : transform.position + direction * FreeMoveLookahead;
+        }
+
+        /// <summary>목표까지 걷는다. 장애물 · 파괴물이 가로막으면 모서리를 돌아간다.</summary>
+        private void DriveToward(Vector3 goal)
+        {
+            Vector3 dir = WalkBlockers.Direction(transform.position, goal, BodyRadius);
+            if (dir.sqrMagnitude > 0.0001f) Drive(Command.Move, dir);
         }
 
         // ── 패트롤 ───────────────────────────────────────
@@ -492,7 +518,7 @@ namespace Prototype
                 }
 
                 if (Owner != null) Owner.MoveSpeedScale = PatrolSpeedScale;
-                Drive(Command.Move, toSlot.normalized);
+                DriveToward(slot);
                 return;
             }
 
@@ -519,7 +545,7 @@ namespace Prototype
             if (move.sqrMagnitude < PatrolArriveSqr) return;
 
             if (Owner != null) Owner.MoveSpeedScale = PatrolSpeedScale;
-            Drive(Command.Move, move.normalized);
+            DriveToward(fallbackSlot);
         }
 
         /// <summary>
