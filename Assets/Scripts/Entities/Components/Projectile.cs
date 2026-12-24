@@ -145,6 +145,7 @@ namespace Prototype
             if (!detonateOnArrival)
             {
                 hitbox.OnHit += HandleHit;
+                hitbox.OnPropHit += HandleContact;
                 // 궤적은 투사체에서 억제된다. 색은 적중 이펙트에만 쓰인다.
                 hitbox.Begin(in hit, in vfx);
             }
@@ -220,7 +221,10 @@ namespace Prototype
             }
         }
 
-        private void HandleHit(Combat victim)
+        private void HandleHit(Combat victim) => HandleContact(victim);
+
+        /// <summary>몸이든 파괴물이든 닿으면 같다 — 터지고, 관통이 남았으면 뚫고 간다.</summary>
+        private void HandleContact(IHittable victim)
         {
             if (!live) return;
 
@@ -243,7 +247,7 @@ namespace Prototype
         /// 상승 화살이 한 명만 띄우던 걸 <b>반경 안 전부</b> 띄우게 만드는 지점이다.
         /// <c>burstAtCenter</c>가 켜져 있으면 맞은 대상이 없어도 폭발 중심에 섬광 · 링을 그린다.
         /// </summary>
-        private void Detonate(Combat direct, ProjectileEndReason reason)
+        private void Detonate(IHittable direct, ProjectileEndReason reason)
         {
             if (blastRadius <= 0f || hitbox == null || hitbox.Attacker == null) return;
 
@@ -307,6 +311,7 @@ namespace Prototype
             if (hitbox != null)
             {
                 hitbox.OnHit -= HandleHit;
+                hitbox.OnPropHit -= HandleContact;
                 hitbox.End();
             }
 
@@ -316,7 +321,9 @@ namespace Prototype
         private void OnDestroy()
         {
             active.Remove(this);
-            if (hitbox != null) hitbox.OnHit -= HandleHit;
+            if (hitbox == null) return;
+            hitbox.OnHit -= HandleHit;
+            hitbox.OnPropHit -= HandleContact;
         }
     }
 }

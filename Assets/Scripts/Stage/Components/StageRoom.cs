@@ -209,6 +209,8 @@ namespace Prototype
             if (anchors != null)
                 foreach (Transform t in anchors) Anchor(t);
 
+            AnchorProps();
+
             Debug.Log($"[StageRoom] 방 {percent}% — {room}", this);
         }
 
@@ -260,6 +262,36 @@ namespace Prototype
             if (t == null) return;
 
             t.position = RoomRules.MovePoint(t.position, baseRoom, room);
+        }
+
+        /// <summary>
+        /// 같은 씬의 기믹(<see cref="RoomProp"/>)을 방 안 상대 위치로 옮긴다. 놓을 때마다 <see cref="anchors"/>에
+        /// 적게 하면 언젠가 빠뜨린다 — 그 기믹만 좁은 방에서 벽에 파묻힌다.
+        /// 배선된 트랜스폼이나 다른 기믹의 밑에 있으면 부모를 따라 이미 옮겨졌으므로 건너뛴다.
+        /// </summary>
+        private void AnchorProps()
+        {
+            if (!gameObject.scene.IsValid()) return;
+
+            foreach (GameObject root in gameObject.scene.GetRootGameObjects())
+                foreach (RoomProp prop in root.GetComponentsInChildren<RoomProp>(true))
+                {
+                    Transform t = prop.transform;
+                    if (IsUnder(t, stretch) || IsUnder(t, anchors)) continue;
+                    if (t.parent != null && t.parent.GetComponentInParent<RoomProp>(true) != null) continue;
+
+                    Anchor(t);
+                }
+        }
+
+        private static bool IsUnder(Transform t, Transform[] wired)
+        {
+            if (wired == null) return false;
+
+            foreach (Transform w in wired)
+                if (w != null && t.IsChildOf(w)) return true;
+
+            return false;
         }
 
         private static float Divide(float value, float scale)
