@@ -233,6 +233,39 @@ namespace Prototype.Tests
             Assert.That(spawner.VariantChance, Is.EqualTo(VariantChance));
         }
 
+        /// <summary>원본 칸에 변형을 넣으면 확률이 무의미해지고, 기본 · 궁수 고블린이 영영 안 나온다.</summary>
+        [TestCase("Assets/Prefabs/StageDirector.prefab")]
+        [TestCase("Assets/Prefabs/StageRunner.prefab")]
+        public void Spawners_OriginalSlots_HoldOriginals(string path)
+        {
+            var spawner = AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentInChildren<EnemySpawnService>(true);
+            Assert.That(spawner.DataFor(EnemyRole.Melee),
+                Is.SameAs(AssetDatabase.LoadAssetAtPath<EnemyData>(Dagger.baseData)));
+            Assert.That(spawner.DataFor(EnemyRole.Ranged),
+                Is.SameAs(AssetDatabase.LoadAssetAtPath<EnemyData>(Bomber.baseData)));
+            Assert.That(spawner.CanSpawn(EnemyRole.Melee), Is.True);
+            Assert.That(spawner.CanSpawn(EnemyRole.Ranged), Is.True);
+        }
+
+        /// <summary>궁수는 폭탄광 프리팹을 같이 쓴다 — 데이터를 넣으면 폭발이 꺼지고 화살이 나가야 한다.</summary>
+        [Test]
+        public void Archer_OnBomberPrefab_ShootsWithoutBlast()
+        {
+            var archer = AssetDatabase.LoadAssetAtPath<EnemyData>(Bomber.baseData);
+            GameObject body = Object.Instantiate(archer.prefab);
+            try
+            {
+                body.GetComponent<Enemy>().ApplyData(archer);
+                var profile = body.GetComponent<BasicAttackProfile>();
+
+                Assert.That(profile.Projectile, Is.SameAs(archer.basicProjectile));
+                Assert.That(profile.ProjectileBlast, Is.EqualTo(0f));
+                Assert.That(profile.ProjectileBurst, Is.False);
+                Assert.That(profile.ProjectileDetonateOnExpire, Is.False);
+            }
+            finally { Object.DestroyImmediate(body); }
+        }
+
         /// <summary>튜토리얼은 정해진 적으로 조작을 가르친다 — 변형 확률이 씬에서 0으로 덮여 있어야 한다.</summary>
         [TestCase("Assets/Scenes/Tutorial/Tutorial_01.unity")]
         [TestCase("Assets/Scenes/Tutorial/Tutorial_02.unity")]

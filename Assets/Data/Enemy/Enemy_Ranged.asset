@@ -32,4 +32,5 @@ MonoBehaviour:
   projectileSpeed: 5.6
   projectileRange: 9
   projectilePierce: 0
+  projectileNoBlast: 1
   prefab: {fileID: 132684243561720156, guid: 6b10227c44a54ec439ae0d6ed9011003, type: 3}

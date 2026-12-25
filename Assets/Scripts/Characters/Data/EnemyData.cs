@@ -60,6 +60,10 @@ namespace Prototype
         public float projectileRange = 9f;
         public int projectilePierce = 0;
 
+        [Tooltip("켜면 프리팹에 폭발이 저작돼 있어도 평타가 터지지 않는다. " +
+                 "궁수 고블린이 폭탄광 고블린의 프리팹을 같이 쓰면서 화살만 쏘게 하는 칸이다.")]
+        public bool projectileNoBlast = false;
+
         public GameObject prefab;
 
         // ── 수치 원본 해석 ──────────────────────────────

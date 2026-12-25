@@ -72,6 +72,9 @@ namespace Prototype
                 ConfigureBasicProjectile(d.basicProjectile, d.projectileSpeed,
                                          d.projectileRange, d.projectilePierce);
 
+            // 폭발은 프리팹이 든다. 폭탄광 프리팹을 같이 쓰는 궁수는 여기서 끈다.
+            if (d.projectileNoBlast && AttackProfile != null) AttackProfile.ClearProjectileBlast();
+
             if (enemyControl != null) enemyControl.ApplyData(d);
         }
 
