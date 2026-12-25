@@ -78,7 +78,14 @@ namespace Prototype
             /// </summary>
             public const string Submit = "Submit";
 
+            /// <summary>창 닫기 · 뒤로. ESC · 게임패드 동쪽(B).</summary>
             public const string Cancel = "Cancel";
+
+            /// <summary>
+            /// 일시정지 열기. ESC · 게임패드 Start. <see cref="Cancel"/>로 열면 안 된다 —
+            /// 게임패드 B는 전투에서 대시라, 대시할 때마다 일시정지가 뜬다.
+            /// </summary>
+            public const string Pause = "Pause";
         }
     }
 
@@ -144,6 +151,27 @@ namespace Prototype
         }
     }
 
+    // ══ ActiveInput ═══════════════════════════════════════════
+
+    /// <summary>
+    /// 지금 손에 쥔 것이 게임패드인가. 화면의 키 안내가 이 값을 따른다.
+    /// 조작 컨트롤러가 있으면 그쪽 컨트롤 스킴(PlayerInput이 마지막 입력을 보고 바꾼다)이 답이고,
+    /// 없는 씬(타이틀 · 지도)에서는 마지막으로 알던 답을 쓴다.
+    /// </summary>
+    public static class ActiveInput
+    {
+        public const string GamepadScheme = "Gamepad";
+
+        public static bool UsingGamepad
+            => PlayerInputController.Instance != null ? PlayerInputController.Instance.UsingGamepad : Remembered;
+
+        /// <summary>씬을 넘어 기억하는 값. 입력 계층만 쓴다.</summary>
+        internal static bool Remembered { get; set; }
+
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => Remembered = false;
+    }
+
     // ══ InputHints ═══════════════════════════════════════════
 
     /// <summary>
@@ -164,8 +192,31 @@ namespace Prototype
             InputAction found = InputBindingUtility.FindAction(actions, map, action);
             if (found == null) return "?";
 
-            int index = InputBindingUtility.FindBindingIndex(found, part);
+            int index = ActiveInput.UsingGamepad ? InputBindingUtility.FindGamepadBindingIndex(found) : -1;
+            if (index < 0) index = InputBindingUtility.FindBindingIndex(found, part);
             return index >= 0 ? InputDisplayNames.Key(found, index) : "?";
+        }
+
+        // ── 바꿀 수 없는 키 ─────────────────────────────
+        // UI 맵은 용도 바인딩(*/{Cancel})이라 이름을 뽑을 키가 없다. 여기서 직접 적는다.
+
+        /// <summary>창 닫기 · 취소.</summary>
+        public static string Cancel => ActiveInput.UsingGamepad ? PadName(Gamepad.current?.buttonEast, "B") : "ESC";
+
+        /// <summary>메뉴에서 고르기.</summary>
+        public static string Submit => ActiveInput.UsingGamepad ? PadName(Gamepad.current?.buttonSouth, "A") : "Enter";
+
+        /// <summary>일시정지 열기.</summary>
+        public static string Pause => ActiveInput.UsingGamepad ? PadName(Gamepad.current?.startButton, "Start") : "ESC";
+
+        /// <summary>메뉴에서 칸 옮기기.</summary>
+        public static string MenuMove => ActiveInput.UsingGamepad ? "스틱 · 십자키" : "방향키 · WASD";
+
+        private static string PadName(InputControl button, string fallback)
+        {
+            if (button == null) return fallback;
+            string name = string.IsNullOrEmpty(button.shortDisplayName) ? button.displayName : button.shortDisplayName;
+            return string.IsNullOrEmpty(name) ? fallback : name;
         }
     }
 
@@ -188,7 +239,7 @@ namespace Prototype
 
             for (int i = 0; i < action.bindings.Count; i++)
             {
-                if (action.bindings[i].isComposite) continue;
+                if (action.bindings[i].isComposite || IsGamepad(action.bindings[i])) continue;
                 yield return i;
             }
         }
@@ -210,7 +261,7 @@ namespace Prototype
             for (int i = 0; i < action.bindings.Count; i++)
             {
                 InputBinding binding = action.bindings[i];
-                if (binding.isComposite) continue;
+                if (binding.isComposite || IsGamepad(binding)) continue;
 
                 if (wantsPart)
                 {
@@ -224,6 +275,25 @@ namespace Prototype
                 // 파트를 안 줬으면 컴포지트가 아닌 첫 바인딩을 고른다.
                 if (!binding.isPartOfComposite) return i;
             }
+
+            return -1;
+        }
+
+        /// <summary>
+        /// 게임패드 버튼인가. 게임패드 배치는 고정이라 키 변경 · 프리셋이 찾는 자리에서 뺀다 —
+        /// <see cref="FindGamepadBindingIndex"/>로만 찾는다.
+        /// </summary>
+        public static bool IsGamepad(InputBinding binding)
+            => !string.IsNullOrEmpty(binding.path)
+               && binding.path.StartsWith("<Gamepad>", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>액션의 첫 게임패드 바인딩. 없으면 -1.</summary>
+        public static int FindGamepadBindingIndex(InputAction action)
+        {
+            if (action == null) return -1;
+
+            for (int i = 0; i < action.bindings.Count; i++)
+                if (IsGamepad(action.bindings[i])) return i;
 
             return -1;
         }

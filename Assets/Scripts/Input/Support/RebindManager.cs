@@ -72,6 +72,7 @@ namespace Prototype
                 .WithControlsExcluding("<Mouse>/delta")
                 .WithControlsExcluding("<Pointer>/position")
                 .WithControlsExcluding("<Pointer>/delta")
+                .WithControlsExcluding("<Gamepad>")   // 키보드 · 마우스 자리다. 게임패드 배치는 고정
                 .WithCancelingThrough("<Keyboard>/escape")
                 .OnCancel(_ => Finish(action, bindingIndex, before, Result.Canceled, onFinish))
                 .OnComplete(_ => Complete(action, bindingIndex, before, onFinish))
@@ -231,7 +232,7 @@ namespace Prototype
 
         /// <summary>
         /// 마우스 바인딩은 고정한다. 좌클릭까지 바꾸게 하면
-        /// 키보드 자리를 잘못 잡았을 때 빠져나올 길이 없어진다.
+        /// 키보드 자리를 잘못 잡았을 때 빠져나올 길이 없어진다. 게임패드 배치도 고정이다.
         /// </summary>
         public static bool IsRebindableBinding(InputAction action, int bindingIndex)
         {
@@ -241,7 +242,7 @@ namespace Prototype
             InputBinding binding = action.bindings[bindingIndex];
             if (binding.isComposite) return false;
 
-            return !IsPointerPath(binding.path);
+            return !IsPointerPath(binding.path) && !InputBindingUtility.IsGamepad(binding);
         }
 
         private static bool IsPointerPath(string path)

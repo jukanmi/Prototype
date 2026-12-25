@@ -234,7 +234,7 @@ namespace Prototype
 
             preview = Label(body, "Preview", "", InfoX, -HeadHeight - RowGap - 150f - UiTheme.Space.S24, InfoWidth, 230f,
                             UiTheme.Size.Body, UiTheme.TextMain);
-            Label(body, "Hint", "고른 유물을 한 번 더 누르면 교체\nESC — 나중에 결정 (유물은 바닥에 남는다)",
+            Label(body, "Hint", $"고른 유물을 한 번 더 누르면 교체\n{InputHints.Cancel} — 나중에 결정 (유물은 바닥에 남는다)",
                   InfoX, -HeadHeight - RowGap - 150f - UiTheme.Space.S24 - 230f - RowGap, InfoWidth, 60f,
                   UiTheme.Size.Caption, UiTheme.TextSub);
         }

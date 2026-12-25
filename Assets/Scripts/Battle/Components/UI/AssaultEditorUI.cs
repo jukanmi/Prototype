@@ -150,6 +150,7 @@ namespace Prototype
         private Text emptyText;
         private Text ghost;
         private Text slotTitle;
+        private Text controlsHint;
 
         private bool isOpen;
         private bool built;
@@ -190,6 +191,7 @@ namespace Prototype
             if (!built) { BuildUI(); built = true; }
 
             BuildEntries();
+            controlsHint.text = Controls();
             slotTitle.text = SlotTitle(InputHints.Key(InputActionNames.Gameplay.Map, InputActionNames.Gameplay.Assault));
 
             focusArea = Area.Grid;
@@ -210,6 +212,10 @@ namespace Prototype
         public static string SlotTitle(string assaultKey)
             => $"총공격 순서 — 게이지가 차면 [{assaultKey}]로 발동, 왼쪽부터 차례로";
 
+        private static string Controls()
+            => $"드래그 · 클릭 = 추가 / 슬롯 클릭 = 비우기   |   {InputHints.MenuMove}로 선택 · 맨 윗줄에서 ↑ = 슬롯 줄 · "
+               + $"{InputHints.Submit} = 추가/비우기 · {InputHints.Cancel} = 닫기";
+
         private void Close()
         {
             isOpen = false;
@@ -227,8 +233,8 @@ namespace Prototype
             PlayerInputController input = PlayerInputController.Instance;
             if (input == null)
             {
-                // 지도 씬에는 조작 컨트롤러가 없다 — 마우스로 편성하고 ESC로만 닫는다.
-                if (UnityEngine.InputSystem.Keyboard.current?.escapeKey.wasPressedThisFrame == true) Close();
+                // 지도 씬에는 조작 컨트롤러가 없다 — 마우스로 편성하고 취소 키로만 닫는다.
+                if (MenuKeys.CancelPressed) Close();
                 return;
             }
 
@@ -480,10 +486,8 @@ namespace Prototype
             rootRect = (RectTransform)root.transform;
             Transform p = m.Panel.transform;
 
-            Text hint = UiKit.CreateText(p, "Hint",
-                "드래그 · 클릭 = 추가 / 슬롯 클릭 = 비우기   |   이동키로 선택 · 맨 윗줄에서 ↑ = 슬롯 줄 · Enter = 추가/비우기 · ESC = 닫기",
-                19, HintColor);
-            UiKit.Place(hint, new Vector2(0.5f, 1f), new Vector2(0f, -96f), new Vector2(1400f, 30f));
+            controlsHint = UiKit.CreateText(p, "Hint", "", 19, HintColor);
+            UiKit.Place(controlsHint, new Vector2(0.5f, 1f), new Vector2(0f, -96f), new Vector2(1400f, 30f));
 
             // 글은 열 때마다 쓴다(Open) — 키를 바꿨으면 바뀐 키가 나와야 한다.
             slotTitle = UiKit.CreateText(p, "SlotTitle", "", 20, SubColor);

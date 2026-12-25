@@ -239,7 +239,7 @@ namespace Prototype
 
             if (line.Contains("{Move}"))
             {
-                string move = string.Join("/",
+                string move = ActiveInput.UsingGamepad ? InputHints.MenuMove : string.Join("/",
                     InputHints.Key(map, InputActionNames.Gameplay.Move, "up"),
                     InputHints.Key(map, InputActionNames.Gameplay.Move, "left"),
                     InputHints.Key(map, InputActionNames.Gameplay.Move, "down"),

@@ -87,6 +87,15 @@ namespace Prototype.Tests
         }
 
         [Test]
+        public void FindGamepadBindingIndex_FindsOnlyTheGamepadBinding()
+        {
+            int i = InputBindingUtility.FindGamepadBindingIndex(Attack);
+
+            Assert.That(i, Is.GreaterThanOrEqualTo(0));
+            Assert.That(Attack.bindings[i].path, Is.EqualTo("<Gamepad>/buttonWest"));
+        }
+
+        [Test]
         public void RebindableIndices_ExcludeCompositeHead()
         {
             var indices = InputBindingUtility.RebindableIndices(Move).ToList();

@@ -1,9 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
-#if ENABLE_INPUT_SYSTEM
-using UnityEngine.InputSystem;
-#endif
 
 namespace Prototype
 {
@@ -101,15 +98,7 @@ namespace Prototype
 
         private static bool CancelPressed()
         {
-            if (GameplayModal.CancelConsumedThisFrame) return false;
-
-            PlayerInputController input = PlayerInputController.Instance;
-            if (input != null) return input.CancelPressed;
-#if ENABLE_INPUT_SYSTEM
-            return Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
-#else
-            return Input.GetKeyDown(KeyCode.Escape);
-#endif
+            return !GameplayModal.CancelConsumedThisFrame && MenuKeys.CancelPressed;
         }
 
         // ── 열고 닫기 ────────────────────────────────────

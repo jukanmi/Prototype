@@ -182,7 +182,12 @@ namespace Prototype
             if (!IsOpen) return;
 
             // 키를 받는 중에는 ESC가 대기 취소다. 그건 RebindManager가 디바이스에서 직접 듣는다.
-            if (_manager != null && _manager.IsListening) return;
+            // 게임패드 B는 여기서 본다 — 대기 조작은 취소 키를 하나만 받는다.
+            if (_manager != null && _manager.IsListening)
+            {
+                if (MenuKeys.GamepadCancelPressed) _manager.Abort();
+                return;
+            }
 
             if (_pendingRow != null)
             {
@@ -223,7 +228,7 @@ namespace Prototype
             PlayerInputController.SetSuspended(true);
 
             RebuildRows();
-            SetStatus("바꿀 키의 [변경]을 누른 뒤 새 키를 누른다.", SubColor);
+            SetStatus("바꿀 키의 [변경]을 누른 뒤 새 키를 누른다. 게임패드 버튼은 고정이다.", SubColor);
 
             // 첫 [변경]을 잡아 둔다 — 아무것도 안 잡혀 있으면 방향키 · Enter가 먹지 않는다.
             _lastSelected = null;
@@ -291,7 +296,7 @@ namespace Prototype
                 UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
 
             _listeningRoot.SetActive(true);
-            SetStatus($"{InputDisplayNames.Binding(row.action, row.bindingIndex)} — 새 키를 누른다. ESC 취소.", HintColor);
+            SetStatus($"{InputDisplayNames.Binding(row.action, row.bindingIndex)} — 새 키를 누른다. {InputHints.Cancel} 취소.", HintColor);
         }
 
         private void StartListening(Row row)
@@ -449,7 +454,7 @@ namespace Prototype
             _content.position += new Vector3(0f, dy, 0f);
         }
 
-        private static bool AnyKeyHeld() => Keyboard.current != null && Keyboard.current.anyKey.isPressed;
+        private static bool AnyKeyHeld() => MenuKeys.AnyKeyHeld;
 
         private void RefreshKeys()
         {

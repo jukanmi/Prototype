@@ -258,7 +258,7 @@ namespace Prototype
             DrawHeader(map);
             DrawCornerButton();
 
-            SetInfo(selectables.Count > 0 ? $"칸을 고른다 — 방향키 · {InteractKeyName()} 또는 클릭" : "");
+            SetInfo(selectables.Count > 0 ? $"칸을 고른다 — {(ActiveInput.UsingGamepad ? InputHints.MenuMove : "방향키")} · {InteractKeyName()} 또는 클릭" : "");
             if (selectables.Count > 0) Select(selectables[0].gameObject);
         }
 

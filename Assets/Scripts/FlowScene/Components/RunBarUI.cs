@@ -50,6 +50,7 @@ namespace Prototype
         private readonly Text[] slotLetters = new Text[RunProgression.AssaultSlotCount];
         private Button[] slotButtons = new Button[RunProgression.AssaultSlotCount];
         private Button settings;
+        private Text settingsKey;
         private BuffBarUI buffs;
 
         /// <summary>전투 우하단 [키] 총공격 안내 — 총공격을 <b>내는</b> 키(기본 Space)다. 키 이름이 바뀌면(리바인드) 다시 짓는다.</summary>
@@ -94,6 +95,8 @@ namespace Prototype
 
         private void Update()
         {
+            DropSelection();
+
             if (Time.unscaledTime < nextRefresh) return;
             nextRefresh = Time.unscaledTime + RefreshInterval;
             Refresh();
@@ -162,7 +165,8 @@ namespace Prototype
             float rx = UiTheme.Space.Edge;
             if (PauseMenu.Current != null)
             {
-                RectTransform hint = UiKit.KeyHint(p, "SettingsHint", "ESC", "설정");
+                RectTransform hint = UiKit.KeyHint(p, "SettingsHint", InputHints.Pause, "설정");
+                settingsKey = hint.Find("Keycap/Key").GetComponent<Text>();
                 settings = hint.gameObject.AddComponent<Button>();
                 Image hit = hint.gameObject.AddComponent<Image>();
                 hit.color = Color.clear;   // 키캡 + 글자 전체가 눌리게 투명 판을 깐다
@@ -250,6 +254,7 @@ namespace Prototype
 
             //if (mode == Mode.Battle) RefreshAssaultHint();
 
+            if (settingsKey != null) settingsKey.text = InputHints.Pause;   // 게임패드로 바꿔 쥐면 이름이 달라진다
             gold.text = run.Gold.ToString();
             revives.text = run.Revives > 0 ? $"부활 {run.Revives}" : "";
             hp.text = Mathf.RoundToInt(run.Party.HeroHpRatio * 100f) + "%";
@@ -317,6 +322,16 @@ namespace Prototype
             GameManager gm = GameManager.Instance;
             if (gm == null || gm.FloorCount <= 0) return "";
             return $"층 {gm.FloorNumber} / {gm.FloorCount}";
+        }
+
+        /// <summary>
+        /// 이 바의 버튼은 마우스 전용이다. 클릭하고 나면 선택이 남아, 게임패드 A(점프)가 그 버튼을 또 누른다.
+        /// </summary>
+        private void DropSelection()
+        {
+            var events = UnityEngine.EventSystems.EventSystem.current;
+            GameObject selected = events != null ? events.currentSelectedGameObject : null;
+            if (selected != null && selected.transform.IsChildOf(transform)) events.SetSelectedGameObject(null);
         }
 
         private static void OpenSettings()

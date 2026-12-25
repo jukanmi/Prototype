@@ -213,15 +213,15 @@ namespace Prototype
         private void RefreshHint()
         {
             hint.text = Time.unscaledTime < skipAskedUntil
-                ? "ESC 한 번 더 — 건너뛰기"
-                : $"[{NextKey}] {(index + 1 < pages.Count || Typing ? "다음" : "닫기")}   ·   ESC 건너뛰기";
+                ? $"{InputHints.Cancel} 한 번 더 — 건너뛰기"
+                : $"[{NextKey}] {(index + 1 < pages.Count || Typing ? "다음" : "닫기")}   ·   {InputHints.Cancel} 건너뛰기";
         }
 
-        /// <summary>조작 컨트롤러가 없는 지도에서는 바꾼 키를 알 수 없어 Enter를 적는다.</summary>
+        /// <summary>조작 컨트롤러가 없는 지도에서는 바꾼 키를 알 수 없어 Enter(게임패드 A)를 적는다.</summary>
         private static string NextKey
             => PlayerInputController.Instance != null
                 ? InputHints.Key(InputActionNames.Gameplay.Map, InputActionNames.Gameplay.Interact)
-                : "Enter";
+                : InputHints.Submit;
 
         /// <summary>선택된 버튼이 남아 있으면 Enter가 그 버튼까지 누른다.</summary>
         private static void ClearSelection()

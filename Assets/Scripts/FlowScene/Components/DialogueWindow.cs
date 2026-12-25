@@ -269,7 +269,7 @@ namespace Prototype
                 Style(to, true);
             };
 
-            hint.text = $"방향키 · WASD  고르기     [{InteractKey}]  선택     ESC  닫기";
+            hint.text = $"{InputHints.MenuMove}  고르기     [{InteractKey}]  선택     {InputHints.Cancel}  닫기";
 
             PlayerInputController.SetSuspended(true);
             menu.Open();

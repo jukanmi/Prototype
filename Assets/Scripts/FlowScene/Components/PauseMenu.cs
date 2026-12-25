@@ -123,7 +123,9 @@ namespace Prototype
         private void Update()
         {
             PlayerInputController input = PlayerInputController.Instance;
-            bool cancel = input != null && input.CancelPressed && !GameplayModal.CancelConsumedThisFrame;
+            bool free = input != null && !GameplayModal.CancelConsumedThisFrame;
+            bool pause = free && input.PausePressed;
+            bool cancel = free && input.CancelPressed;
 
             if (isOpen)
             {
@@ -131,7 +133,7 @@ namespace Prototype
                 if (rebind != null && rebind.IsOpen) return;
                 PlayerInputController.SetSuspended(true);
 
-                if (cancel)
+                if (cancel || pause)
                 {
                     GameplayModal.ConsumeCancel();
                     // 확인 창이 떠 있으면 ESC는 "취소"다 — 일시정지 창으로 한 겹만 물러난다.
@@ -145,7 +147,7 @@ namespace Prototype
             bool blocked = suspended || wasSuspended || GameplayModal.IsOpen;
             wasSuspended = suspended;
 
-            if (!blocked && cancel)
+            if (!blocked && pause)
             {
                 GameplayModal.ConsumeCancel();
                 Open();
@@ -353,7 +355,7 @@ namespace Prototype
             UiKit.Place(keycap, new Vector2(0f, 0.5f), new Vector2(9f, 0f), new Vector2(56f, 30f));
 
             Text key = UiKit.NewText(keycap.transform, "Key", 17, KeycapText, FontStyle.Bold);
-            key.text = "ESC";
+            key.text = InputHints.Pause;
             UiKit.Stretch(key.rectTransform);
         }
 

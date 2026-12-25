@@ -112,7 +112,7 @@ namespace Prototype
         public static string Controls()
         {
             string key = InputHints.Key(InputActionNames.Gameplay.Map, InputActionNames.Gameplay.Interact);
-            return $"방향키 · WASD  고르기     [{key}]  사기     ESC  닫기";
+            return $"{InputHints.MenuMove}  고르기     [{key}]  사기     {InputHints.Cancel}  닫기";
         }
 
         /// <summary>보고 있는 카드의 확대 배율. 테두리와 함께 "이 카드"를 가리킨다.</summary>
