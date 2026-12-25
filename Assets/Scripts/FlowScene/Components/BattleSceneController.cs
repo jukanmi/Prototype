@@ -372,6 +372,7 @@ namespace Prototype
 
             if (taken)
             {
+                AudioManager.Play(SfxId.RelicPick);
                 LootPickup.Popup(at, $"유물 — {relic.Label}", UiTheme.Gold);
                 Debug.Log($"[Battle] 클리어 보상 유물 — {relic.Label} ({relic.rarity})");
             }

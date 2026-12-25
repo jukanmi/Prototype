@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed93a1ba830e6a744bab42e5f8f155ce, type: 3}
+  m_Name: SfxLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.SfxLibrary
+  entries:
+  - id: 0
+    clips:
+    - {fileID: 8300000, guid: 95a0d65a2d4750c43879362bf264575a, type: 3}
+    volume: 1
+    pitch: {x: 0.97, y: 1.03}
+  - id: 1
+    clips:
+    - {fileID: 8300000, guid: d2eca06180dfc144498a9ac38af2c793, type: 3}
+    volume: 1
+    pitch: {x: 1, y: 1}
+  - id: 2
+    clips:
+    - {fileID: 8300000, guid: bcccddcaf3fbd2840802cfe2c09ea72a, type: 3}
+    - {fileID: 8300000, guid: 866c0fcc702d7374b9a7749967bf7b57, type: 3}
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+  - id: 3
+    clips:
+    - {fileID: 8300000, guid: b5b50f0752e65d9459fd03d75dbabc4b, type: 3}
+    volume: 1
+    pitch: {x: 1, y: 1}
+  - id: 4
+    clips:
+    - {fileID: 8300000, guid: baf52efafde6f1d41a0811eb590dd94a, type: 3}
+    - {fileID: 8300000, guid: fdedc435da2f64d4ab6533782d9b7844, type: 3}
+    volume: 1
+    pitch: {x: 0.97, y: 1.03}
+  - id: 5
+    clips: []
+    volume: 1
+    pitch: {x: 1, y: 1}

@@ -277,6 +277,7 @@ namespace Prototype
 
             foodLeft--;
             PartyHeal.Apply(foodHeal);
+            AudioManager.Play(SfxId.Eat);
             notice.text = $"음식을 먹었다 — 파티 체력 +{foodHeal:0%}";
 
             PlayLog.Bought("음식", price);
