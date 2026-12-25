@@ -177,5 +177,50 @@ namespace Prototype.Tests
 
             Assert.That(body.HasDashBuffer, Is.False);
         }
+
+        // ── 달리기 점프 ─────────────────────────────────
+
+        private float WalkSpeed => body.Stats.GetValue(StatType.MoveSpeed);
+
+        private void Jump(bool running)
+        {
+            body.StateMachine.TryChangeState(body.IdleState);
+            body.Drive(Command.Jump, Vector3.right);
+            body.WantsRun = running;
+            body.StateMachine.Tick(0.016f);
+            Assert.That(body.StateMachine.CurState, Is.SameAs(body.JumpState), "전제 — 점프했다");
+        }
+
+        [Test]
+        public void RunningJump_KeepsRunSpeedInTheAir()
+        {
+            Jump(running: true);
+            body.StateMachine.Tick(0.016f);
+
+            Assert.That(body.JumpState.AirSpeed, Is.EqualTo(WalkSpeed * MoveState.RunMultiplier).Within(0.001f));
+        }
+
+        [Test]
+        public void WalkingJump_StaysSlowerThanWalking_EvenIfRunStartsMidAir()
+        {
+            Jump(running: false);
+            body.WantsRun = true;
+            body.StateMachine.Tick(0.016f);
+
+            Assert.That(body.JumpState.AirSpeed, Is.LessThan(WalkSpeed));
+        }
+
+        [Test]
+        public void RunningJump_LosesRunSpeed_WhenDirectionIsDropped()
+        {
+            Jump(running: true);
+
+            body.WantsRun = false;
+            body.StateMachine.Tick(0.016f);
+            body.WantsRun = true;
+            body.StateMachine.Tick(0.016f);
+
+            Assert.That(body.JumpState.AirSpeed, Is.LessThan(WalkSpeed), "공중에서 달리기가 다시 붙었다");
+        }
     }
 }
