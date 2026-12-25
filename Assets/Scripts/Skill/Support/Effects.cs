@@ -1,7 +1,5 @@
-// 스킬 효과 — 인터페이스 · 구현 모음 · 실행기.
-// 효과를 하나 추가하면 셋을 같이 봐야 한다.
+// 스킬 효과 — 인터페이스 · 구현 모음.
 
-using System.Collections.Generic;
 using System;
 using UnityEngine;
 
@@ -37,86 +35,6 @@ namespace Prototype
     // ══ Effects ═══════════════════════════════════════════
 
     /// <summary>
-    /// 모으기. <see cref="SkillContext.Origin"/>을 중심으로 반경 내 적을 끌어당긴다.
-    /// 적을 개별 지정하지 않는다 — 좌표 하나만 받는다.
-    /// </summary>
-    [Serializable]
-    public class PullEffect : ISkillEffect
-    {
-        [SerializeField] private float radius = 4f;
-        [Tooltip("최대로 끌어올 거리(유닛).")]
-        [SerializeField] private float pullDistance = 1.5f;
-        [SerializeField] private float damage = 5f;
-        [SerializeField] private float hitStun = 0.4f;
-
-        public void Apply(in SkillContext ctx)
-        {
-            Combat caster = ctx.CasterCombat;
-            if (caster == null) return;
-
-            // 중심은 조준한 좌표. 원거리 직업은 실시간에 텔포하지 않으므로
-            // 시전자 위치로 잡으면 범위가 발밑에 생긴다.
-            Vector3 center = ctx.Origin;
-            float r = radius;   // 차징으로 커진 만큼 넓어진다
-
-            var hit = new HitData
-            {
-                damageData = new DamageData(damage),
-                targetState = CombatState.Neutral,
-                nextState = CombatState.LightHit,
-                mode = KnockbackMode.TowardCaster,
-                pushDistance = pullDistance,
-                hitStunDuration = hitStun,
-                // 벨트스크롤에서 Z가 어긋나면 후속 연계가 전부 빗나간다.
-                snapZ = true,
-            // 시전자가 아니라 중심으로 끌어당긴다 — 원거리는 멀리 서 있으므로
-            // 시전자 기준이면 적이 찍은 자리가 아니라 궁수 발밑으로 모인다.
-            }.WithOrigin(center);
-
-            // 실제로 들어간 것만 센다. OverlapCombats가 돌려주는 건 "반경 안에 몇이 있었나"라
-            // 무적으로 흘린 적까지 흡입한 것으로 보고된다 — 아래 헛침 경고가 그때 침묵한다.
-            int caught = 0;
-            EffectUtil.OverlapCombats(center, r, caster, c => { if (caster.Attack(c, in hit)) caught++; });
-
-            BattleLog.Log(LogCategory.Skill,
-                $"  └ PullEffect: 중심 {center} 반경 {r:0.#} → {caught}마리 흡입", caster);
-            if (caught == 0)
-                BattleLog.Warn(LogCategory.Skill, "  └ PullEffect 헛침 — 반경 안에 적이 없다", caster);
-        }
-    }
-
-    /// <summary>띄우기. <see cref="SkillContext.Origin"/> 반경 내 적을 공중으로 올린다. 시동기의 실체.</summary>
-    [Serializable]
-    public class AirborneEffect : ISkillEffect
-    {
-        [SerializeField] private float radius = 2.5f;
-        [Tooltip("띄울 높이(유닛).")]
-        [SerializeField] private float airborneHeight = 2.4f;
-        [SerializeField] private float damage = 8f;
-        [SerializeField] private float hitStun = 0.6f;
-
-        public void Apply(in SkillContext ctx)
-        {
-            Combat caster = ctx.CasterCombat;
-            if (caster == null) return;
-
-            Vector3 center = ctx.Origin;
-
-            var hit = new HitData
-            {
-                damageData = new DamageData(damage),
-                nextState = CombatState.AerialHit,
-                mode = KnockbackMode.Up,
-                airborneHeight = airborneHeight,
-                hitStunDuration = hitStun,
-            }.WithOrigin(center);
-
-            EffectUtil.OverlapCombats(center, radius, caster,
-                                      c => caster.Attack(c, in hit));
-        }
-    }
-
-    /// <summary>
     /// 보호막. <b>주인공에게</b> 건다 — 시전하는 동료는 원래 무적(<see cref="Combat.AssistInvulnerable"/>)이라
     /// 자기한테 걸면 아무 효과가 없다.
     /// </summary>
@@ -146,7 +64,6 @@ namespace Prototype
             }
 
             // 지속시간을 Combat이 들고 있어야 머리 위 게이지가 남은 시간을 그린다.
-            // EffectRunner에 맡기면 걸린 사실이 익명 콜백 안에만 남는다.
             target.Statuses.Apply(StatusKind.Shield, duration, () => target.ClearShield());
         }
     }

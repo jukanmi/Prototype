@@ -58,8 +58,6 @@ MonoBehaviour:
     snapZ: 0
   effects:
   - rid: 7198291130188562556
-  cooldown: 5
-  manaCost: 20
   animation: {fileID: 0}
   vfx:
     custom: 0

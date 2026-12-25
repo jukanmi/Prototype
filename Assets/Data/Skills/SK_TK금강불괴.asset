@@ -36,8 +36,6 @@ MonoBehaviour:
   hitDataList: []
   effects:
   - rid: 4887677433629863358
-  cooldown: 5
-  manaCost: 20
   animation: {fileID: 0}
   vfx:
     custom: 0

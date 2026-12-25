@@ -24,7 +24,6 @@ package "2 Skill" {
   }
   class ComboCard <<Serializable>> {
     + Data : SkillData
-    + DrawWeight : float
     + IsStarter : bool
     + Clone() : ComboCard
   }
@@ -53,16 +52,13 @@ package "2 Skill" {
     + Apply(ctx : SkillContext)
   }
   interface ILastHitEffect
-  class "PullEffect · AirborneEffect · ShieldEffect" as Effects
+  class ShieldEffect
   class ChargeEffect
   class Installation <<MonoBehaviour>> {
     + {static} Place(data, ctx, center) : Installation
     + {static} Live : IReadOnlyList
     + Tick(dt)
     + TryGetRangePreview(out range) : bool
-  }
-  class EffectRunner <<MonoBehaviour>> {
-    + Schedule(duration, revert)
   }
   interface ISkillFx {
     + HidesProjectile : bool
@@ -105,10 +101,9 @@ SkillState ..> BattleVfxSink : Cast
 SkillState ..> EffectUtil : 광역 판정
 SkillState ..> AttackRangePreview : 범위 표시
 SkillState ..> Installation : 장판 설치
-ISkillEffect <|.. Effects
+ISkillEffect <|.. ShieldEffect
 ILastHitEffect --|> ISkillEffect
 ChargeEffect ..|> ILastHitEffect
-Effects ..> EffectRunner : 지속 효과 되돌리기
 SkillFxSink o--> ISkillFxFactory
 ISkillFxFactory ..> ISkillFx
 

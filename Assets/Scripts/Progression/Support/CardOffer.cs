@@ -84,18 +84,11 @@ namespace Prototype
         {
             if (deck == null || pick.IsEmpty) return null;
 
-            var card = new ComboCard(pick.data, WeightOf(pick.data));
+            var card = new ComboCard(pick.data);
             deck.Add(card);
 
             return card;
         }
-
-        /// <summary>
-        /// 새 카드의 드로우 가중치. 시작 덱을 굽는 SkillTableBuilder가 시동기에 2를 주는 것과
-        /// 같은 규칙이라, 보상으로 얻은 카드가 시작 덱과 다르게 굴지 않는다.
-        /// </summary>
-        public static float WeightOf(SkillData data)
-            => data != null && data.IsStarterType ? 2f : 1f;
     }
 
     // ══ CardOfferView ═══════════════════════════════════════════

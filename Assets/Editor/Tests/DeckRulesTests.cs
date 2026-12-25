@@ -129,8 +129,8 @@ namespace Prototype.Tests
         {
             var cards = new[]
             {
-                new ComboCard(Skill(), 100f), new ComboCard(Skill(), 0.01f),
-                new ComboCard(Skill(), 100f), new ComboCard(Skill(), 0.01f),
+                new ComboCard(Skill()), new ComboCard(Skill()),
+                new ComboCard(Skill()), new ComboCard(Skill()),
             };
             var counts = new int[4];
             // 각 구간의 중심을 순회하므로 난수에 따라 실패하지 않는다.

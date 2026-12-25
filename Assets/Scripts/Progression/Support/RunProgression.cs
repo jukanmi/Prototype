@@ -77,7 +77,7 @@ namespace Prototype
                 foreach (KeyValuePair<string, int> kv in skillCounts)
                 {
                     SkillData d = Resolve(kv.Key);
-                    if (d != null) list.Add(new ComboCard(d, CardGrantRules.WeightOf(d)));
+                    if (d != null) list.Add(new ComboCard(d));
                 }
 
                 return list;
@@ -536,7 +536,7 @@ namespace Prototype
             if (pick.IsEmpty) return null;
 
             AddSkill(pick.data);
-            return new ComboCard(pick.data, CardGrantRules.WeightOf(pick.data));
+            return new ComboCard(pick.data);
         }
 
         /// <summary>

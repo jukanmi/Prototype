@@ -56,7 +56,7 @@ namespace Prototype.EditorTools
         // ── 씬의 동료에게 장착 ────────────────────────────
 
         /// <summary>
-        /// <b>빈 슬롯만</b> 채운다. 이미 꽂혀 있는 카드와 drawWeight는 그대로 둔다.
+        /// <b>빈 슬롯만</b> 채운다. 이미 꽂혀 있는 카드는 그대로 둔다.
         /// 장착 구성을 직접 짜는 중에 덮어써 버리면 곤란하다.
         /// </summary>
         [MenuItem("Prototype/장착 - 빈 슬롯만 채우기")]
@@ -69,7 +69,7 @@ namespace Prototype.EditorTools
             bool ok = EditorUtility.DisplayDialog(
                 "장착 다시 채우기",
                 "동료 4명의 장착 카드를 전부 비우고 폴더 순서대로 다시 채운다.\n\n" +
-                "직접 고른 장착 구성과 drawWeight가 사라진다.\n\n계속할까?",
+                "직접 고른 장착 구성이 사라진다.\n\n계속할까?",
                 "다시 채운다", "취소");
 
             if (ok) EquipParty(true);
@@ -143,8 +143,7 @@ namespace Prototype.EditorTools
                     if (ally.Equipped.Count >= Ally.EquipSlots) break;
                     if (s.role != ally.Role || already.Contains(s)) continue;
 
-                    // 시동기가 안 잡히는 패 꼬임을 막는 보정(스킬테이블.md §5).
-                    if (!ally.EquipSkill(new ComboCard(s, s.IsStarterType ? 2f : 1f))) continue;
+                    if (!ally.EquipSkill(new ComboCard(s))) continue;
 
                     already.Add(s);
                     added++;
@@ -197,12 +196,6 @@ namespace Prototype.EditorTools
                 // 선행 상태에서 이 스킬을 돌리면 실제로 무엇이 나오는지 — 실전투와 같은 규칙.
                 CombatState sim = s.requireState;
 
-                // 효과가 먼저 돈다(SkillState.Enter: ApplyEffects → FireNextHit).
-                // 띄우기를 HitData가 아니라 AirborneEffect로 내는 스킬(융기)이 있으므로
-                // 이걸 빼먹으면 "결과가 어긋난다"는 가짜 경고가 뜬다.
-                if (LaunchesByEffect(s))
-                    sim = CombatState.AerialHit;
-
                 for (int h = 0; h < s.hitDataList.Count; h++)
                 {
                     HitData hit = s.hitDataList[h];
@@ -221,16 +214,15 @@ namespace Prototype.EditorTools
                 switch (s.attackType)
                 {
                     case AttackType.Launcher:
-                        // 어느 타에서 띄우든 상관없다 — 3연타의 <b>마무리</b>로 띄우는 스킬(올려베기)이 있고,
-                        // HitData가 아니라 AirborneEffect로 띄우는 스킬(융기)도 있다.
-                        // 첫 타만 보면 둘 다 가짜 경고가 뜬다.
+                        // 어느 타에서 띄우든 상관없다 — 3연타의 <b>마무리</b>로 띄우는 스킬(올려베기)이 있어,
+                        // 첫 타만 보면 가짜 경고가 뜬다.
                         //
                         // 끌어오는 것도, 밀어내는 것도 시동으로 친다(사슬견인 · 대지 강타 · 숄더 차지).
                         // 시동기의 정의는 "띄운다"가 아니라 "콤보를 열어 준다"이고,
                         // 적을 손 안으로 모아 오는 것도 벽으로 날려 바운드를 만드는 것도 그 역할을 한다.
-                        if (!LaunchesByHit(s) && !LaunchesByEffect(s) && !GathersByHit(s) && !PushesByHit(s))
+                        if (!LaunchesByHit(s) && !GathersByHit(s) && !PushesByHit(s))
                             problems += Warn(s, $"{tag}: 시동기인데 어느 타에도 띄우기(airborneHeight)도 " +
-                                                "끌어오기 · 밀어내기(pushDistance)도 없고 AirborneEffect도 없다. 콤보가 안 열린다.");
+                                                "끌어오기 · 밀어내기(pushDistance)도 없다. 콤보가 안 열린다.");
                         break;
 
                     case AttackType.Push:
@@ -260,9 +252,8 @@ namespace Prototype.EditorTools
                         break;
 
                     case AttackType.Gather:
-                        bool hasPull = s.effects != null && s.effects.Exists(e => e is PullEffect);
-                        if (!hasPull)
-                            problems += Warn(s, $"{tag}: 모으기인데 PullEffect가 없다. 히트박스에 닿은 하나만 끌려온다.");
+                        if (!GathersByHit(s))
+                            problems += Warn(s, $"{tag}: 모으기인데 어느 타도 끌어오지 않는다(mode TowardCaster + pushDistance).");
                         break;
                 }
 
@@ -310,10 +301,6 @@ namespace Prototype.EditorTools
 
             return false;
         }
-
-        /// <summary>효과로 띄우는지. 융기처럼 판정은 부가 히트고 띄우기는 효과가 맡는 형태.</summary>
-        private static bool LaunchesByEffect(SkillData s)
-            => s.effects != null && s.effects.Exists(e => e is AirborneEffect);
 
         private static int Warn(Object ctx, string message)
         {

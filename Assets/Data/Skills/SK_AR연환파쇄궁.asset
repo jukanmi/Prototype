@@ -127,8 +127,6 @@ MonoBehaviour:
     snapZ: 0
     impactOffset: {x: 0, y: 0, z: 0}
   effects: []
-  cooldown: 5
-  manaCost: 20
   animation: {fileID: 0}
   vfx:
     custom: 0

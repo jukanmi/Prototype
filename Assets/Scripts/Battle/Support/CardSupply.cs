@@ -160,7 +160,7 @@ namespace Prototype
                 {
                     SkillData d = run.Resolve(kv.Key);
                     for (int n = 0; d != null && n < kv.Value; n++)
-                        cards.Add(new ComboCard(d, CardGrantRules.WeightOf(d)));
+                        cards.Add(new ComboCard(d));
                 }
             }
 

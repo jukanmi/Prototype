@@ -272,7 +272,7 @@ namespace Prototype
     {
     }
 
-    /// <summary>평타 적중 추첨. 기존 시동기 DrawWeight와 무관하게 카드마다 같은 몫이다.</summary>
+    /// <summary>평타 적중 추첨. 카드마다 같은 몫이다.</summary>
     public static class BasicAttackDrawRules
     {
         public const float DrawChance = 0.25f;

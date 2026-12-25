@@ -8,7 +8,7 @@ namespace Prototype
     /// 한 캐릭터에 걸린 <b>지속시간 있는 상태</b>의 목록. <see cref="Combat"/> 하나당 한 벌.
     ///
     /// 남은 시간을 화면에 띄우려면 그 시간을 아는 곳이 있어야 하는데, 예전에는
-    /// <see cref="EffectRunner"/>에 넘긴 익명 콜백 안에만 있었다 — 밖에서는 지금 보호막이
+    /// 스케줄러에 넘긴 익명 콜백 안에만 있었다 — 밖에서는 지금 보호막이
     /// 걸려 있는지조차 알 수 없었다. 그래서 <b>되돌리기까지 여기로 옮겼다.</b>
     /// 타이머를 두 벌 굴리면 화면과 실제가 반드시 어긋난다.
     ///
@@ -68,7 +68,7 @@ namespace Prototype
         /// 상태를 건다. 같은 종류가 이미 걸려 있으면 <b>긴 쪽이 남는다</b> —
         /// 짧은 재시전이 이미 걸린 긴 버프를 잘라 내면 안 된다.
         ///
-        /// 지속시간이 0 이하면 걸지 않고 그 자리에서 원복한다(<see cref="EffectRunner.Schedule"/>과 같은 규칙).
+        /// 지속시간이 0 이하면 걸지 않고 그 자리에서 원복한다.
         /// </summary>
         public void Apply(StatusKind kind, float duration, Action revert = null)
         {
@@ -193,7 +193,7 @@ namespace Prototype
                 }
 
                 // 목록에서 먼저 빼고 되돌린다 — 원복이 다시 상태를 걸어도 방금 지운 칸을
-                // 덮어쓰지 않는다(EffectRunner와 같은 순서).
+                // 덮어쓰지 않는다.
                 active.RemoveAt(i);
                 e.revert?.Invoke();
                 expired++;

@@ -5,8 +5,7 @@ using UnityEngine;
 namespace Prototype
 {
     /// <summary>
-    /// <see cref="VfxSprite"/> 풀. 씬에 미리 놓지 않아도 되도록 첫 호출에 스스로 생긴다
-    /// (<see cref="EffectRunner"/>와 같은 방식).
+    /// <see cref="VfxSprite"/> 풀. 씬에 미리 놓지 않아도 되도록 첫 호출에 스스로 생긴다.
     /// </summary>
     public class VfxRunner : MonoBehaviour
     {

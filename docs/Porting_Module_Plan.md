@@ -130,7 +130,7 @@ flowchart TB
 | 모듈 | 흐름 |
 |---|---|
 | Actor | 피격: `Attack` 충돌 → `Combat` 피해 → 상태 전이 → `Physics` 넉백 → 벽 바운드 |
-| Skill | 시전: `SkillState` 조준 → `Fire` → `EffectRunner` → `ISkillEffect` 들 |
+| Skill | 시전: `SkillState` 조준 → `Fire` → `ISkillEffect` 들 |
 | Agent | 적 AI 한 틱: `EnemyBrain` → `EnemyPatternAction` → `EnemyControl` → 공격 토큰 |
 | Tactic | 불릿타임: 진입 → 드로우 → 슬롯 배치 → `ComboExecutor` 실행 → 해제 |
 | Stage | 웨이브: `StageDirector` → `EnemySpawnService` → 클리어 판정 |
