@@ -5,7 +5,7 @@ namespace Prototype
     /// <summary>
     /// 보통 적의 판단. 근접 · 원거리 · 돌진이 <b>이 하나</b>를 쓰고, 차이는 적 데이터의 수치가 만든다.
     /// <list type="bullet">
-    /// <item><c>preferredMinRange</c> &gt; 0 — 너무 붙으면 물러난다(원거리).</item>
+    /// <item><c>preferredMinRange</c> &gt; 0 — 너무 붙으면 물러난다(원거리 · 사냥개).</item>
     /// <item><c>specialRange</c> &gt; 0 — 그 거리 안이면 특수 행동을 쓴다(돌진).</item>
     /// <item>둘 다 0 — 붙어서 평타만 친다(근접).</item>
     /// </list>
@@ -34,6 +34,10 @@ namespace Prototype
 
         return EnemyIntent.Attack(dir);
     }
+
+    // 돌진만 하는 적은 물러나기보다 돌진이 먼저다. 순서가 바뀌면 붙어서 쫓아오는 플레이어에게 영영 못 덤빈다.
+    if (ctx.p.noBasicAttack && ctx.specialReady && ctx.distance <= ctx.p.specialRange)
+        return EnemyIntent.Special(0, dir);
 
     if (ctx.p.preferredMinRange > 0f && ctx.distance < ctx.p.preferredMinRange)
     {

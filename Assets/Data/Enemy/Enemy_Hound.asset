@@ -22,7 +22,8 @@ MonoBehaviour:
   attackInterval: 4
   retargetInterval: 0.5
   leashRange: 18
-  preferredMinRange: 0
+  preferredMinRange: 4
+  retreatSpeedScale: 1.5
   specialRange: 7
   specialInterval: 4
   specialOnAttackTurn: 0

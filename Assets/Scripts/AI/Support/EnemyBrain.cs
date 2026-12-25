@@ -21,8 +21,11 @@ namespace Prototype
         [Tooltip("타겟이 이보다 멀면 포기한다. 0이면 무제한.")]
         public float leashRange;
 
-        [Tooltip("원거리 전용. 이보다 가까우면 물러난다. 0이면 물러나지 않는다.")]
+        [Tooltip("원거리 · 돌진 전용. 이보다 가까우면 물러난다. 0이면 물러나지 않는다.")]
         public float preferredMinRange;
+
+        [Tooltip("물러날 때의 이동 배율(EnemyData.retreatSpeedScale).")]
+        public float retreatSpeedScale;
 
         [Tooltip("특수 행동(돌진)이 닿는 최대 거리. 0이면 특수 행동을 쓰지 않는다.")]
         public float specialRange;
@@ -166,6 +169,47 @@ namespace Prototype
     public interface IEnemyBrain
     {
         EnemyIntent Decide(in EnemyBrainContext ctx);
+    }
+
+    // ══ ProwlRules ═══════════════════════════════════════════
+
+    /// <summary>
+    /// 돌진만 하는 적(사냥개)이 돌진 사이에 거리를 벌리고 어슬렁거리는 규칙.
+    /// 순수 함수라 테스트가 직접 부른다. 움직이는 일은 <see cref="EnemyControl"/>이 한다.
+    /// </summary>
+    public static class ProwlRules
+    {
+        /// <summary>어슬렁거리는 거리의 폭. 물러날 거리(preferredMinRange)부터 이만큼까지다.</summary>
+        public const float Band = 1f;
+
+        /// <summary>대상의 줄에서 위아래로 벗어나는 폭.</summary>
+        public const float ZSpread = 1.1f;
+
+        /// <summary>
+        /// 지금 어슬렁거릴 때인가. 돌진 쿨이 끝났고 자리도 비었으면 아니다 — 거리와 상관없이 돌진한다.
+        /// 쫓아온 플레이어나 벽 때문에 거리를 못 벌려도 공격이 막히지 않는다.
+        /// </summary>
+        public static bool ShouldProwl(in EnemyBrainContext ctx)
+        {
+            if (!ctx.p.noBasicAttack || ctx.p.preferredMinRange <= 0f || ctx.target == null) return false;
+            if (ctx.distance > ctx.p.specialRange) return false;   // 너무 멀면 평소대로 쫓아간다
+
+            return !ctx.specialReady || ctx.specialSlotTaken;
+        }
+
+        /// <summary>
+        /// 걸어갈 자리. 폭의 한가운데를 노린다 — 경계를 노리면 물러나기와 어슬렁거리기가 매 프레임 바뀐다.
+        /// </summary>
+        /// <param name="zSide">위(+1) 아래(-1) 중 어느 쪽인가.</param>
+        /// <param name="wallBehind">등 뒤가 벽인가. 그러면 좌우는 포기하고 위아래로만 움직인다.</param>
+        public static Vector3 Goal(Vector3 self, Vector3 target, float minRange, float zSide, bool wallBehind)
+        {
+            float x = wallBehind ? self.x : target.x + SideOf(self, target) * (minRange + Band * 0.5f);
+            return new Vector3(x, self.y, target.z + zSide * ZSpread);
+        }
+
+        /// <summary>대상의 오른쪽(+1)에 있는가 왼쪽(-1)에 있는가.</summary>
+        public static float SideOf(Vector3 self, Vector3 target) => self.x >= target.x ? 1f : -1f;
     }
 
     // ══ IEnemySpecialAction ═══════════════════════════════════════════

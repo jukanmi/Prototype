@@ -32,8 +32,11 @@ namespace Prototype
         [Tooltip("타겟이 이보다 멀면 추격을 포기한다. 0이면 무제한.")]
         public float leashRange = 0f;
 
-        [Tooltip("원거리 전용. 이보다 가까우면 물러난다. 0이면 물러나지 않는다.")]
+        [Tooltip("원거리 · 돌진 전용. 이보다 가까우면 물러난다. 0이면 물러나지 않는다.")]
         public float preferredMinRange = 0f;
+
+        [Tooltip("물러날 때의 이동 배율. 평소 걷는 속도에 곱한다.")]
+        public float retreatSpeedScale = 0.85f;
 
         [Tooltip("근접 전용. 공격권이 없을 때 타겟과 이 거리를 유지하며 주변을 돈다. 0이면 패트롤하지 않는다.")]
         public float patrolRange = 1.5f;
@@ -105,6 +108,7 @@ namespace Prototype
             to.retargetInterval = from.retargetInterval;
             to.leashRange = from.leashRange;
             to.preferredMinRange = from.preferredMinRange;
+            to.retreatSpeedScale = from.retreatSpeedScale;
             to.patrolRange = from.patrolRange;
             to.projectileSpeed = from.projectileSpeed;
             to.projectileRange = from.projectileRange;

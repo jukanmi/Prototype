@@ -162,6 +162,10 @@ namespace Prototype.Tests
             Assert.That(charge.hitbox.gameObject, Is.Not.SameAs(enemy.BasicAttack.gameObject),
                         "돌진 히트박스가 평타 히트박스와 같으면 평타가 돌진을 끊는다");
             Assert.That(enemy.Data.specialRange, Is.GreaterThan(enemy.Data.attackRange));
+            Assert.That(enemy.Data.preferredMinRange, Is.GreaterThan(0f), "돌진 사이에 물러날 거리가 없다");
+            Assert.That(enemy.Data.specialRange,
+                        Is.GreaterThan(enemy.Data.preferredMinRange + ProwlRules.Band),
+                        "어슬렁거리는 자리가 돌진 거리 밖이면 돌진이 안 나간다");
         }
 
         // ── 안전장치 ────────────────────────────────────

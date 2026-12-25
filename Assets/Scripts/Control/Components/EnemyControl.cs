@@ -77,7 +77,11 @@ namespace Prototype
         private const float PatrolArriveSqr = 0.0625f; // 0.25m 이내 정지
         private const float PatrolSpeedScale = 0.6f;
         private const float ApproachSpeedScale = 1.25f;
-        private const float KiteSpeedScale = 0.85f;
+        private const float DefaultRetreatSpeedScale = 0.85f;
+
+        /// <summary>물러날 때 배율. 데이터를 안 꽂은 프리팹은 0이라 기본값으로 떨어진다.</summary>
+        private float RetreatSpeedScale
+            => parameters.retreatSpeedScale > 0f ? parameters.retreatSpeedScale : DefaultRetreatSpeedScale;
 
         private AttackTokenCategory heldCategory;
 
@@ -190,6 +194,7 @@ namespace Prototype
             parameters.attackRange = data.attackRange;
             parameters.leashRange = data.leashRange;
             parameters.preferredMinRange = data.preferredMinRange;
+            parameters.retreatSpeedScale = data.retreatSpeedScale;
             parameters.specialRange = data.specialRange;
             parameters.patrolRange = data.patrolRange;
             parameters.specialOnAttackTurn = data.specialOnAttackTurn;
@@ -273,6 +278,14 @@ namespace Prototype
 
             EnemyBrainContext ctx = BuildContext(dt);
 
+            // 돌진만 하는 적은 돌진 사이에 거리를 벌리고 어슬렁거린다. 자리를 기다릴 때도 서 있지 않는다.
+            if (brain.Patrols && ProwlRules.ShouldProwl(in ctx))
+            {
+                if (Owner != null) Owner.SetTelegraph(false);
+                Prowl(in ctx, dt);
+                return;
+            }
+
             EnemyIntent intent = brain.Decide(ctx);
 
             // 근접 패트롤. 공격권이 없으면 링 위를 돌다가, 공격할 차례(쿨 완료 + 토큰 획득)가 오면 덮친다.
@@ -323,7 +336,7 @@ namespace Prototype
                 if (IsApproaching)
                     Owner.MoveSpeedScale = ApproachSpeedScale;
                 else if (ctx.p.preferredMinRange > 0f && ctx.distance < ctx.p.preferredMinRange)
-                    Owner.MoveSpeedScale = KiteSpeedScale;
+                    Owner.MoveSpeedScale = RetreatSpeedScale;
             }
 
             if (intent.kind == EnemyActionKind.Move)
@@ -534,6 +547,55 @@ namespace Prototype
             }
 
             // 슬롯 6개가 모두 찼을 때의 기존 좌우 배회 폴백
+            UpdatePatrolSide(dt, wallMask);
+
+            float sideX = transform.position.x >= ctx.target.transform.position.x ? 1f : -1f;
+            Vector3 fallbackSlot = ctx.target.transform.position + new Vector3(sideX * PatrolRing(in ctx), 0f, patrolSide * PatrolZSpread);
+
+            Vector3 move = fallbackSlot - transform.position;
+            move.y = 0f;
+            if (move.sqrMagnitude < PatrolArriveSqr) return;
+
+            if (Owner != null) Owner.MoveSpeedScale = PatrolSpeedScale;
+            DriveToward(fallbackSlot);
+        }
+
+        /// <summary>돌진 사이의 움직임. 가까우면 물러나고, 거리가 벌어졌으면 위아래로 천천히 오간다.</summary>
+        private void Prowl(in EnemyBrainContext ctx, float dt)
+        {
+            LayerMask wallMask = Owner != null && Owner.Physics != null ? Owner.Physics.WallMask : default;
+            UpdatePatrolSide(dt, wallMask);
+
+            Vector3 self = transform.position;
+            Vector3 targetPos = ctx.target.transform.position;
+            Vector3 back = Vector3.right * ProwlRules.SideOf(self, targetPos);
+            float min = ctx.p.preferredMinRange;
+
+            bool tooClose = ctx.distance < min;
+            bool wallBehind = tooClose && WallFinder.DistanceToWall(self, back, wallMask, 0.9f) < 0.9f;
+
+            Vector3 goal = ProwlRules.Goal(self, targetPos, min, patrolSide, wallBehind);
+            Vector3 move = goal - self;
+            move.y = 0f;
+
+            if (move.sqrMagnitude < PatrolArriveSqr)
+            {
+                Owner?.Physics?.Face(ctx.toTarget);
+                return;
+            }
+
+            if (Owner != null)
+            {
+                if (tooClose) Owner.MoveSpeedScale = RetreatSpeedScale;
+                else if (ctx.distance <= min + ProwlRules.Band) Owner.MoveSpeedScale = PatrolSpeedScale;
+            }
+
+            DriveToward(goal);
+        }
+
+        /// <summary>위아래 어느 쪽으로 돌지 가끔 바꾼다. 벽이 가까우면 반대로 돌린다.</summary>
+        private void UpdatePatrolSide(float dt, LayerMask wallMask)
+        {
             patrolFlipTimer -= dt;
             if (patrolFlipTimer <= 0f)
             {
@@ -547,16 +609,6 @@ namespace Prototype
                 if (WallFinder.DistanceToWall(transform.position, zDir, wallMask, 0.9f) < 0.9f)
                     patrolSide = -patrolSide;
             }
-
-            float sideX = transform.position.x >= ctx.target.transform.position.x ? 1f : -1f;
-            Vector3 fallbackSlot = ctx.target.transform.position + new Vector3(sideX * PatrolRing(in ctx), 0f, patrolSide * PatrolZSpread);
-
-            Vector3 move = fallbackSlot - transform.position;
-            move.y = 0f;
-            if (move.sqrMagnitude < PatrolArriveSqr) return;
-
-            if (Owner != null) Owner.MoveSpeedScale = PatrolSpeedScale;
-            DriveToward(fallbackSlot);
         }
 
         /// <summary>
