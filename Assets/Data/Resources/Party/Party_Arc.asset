@@ -19,7 +19,6 @@ MonoBehaviour:
   skillLogFace: {fileID: 21300000, guid: b9508bd55cac4df78045dbbd72a6a02a, type: 3}
   prefab: {fileID: 6431140714613573192, guid: 32c6410915bdb0a4398a8344af5ba8e2, type: 3}
   equipped: []
-  uniqueSkill: {fileID: 11400000, guid: 5b4af057fea94a098d13cfa96f6ecddb, type: 2}
   hp: 0
   atk: 0
   moveSpeed: 0

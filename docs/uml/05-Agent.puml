@@ -47,7 +47,6 @@ package "Characters/" {
   class PartyMemberData <<ScriptableObject>> {
     + memberId · role · portrait · prefab
     + equipped : List<ComboCard>
-    + uniqueSkill : SkillData
   }
   class EnemyData <<ScriptableObject>> {
     + enemyId · hp · atk · exp
@@ -132,7 +131,6 @@ Player --> PlayerData
 Ally --> PartyMemberData
 Ally o--> "4" ComboCard : Equipped
 PartyMemberData o--> ComboCard
-PartyMemberData --> SkillData : uniqueSkill
 Enemy --> EnemyData
 EnemyData --> EnemyBrainAsset
 
