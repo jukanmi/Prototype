@@ -163,6 +163,16 @@ namespace Prototype.Tests
             Assert.That(intent.kind, Is.EqualTo(EnemyActionKind.Attack));
         }
 
+        /// <summary>특수 자리가 찼을 때 특수를 고집하면 평타도 안 치고 서 있는다.</summary>
+        [Test]
+        public void SpecialOnTurn_SlotTaken_FallsBackToBasic()
+        {
+            EnemyBrainContext ctx = Ctx(specialOnTurn: true, attackReady: true, specialReady: true);
+            ctx.specialSlotTaken = true;
+
+            Assert.That(brain.Decide(ctx).kind, Is.EqualTo(EnemyActionKind.Attack));
+        }
+
         [Test]
         public void SpecialOnTurn_AttackOnCooldown_DoesNotSpecial()
         {
@@ -178,6 +188,36 @@ namespace Prototype.Tests
             // 옵션이 꺼진 기존 적은 사거리 안에서 특수를 쓰지 않는다.
             EnemyIntent intent = brain.Decide(Ctx(specialOnTurn: false, attackReady: true, specialReady: true));
             Assert.That(intent.kind, Is.EqualTo(EnemyActionKind.Attack));
+        }
+
+        // ── 누구를 노리나 ──
+
+        /// <summary>어시스트로 나온 무적 동료가 더 가까워도 주인공을 노린다(EnemyControl.Retarget이 쓰는 함수).</summary>
+        [Test]
+        public void NearestAlly_SkipsUntargetableAssist()
+        {
+            var assistObject = new GameObject("Assist");
+            var heroObject = new GameObject("Hero");
+            try
+            {
+                Ally assist = assistObject.AddComponent<Ally>();
+                Ally hero = heroObject.AddComponent<Ally>();
+                assistObject.transform.position = new Vector3(1f, 0f, 0f);
+                heroObject.transform.position = new Vector3(5f, 0f, 0f);
+                assist.IsTargetable = false;
+
+                BattleRegistry.Clear();
+                BattleRegistry.RegisterAlly(assist);
+                BattleRegistry.RegisterAlly(hero);
+
+                Assert.That(BattleRegistry.NearestAlly(Vector3.zero), Is.SameAs(hero));
+            }
+            finally
+            {
+                BattleRegistry.Clear();
+                Object.DestroyImmediate(assistObject);
+                Object.DestroyImmediate(heroObject);
+            }
         }
 
         // ── 곡사 높이 ──

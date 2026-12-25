@@ -157,6 +157,8 @@ namespace Prototype.Tests
             Assert.That(data.specialRange, Is.EqualTo(0f), "평타 사거리 밖에서 따로 나가면 공격 빈도가 늘어난다");
             Assert.That(data.specialInterval, Is.GreaterThan(data.statSource.attackInterval),
                 "특수 쿨이 평타 쿨보다 짧으면 평타가 한 번도 안 나간다");
+            Assert.That(data.specialInterval / data.statSource.attackInterval, Is.InRange(2.01f, 3f),
+                "추가 공격은 세 번에 한 번이다. 원본의 평타 쿨을 바꾸면 특수 쿨도 2.5배로 맞춘다");
 
             Assert.That(root.GetComponent<Enemy>().Data, Is.SameAs(data));
         }

@@ -73,6 +73,12 @@ namespace Prototype
         /// </summary>
         public int specialReadyMask;
 
+        /// <summary>
+        /// 특수 공격 자리를 남이 다 쓰고 있는가(<see cref="EnemyAttackTokens"/>).
+        /// 평타로 대신할 수 있는 적은 이걸 보고 기다리지 않고 평타를 친다.
+        /// </summary>
+        public bool specialSlotTaken;
+
         /// <summary>남은 체력 비율(0~1). 보스 페이즈 판정이 읽는다.</summary>
         public float healthRatio;
 

@@ -641,7 +641,9 @@ namespace Prototype
             if (retargetTimer > 0f && target != null && target.isActiveAndEnabled && !target.Combat.IsDead) return;
 
             retargetTimer = retargetInterval;
-            target = FindNearestAlly();
+
+            // 어시스트로 나온 동료는 무적이라 IsTargetable 이 꺼져 있다. 이 함수가 걸러 준다.
+            target = BattleRegistry.NearestAlly(transform.position);
         }
 
         private EnemyBrainContext BuildContext(float dt)
@@ -673,6 +675,7 @@ namespace Prototype
                 attackReady = attackTimer <= 0f && !parameters.noBasicAttack,
                 specialReady = (readyMask & 1) != 0,
                 specialReadyMask = readyMask,
+                specialSlotTaken = !EnemyAttackTokens.CanAcquire(AttackTokenCategory.Heavy, this, EnemyAttackTokens.Now),
                 healthRatio = HealthRatio(),
                 p = p,
                 dt = dt,
@@ -701,25 +704,6 @@ namespace Prototype
 
             Energy hp = Owner.Combat.Health;
             return hp == null || hp.MaxValue <= 0f ? 1f : hp.Ratio;
-        }
-
-        private Entity FindNearestAlly()
-        {
-            Entity best = null;
-            float bestSqr = float.MaxValue;
-
-            foreach (Entity e in BattleRegistry.Allies)
-            {
-                if (e == null || e.Combat.IsDead) continue;
-
-                float sqr = (e.transform.position - transform.position).sqrMagnitude;
-                if (sqr >= bestSqr) continue;
-
-                bestSqr = sqr;
-                best = e;
-            }
-
-            return best;
         }
     }
 }

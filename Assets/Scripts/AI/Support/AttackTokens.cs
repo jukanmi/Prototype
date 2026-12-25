@@ -241,6 +241,21 @@ namespace Prototype
             return pool.TryAcquire(holder, now, lease);
         }
 
+        /// <summary>
+        /// 지금 이 종류를 얻을 수 있는가. 실제로 가져가지는 않는다.
+        /// 다른 종류를 쥐고 있으면 그건 <b>놓고 바꿔 쥐는 것</b>으로 친다 — 적은 공격권을 한 번에 하나만 쥔다.
+        /// </summary>
+        public static bool CanAcquire(AttackTokenCategory category, object holder, float now)
+        {
+            AttackTokenPool pool = For(category);
+            if (pool.Holds(holder, now)) return true;
+
+            bool holdsOther = Melee.Holds(holder, now) || Ranged.Holds(holder, now) || Heavy.Holds(holder, now);
+            int used = UsedSlots(now) - (holdsOther ? 1 : 0);
+
+            return used < TotalCapacity && pool.UsedSlots(now) < pool.Capacity;
+        }
+
         /// <summary>종류를 합쳐 지금 막혀 있는 자리의 수. 쿨타임 중인 자리도 센다.</summary>
         public static int UsedSlots(float now)
             => Melee.UsedSlots(now) + Ranged.UsedSlots(now) + Heavy.UsedSlots(now);

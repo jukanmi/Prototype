@@ -26,7 +26,7 @@ MonoBehaviour:
   preferredMinRange: 4
   patrolRange: 1.5
   specialRange: 0
-  specialInterval: 4.5
+  specialInterval: 8
   specialOnAttackTurn: 1
   basicProjectile: {fileID: 1455169963318175294, guid: 6cbbbc86436dc494397dc905935ff9db, type: 3}
   projectileSpeed: 14

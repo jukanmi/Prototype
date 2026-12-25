@@ -206,6 +206,28 @@ namespace Prototype.Tests
             Assert.That(Take(AttackTokenCategory.Ranged, 2, 3f), Is.True);
         }
 
+        /// <summary>근접 자리를 쥔 고블린이 특수로 바꿀 수 있는지. 자기 자리를 남의 것으로 세면 영영 못 바꾼다.</summary>
+        [Test]
+        public void CanAcquire_TreatsOwnOtherSlotAsASwap()
+        {
+            EnemyAttackTokens.SetCapacity(1, 1);
+            Take(AttackTokenCategory.Melee, 1);
+
+            Assert.That(EnemyAttackTokens.CanAcquire(AttackTokenCategory.Heavy, 1, 0f), Is.True);
+            Assert.That(EnemyAttackTokens.CanAcquire(AttackTokenCategory.Heavy, 2, 0f), Is.False);
+            Assert.That(EnemyAttackTokens.Heavy.ActiveCount(0f), Is.Zero, "묻기만 했는데 자리를 가져갔다");
+        }
+
+        [Test]
+        public void CanAcquire_IsFalse_WhenSpecialIsTaken()
+        {
+            EnemyAttackTokens.SetCapacity(3, 1);
+            Take(AttackTokenCategory.Heavy, 1);
+
+            Assert.That(EnemyAttackTokens.CanAcquire(AttackTokenCategory.Heavy, 2, 0f), Is.False);
+            Assert.That(EnemyAttackTokens.CanAcquire(AttackTokenCategory.Heavy, 1, 0f), Is.True);
+        }
+
         // ── 공격 뒤 반납 ─────────────────────────────────
 
         [Test]

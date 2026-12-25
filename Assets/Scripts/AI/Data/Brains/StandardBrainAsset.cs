@@ -25,7 +25,8 @@ namespace Prototype
     {
         // 평타 차례를 특수가 대신 쓴다(변형 적). 줄 맞추기보다 먼저 본다 —
         // 곡사 폭탄처럼 대상 자리를 노리는 특수는 Z 줄이 안 맞아도 던질 수 있다.
-        if (ctx.p.specialOnAttackTurn && ctx.specialReady)
+        // 특수 자리가 없으면 서서 기다리지 않고 이번 차례는 평타를 친다. 특수는 다음 차례로 넘어간다.
+        if (ctx.p.specialOnAttackTurn && ctx.specialReady && !ctx.specialSlotTaken)
             return EnemyIntent.Special(0, dir);
 
         if (ctx.IsRanged && !ctx.LinedUp)
