@@ -53,6 +53,25 @@ namespace Prototype.Tests
             Assert.That(boss.CombatState, Is.EqualTo(CombatState.Neutral), "경직은 없다");
         }
 
+        /// <summary>함정이 쓰는 경로. 아머가 없는 몸에도 경직이 없어야 한다.</summary>
+        [Test]
+        public void DamageOnly_HurtsWithoutStagger_EvenWithoutArmor()
+        {
+            Combat boss = NewBoss();
+            float guard = boss.Guard.CurValue;
+            float hp = boss.Health.CurValue;
+
+            Assert.That(boss.HitDamageOnly(new DamageData(5f)), Is.True);
+            Assert.That(boss.Health.CurValue, Is.EqualTo(hp - 5f).Within(0.001f));
+            Assert.That(boss.Guard.CurValue, Is.EqualTo(guard), "함정이 보스 가드를 깎는다");
+
+            boss.SetGuard(0f, 0f);   // 아머가 없는 몸
+            Assert.That(boss.IsSuperArmored, Is.False);
+
+            Assert.That(boss.HitDamageOnly(new DamageData(5f)), Is.True);
+            Assert.That(boss.CombatState, Is.EqualTo(CombatState.Neutral), "피해만 줘야 하는데 경직됐다");
+        }
+
         [Test]
         public void Armored_IsNotKnockedBack()
         {

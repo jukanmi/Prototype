@@ -553,6 +553,22 @@ namespace Prototype
         }
 
         /// <summary>
+        /// 피해만 준다. 경직 · 넉백 · 디버프가 없고 <b>가드도 안 깎는다</b> — 하던 행동이 끊기지 않는다.
+        /// 때린 상대가 없는 환경 피해(함정)가 쓴다. 무적은 <see cref="Hit"/>과 똑같이 지킨다.
+        /// </summary>
+        /// <returns>들어갔으면 참. 무적으로 흘렸으면 거짓.</returns>
+        public bool HitDamageOnly(in DamageData damageData)
+        {
+            if (IsDead || AssistInvulnerable || IsReviveInvulnerable || IsParryInvulnerable) return false;
+            if (CombatStateRules.IsInvincible(CombatState, false)) return false;
+
+            float poolBefore = Health.CurValue + shield;
+            TakeDamage(in damageData);
+            ReportDamageDealt(null, poolBefore);
+            return true;
+        }
+
+        /// <summary>
         /// 이번 타격이 실제로 깎아 낸 양을 알린다. <see cref="CombatEvents.OnAnyHitLanded"/>로는 못 대신한다 —
         /// 그쪽은 "맞았다"만 알리고 수치를 안 준다.
         /// </summary>

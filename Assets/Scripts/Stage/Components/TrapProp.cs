@@ -47,6 +47,9 @@ namespace Prototype
         [Header("누가 맞나")]
         [SerializeField] private bool hitsAllies = true;
         [SerializeField] private bool hitsEnemies = true;
+        [Tooltip("늘 켜진 함정(idleSeconds 0)이 적에게 주는 피해 배율. 이때 적은 경직 · 밀림 · 상태 없이 피해만 받는다.\n\n" +
+                 "켜졌다 꺼지는 함정은 이 값을 안 본다.")]
+        [SerializeField, Range(0f, 1f)] private float alwaysOnEnemyDamageScale = 0.3f;
 
         /// <summary>몸마다 다시 맞을 수 있는 시각(<see cref="clock"/> 기준).</summary>
         private readonly Dictionary<Combat, float> nextHitAt = new Dictionary<Combat, float>();
@@ -107,8 +110,7 @@ namespace Prototype
                 if (!RoomPropRules.TrapTouches(in area, body.Physics.GroundPosition, body.Physics.Height, reach)) continue;
                 if (nextHitAt.TryGetValue(combat, out float at) && clock < at) continue;
 
-                HitData hit = BuildHit();
-                bool landed = combat.Hit(in hit, null);
+                bool landed = StrikeBody(body, combat);
 
                 nextHitAt[combat] = clock + (landed
                     ? TrapCycleRules.RepeatAfter(hitInterval, TrapCycleRules.IsAlwaysOn(idleSeconds))
@@ -116,9 +118,25 @@ namespace Prototype
             }
         }
 
-        private HitData BuildHit() => new HitData
+        /// <summary>누가 밟았느냐로 갈린다. 규칙은 <see cref="TrapVictimRules"/>에 있다.</summary>
+        private bool StrikeBody(Entity body, Combat combat)
         {
-            damageData = new DamageData(damage),
+            bool isEnemy = body.Faction == Faction.Enemy;
+            bool isBoss = body is Enemy enemy && enemy.IsBoss;
+            bool alwaysOn = TrapCycleRules.IsAlwaysOn(idleSeconds);
+
+            var dealt = new DamageData(damage * TrapVictimRules.DamageScale(isEnemy, alwaysOn, alwaysOnEnemyDamageScale));
+
+            if (TrapVictimRules.DamageOnly(isEnemy, isBoss, alwaysOn))
+                return combat.HitDamageOnly(in dealt);
+
+            HitData hit = BuildHit(in dealt);
+            return combat.Hit(in hit, null);
+        }
+
+        private HitData BuildHit(in DamageData dealt) => new HitData
+        {
+            damageData = dealt,
             targetState = CombatState.Neutral,
             nextState = CombatState.LightHit,
             mode = KnockbackMode.Fixed,

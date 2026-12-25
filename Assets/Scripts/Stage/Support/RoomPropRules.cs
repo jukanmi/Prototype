@@ -62,6 +62,24 @@ namespace Prototype
         }
     }
 
+    /// <summary>
+    /// 함정이 적에게 어떻게 듣는가. <b>적은 함정을 모른다</b> — 피하지 않고 밟는다(장애물 · 파괴물만 돌아간다).
+    /// 확정 규칙은 docs/Room_Prop_Rules.md.
+    /// </summary>
+    public static class TrapVictimRules
+    {
+        /// <summary>
+        /// 피해만 주고 행동은 안 끊는가.
+        /// 늘 켜진 함정은 그 위에서 차례를 기다리는 적을 끝없이 굳히고, 보스는 패턴이 끊기면 안 된다.
+        /// </summary>
+        public static bool DamageOnly(bool isEnemy, bool isBoss, bool alwaysOn)
+            => isEnemy && (isBoss || alwaysOn);
+
+        /// <summary>피해 배율. 늘 켜진 함정이 적에게 줄 때만 줄인다 — 가만히 둬도 적이 혼자 죽는 것을 막는다.</summary>
+        public static float DamageScale(bool isEnemy, bool alwaysOn, float alwaysOnEnemyScale)
+            => isEnemy && alwaysOn ? Mathf.Clamp01(alwaysOnEnemyScale) : 1f;
+    }
+
     /// <summary>기믹이 차지하는 바닥의 계산.</summary>
     public static class RoomPropRules
     {

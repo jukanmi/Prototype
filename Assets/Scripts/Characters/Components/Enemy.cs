@@ -27,6 +27,9 @@ namespace Prototype
         /// <summary>강화 개체인가. <see cref="ApplyEliteScale"/>가 켠다. 표시(<see cref="EliteAura"/>)가 읽는다.</summary>
         public bool IsElite { get; private set; }
 
+        /// <summary>보스인가. 두뇌가 정한다(<see cref="EnemyBrainAsset.IsBoss"/>).</summary>
+        public bool IsBoss => data != null && data.brain != null && data.brain.IsBoss;
+
         public override Faction Faction => Faction.Enemy;
 
         protected override void Awake()

@@ -57,6 +57,34 @@ namespace Prototype.Tests
             Assert.That(TrapCycleRules.RepeatAfter(0f, alwaysOn: true), Is.EqualTo(TrapCycleRules.MinRepeat));
         }
 
+        // ── 누가 밟았나 (docs/Room_Prop_Rules.md) ───────
+
+        [TestCase(true, false, false, false)]   // 적 · 켜졌다 꺼지는 함정: 경직까지 받는다
+        [TestCase(true, false, true, true)]     // 적 · 늘 켜진 함정: 피해만
+        [TestCase(true, true, false, true)]     // 보스: 언제나 피해만
+        [TestCase(true, true, true, true)]
+        [TestCase(false, false, true, false)]   // 아군: 언제나 그대로 맞는다
+        [TestCase(false, false, false, false)]
+        public void Trap_DamageOnly_ForBossesAndAlwaysOn(bool isEnemy, bool isBoss, bool alwaysOn, bool expected)
+            => Assert.That(TrapVictimRules.DamageOnly(isEnemy, isBoss, alwaysOn), Is.EqualTo(expected));
+
+        [Test]
+        public void Trap_IsWeaker_OnlyForEnemiesOnAlwaysOnTraps()
+        {
+            Assert.That(TrapVictimRules.DamageScale(true, true, 0.3f), Is.EqualTo(0.3f));
+            Assert.That(TrapVictimRules.DamageScale(true, false, 0.3f), Is.EqualTo(1f));
+            Assert.That(TrapVictimRules.DamageScale(false, true, 0.3f), Is.EqualTo(1f));
+        }
+
+        /// <summary>적은 함정을 모르고 밟는다. 길막이로 등록되면 돌아가 버린다.</summary>
+        [Test]
+        public void Enemies_WalkAround_ObstaclesAndBreakables_ButNotTraps()
+        {
+            Assert.That(typeof(IWalkBlocker).IsAssignableFrom(typeof(ObstacleProp)), Is.True);
+            Assert.That(typeof(IWalkBlocker).IsAssignableFrom(typeof(BreakableProp)), Is.True);
+            Assert.That(typeof(IWalkBlocker).IsAssignableFrom(typeof(TrapProp)), Is.False);
+        }
+
         // ── 바닥 판정 ───────────────────────────────────
 
         [Test]
