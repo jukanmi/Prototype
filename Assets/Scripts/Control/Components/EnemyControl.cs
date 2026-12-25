@@ -96,9 +96,6 @@ namespace Prototype
         /// <summary>폴백 브레인. 프리팹 배선 검사용 읽기 전용 창구.</summary>
         public EnemyBrainAsset Brain => brain;
 
-        /// <summary>지금 특수 행동을 실행 중인지. 디버그 HUD가 읽는다.</summary>
-        public bool IsRunningSpecial => special != null && special.IsRunning;
-
         /// <summary>
         /// 특수 행동 실행기. 읽기 전용 창구다 —
         /// 바닥 범위 표시(<see cref="AttackRangeIndicator"/>)가 매 프레임 GetComponent를 돌지 않게.

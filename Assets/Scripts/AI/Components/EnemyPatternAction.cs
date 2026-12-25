@@ -133,9 +133,6 @@ namespace Prototype
 
         public EnemySpecialPhase Phase => sequence != null ? sequence.Phase : EnemySpecialPhase.Idle;
 
-        /// <summary>지금 돌고 있는 패턴 번호. 없으면 -1. 디버그 HUD가 읽는다.</summary>
-        public int CurrentIndex => IsRunning ? current : -1;
-
         // ── 차징 (IChargeState) ─────────────────────────
         // 머리 위 게이지(ChargeGauge)가 Entity.ChargeState 로 읽어 그린다.
 
@@ -145,18 +142,6 @@ namespace Prototype
 
         /// <summary>패턴 표. 프리팹 배선 검사용 읽기 전용 창구.</summary>
         public EnemyPattern[] Patterns => patterns;
-
-        /// <summary>
-        /// 패턴 표를 통째로 갈아끼운다. <b>에디터 빌더가 프리팹을 조립할 때만</b> 쓴다 —
-        /// 전투 중에 부르면 돌고 있는 패턴의 인덱스가 표와 어긋난다.
-        ///
-        /// <see cref="Enemy.ConfigureBasicProjectile"/>과 같은 자리의 창구다.
-        /// </summary>
-        public void SetPatterns(EnemyPattern[] value)
-        {
-            patterns = value;
-            used = new bool[Count];
-        }
 
         private void Awake()
         {

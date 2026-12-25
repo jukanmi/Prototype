@@ -18,9 +18,6 @@ namespace Prototype
 
         public SkillData Data => data;
 
-        /// <summary>시동기 여부. 지정하지 않으면 스킬의 공격 유형으로 판단한다.</summary>
-        public bool IsStarter => data != null && data.IsStarterType;
-
         public Role Role => data != null ? data.role : Role.Tanker;
 
         public ComboCard(SkillData data)

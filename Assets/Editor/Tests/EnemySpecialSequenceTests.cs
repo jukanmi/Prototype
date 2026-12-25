@@ -272,17 +272,6 @@ namespace Prototype.Tests
                         "차징 시간이 다 지났으면 다음 단계로 넘어가야 한다");
         }
 
-        [Test]
-        public void ReleaseCharge_JumpsToTelegraph()
-        {
-            BeginCharging();
-            seq.Tick(0.3f, Vector3.right);
-            seq.ReleaseCharge();
-
-            Assert.That(seq.Phase, Is.EqualTo(EnemySpecialPhase.Telegraph));
-            Assert.That(seq.PhaseTime, Is.EqualTo(0f));
-        }
-
         /// <summary>끊기면 아무것도 터지지 않는다 — 모은 만큼 약하게 나가는 경로는 없다.</summary>
         [Test]
         public void Cancel_DuringCharge_LeavesNothingRunning()

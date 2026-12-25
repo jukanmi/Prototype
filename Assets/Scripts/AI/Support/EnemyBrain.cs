@@ -403,14 +403,6 @@ namespace Prototype
             Enter(EnemySpecialPhase.Recovery);
         }
 
-        /// <summary>차징을 즉시 끝내고 예고로 넘긴다. 외부에서 강제로 터뜨릴 때.</summary>
-        public void ReleaseCharge()
-        {
-            if (Phase != EnemySpecialPhase.Charge) return;
-
-            Enter(EnemySpecialPhase.Telegraph);
-        }
-
         /// <summary>피격·사망·AI 정지. 어느 단계든 즉시 끝낸다.</summary>
         public void Cancel()
         {

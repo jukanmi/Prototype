@@ -58,9 +58,6 @@ namespace Prototype
         /// <summary>걸어가는 목표 지점(지상 좌표).</summary>
         public Vector3 Target => target;
 
-        /// <summary>남은 선딜레이. 0이면 이번 프레임에 깨어난다.</summary>
-        public float HoldRemaining => holdLeft;
-
         public SpawnEntry(Vector3 target, float holdSeconds,
                           float arriveRadius = DefaultArriveRadius,
                           float walkTimeout = DefaultWalkTimeout)

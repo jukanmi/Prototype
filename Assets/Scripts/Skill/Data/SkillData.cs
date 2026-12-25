@@ -166,9 +166,6 @@ namespace Prototype
         /// </summary>
         public virtual IState CreateState(in SkillContext ctx) => new SkillState(this, in ctx);
 
-        /// <summary>이 스킬이 시동기(띄우기)인지.</summary>
-        public bool IsStarterType => attackType == AttackType.Launcher;
-
         /// <summary>
         /// <paramref name="index"/>번째 타가 나가는 시각(시전 시작 기준).
         ///
