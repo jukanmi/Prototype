@@ -115,12 +115,5 @@ namespace Prototype
 
             return 0f;
         }
-
-        /// <summary>빌더가 구간과 아레나를 물려 준다.</summary>
-        public void Configure(StageSection[] stageSections, StageBounds owner)
-        {
-            sections = stageSections;
-            bounds = owner;
-        }
     }
 }

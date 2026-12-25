@@ -43,14 +43,13 @@ namespace Prototype.Tests
 
         /// <summary>기본 생성한 구조체가 그대로 굴러가야 한다. 인스펙터의 새 줄이 이 상태다.</summary>
         [Test]
-        public void DefaultEntry_IsAutoAndWellFormed()
+        public void DefaultEntry_IsAuto()
         {
             var entry = new WaveSpawnEntry();
 
             Assert.That(entry.origin, Is.EqualTo(SpawnOrigin.Auto));
             Assert.That(entry.motion, Is.EqualTo(SpawnMotion.FlyIn));
             Assert.That(entry.UsesPoint, Is.False);
-            Assert.That(entry.IsWellFormed, Is.True, "빈 줄이 저작 실수로 잡혔다");
             Assert.That(entry.AppearAt, Is.EqualTo(0f));
         }
 
@@ -95,7 +94,6 @@ namespace Prototype.Tests
             Assert.That(entry.pointId, Is.EqualTo("굴_좌"));
             Assert.That(entry.motion, Is.EqualTo(SpawnMotion.Burrow));
             Assert.That(entry.UsesPoint, Is.True);
-            Assert.That(entry.IsWellFormed, Is.True);
         }
 
         /// <summary>
@@ -103,13 +101,12 @@ namespace Prototype.Tests
         /// 조용히 원점에 소환하지 않고 자동 배치로 떨어뜨린 뒤 경고하기 위해 여기서 갈린다.
         /// </summary>
         [Test]
-        public void PointWithoutId_IsNotWellFormed()
+        public void PointWithoutId_FallsBackToAuto()
         {
             var entry = WaveSpawnEntry.Auto(EnemyRole.Melee);
             entry.origin = SpawnOrigin.Point;
 
             Assert.That(entry.UsesPoint, Is.False);
-            Assert.That(entry.IsWellFormed, Is.False, "이름 없는 지점 지정이 통과했다");
         }
 
         /// <summary>
@@ -122,16 +119,6 @@ namespace Prototype.Tests
             var entry = WaveSpawnEntry.At(EnemyRole.Melee, "   ");
 
             Assert.That(entry.UsesPoint, Is.False);
-            Assert.That(entry.IsWellFormed, Is.False);
-        }
-
-        /// <summary>자동 배치 줄은 이름이 비어 있는 것이 정상이다. 실수로 잡으면 안 된다.</summary>
-        [Test]
-        public void AutoWithoutId_IsWellFormed()
-        {
-            var entry = WaveSpawnEntry.Auto(EnemyRole.Melee);
-
-            Assert.That(entry.IsWellFormed, Is.True);
         }
 
         // ── 다음 웨이브 조건 ────────────────────────────

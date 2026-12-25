@@ -23,24 +23,22 @@ namespace Prototype.Tests
         }
 
         [Test]
-        public void ArenaStages_AreNotWaveStages()
+        public void OnlyTwoAndFive_AreArenaStages()
         {
-            Assert.That(StageWaveCatalog.IsWaveStage(1), Is.True);
-            Assert.That(StageWaveCatalog.IsWaveStage(2), Is.False, "아레나 방이 웨이브로 잡혔다");
-            Assert.That(StageWaveCatalog.IsWaveStage(3), Is.True);
-            Assert.That(StageWaveCatalog.IsWaveStage(4), Is.True);
-            Assert.That(StageWaveCatalog.IsWaveStage(5), Is.False, "보스 방이 웨이브로 잡혔다");
-
             Assert.That(StageWaveCatalog.IsArenaStage(2), Is.True);
             Assert.That(StageWaveCatalog.IsArenaStage(5), Is.True);
+
+            Assert.That(StageWaveCatalog.IsArenaStage(1), Is.False);
+            Assert.That(StageWaveCatalog.IsArenaStage(3), Is.False);
+            Assert.That(StageWaveCatalog.IsArenaStage(4), Is.False);
         }
 
-        /// <summary>범위 밖 번호는 웨이브 방도 아레나 방도 아니다. 조용히 1번으로 접으면 안 된다.</summary>
+        /// <summary>범위 밖 번호는 아레나 방이 아니다. 조용히 1번으로 접으면 안 된다.</summary>
         [Test]
-        public void OutOfRangeStage_IsNeitherKind()
+        public void OutOfRangeStage_IsNotAnArena()
         {
-            Assert.That(StageWaveCatalog.IsWaveStage(0), Is.False);
-            Assert.That(StageWaveCatalog.IsWaveStage(99), Is.False);
+            Assert.That(StageWaveCatalog.IsArenaStage(0), Is.False);
+            Assert.That(StageWaveCatalog.IsArenaStage(99), Is.False);
         }
 
         /// <summary>디렉터 로그와 화면 문구가 읽는다. 비어 있으면 "스테이지 3 — " 로 끝난다.</summary>

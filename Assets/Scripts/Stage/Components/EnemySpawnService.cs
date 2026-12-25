@@ -59,32 +59,6 @@ namespace Prototype
             nursery = holder.transform;
         }
 
-        /// <summary>
-        /// 적 데이터를 한 번에 꽂는다. 씬 빌더가 부른다.
-        ///
-        /// <b>SerializedObject를 쓰지 않는 이유</b>: 그쪽은 스크립트가 방금 바뀐 직후에
-        /// <c>FindProperty</c>가 새 필드를 못 찾거나, 찾아도 쓴 값이 안 남는 일이 있다.
-        /// 증상이 "그 칸만 비어 있다"라 원인을 짚기가 대단히 어렵다 —
-        /// 필드에 직접 넣고 <c>SetDirty</c>로 저장시키는 편이 짧고 확실하다.
-        /// </summary>
-        public void Configure(EnemyData melee, EnemyData charger, EnemyData ranged, EnemyData boss)
-        {
-            meleeData = melee;
-            chargerData = charger;
-            rangedData = ranged;
-            bossData = boss;
-        }
-
-        /// <summary>
-        /// 변형 적을 꽂는다. 빌더가 부른다 — <see cref="Configure"/>와 같은 이유로 필드에 직접 넣는다.
-        /// </summary>
-        public void ConfigureVariants(EnemyData melee, EnemyData ranged, float chance)
-        {
-            meleeVariant = melee;
-            rangedVariant = ranged;
-            variantChance = Mathf.Clamp01(chance);
-        }
-
         /// <summary>이 자리에 대신 나올 수 있는 변형. 없으면 null — 전사 · 마법사 자리만 갖는다.</summary>
         public EnemyData VariantFor(EnemyRole role)
         {
@@ -98,7 +72,7 @@ namespace Prototype
 
         public float VariantChance => variantChance;
 
-        /// <summary>이 역할의 데이터가 꽂혀 있고 프리팹까지 달려 있는가. 빌더의 검증이 읽는다.</summary>
+        /// <summary>이 역할의 데이터가 꽂혀 있고 프리팹까지 달려 있는가. 테스트가 읽는다.</summary>
         public bool CanSpawn(EnemyRole role)
         {
             EnemyData data = DataFor(role);

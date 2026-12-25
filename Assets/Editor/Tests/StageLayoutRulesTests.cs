@@ -57,12 +57,6 @@ namespace Prototype.Tests
         }
 
         [Test]
-        public void EntryLine_IsTheArenaLeftEdge()
-        {
-            Assert.That(StageLayoutRules.EntryLineOf(Stage[2]), Is.EqualTo(33f));
-        }
-
-        [Test]
         public void SectionGeometry_IsCenterAndWidth()
         {
             Assert.That(Stage[2].Center, Is.EqualTo(39f).Within(0.001f));
@@ -75,30 +69,6 @@ namespace Prototype.Tests
         {
             for (int i = 1; i < Stage.Length; i++)
                 Assert.That(Stage[i].minX, Is.EqualTo(Stage[i - 1].maxX).Within(0.001f), $"{i}번 구간 앞에 틈이 있다");
-        }
-
-        // ── 통로 배경 타일 ──────────────────────────────
-
-        /// <summary>배경 한 장이 통로보다 짧으면 바닥이 끊겨 보인다. 모자라면 올림이다.</summary>
-        [Test]
-        public void TileCount_RoundsUpToCoverTheSection()
-        {
-            Assert.That(StageLayoutRules.TileCount(27f, 13.36f), Is.EqualTo(3));
-            Assert.That(StageLayoutRules.TileCount(26.72f, 13.36f), Is.EqualTo(2));
-        }
-
-        /// <summary>배경이 아무리 넓어도 한 장은 깐다 — 0장이면 통로 바닥이 통째로 없다.</summary>
-        [Test]
-        public void TileCount_IsNeverZero()
-        {
-            Assert.That(StageLayoutRules.TileCount(5f, 100f), Is.EqualTo(1));
-            Assert.That(StageLayoutRules.TileCount(0f, 13f), Is.EqualTo(1));
-        }
-
-        [Test]
-        public void TileCount_WithNoWidth_IsZero()
-        {
-            Assert.That(StageLayoutRules.TileCount(27f, 0f), Is.Zero);
         }
     }
 }

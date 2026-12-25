@@ -57,8 +57,6 @@ namespace Prototype
         private float clock;
         private TrapPhase phase = TrapPhase.Idle;
 
-        public TrapPhase Phase => phase;
-
         protected override void Start()
         {
             base.Start();

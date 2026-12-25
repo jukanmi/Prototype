@@ -100,32 +100,16 @@ namespace Prototype
         }
 
         /// <summary>
-        /// <b>지금 즉시</b> 착지시킨다. 남은 시간을 건너뛰고 도착 처리를 그대로 밟는다 —
-        /// 콜백도 부른다.
-        ///
-        /// 연출이 끝나기를 기다릴 수 없는 입력을 위한 자리다:
-        /// "0.35초 뒤에 다시 누르라"는 답이 될 수 없으므로, 부르는 쪽이 여기서 앞당긴다.
-        /// </summary>
-        public void Finish()
-        {
-            if (!IsRunning) return;
-            Arrive();
-        }
-
-        /// <summary>
-        /// 착지시키지 않고 멈춘다. <paramref name="restore"/>가 false면 억제·잠금을 그대로 둔다 —
-        /// 곧바로 다음 연출이 이어 걸릴 때 한 프레임 판정이 새는 것을 막는다.
+        /// 착지시키지 않고 멈춘다. 다음 연출로 갈아탈 때 쓴다.
         /// <see cref="EntranceSpec.onArrive"/>는 부르지 않는다.
         /// </summary>
-        public void Cancel(bool restore = true)
+        private void Cancel()
         {
             if (!IsRunning) return;
 
             IsRunning = false;
             enabled = false;
             onArrive = null;
-
-            if (!restore) return;
 
             Unwind();
         }
@@ -233,8 +217,6 @@ namespace Prototype
 
         /// <summary>억제를 붙잡고 있는 주인 수. 0이 되는 순간 복구한다.</summary>
         private int holds;
-
-        public bool IsArmed => holds > 0;
 
         /// <summary>
         /// 억제를 건다. 이미 걸려 있으면 <b>수만 하나 올린다</b> —

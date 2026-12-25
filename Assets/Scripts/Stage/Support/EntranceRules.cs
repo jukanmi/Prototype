@@ -270,16 +270,6 @@ namespace Prototype
         }
 
         /// <summary>
-        /// <paramref name="from"/>에서 가까운 화면 밖으로 나가는 주문서.
-        /// 착지점이 화면 밖이라는 것만 다르고 하는 일은 같다.
-        /// </summary>
-        public static EntranceSpec PlanExit(Vector3 from, float seconds = 0f)
-        {
-            Vector3 target = EntranceRules.OffscreenPoint(from, CameraX, HalfWidth);
-            return EntranceSpec.Default(from, target, seconds);
-        }
-
-        /// <summary>
         /// 연출 하나를 건다. 이미 돌고 있던 연출은 <b>취소하고 갈아탄다</b> —
         /// 퇴장 중인 몸이 다시 불려 나올 수 있어서, 겹치면 몸이 두 목표 사이에서 떤다.
         /// </summary>
@@ -301,32 +291,6 @@ namespace Prototype
 
             var player = body.GetComponent<EntrancePlayer>();
             return player != null && player.IsRunning;
-        }
-
-        /// <summary>
-        /// 돌고 있는 연출을 <b>지금 끝낸다</b>. 남은 시간을 건너뛰고 착지시키며 콜백도 부른다.
-        /// 없으면 아무 일도 안 한다.
-        ///
-        /// 기다릴 수 없는 입력이 앞당길 때 쓴다.
-        /// </summary>
-        public static void Finish(Entity body)
-        {
-            if (body == null) return;
-
-            var player = body.GetComponent<EntrancePlayer>();
-            if (player != null) player.Finish();
-        }
-
-        /// <summary>
-        /// 돌고 있는 연출을 중단한다. 착지시키지 않고, <see cref="EntranceSpec.onArrive"/>도 안 부른다.
-        /// 없으면 아무 일도 안 한다.
-        /// </summary>
-        public static void Cancel(Entity body, bool restore = true)
-        {
-            if (body == null) return;
-
-            var player = body.GetComponent<EntrancePlayer>();
-            if (player != null) player.Cancel(restore);
         }
 
         /// <summary>

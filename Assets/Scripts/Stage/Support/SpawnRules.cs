@@ -182,9 +182,6 @@ namespace Prototype
         /// <summary>예고 표식 크기. 발밑에 깔리는 납작한 자국이다.</summary>
         public static Vector2 TelegraphSize => new Vector2(1.3f, 0.7f);
 
-        /// <summary>꺼내기 전에 올라오는 거리. 0이면 처음부터 보이고, 깊이와 같으면 다 올라와서 튀어나온다.</summary>
-        public static float RiseBeforeReveal => Depth - RevealDepth;
-
         /// <summary>
         /// 지면이 <paramref name="groundY"/>일 때 몸을 꺼낼 높이.
         ///
@@ -199,10 +196,6 @@ namespace Prototype
         /// <summary>예고가 뜨는 시각(웨이브 시작 기준). 앞이 모자라면 0으로 물린다.</summary>
         public static float TelegraphAt(float appearAt)
             => Mathf.Max(0f, appearAt - ArenaSpawnPlanner.TelegraphLead);
-
-        /// <summary>예고가 떠 있는 시간. 등장 시각이 이르면 그만큼 짧아진다.</summary>
-        public static float TelegraphSeconds(float appearAt)
-            => Mathf.Max(0f, appearAt) - TelegraphAt(appearAt);
 
         /// <summary>
         /// 예고를 제대로 낼 시간이 있는가. 거짓이면 <b>저작 실수</b>다 —

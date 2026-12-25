@@ -51,13 +51,6 @@ namespace Prototype.Tests
             Assert.That(CameraFrameRules.ClampToSection(40f, 33f, 45f, 8.9f), Is.EqualTo(39f).Within(Eps));
         }
 
-        [Test]
-        public void IsLocked_MatchesTheClampBehaviour()
-        {
-            Assert.That(CameraFrameRules.IsLocked(-6f, 6f, 8.9f), Is.True, "12폭 아레나는 잠긴다");
-            Assert.That(CameraFrameRules.IsLocked(0f, 40f, 8.9f), Is.False, "40폭 통로는 스크롤된다");
-        }
-
         /// <summary>
         /// 통로가 화면보다 짧으면 <b>스크롤이 아예 안 일어난다</b>.
         /// 통로를 화면 폭의 1.5배로 잡는 이유가 이것이다.
@@ -68,8 +61,11 @@ namespace Prototype.Tests
             float half = CameraFrameRules.HalfWidth(5f, 16f / 9f);
             float screen = half * 2f;
 
-            Assert.That(CameraFrameRules.IsLocked(0f, screen * 0.8f, half), Is.True, "짧은 통로는 굳는다");
-            Assert.That(CameraFrameRules.IsLocked(0f, screen * 1.5f, half), Is.False, "1.5배면 스크롤된다");
+            float Travel(float width) => CameraFrameRules.ClampToSection(width, 0f, width, half)
+                                         - CameraFrameRules.ClampToSection(0f, 0f, width, half);
+
+            Assert.That(Travel(screen * 0.8f), Is.Zero.Within(Eps), "짧은 통로는 굳는다");
+            Assert.That(Travel(screen * 1.5f), Is.GreaterThan(1f), "1.5배면 스크롤된다");
         }
 
         [Test]
