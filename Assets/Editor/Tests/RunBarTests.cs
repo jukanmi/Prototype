@@ -5,8 +5,7 @@ using UnityEngine.UI;
 namespace Prototype.Tests
 {
     /// <summary>
-    /// 4단계 — 런 바(<see cref="RunBarUI"/>). 지도 · 전투 · 칸이 같은 띠를 쓰고, 전투만 체력을 숨긴다(D2).
-    /// 근거는 <c>docs/UI_Unification_Plan.md</c> 5.1.
+    /// 런 바(<see cref="RunBarUI"/>). 지도 · 전투 · 칸이 같은 띠를 쓰고, 전투만 체력을 숨긴다.
     /// </summary>
     public class RunBarTests
     {
@@ -70,7 +69,7 @@ namespace Prototype.Tests
         {
             RunBarUI bar = RunBarUI.Create(owner.transform, RunBarUI.Mode.Battle);
 
-            Assert.That(bar.HpVisible, Is.False, "전투 중 체력은 좌하단 HUD가 주인이다(D2).");
+            Assert.That(bar.HpVisible, Is.False, "전투 중 체력은 좌하단 HUD가 주인이다.");
             Assert.That(bar.SlotButtons, Has.Count.EqualTo(RunProgression.AssaultSlotCount));
         }
 

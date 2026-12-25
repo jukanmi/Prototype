@@ -1,6 +1,5 @@
 // 영구 진행 — 런을 넘어 남는 것(기억 조각 · 강화 · 해금 · 기록)과 그 수치.
 // 런 하나의 상태는 RunProgression, 런을 넘어가는 상태는 여기다.
-// 계획서: docs/Lobby_Plan.md (3 · 4단계)
 
 using System;
 using System.Collections.Generic;
@@ -56,7 +55,7 @@ namespace Prototype
 
         /// <summary>
         /// [처음부터]로 런을 버릴 때 주는 비율(%). 전액을 주면 "나쁜 지도면 리셋"이 공짜가 된다.
-        /// 클리어 · 패배 · ESC 이탈은 100이다(계획서 1.3).
+        /// 클리어 · 패배 · ESC 이탈은 100이다.
         /// </summary>
         public const int RestartPercent = 50;
 
@@ -266,7 +265,7 @@ namespace Prototype
         }
 
         /// <summary>
-        /// 이 동료를 편성에 넣을 수 있는가. 기본 조합 동료는 처음부터 열려 있다(계획서 1.5).
+        /// 이 동료를 편성에 넣을 수 있는가. 기본 조합 동료는 처음부터 열려 있다.
         /// </summary>
         public bool IsUnlocked(PartyMemberData member)
         {

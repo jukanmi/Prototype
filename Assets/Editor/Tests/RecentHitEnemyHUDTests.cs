@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Prototype.Tests
 {
     /// <summary>
-    /// 계획서는 Assets/Tests/EditMode/ 를 지정했지만 여기(Assembly-CSharp-Editor)에 둔다.
+    /// 테스트를 Assets/Tests/EditMode/ 가 아니라 여기(Assembly-CSharp-Editor)에 둔다.
     /// asmdef로 만든 어셈블리는 Assembly-CSharp(게임 코드)를 참조할 수 없다는 유니티 제약 때문에,
     /// 게임 코드 전체를 asmdef로 쪼개기 전까지는 이 위치가 유일하게 동작하는 자리다.
     /// </summary>
@@ -132,7 +132,7 @@ namespace Prototype.Tests
             Assert.That(hud.HealthFillRatio, Is.EqualTo(0.5f).Within(0.01f));
         }
 
-        /// <summary>막대 밑에 "현재/최대"가 따라 붙는다(UI 통일 기획서 5.2).</summary>
+        /// <summary>막대 밑에 "현재/최대"가 따라 붙는다.</summary>
         [Test]
         public void Numbers_FollowTargetHealth()
         {

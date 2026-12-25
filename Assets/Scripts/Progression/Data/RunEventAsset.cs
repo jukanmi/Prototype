@@ -2,7 +2,6 @@
 //
 // 선택지의 결과는 <b>숫자 칸 셋</b>(골드 · 체력 · 카드)과 스크롤 · 스킬 삭제 · 싸움 여부로만 표현한다. 결과를 코드로 짜게 두면
 // 이벤트마다 스크립트가 하나씩 생긴다 — 지금 필요한 결과는 전부 이 칸들의 조합이다.
-// 계획서: docs/Run_Map_Plan.md (2.7)
 
 using System;
 using System.Collections.Generic;

@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace Prototype.Tests
 {
     /// <summary>
-    /// 5단계 — 전투 HUD가 규격 색을 입는가(기획서 5.2). 프리팹은 자리 · 크기를 쥐고, 색은 코드가 입힌다.
+    /// 전투 HUD가 규격 색을 입는가. 프리팹은 자리 · 크기를 쥐고, 색은 코드가 입힌다.
     /// 프리팹 원본을 건드리지 않게 복제본에서 본다.
     /// </summary>
     public class BattleHudThemeTests

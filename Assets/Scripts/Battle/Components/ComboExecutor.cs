@@ -7,7 +7,7 @@ namespace Prototype
 {
     /// <summary>
     /// 큐에 쌓인 슬롯을 순서대로 실행한다.
-    /// Control을 건드리지 않고 <b>상태머신을 강탈</b>하는 방식(결정 로그 ②).
+    /// Control을 건드리지 않고 <b>상태머신을 강탈</b>하는 방식이다.
     /// 시전자는 몸에 조종사가 없으므로 스킬이 나갈 때까지 스스로 움직이지 않는다.
     /// </summary>
     public class ComboExecutor : MonoBehaviour
@@ -139,7 +139,7 @@ namespace Prototype
                 }
 
                 // 재타겟 경로는 사라졌다. 조준이 좌표만 남기므로 대상이 그사이 죽어도
-                // 시전 순간 SkillState.ResolveTarget이 그 좌표에서 다시 고른다(결정 로그 ⑧).
+                // 시전 순간 SkillState.ResolveTarget이 그 좌표에서 다시 고른다.
 
                 // 컷인은 스킬보다 먼저다. 여기서 시간이 멈추고, 끝나야 다시 흐른다.
                 IEnumerator intro = PlayCutin(in slot);
@@ -182,7 +182,7 @@ namespace Prototype
             }
 
             // 조준은 좌표만 박아 두고, 상대는 시전 순간 SkillState가 그 좌표에서 다시 고른다.
-            // 그래서 대상이 그사이 죽어도 별도의 재타겟 경로가 필요 없다(결정 로그 ⑧).
+            // 그래서 대상이 그사이 죽어도 별도의 재타겟 경로가 필요 없다.
             var ctx = new SkillContext
             {
                 data = data,

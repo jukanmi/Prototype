@@ -22,7 +22,7 @@ namespace Prototype
     /// 보기 전용이다 — 총공격 슬롯을 바꾸는 곳은 <see cref="AssaultEditorUI"/>. 열려 있는 동안 게임 조작을 잠그고,
     /// ESC · [닫기]로 닫는다. 지도 · 칸 씬엔 플레이어 입력이 없어 ESC를 키보드에서 직접 읽는다.
     ///
-    /// 골격은 <see cref="UiKit.Modal"/>(기획서 5.3), 줄 정렬은 <see cref="Order"/>가 정한다.
+    /// 골격은 <see cref="UiKit.Modal"/>, 줄 정렬은 <see cref="Order"/>가 정한다.
     /// </summary>
     public class SkillListUI : MonoBehaviour
     {

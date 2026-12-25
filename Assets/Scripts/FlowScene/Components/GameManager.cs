@@ -12,7 +12,6 @@ namespace Prototype
     ///
     /// <b>흐름.</b> [시작] → 지도 굴림 → 지도 씬 → 칸 선택 → 그 칸의 씬 → 끝내면 지도 씬 → … → 보스.
     /// 지도는 [시작] 순간 한 번 굴리고, 진행은 <see cref="RunMapProgress"/>의 값 두 개뿐이다.
-    /// 계획서: docs/Run_Map_Plan.md (3단계)
     ///
     /// 승패를 <b>판정</b>하는 것은 여기가 아니다. 그건 전투 상황을 봐야 하는 일이라
     /// <see cref="BattleSceneController"/> 가 맡고, 결론이 나면 여기 있는 전환을 부른다.
@@ -162,7 +161,7 @@ namespace Prototype
 
         /// <summary>
         /// 지금 칸이 조우에 거는 보정 — 정예 강화와 방 크기. 칸이 없으면(씬 단독 실행 포함) 저작 그대로.
-        /// 디렉터와 (7단계부터) 씬의 <see cref="StageRoom"/>이 Awake에서 읽는다.
+        /// 디렉터와 씬의 <see cref="StageRoom"/>이 Awake에서 읽는다.
         /// </summary>
         public EncounterModifier CurrentNodeModifier => RunMapRules.EncounterOf(CurrentNode);
 
@@ -247,7 +246,7 @@ namespace Prototype
         }
 
         /// <summary>
-        /// 런을 정산한다 — 끝낸 칸만큼 기억 조각(계획서 1.3). <b>정산한 진행은 바로 버린다</b> —
+        /// 런을 정산한다 — 끝낸 칸만큼 기억 조각을 준다. <b>정산한 진행은 바로 버린다</b> —
         /// 그래서 같은 런을 두 번 정산할 길이 없다. 런이 없으면 아무것도 안 한다.
         /// </summary>
         private void SettleRun(int percent)
@@ -272,7 +271,7 @@ namespace Prototype
         /// <summary>
         /// 지도에서 칸을 고른다. 고를 수 없는 칸이거나 전환이 거절되면 거짓이고 진행은 그대로다.
         ///
-        /// 씬이 빈 칸(휴식만 허용 — 계획서 2.1)은 씬을 안 열고 이 자리에서 회복한 뒤 끝낸다.
+        /// 씬이 빈 칸(휴식만 허용)은 씬을 안 열고 이 자리에서 회복한 뒤 끝낸다.
         /// 그때 <paramref name="onComplete"/>는 안 불린다 — 전환이 없으니 부르는 쪽이 바로 다시 그린다.
         /// </summary>
         public bool EnterNode(int nodeId, string fromScene, Action onComplete = null)

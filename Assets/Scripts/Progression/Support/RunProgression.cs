@@ -663,7 +663,7 @@ namespace Prototype
         /// 그 층의 그 칸을 클리어하면 받는 골드. 1보다 작은 번호는 1로 본다.
         ///
         /// <b>칸 종류를 기본값 없이 받는다.</b> 번호만 받는 오버로드를 남기면 정예 칸에서 그걸 부르는 자리가
-        /// 조용히 일반 보상으로 돈다(Room_Size_Plan 2.3의 "기본값 폴백을 두지 않는다"와 같은 이유).
+        /// 조용히 일반 보상으로 돈다.
         /// </summary>
         public static int StageClearReward(int floorNumber, MapNodeKind kind)
             => BaseReward(floorNumber) * ClearRewardPercent(kind) / 100;

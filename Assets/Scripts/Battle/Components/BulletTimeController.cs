@@ -22,7 +22,7 @@ namespace Prototype
     /// 런의 총공격 슬롯 4칸이 왼쪽부터 차례로 발동한다. 게이지가 차거나 적이 나타나는 것만으로는 안 나간다.
     /// 편성(<see cref="OpenAssaultEditor"/>)은 칸 안에서 싸움이 없을 때만 바꾼다(<see cref="AssaultEditGate"/>).
     ///
-    /// <b>Time.timeScale은 쓰지 않는다</b> — 시간 배율은 <see cref="TimeControl"/>만 만진다(결정 로그 ⑥).
+    /// <b>Time.timeScale은 쓰지 않는다</b> — 시간 배율은 <see cref="TimeControl"/>만 만진다.
     /// </summary>
     public partial class BulletTimeController : MonoBehaviour
     {
@@ -43,7 +43,7 @@ namespace Prototype
                  "몰려 있는 적을 긁는 것만으로 게이지가 폭주하지 않게. 연타는 타마다 따로 센다.")]
         [SerializeField] private float basicAttackGaugeReward = 2f;
 
-        [Header("코스트 — 둘 다 구현해 두고 실험 후 결정(결정 로그 ⑤)")]
+        [Header("코스트 — 둘 다 구현해 두고 실험 후 결정")]
         [SerializeField] private float manaCost = 0f;
         [SerializeField] private float cooldown = 0f;
 

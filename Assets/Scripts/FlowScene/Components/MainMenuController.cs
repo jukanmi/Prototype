@@ -95,7 +95,7 @@ namespace Prototype
 
         /// <summary>
         /// 마을로 간다. 런은 여기서 열지 않는다 — 편성 · 출발은 마을 오브젝트가 맡는다
-        /// (<see cref="LobbyController"/>, 계획서 docs/Lobby_Plan.md).
+        /// (<see cref="LobbyController"/>).
         /// </summary>
         private void OnStartClicked()
         {

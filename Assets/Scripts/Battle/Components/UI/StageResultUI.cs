@@ -17,7 +17,7 @@ namespace Prototype
     /// 캔버스를 코드로 만들므로 씬·프리팹 배선이 필요 없다.
     /// <see cref="BattleSceneController"/>의 자식으로 붙어 씬과 함께 언로드된다.
     ///
-    /// 전부 클리어 · 패배 창의 골격은 <see cref="UiKit.Modal"/>이다(기획서 5.3) — 제목은 <see cref="UiTheme.Size.Display"/>.
+    /// 전부 클리어 · 패배 창의 골격은 <see cref="UiKit.Modal"/>이다 — 제목은 <see cref="UiTheme.Size.Display"/>.
     /// </summary>
     public class StageResultUI : MonoBehaviour
     {

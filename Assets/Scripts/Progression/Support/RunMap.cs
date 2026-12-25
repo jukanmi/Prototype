@@ -1,10 +1,9 @@
 // 런 지도 — 칸 · 지도 · 레시피 한 줄 · 검사 · 생성 · 진행.
 //
 // MonoBehaviour가 없어 한 파일에 둔다. 레시피 애셋만 RunMapRecipe.cs에 따로 있다
-// (ScriptableObject는 자기 이름의 파일이 있어야 한다 — Refactor_Master_Plan 0항).
+// (ScriptableObject는 자기 이름의 파일이 있어야 한다).
 //
 // 지도는 [시작]을 누를 때 한 번 굴리고 그 뒤로는 안 바뀐다. 진행은 값 두 개(current · pending)뿐이다.
-// 계획서: docs/Run_Map_Plan.md (1.2 · 2.1 ~ 2.4 · 1단계)
 
 using System;
 using System.Collections.Generic;
@@ -17,7 +16,7 @@ namespace Prototype
 
     /// <summary>
     /// 칸의 <b>의미</b>. 아이콘과 보정값을 정한다.
-    /// 씬을 여는지는 이 값이 아니라 <see cref="MapNode.Scene"/>이 비었는지로 갈린다(계획서 2.1).
+    /// 씬을 여는지는 이 값이 아니라 <see cref="MapNode.Scene"/>이 비었는지로 갈린다.
     /// </summary>
     public enum MapNodeKind
     {
@@ -55,8 +54,8 @@ namespace Prototype
     }
 
     /// <summary>
-    /// 레시피의 층 하나. <b>층 수는 이 줄의 개수다</b> — 정수 칸을 따로 두지 않는다
-    /// (Stage_Encounter_Unification_Plan 2.2와 같은 이유).
+    /// 레시피의 층 하나. <b>층 수는 이 줄의 개수다</b> — 정수 칸을 따로 두지 않는다.
+    /// 개수를 두 군데에 적으면 둘이 어긋난다.
     /// </summary>
     [Serializable]
     public struct FloorRule
@@ -117,7 +116,7 @@ namespace Prototype
         public IReadOnlyList<int> Next { get; }
 
         /// <summary>
-        /// 이 칸의 방 크기 비율(%). 지도를 굴릴 때 정해져 <b>재시작해도 같다</b>(docs/Room_Size_Plan.md 2.1).
+        /// 이 칸의 방 크기 비율(%). 지도를 굴릴 때 정해져 <b>재시작해도 같다</b>.
         /// 보스 · 비전투 칸은 100이다. 0 이하로 넘기면 100으로 읽는다.
         /// </summary>
         public int RoomPercent { get; }
@@ -367,7 +366,7 @@ namespace Prototype
             if (node == null) return EncounterModifier.None;
 
             // 정예 칸도 강화 보정을 걸지 않는다. 정예 칸은 전용 씬(S01_N05E 등)이 강화 개체를 직접 저작한다 —
-            // 보정까지 걸면 저작한 정예 위에 자동 강화가 겹친다(docs/레벨디자인 1스테이지).
+            // 보정까지 걸면 저작한 정예 위에 자동 강화가 겹친다.
             if (!GetsRoomModifier(node.Kind)) return EncounterModifier.None;
 
             return new EncounterModifier(0, node.RoomPercent, node.MaxWaves);
@@ -477,7 +476,7 @@ namespace Prototype
         // ── 지도 ────────────────────────────────────────
 
         /// <summary>
-        /// 굴린 지도가 불변식을 지키는가. 계획서 2.3의 표 그대로다.
+        /// 굴린 지도가 불변식을 지키는가. 깨지면 무엇이 문제인지는 <see cref="RunMapProblem"/>에 있다.
         /// <b>순서가 곧 읽는 순서다</b> — 층 모양(보스 층) → 칸마다 길 · 이웃 → 교차.
         /// </summary>
         public static List<RunMapIssue> Issues(RunMap map)
@@ -599,7 +598,7 @@ namespace Prototype
     public static class RunMapGenerator
     {
         /// <summary>
-        /// 제약을 못 맞췄을 때 다시 굴리는 횟수. 넘으면 조용히 물리지 않고 실패를 돌려준다(계획서 2.3).
+        /// 제약을 못 맞췄을 때 다시 굴리는 횟수. 넘으면 조용히 물리지 않고 실패를 돌려준다.
         /// </summary>
         public const int MaxAttempts = 32;
 
@@ -796,7 +795,7 @@ namespace Prototype
         /// <summary>
         /// 이 칸의 방 크기 비율. 보정 안 받는 칸이거나 층에 범위가 없으면 100.
         ///
-        /// <b>지도 모양을 굴린 <c>rng</c>를 쓰지 않는다</b>(docs/Room_Size_Plan.md 2.2). 거기서 뽑으면 뒤의 난수가 전부 밀려
+        /// <b>지도 모양을 굴린 <c>rng</c>를 쓰지 않는다</b>. 거기서 뽑으면 뒤의 난수가 전부 밀려
         /// ① 이 기능을 넣는 순간 로그에 남긴 시드가 다른 지도가 되고, ② 레시피에서 방 범위만 고쳐도 갈림길 모양이 흔들린다.
         /// 칸마다 (시드, 칸 Id)로 만든 전용 난수에서 한 번 뽑는다 — 시도(<see cref="MaxAttempts"/>)가 몇 번 돌았는지와도 무관하다.
         /// </summary>
@@ -878,7 +877,7 @@ namespace Prototype
     /// 지도 위 어디까지 왔는가. <b>값 두 개뿐이다</b> — 마지막으로 끝낸 칸과 들어갔지만 아직 안 끝낸 칸.
     ///
     /// "지도 고르는 중 / 전투 중" 같은 상태 enum을 두지 않는다. 그건 지금 어느 씬이 떠 있는가와 같은 정보라,
-    /// 따로 들면 씬 전환이 거절됐을 때 둘이 어긋난다(계획서 1.2).
+    /// 따로 들면 씬 전환이 거절됐을 때 둘이 어긋난다.
     ///
     /// 패배 후 재시작은 <see cref="Pending"/>을 다시 열면 된다 — 끝내지 않았으니 되돌릴 것이 없다.
     /// </summary>

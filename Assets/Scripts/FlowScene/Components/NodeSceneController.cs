@@ -35,8 +35,6 @@ namespace Prototype
     ///
     /// 몸이 서 있는 방이라 체력의 원본은 몸이다. 기록(<see cref="PartyState"/>)을 바꾸는 일(모닥불 · 이벤트 · 싸움 보상)은
     /// 몸 → 기록으로 찍고, 바꾸고, 기록 → 몸으로 되돌린다. 나갈 때 한 번 더 찍는다(전투 씬과 같다).
-    ///
-    /// 계획서: docs/Run_Map_Plan.md (2.7 · 0단계)
     /// </summary>
     public class NodeSceneController : MonoBehaviour, IAssaultEditGate
     {
