@@ -27,44 +27,15 @@ namespace Prototype
             if (Mathf.Approximately(stepDist, 0f) && hit.fixedOrigin && nextHitIndex == 0)
                 stepDist = CastRange(in hit).z;
 
-            if (Mathf.Abs(stepDist) > 0.001f && ctx.caster != null)
-            {
-                Physics phys = ctx.CasterPhysics;
-                if (phys != null)
-                {
-                    Vector3 baseDir = phys.Facing;
-                    if (ctx.target != null && ctx.target.Physics != null)
-                    {
-                        Vector3 toTarget = ctx.target.Physics.GroundPosition - phys.GroundPosition;
-                        toTarget.y = 0f;
-                        if (toTarget.sqrMagnitude > 0.0001f)
-                            baseDir = toTarget.normalized;
-                    }
-
-                    // 양수(+)면 전방/대상 방향, 음수(-)면 후방(백스탭)
-                    Vector3 moveDir = stepDist > 0f ? baseDir : -baseDir;
-                    float targetDistance = Mathf.Abs(stepDist);
-
-                    // 밀어내는 게 아니라 건너뛴다. 충격량으로 파고들면 솔버가 시전자 몸으로
-                    // 적을 같이 밀어버린다 — 베고 지나가는 그림이 아니라 밀고 가는 그림이 된다.
-                    float toWall = WallFinder.DistanceToWall(phys.GroundPosition, moveDir, phys.WallMask);
-                    float step = Mathf.Min(targetDistance, Mathf.Max(0f, toWall - ctx.caster.HurtboxSize.z * 0.5f));
-
-                    // 전방 파고들기면 타겟을 보고, 후방 백스탭이면 시선(전방 타겟)을 유지한 채 뒤로 빠진다.
-                    if (stepDist > 0f)
-                        phys.Face(baseDir);
-
-                    phys.Teleport(phys.GroundPosition + moveDir * step, phys.Height);
-                    phys.ResetInertia();
-
-                    BattleLog.Log(LogCategory.Skill,
-                        $"  └ {data.skillName} {(stepDist > 0f ? "파고들기" : "백스탭")} {step:0.##} 유닛 (목표 {targetDistance:0.##})", ctx.caster);
-                }
-            }
+            // 앞으로 파고드는 타는 옮긴 뒤 때리고, 물러나는 타(백스탭)는 때린 뒤 옮긴다 —
+            // 먼저 물러나면 판정이 그만큼 뒤에서 열려 노린 적에게 안 닿는다.
+            if (stepDist > 0.001f) StepCaster(stepDist);
 
             if (data.IsRanged) LaunchProjectile(in hit);
             else if (IsAreaCaster) FireArea(in hit);
             else FireMelee(in hit);
+
+            if (stepDist < -0.001f) StepCaster(stepDist);
 
             // 돌진은 판정과 <b>같은 프레임</b>에 나가야 베고 지나가는 그림이 된다.
             // 타격보다 먼저 내면 선딜 동안 대상을 지나쳐 히트박스가 허공에서 열린다.
@@ -78,6 +49,40 @@ namespace Prototype
 
             nextHitIndex++;
             nextHitTime = data.HitTime(nextHitIndex);
+        }
+
+        /// <summary>시전자를 옮긴다. 양수면 전방/대상 방향, 음수면 후방(백스탭). 벽 앞에서 멈춘다.</summary>
+        private void StepCaster(float stepDist)
+        {
+            Physics phys = ctx.CasterPhysics;
+            if (phys == null) return;
+
+            Vector3 baseDir = phys.Facing;
+            if (ctx.target != null && ctx.target.Physics != null)
+            {
+                Vector3 toTarget = ctx.target.Physics.GroundPosition - phys.GroundPosition;
+                toTarget.y = 0f;
+                if (toTarget.sqrMagnitude > 0.0001f)
+                    baseDir = toTarget.normalized;
+            }
+
+            Vector3 moveDir = stepDist > 0f ? baseDir : -baseDir;
+            float targetDistance = Mathf.Abs(stepDist);
+
+            // 밀어내는 게 아니라 건너뛴다. 충격량으로 파고들면 솔버가 시전자 몸으로
+            // 적을 같이 밀어버린다 — 베고 지나가는 그림이 아니라 밀고 가는 그림이 된다.
+            float toWall = WallFinder.DistanceToWall(phys.GroundPosition, moveDir, phys.WallMask);
+            float step = Mathf.Min(targetDistance, Mathf.Max(0f, toWall - ctx.caster.HurtboxSize.z * 0.5f));
+
+            // 전방 파고들기면 타겟을 보고, 후방 백스탭이면 시선(전방 타겟)을 유지한 채 뒤로 빠진다.
+            if (stepDist > 0f)
+                phys.Face(baseDir);
+
+            phys.Teleport(phys.GroundPosition + moveDir * step, phys.Height);
+            phys.ResetInertia();
+
+            BattleLog.Log(LogCategory.Skill,
+                $"  └ {data.skillName} {(stepDist > 0f ? "파고들기" : "백스탭")} {step:0.##} 유닛 (목표 {targetDistance:0.##})", ctx.caster);
         }
 
         /// <summary>
@@ -125,6 +130,23 @@ namespace Prototype
                     Vector3 center = GetTargetImpactCenter(in hit);
                     SkillVfx targetStyle = data.vfx.AsSkill();
                     EffectUtil.BoxStrike(center, range, phys.Facing, attacker, in hit, in targetStyle);
+                    return;
+                }
+            }
+
+            // 때리고 물러나는 타 — 몸에 붙은 히트박스를 쓰면 켜진 채 같이 물러나 뒤에 있던 적까지 긁는다.
+            // 서 있던 자리 앞을 한 번에 때린다.
+            if (hit.stepDistance < 0f && hit.HasCastRange)
+            {
+                Combat attacker = ctx.CasterCombat;
+                Physics phys = ctx.CasterPhysics;
+                if (attacker != null && phys != null)
+                {
+                    Vector3 range = CastRange(in hit);
+                    Vector3 center = phys.GroundPosition + phys.Facing * (range.z * 0.5f)
+                                     + Vector3.up * (AerialTargetHeight() * 0.5f);   // BoxStrike의 높이 기준에 맞춘다
+                    SkillVfx stepStyle = data.vfx.AsSkill();
+                    EffectUtil.BoxStrike(center, range, phys.Facing, attacker, in hit, in stepStyle);
                     return;
                 }
             }

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Prototype.SkillData
   skillName: "\uAE08\uAC15\uBD88\uAD34"
   icon: {fileID: 0}
-  description: "\uC790\uC2E0\uC5D0\uAC8C 50\uB9CC\uD07C\uC758 \uBCF4\uD638\uB9C9\uC744 2\uCD08\uAC04 \uBD80\uC5EC\uD55C\uB2E4."
+  description: "\uC8FC\uC778\uACF5\uC5D0\uAC8C 50\uB9CC\uD07C\uC758 \uBCF4\uD638\uB9C9\uC744 2\uCD08\uAC04 \uBD80\uC5EC\uD55C\uB2E4."
   role: 0
   attackType: 2
   requireState: 0

@@ -116,23 +116,38 @@ namespace Prototype
         }
     }
 
-    /// <summary>보호막. 지속시간 동안 최대 체력을 늘려 흡수한다.</summary>
+    /// <summary>
+    /// 보호막. <b>주인공에게</b> 건다 — 시전하는 동료는 원래 무적(<see cref="Combat.AssistInvulnerable"/>)이라
+    /// 자기한테 걸면 아무 효과가 없다.
+    /// </summary>
     [Serializable]
     public class ShieldEffect : ISkillEffect
     {
         [SerializeField] private float amount = 30f;
         [SerializeField] private float duration = 5f;
 
+        /// <summary>받은 몸에서 번쩍이는 크기.</summary>
+        private const float VfxRadius = 1.2f;
+
         public void Apply(in SkillContext ctx)
         {
-            Combat caster = ctx.CasterCombat;
-            if (caster == null) return;
+            Entity hero = BattleRegistry.Controlled;
+            if (hero == null) hero = ctx.caster;
+            Combat target = hero != null ? hero.Combat : null;
+            if (target == null) return;
 
-            caster.AddShield(amount);
+            target.AddShield(amount);
+
+            // 때리는 타가 없는 스킬이라 시전 연출이 안 나온다(SkillState.EmitCastVfx). 받은 몸에서 낸다.
+            if (ctx.data != null && hero.Physics != null)
+            {
+                SkillVfx style = ctx.data.vfx.AsSkill();
+                BattleVfxSink.Current?.Cast(hero.Physics.GroundPosition, VfxRadius, in style);
+            }
 
             // 지속시간을 Combat이 들고 있어야 머리 위 게이지가 남은 시간을 그린다.
             // EffectRunner에 맡기면 걸린 사실이 익명 콜백 안에만 남는다.
-            caster.Statuses.Apply(StatusKind.Shield, duration, () => caster.ClearShield());
+            target.Statuses.Apply(StatusKind.Shield, duration, () => target.ClearShield());
         }
     }
 

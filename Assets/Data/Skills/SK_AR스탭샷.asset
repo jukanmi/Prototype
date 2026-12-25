@@ -32,12 +32,12 @@ MonoBehaviour:
   projectilePierce: 0
   detonateOnArrival: 0
   install: 0
-  approachDistance: 10
+  approachDistance: 5
   hitDataList:
   - damageData:
       damage: 10
     castDelay: 0
-    castRangeScale: {x: 2, y: 1.1, z: 1.5}
+    castRangeScale: {x: 2, y: 1.1, z: 6}
     castConeAngle: 0
     fixedOrigin: 0
     stepDistance: -3

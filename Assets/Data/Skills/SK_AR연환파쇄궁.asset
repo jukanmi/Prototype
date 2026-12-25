@@ -49,7 +49,7 @@ MonoBehaviour:
     canOtg: 0
     mode: 0
     fixedDir: {x: 0, y: 0, z: 1}
-    pushDistance: 2
+    pushDistance: 0
     airborneHeight: 0
     aerialAirborneHeight: 0
     capAirborne: 0

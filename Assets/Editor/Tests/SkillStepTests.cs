@@ -77,7 +77,94 @@ namespace Prototype.Tests
                         "stepDistance가 0이면 이동하지 않아야 한다");
         }
 
+        /// <summary>먼저 물러나고 때리면 판정이 뒤에서 열려 앞의 적이 안 맞는다 — 고친 버그다(스탭샷).</summary>
+        [Test]
+        public void BackwardStep_HitsFromWhereItStood()
+        {
+            Entity caster = CreateDummy(Vector3.zero, Vector3.forward);
+            Combat front = CreateEnemy(new Vector3(0f, 0f, 3f));
+            Combat behind = CreateEnemy(new Vector3(0f, 0f, -1.5f));
+            float full = front.Health.CurValue;
+
+            ExecuteSkillFirstHit(CreateSkill(stepDistance: -3f, fixedOrigin: false, castRangeScaleZ: 4f), caster);
+
+            Assert.That(front.Health.CurValue, Is.LessThan(full), "앞의 적이 안 맞았다");
+            Assert.That(behind.Health.CurValue, Is.EqualTo(full), "물러나면서 뒤의 적을 긁었다");
+        }
+
+        [Test]
+        public void StepShot_ReachesFromItsApproachDistance()
+        {
+            SkillData s = LoadSkill("SK_AR스탭샷");
+
+            Assert.That(s.hitDataList[0].castRangeScale.z, Is.GreaterThan(s.ApproachDistance),
+                        "다가가서 멈춘 자리에서 화살이 안 닿는다");
+        }
+
+        [Test]
+        public void ChainArrow_PushesOnlyOnTheLastHit()
+        {
+            SkillData s = LoadSkill("SK_AR연환파쇄궁");
+            int last = s.hitDataList.Count - 1;
+
+            for (int i = 0; i < last; i++)
+                Assert.That(s.hitDataList[i].pushDistance, Is.Zero, $"{i + 1}타가 밀어내면 뒤 타가 안 닿는다");
+            Assert.That(s.hitDataList[last].pushDistance, Is.GreaterThan(0f));
+        }
+
+        // ── 보호막 ───────────────────────────────────────
+
+        /// <summary>동료는 무적이라 자기한테 건 보호막은 아무 일도 안 한다 — 고친 버그다(금강불괴).</summary>
+        [Test]
+        public void Shield_GoesToTheHero_NotTheCaster()
+        {
+            BattleRegistry.Clear();
+            try
+            {
+                var ally = NewObject("Ally").AddComponent<Ally>();
+                var hero = NewObject("Hero").AddComponent<Player>();
+                BattleRegistry.RegisterAlly(ally);
+                BattleRegistry.RegisterAlly(hero);
+                hero.IsPiloted = true;
+
+                new ShieldEffect().Apply(new SkillContext { caster = ally });
+
+                Assert.That(hero.Combat.Shield, Is.GreaterThan(0f), "주인공이 보호막을 못 받았다");
+                Assert.That(ally.Combat.Shield, Is.Zero);
+            }
+            finally
+            {
+                BattleRegistry.Clear();
+            }
+        }
+
         // ── 헬퍼 ─────────────────────────────────────────
+
+        private static SkillData LoadSkill(string name)
+        {
+            var s = UnityEditor.AssetDatabase.LoadAssetAtPath<SkillData>($"Assets/Data/Skills/{name}.asset");
+            Assert.IsNotNull(s, $"{name} 에셋이 없다");
+            return s;
+        }
+
+        private GameObject NewObject(string name)
+        {
+            var go = new GameObject(name);
+            spawned.Add(go);
+            return go;
+        }
+
+        private Combat CreateEnemy(Vector3 pos)
+        {
+            GameObject go = NewObject("Enemy");
+            go.transform.position = pos;
+            go.AddComponent<BoxCollider>();
+            var enemy = go.AddComponent<Enemy>();
+
+            // 에디트모드에는 물리 스텝이 없다. 방금 세운 콜라이더를 훑기가 보려면 직접 맞춰 준다.
+            UnityEngine.Physics.SyncTransforms();
+            return enemy.Combat;
+        }
 
         private void ExecuteSkillFirstHit(SkillData skill, Entity caster)
         {

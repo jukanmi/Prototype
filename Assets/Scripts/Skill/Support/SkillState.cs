@@ -138,6 +138,9 @@ namespace Prototype
         /// </summary>
         private void EmitCastVfx()
         {
+            // 때리는 타가 없는 스킬(보호막)은 여기서 안 낸다 — 기준점이 대상 자리라 엉뚱하게 적이 번쩍인다.
+            if (data.hitDataList == null || data.hitDataList.Count == 0) return;
+
             SkillVfx style = data.vfx.AsSkill();
             BattleVfxSink.Current?.Cast(ctx.Origin, data.radius, in style);
         }
