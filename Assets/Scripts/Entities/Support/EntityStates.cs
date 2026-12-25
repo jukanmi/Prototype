@@ -54,6 +54,8 @@ namespace Prototype
 
                 case Command.Jump:
                     Entity.Consume();
+                    // 공중 평타가 착지 전에 끝나면 뜬 채로 Idle에 온다. 여기서 막지 않으면 거기서 또 뛴다.
+                    if (Physics.PhysicsState == PhysicsState.Aerial) return false;
                     Entity.StateMachine.TryChangeState(Entity.JumpState);
                     return true;
 
