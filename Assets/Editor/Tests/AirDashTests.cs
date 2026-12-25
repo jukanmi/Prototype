@@ -7,7 +7,7 @@ namespace Prototype.Tests
     /// <summary>
     /// 공중에서는 대시가 없다(<see cref="Entity.CanDash"/>). 점프 · 공중 평타 상태는 대시 명령을 안 받는데,
     /// 조종사가 쿨을 먼저 태우고 명령을 내던 탓에 "안 나가는데 쿨만 도는" 대시가 됐다 — 고친 버그다.
-    /// 공중 재점프도 여기서 같이 막는다.
+    /// 공중 재점프와 대시 · 점프 선입력도 여기서 같이 본다.
     /// </summary>
     public class AirDashTests
     {
@@ -88,6 +88,94 @@ namespace Prototype.Tests
             body.StateMachine.Tick(0.016f);
 
             Assert.That(body.StateMachine.CurState, Is.SameAs(body.MoveState), "공중에서 다시 점프했다");
+        }
+
+        // ── 대시 · 점프 선입력 ───────────────────────────
+
+        private Command Next() => PlayerPilot.NextCommand(body, false, Vector3.zero);
+
+        [Test]
+        public void DashPressedJustBeforeCooldownEnds_ComesOut()
+        {
+            body.StartDashCooldown();
+            body.TickPilotTimers(0.5f);   // 쿨 0.6 중 0.1 남음
+            PlayerPilot.BufferPresses(body, false, false, true);
+            Assert.That(Next(), Is.EqualTo(Command.None), "쿨이 남았는데 나갔다");
+
+            body.TickPilotTimers(0.12f);
+            Assert.That(Next(), Is.EqualTo(Command.Dash), "쿨 끝나기 직전에 누른 대시가 사라졌다");
+        }
+
+        [Test]
+        public void DashPressedTooEarly_IsForgotten()
+        {
+            body.StartDashCooldown();
+            PlayerPilot.BufferPresses(body, false, false, true);
+            body.TickPilotTimers(0.7f);
+
+            Assert.That(Next(), Is.EqualTo(Command.None));
+        }
+
+        [Test]
+        public void JumpPressedInTheAir_WaitsForTheGround()
+        {
+            PlayerPilot.BufferPresses(body, false, true, false);
+            Assert.That(Next(), Is.EqualTo(Command.Jump), "전제 — 땅에서는 바로 나간다");
+
+            body.Physics.Jump(2.5f, 0.35f);
+            Assert.That(Next(), Is.EqualTo(Command.None));
+            Assert.That(body.HasJumpBuffer, Is.True, "공중에서 누른 점프를 착지 전에 버렸다");
+        }
+
+        [Test]
+        public void LastPressWins()
+        {
+            PlayerPilot.BufferPresses(body, false, false, true);
+            PlayerPilot.BufferPresses(body, false, true, false);
+            Assert.That(Next(), Is.EqualTo(Command.Jump));
+
+            PlayerPilot.BufferPresses(body, true, false, false);
+            Assert.That(Next(), Is.EqualTo(Command.None), "평타를 눌렀는데 앞서 누른 점프가 나간다");
+        }
+
+        [Test]
+        public void Dash_BurnsCooldownOnlyWhenTheBodyTakesIt()
+        {
+            body.IsPiloted = true;
+            PlayerPilot.BufferPresses(body, false, false, true);
+
+            body.StateMachine.TryChangeState(body.HitState);   // 명령을 안 받는 상태
+            body.Drive(Next(), Vector3.zero);
+            body.StateMachine.Tick(0.016f);
+            Assert.That(body.DashReady, Is.True, "몸은 안 나갔는데 쿨만 탔다");
+            Assert.That(body.HasDashBuffer, Is.True);
+
+            body.StateMachine.TryChangeState(body.IdleState);
+            body.Drive(Next(), Vector3.zero);
+            body.StateMachine.Tick(0.016f);
+            Assert.That(body.DashReady, Is.False);
+            Assert.That(body.HasDashBuffer, Is.False, "한 번 누른 대시가 두 번 나간다");
+        }
+
+        [Test]
+        public void Jump_UsesTheBufferOnce()
+        {
+            body.StateMachine.TryChangeState(body.IdleState);
+            PlayerPilot.BufferPresses(body, false, true, false);
+            body.Drive(Next(), Vector3.zero);
+            body.StateMachine.Tick(0.016f);
+
+            Assert.That(body.StateMachine.CurState, Is.SameAs(body.JumpState));
+            Assert.That(body.HasJumpBuffer, Is.False);
+        }
+
+        [Test]
+        public void ClearIntent_DropsWaitingMoves()
+        {
+            PlayerPilot.BufferPresses(body, false, false, true);
+            body.ClearIntent();
+
+            Assert.That(body.HasDashBuffer, Is.False);
         }
     }
 }

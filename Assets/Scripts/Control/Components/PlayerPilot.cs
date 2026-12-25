@@ -143,6 +143,10 @@ namespace Prototype
             // 조준은 BulletTime 맵의 Aim이 따로 받는다.
             if (TimeControl.IsFrozen) return;
 
+            // 아래 return보다 먼저 기억한다 — 경직이 풀리기 직전에 누른 대시를 살려야 한다.
+            bool attack = input.AttackPressed;
+            BufferPresses(body, attack, input.JumpPressed, input.DashPressed);
+
             if (body.IsBusy) return;
             if (CombatStateRules.IsStunned(body.Combat.CombatState)) return;
 
@@ -150,33 +154,43 @@ namespace Prototype
             Vector2 move = input.Move;
             var direction = new Vector3(move.x, 0f, move.y);
 
-            Command command = Command.None;
+            body.Drive(NextCommand(body, attack, direction), direction);
+            body.WantsRun = UpdateRun(move.x);
+        }
 
-            if (input.AttackPressed)
+        /// <summary>
+        /// 대시 · 점프를 눌렀는데 지금 못 나가면 이만큼 기억한다(쿨 끝나기 직전 · 착지 직전 · 경직 끝 · 평타 끝).
+        /// 길면 한참 전에 누른 것이 뒤늦게 튀어나온다.
+        /// </summary>
+        public const float MoveBufferWindow = 0.15f;
+
+        /// <summary>이번 프레임의 누름을 몸에 기억시킨다. 마지막에 누른 것이 이긴다 — 평타를 누르면 기다리던 대시 · 점프는 버린다.</summary>
+        public static void BufferPresses(Entity body, bool attack, bool jump, bool dash)
+        {
+            if (attack) body.ClearMoveBuffers();
+            else if (jump) body.BufferJump(MoveBufferWindow);
+            else if (dash) body.BufferDash(MoveBufferWindow);
+        }
+
+        /// <summary>
+        /// 이번 프레임에 낼 명령. 대시 · 점프는 기억에서 꺼내되 <b>여기서 비우지 않는다</b> —
+        /// 몸이 받았을 때 상태 쪽이 비운다(HandleCommonCommands). 못 받으면 창이 끝날 때까지 다시 낸다.
+        /// </summary>
+        public static Command NextCommand(Entity body, bool attack, Vector3 direction)
+        {
+            if (attack)
             {
-                command = Command.Attack;
-
                 // 같은 누름을 두 곳에 넣는다. Command는 Idle · Move가 읽어 공격에 들어가는 데 쓰고,
                 // 버퍼는 AttackState가 읽어 다음 타로 잇는 데 쓴다.
                 // 공격 중에는 Command를 아무도 안 읽으므로 버퍼가 유일한 통로다.
                 body.BufferAttack(body.AttackBufferWindow);
-            }
-            else if (input.JumpPressed)
-            {
-                command = Command.Jump;
-            }
-            else if (input.DashPressed && body.CanDash)
-            {
-                body.StartDashCooldown();
-                command = Command.Dash;
-            }
-            else if (direction.sqrMagnitude > 0.0001f)
-            {
-                command = Command.Move;
+                return Command.Attack;
             }
 
-            body.Drive(command, direction);
-            body.WantsRun = UpdateRun(move.x);
+            if (body.HasJumpBuffer && body.CanJump) return Command.Jump;
+            if (body.HasDashBuffer && body.CanDash) return Command.Dash;
+
+            return direction.sqrMagnitude > 0.0001f ? Command.Move : Command.None;
         }
 
         // ── 달리기: 같은 좌우 방향키를 두 번 따닥 → 키를 쥐고 있는 동안 달린다 ──

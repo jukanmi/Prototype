@@ -387,6 +387,10 @@ namespace Prototype
         /// </summary>
         private AttackInputBuffer attackBuffer;
 
+        // 대시 · 점프 선입력. 평타와 달리 몸이 실제로 나갔을 때만 비운다 — 못 받는 순간에 누른 것을 살리는 게 목적이다.
+        private AttackInputBuffer dashBuffer;
+        private AttackInputBuffer jumpBuffer;
+
         /// <summary>이번 프레임의 의도를 통째로 갈아 끼운다. 조종사와 AI가 부른다.</summary>
         public void Drive(Command command, Vector3 moveDirection)
         {
@@ -439,6 +443,7 @@ namespace Prototype
         {
             ClearCommand();
             attackBuffer.Clear();
+            ClearMoveBuffers();
         }
 
         /// <summary>선입력을 채운다. 유저 입력을 읽는 쪽만 부른다.</summary>
@@ -451,6 +456,8 @@ namespace Prototype
         public void TickPilotTimers(float dt)
         {
             attackBuffer.Tick(dt);
+            dashBuffer.Tick(dt);
+            jumpBuffer.Tick(dt);
             if (dashTimer > 0f) dashTimer -= dt;
         }
 
@@ -463,6 +470,30 @@ namespace Prototype
         /// <summary>선입력을 버린다. 공격에 들어가는 순간, 그 입력을 두 번 쓰지 않으려고 부른다.</summary>
         public void ClearAttackBuffer() => attackBuffer.Clear();
 
+        /// <summary>대시를 잠깐 기억한다. 기다리던 점프는 버린다 — 마지막에 누른 것이 이긴다.</summary>
+        public void BufferDash(float window)
+        {
+            jumpBuffer.Clear();
+            dashBuffer.Press(window);
+        }
+
+        /// <summary>점프를 잠깐 기억한다. 기다리던 대시는 버린다.</summary>
+        public void BufferJump(float window)
+        {
+            dashBuffer.Clear();
+            jumpBuffer.Press(window);
+        }
+
+        public bool HasDashBuffer => dashBuffer.HasInput;
+        public bool HasJumpBuffer => jumpBuffer.HasInput;
+
+        /// <summary>기다리던 대시 · 점프를 버린다. 실제로 나갔거나 다른 행동을 눌렀을 때.</summary>
+        public void ClearMoveBuffers()
+        {
+            dashBuffer.Clear();
+            jumpBuffer.Clear();
+        }
+
         // ── 조작감 (옛 Pilotable) ────────────────────────
         // 값은 스탯이다(StatType.DashCooldown · AttackBufferWindow). 조종사가 이 몸을 몰 때만 읽는다.
 
@@ -474,10 +505,13 @@ namespace Prototype
         public bool DashReady => dashTimer <= 0f;
 
         /// <summary>
-        /// 지금 대시를 낼 수 있는가 — 쿨이 돌았고 <b>땅 위</b>다. 공중 상태(점프 · 공중 평타)는 대시 명령을 안 받으므로,
-        /// 여기서 막지 않으면 명령을 낸 쪽이 쿨만 태우고 몸은 안 나간다.
+        /// 지금 대시를 낼 수 있는가 — 쿨이 돌았고 <b>땅 위</b>다. 공중 상태(점프 · 공중 평타)는 대시 명령을 안 받는다.
+        /// 공중에서 누른 대시는 선입력이 착지까지 잠깐 기다린다.
         /// </summary>
         public bool CanDash => DashReady && Physics.PhysicsState == PhysicsState.Ground;
+
+        /// <summary>점프는 땅에서만 — 공중 평타가 착지 전에 끝나면 뜬 채로 Idle에 오므로, 안 막으면 거기서 또 뛴다.</summary>
+        public bool CanJump => Physics.PhysicsState == PhysicsState.Ground;
 
         private float dashTotal;
 

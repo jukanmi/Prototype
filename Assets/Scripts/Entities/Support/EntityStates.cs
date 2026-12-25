@@ -54,8 +54,8 @@ namespace Prototype
 
                 case Command.Jump:
                     Entity.Consume();
-                    // 공중 평타가 착지 전에 끝나면 뜬 채로 Idle에 온다. 여기서 막지 않으면 거기서 또 뛴다.
-                    if (Physics.PhysicsState == PhysicsState.Aerial) return false;
+                    if (!Entity.CanJump) return false;
+                    Entity.ClearMoveBuffers();
                     Entity.StateMachine.TryChangeState(Entity.JumpState);
                     return true;
 
@@ -64,7 +64,13 @@ namespace Prototype
                     Physics.Dash(Entity.MoveDirection, Entity.Stats.GetValue(StatType.DashSpeed, 18f));
                     BattleVfxSink.Current?.Dash(Entity);
                     // 패링은 유저가 직접 민 대시에만 열린다. AI 대시까지 무적을 주면 난이도가 통째로 흔들린다.
-                    if (Entity.IsPiloted) Combat.BeginParryWindow();
+                    // 쿨도 여기서 돈다 — 명령을 낼 때 태우면 몸이 못 받은 프레임에 쿨만 날아간다.
+                    if (Entity.IsPiloted)
+                    {
+                        Entity.StartDashCooldown();
+                        Entity.ClearMoveBuffers();
+                        Combat.BeginParryWindow();
+                    }
                     return true;
 
                 case Command.Move:
@@ -346,7 +352,7 @@ namespace Prototype
         protected override string Label => "평타";
 
         /// <summary>
-        /// 대시는 평타를 캔슬한다. 쿨은 명령을 낸 쪽(PlayerPilot)이 이미 태웠으므로 여기서 안 받으면 쿨만 날아간다.
+        /// 대시는 평타를 캔슬한다.
         /// Idle로 빠져(Exit이 히트박스 · 예고를 닫는다) 그 자리에서 공통 대시를 낸다.
         /// </summary>
         public override void Tick(float dt)
