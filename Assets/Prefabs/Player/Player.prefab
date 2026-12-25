@@ -599,7 +599,7 @@ MonoBehaviour:
   wallMinLaunch: 3
   wallMaxLaunch: 15
   wallBounceCooldown: 0.2
-  parryWindow: 0.45
+  parryWindow: 0.25
   parryAngle: 180
   parrySuccessInvuln: 0.3
   parryCounterStun: 0.6
