@@ -54,6 +54,12 @@ namespace Prototype
         /// <summary>공격권을 쥐고 덮치러 가는 데 쓴 시간. 휘두르기 시작하면 의미가 없다.</summary>
         private float approachTime;
 
+        /// <summary>
+        /// 이번 공격권으로 이미 휘둘렀는가. 덮치러 가는 적과 공격을 마치고 다시 쫓는 적은
+        /// 둘 다 "공격권을 쥐고 걷는 중"이라, 이게 없으면 끝낸 적이 자리를 계속 붙든다.
+        /// </summary>
+        private bool hasSwung;
+
         /// <summary>덮치는 데 이보다 오래 걸리면 포기하고 반납한다. 길 막힘으로 자리를 붙들지 않게.</summary>
         private const float ApproachTimeout = 3f;
 
@@ -281,7 +287,8 @@ namespace Prototype
             }
 
             // 덮치는 중(공격권을 쥐고 아직 안 휘두름). 안 봐 주면 grace 로 곧장 반납되고 쿨타임까지 붙는다.
-            if (holdsToken && intent.kind == EnemyActionKind.Move && !IsSwinging)
+            // 이미 휘두른 적은 여기 안 걸린다 — grace 가 끝나는 대로 자리를 내준다.
+            if (IsApproaching && intent.kind == EnemyActionKind.Move)
             {
                 approachTime += dt;
 
@@ -292,7 +299,7 @@ namespace Prototype
                 }
 
                 tokenGrace = TokenGrace;
-                EnemyAttackTokens.For(heldCategory).TryAcquire(this, EnemyAttackTokens.Now, tokenLease);
+                EnemyAttackTokens.TryAcquire(heldCategory, this, EnemyAttackTokens.Now, tokenLease);
             }
 
             // 다구리 방지. 공격권을 못 얻은 적은 사거리 안에서 기다린다 —
@@ -313,7 +320,7 @@ namespace Prototype
 
             if (Owner != null && intent.kind == EnemyActionKind.Move)
             {
-                if (holdsToken && !IsSwinging)
+                if (IsApproaching)
                     Owner.MoveSpeedScale = ApproachSpeedScale;
                 else if (ctx.p.preferredMinRange > 0f && ctx.distance < ctx.p.preferredMinRange)
                     Owner.MoveSpeedScale = KiteSpeedScale;
@@ -405,6 +412,9 @@ namespace Prototype
         private bool IsSwinging
             => (Owner != null && Owner.IsBusy) || (special != null && special.IsRunning);
 
+        /// <summary>공격권을 쥐고 덮치러 가는 중인가. 휘두르고 난 뒤의 추격은 아니다.</summary>
+        private bool IsApproaching => AttackTokenRules.IsApproaching(holdsToken, hasSwung, IsSwinging);
+
         private AttackTokenCategory ResolveCategory(EnemyActionKind kind)
         {
             if (kind == EnemyActionKind.Special) return AttackTokenCategory.Heavy;
@@ -422,7 +432,7 @@ namespace Prototype
             if (holdsToken && heldCategory != category)
                 ReleaseAttackToken();
 
-            if (!EnemyAttackTokens.For(category).TryAcquire(this, EnemyAttackTokens.Now, lease))
+            if (!EnemyAttackTokens.TryAcquire(category, this, EnemyAttackTokens.Now, lease))
                 return false;
 
             holdsToken = true;
@@ -430,6 +440,7 @@ namespace Prototype
             tokenLease = lease;
             tokenGrace = TokenGrace;
             approachTime = 0f;
+            hasSwung = false;
             return true;
         }
 
@@ -561,7 +572,8 @@ namespace Prototype
 
             if (IsSwinging)
             {
-                EnemyAttackTokens.For(heldCategory).TryAcquire(this, EnemyAttackTokens.Now, tokenLease);
+                hasSwung = true;
+                EnemyAttackTokens.TryAcquire(heldCategory, this, EnemyAttackTokens.Now, tokenLease);
                 tokenGrace = TokenGrace;
                 return;
             }
@@ -577,9 +589,11 @@ namespace Prototype
             if (!holdsToken) return;
 
             holdsToken = false;
+            hasSwung = false;
 
             if (handoffCooldown)
-                EnemyAttackTokens.For(heldCategory).Release(this, EnemyAttackTokens.Now, AttackTokenPool.HandoffCooldown);
+                EnemyAttackTokens.For(heldCategory).Release(this, EnemyAttackTokens.Now,
+                    AttackTokenRules.HandoffCooldownFor(brain != null && brain.IsBoss));
             else
                 EnemyAttackTokens.For(heldCategory).Release(this);
         }

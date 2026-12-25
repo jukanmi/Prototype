@@ -29,8 +29,11 @@ namespace Prototype
         [Tooltip("다음 웨이브가 열리는 조건.")]
         public WaveAdvance advance = WaveAdvance.AllCleared;
 
-        [Tooltip("동시에 공격을 시도할 수 있는 적의 수. 2~3을 권장한다.")]
+        [Tooltip("동시에 공격할 수 있는 적의 수. 근접 · 원거리 · 특수를 모두 합친 수다. 2~3을 권장한다.")]
         [Range(1, 6)] public int attackTokens = 2;
+
+        [Tooltip("그중 특수 행동(돌진 · 강타 · 곡사 폭탄)을 동시에 쓸 수 있는 수. 위 숫자를 넘겨도 위 숫자까지다.")]
+        [Range(1, 6)] public int specialTokens = EnemyAttackTokens.DefaultSpecialCapacity;
 
         [Tooltip("한 줄이 적 한 기다.")]
         public WaveSpawnEntry[] spawns = new WaveSpawnEntry[0];
@@ -60,6 +63,9 @@ namespace Prototype
 
         /// <summary>동시 공격 허용치를 1~6으로 물린다. 저작이 0이어도 아무도 못 때리면 안 된다.</summary>
         public int AttackTokens => Mathf.Clamp(attackTokens, 1, 6);
+
+        /// <summary>특수 행동 허용치. 전체 허용치를 넘지 못한다.</summary>
+        public int SpecialTokens => Mathf.Clamp(specialTokens, 1, AttackTokens);
 
         /// <summary>역할별 마릿수. 배치 검사가 애셋을 그대로 읽을 수 있게 연다.</summary>
         public int CountOf(EnemyRole role)

@@ -128,6 +128,13 @@ namespace Prototype
             return leases.Count;
         }
 
+        /// <summary>지금 막혀 있는 자리의 수. 쥔 것과 쿨타임 중인 것을 합친다. 전체 상한이 읽는다.</summary>
+        public int UsedSlots(float now)
+        {
+            Prune(now);
+            return leases.Count + cooling.Count;
+        }
+
         /// <summary>전부 반납. 웨이브가 바뀌거나 씬이 내려갈 때.</summary>
         public void Clear()
         {
@@ -161,20 +168,48 @@ namespace Prototype
         }
     }
 
+    /// <summary>공격권을 언제까지 쥐고 어떻게 놓는지의 판정. 순수 함수라 테스트가 직접 부른다.</summary>
+    public static class AttackTokenRules
+    {
+        /// <summary>
+        /// 공격권을 쥐고 덮치러 가는 중인가. 이 동안만 임대를 늘려 준다.
+        /// 한 번 휘두른 뒤의 추격까지 치면, 공격을 마친 적이 몇 초씩 남의 자리를 막는다.
+        /// </summary>
+        public static bool IsApproaching(bool holdsToken, bool hasSwung, bool isSwinging)
+            => holdsToken && !hasSwung && !isSwinging;
+
+        /// <summary>
+        /// 공격을 마친 자리가 다시 열리기까지의 시간. 보스는 0이다 —
+        /// 특수 자리가 하나뿐이라 자기 쿨타임에 자기가 걸려, 다음 패턴을 두고 서 있게 된다.
+        /// 보스의 공격 간격은 패턴별 쿨이 정한다.
+        /// </summary>
+        public static float HandoffCooldownFor(bool isBoss) => isBoss ? 0f : AttackTokenPool.HandoffCooldown;
+    }
+
     /// <summary>
     /// 전투 한 판이 공유하는 공격권 한 벌. <see cref="BattleRegistry"/>와 같은 자리에 있는
     /// 전역 상태이고, 같은 이유로 <b>씬 경계에서 반드시 비운다</b> —
     /// Domain Reload 가 꺼져 있으면 지난 판의 임대가 그대로 살아남아
     /// 새 스테이지 첫 몇 초 동안 아무도 공격하지 않는다.
+    ///
+    /// 상한이 두 겹이다. <see cref="TotalCapacity"/>가 종류를 가리지 않는 <b>전체 상한</b>(웨이브 숫자)이고,
+    /// 풀마다의 정원은 그 안에서 한 종류가 자리를 다 먹지 않게 하는 상한이다.
+    /// 얻을 때는 반드시 <see cref="TryAcquire"/>를 거친다 — 풀에 직접 물으면 전체 상한을 건너뛴다.
     /// </summary>
     public static class EnemyAttackTokens
     {
-        public static AttackTokenPool Melee { get; } = new AttackTokenPool(2);
-        public static AttackTokenPool Ranged { get; } = new AttackTokenPool(2);
-        public static AttackTokenPool Heavy { get; } = new AttackTokenPool(1);
+        /// <summary>원거리 상한. 전체 상한이 더 작으면 그쪽이 이긴다.</summary>
+        public const int RangedCapacity = 2;
 
-        /// <summary>기존 호출부 호환용. 근접 풀을 가리킨다.</summary>
-        public static AttackTokenPool Pool => Melee;
+        /// <summary>특수 행동 상한의 기본값. 웨이브가 덮는다(<c>WaveAsset.specialTokens</c>).</summary>
+        public const int DefaultSpecialCapacity = 1;
+
+        public static AttackTokenPool Melee { get; } = new AttackTokenPool(AttackTokenPool.DefaultCapacity);
+        public static AttackTokenPool Ranged { get; } = new AttackTokenPool(RangedCapacity);
+        public static AttackTokenPool Heavy { get; } = new AttackTokenPool(DefaultSpecialCapacity);
+
+        /// <summary>근접 · 원거리 · 특수를 합쳐 동시에 공격할 수 있는 수.</summary>
+        public static int TotalCapacity { get; private set; } = AttackTokenPool.DefaultCapacity;
 
         /// <summary>지금 시각. 시간 정지에 얼면 안 되므로 스케일 안 된 시간을 쓴다.</summary>
         public static float Now => Time.unscaledTime;
@@ -185,6 +220,30 @@ namespace Prototype
             AttackTokenCategory.Heavy => Heavy,
             _ => Melee,
         };
+
+        /// <summary>웨이브의 상한을 적용한다. 근접에는 따로 상한이 없어 전체와 같다.</summary>
+        public static void SetCapacity(int total, int special)
+        {
+            TotalCapacity = Mathf.Max(1, total);
+            Melee.SetCapacity(TotalCapacity);
+            Heavy.SetCapacity(special);
+        }
+
+        /// <summary>
+        /// 공격권을 얻거나 갱신한다. 이미 쥔 쪽의 갱신은 언제나 성공한다.
+        /// 새로 얻으려면 전체 상한과 종류별 상한에 <b>둘 다</b> 자리가 있어야 한다.
+        /// </summary>
+        public static bool TryAcquire(AttackTokenCategory category, object holder, float now, float lease)
+        {
+            AttackTokenPool pool = For(category);
+            if (!pool.Holds(holder, now) && UsedSlots(now) >= TotalCapacity) return false;
+
+            return pool.TryAcquire(holder, now, lease);
+        }
+
+        /// <summary>종류를 합쳐 지금 막혀 있는 자리의 수. 쿨타임 중인 자리도 센다.</summary>
+        public static int UsedSlots(float now)
+            => Melee.UsedSlots(now) + Ranged.UsedSlots(now) + Heavy.UsedSlots(now);
 
         public static void ClearAll()
         {
@@ -198,6 +257,7 @@ namespace Prototype
             Melee.ResetAll();
             Ranged.ResetAll();
             Heavy.ResetAll();
+            TotalCapacity = AttackTokenPool.DefaultCapacity;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

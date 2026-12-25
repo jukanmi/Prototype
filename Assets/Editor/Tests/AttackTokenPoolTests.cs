@@ -20,7 +20,11 @@ namespace Prototype.Tests
         {
             pool = new AttackTokenPool();
             pool.SetCapacity(2);
+            EnemyAttackTokens.ResetAll();
         }
+
+        [TearDown]
+        public void TearDown() => EnemyAttackTokens.ResetAll();
 
         // ── 정원 ────────────────────────────────────────
 
@@ -143,6 +147,96 @@ namespace Prototype.Tests
 
             Assert.That(pool.ActiveCount(0f), Is.Zero);
             Assert.That(pool.TryAcquire(3, 0f, 1f), Is.True);
+        }
+
+        // ── 전체 상한 ────────────────────────────────────
+
+        private static bool Take(AttackTokenCategory category, object holder, float now = 0f)
+            => EnemyAttackTokens.TryAcquire(category, holder, now, 10f);
+
+        /// <summary>웨이브 숫자는 종류를 합친 수다. 풀마다 따로 세면 3이라 적고 여섯이 때린다.</summary>
+        [Test]
+        public void Total_CountsEveryCategoryTogether()
+        {
+            EnemyAttackTokens.SetCapacity(3, 1);
+
+            Assert.That(Take(AttackTokenCategory.Melee, 1), Is.True);
+            Assert.That(Take(AttackTokenCategory.Ranged, 2), Is.True);
+            Assert.That(Take(AttackTokenCategory.Heavy, 3), Is.True);
+
+            Assert.That(Take(AttackTokenCategory.Melee, 4), Is.False);
+            Assert.That(Take(AttackTokenCategory.Ranged, 5), Is.False);
+            Assert.That(Take(AttackTokenCategory.Melee, 1), Is.True, "쥔 쪽의 갱신이 막혔다");
+        }
+
+        [Test]
+        public void CategoryCaps_StillApplyInsideTheTotal()
+        {
+            EnemyAttackTokens.SetCapacity(3, 1);
+
+            Assert.That(Take(AttackTokenCategory.Ranged, 1), Is.True);
+            Assert.That(Take(AttackTokenCategory.Ranged, 2), Is.True);
+            Assert.That(Take(AttackTokenCategory.Ranged, 3), Is.False, "원거리가 자리를 다 먹는다");
+            Assert.That(Take(AttackTokenCategory.Melee, 4), Is.True);
+        }
+
+        [Test]
+        public void SpecialCap_FollowsTheWave()
+        {
+            EnemyAttackTokens.SetCapacity(3, 2);
+
+            Assert.That(Take(AttackTokenCategory.Heavy, 1), Is.True);
+            Assert.That(Take(AttackTokenCategory.Heavy, 2), Is.True);
+            Assert.That(Take(AttackTokenCategory.Heavy, 3), Is.False);
+
+            EnemyAttackTokens.ResetAll();
+            Assert.That(EnemyAttackTokens.Heavy.Capacity, Is.EqualTo(EnemyAttackTokens.DefaultSpecialCapacity));
+            Assert.That(EnemyAttackTokens.TotalCapacity, Is.EqualTo(AttackTokenPool.DefaultCapacity));
+        }
+
+        /// <summary>쿨타임 중인 자리도 전체에서 센다. 안 세면 다른 종류가 그 틈에 바로 들어온다.</summary>
+        [Test]
+        public void Total_CountsCoolingSlots()
+        {
+            EnemyAttackTokens.SetCapacity(1, 1);
+            Take(AttackTokenCategory.Melee, 1);
+            EnemyAttackTokens.Melee.Release(1, 1f, 2f);
+
+            Assert.That(Take(AttackTokenCategory.Ranged, 2, 2f), Is.False);
+            Assert.That(Take(AttackTokenCategory.Ranged, 2, 3f), Is.True);
+        }
+
+        // ── 공격 뒤 반납 ─────────────────────────────────
+
+        [Test]
+        public void Approaching_OnlyBeforeTheFirstSwing()
+        {
+            Assert.That(AttackTokenRules.IsApproaching(true, false, false), Is.True, "덮치러 가는 적이 자리를 잃는다");
+            Assert.That(AttackTokenRules.IsApproaching(true, true, true), Is.False);
+            Assert.That(AttackTokenRules.IsApproaching(true, true, false), Is.False,
+                        "공격을 마친 적이 다시 쫓으면서 자리를 계속 붙든다");
+            Assert.That(AttackTokenRules.IsApproaching(false, false, false), Is.False);
+        }
+
+        [Test]
+        public void NormalEnemy_LeavesAGapBeforeTheNextAttacker()
+        {
+            pool.SetCapacity(1);
+            pool.TryAcquire(1, 0f, 4f);
+            pool.Release(1, 1f, AttackTokenRules.HandoffCooldownFor(isBoss: false));
+
+            Assert.That(pool.TryAcquire(2, 1.1f, 4f), Is.False, "끝내자마자 다음 적이 휘두른다");
+            Assert.That(pool.TryAcquire(2, 1f + AttackTokenPool.HandoffCooldown, 4f), Is.True);
+        }
+
+        [Test]
+        public void Boss_IsNotBlockedByItsOwnHandoff()
+        {
+            pool.SetCapacity(1);
+            pool.TryAcquire(1, 0f, 4f);
+            pool.Release(1, 1f, AttackTokenRules.HandoffCooldownFor(isBoss: true));
+
+            Assert.That(pool.TryAcquire(1, 1f, 4f), Is.True, "보스가 자기 쿨타임에 걸려 서 있는다");
         }
 
         // ── 임대 길이 ───────────────────────────────────
