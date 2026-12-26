@@ -185,6 +185,36 @@ namespace Prototype.Tests
         }
 
         [Test]
+        public void SetSuspended_ClosingUpperWindow_KeepsLowerWindowLock()
+        {
+            // 상점 위에 설정 창을 띄웠다 닫는다. 상점이 아직 떠 있으니 몸은 계속 잠겨 있어야 한다.
+            InputActionMap gameplay = controller.Actions.FindActionMap(InputActionNames.Gameplay.Map);
+
+            PlayerInputController.SetSuspended(true, "Shop");
+            PlayerInputController.SetSuspended(true, "Pause");
+            PlayerInputController.SetSuspended(false, "Pause");
+
+            Assert.That(controller.GameplaySuspended, Is.True);
+            Assert.That(gameplay.enabled, Is.False);
+
+            PlayerInputController.SetSuspended(false, "Shop");
+
+            Assert.That(controller.GameplaySuspended, Is.False);
+            Assert.That(gameplay.enabled, Is.True);
+        }
+
+        [Test]
+        public void SetSuspended_SameOwnerTwice_ReleasesOnce()
+        {
+            // 일시정지 창은 떠 있는 동안 매 프레임 다시 잠근다. 횟수로 세면 영영 안 풀린다.
+            PlayerInputController.SetSuspended(true);
+            PlayerInputController.SetSuspended(true);
+            PlayerInputController.SetSuspended(false);
+
+            Assert.That(controller.GameplaySuspended, Is.False);
+        }
+
+        [Test]
         public void Menu_WhileSuspended_ReadsWithoutThrowing_AndIsIdle()
         {
             // 창이 떠 있는 동안(조작 잠금) 메뉴 커서 · 결정을 읽는다. 상호작용 키는 Gameplay 맵이
