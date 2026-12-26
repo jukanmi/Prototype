@@ -60,7 +60,7 @@ namespace Prototype
         [Header("이동")]
         [Tooltip("발동 중 전진 속도. 0이면 제자리에서 휘두른다.")]
         public float advanceSpeed;
-        [Tooltip("적중·벽 접촉이 발동을 끊는가. 돌진 계열만 켠다.")]
+        [Tooltip("적중·벽·장애물 접촉이 발동을 끊는가. 돌진 계열만 켠다. 장애물에 박으면 스턴까지 걸린다.")]
         public bool cancelOnContact;
 
         [Header("연출")]
@@ -96,6 +96,9 @@ namespace Prototype
     public class EnemyPatternAction : MonoBehaviour, IEnemySpecialAction, IChargeState
     {
         [SerializeField] private EnemyPattern[] patterns;
+
+        [Tooltip("돌진하다 장애물 · 파괴물에 박았을 때 굳는 시간. 방 벽은 멈추기만 한다. 0이면 끈다.")]
+        [SerializeField, Min(0f)] private float obstacleStunSeconds = 1f;
 
         private Entity owner;
         private EntityAnimator animator;
@@ -221,6 +224,10 @@ namespace Prototype
                     TickActive();
                     break;
             }
+
+            // 적중이 발동을 끊었다. 구독이 남아 있으면 아직 정리 전이다.
+            if (wired && sequence.Phase == EnemySpecialPhase.Recovery)
+                HandleTransition(EnemySpecialPhase.Recovery);
         }
 
         /// <summary>전조인가 — 차징과 예고. 전조 감속(<see cref="Entity.WindupSpeedScale"/>)이 걸리는 구간이다.</summary>
@@ -510,7 +517,7 @@ namespace Prototype
 
             Attack box = Hitbox(p);
             if (box != null) box.OnHit += HandleHit;
-            owner.Physics.OnWallHit += HandleWall;
+            owner.Physics.OnTouching += HandleTouching;
         }
 
         private void Teardown()
@@ -522,15 +529,44 @@ namespace Prototype
                 wired = false;
 
                 if (box != null) box.OnHit -= HandleHit;
-                if (owner != null && owner.Physics != null) owner.Physics.OnWallHit -= HandleWall;
+                if (owner != null && owner.Physics != null) owner.Physics.OnTouching -= HandleTouching;
             }
 
             if (box != null) box.End();
             hitboxOpen = false;
+
+            // 달리기처럼 반복되는 발동 클립은 스스로 안 멈춘다. 안 끊으면 후딜 · 스턴 내내 제자리에서 달린다.
+            if (animator != null && current >= 0 && current < Count)
+                animator.StopLoop(patterns[current].activeClip);
         }
 
+        /// <summary>
+        /// 단계만 넘기고 정리는 <see cref="Tick"/> 끝에 맡긴다. 여기는 히트박스가 대상을 훑는 도중이라,
+        /// 바로 끄면 맞은 목록이 비워져 같은 대상이 두 번 맞을 수 있다.
+        /// </summary>
         private void HandleHit(Combat victim) => sequence.HitOrWall();
-        private void HandleWall(Physics.WallHit wall) => sequence.HitOrWall();
+
+        /// <summary>
+        /// 앞이 막히면 그 자리에서 멈춘다. 비스듬히 스친 것은 미끄러져 계속 나아가므로 끊지 않는다.
+        /// </summary>
+        private void HandleTouching(Collider other, Vector3 normal)
+        {
+            if (Phase != EnemySpecialPhase.Active) return;
+            if (!ChargeRules.IsBlocked(sequence.LockedDirection, normal)) return;
+
+            bool obstacle = other.GetComponentInParent<IWalkBlocker>() != null;
+            if (!obstacle && (owner.Physics.WallMask.value & (1 << other.gameObject.layer)) == 0) return;
+
+            // Tick은 자기가 넘긴 전이만 처리한다. 밖에서 끊었으니 정지 · 히트박스 정리를 직접 부른다.
+            sequence.HitOrWall();
+            HandleTransition(EnemySpecialPhase.Recovery);
+
+            BattleLog.Log(LogCategory.State,
+                $"{name} 돌진 막힘 — {other.name}{(obstacle ? " (장애물)" : "")}", this);
+
+            // 경직이 아니라 디버프다(벽 스턴과 같다). 경직이면 다음 평타가 남은 시간을 덮어쓴다.
+            if (obstacle) owner.Combat.ApplyDebuff(Debuff.Stun, obstacleStunSeconds);
+        }
 
         // ── 차징 ────────────────────────────────────────
         //

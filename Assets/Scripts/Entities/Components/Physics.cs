@@ -158,6 +158,13 @@ namespace Prototype
         /// <summary>벽 접촉. 넉백 중이면 벽 바운드로 이어진다.</summary>
         public event Action<WallHit> OnWallHit;
 
+        /// <summary>
+        /// 무언가에 닿아 있는 <b>동안 매 물리 스텝</b>. 인자는 상대 콜라이더와 몸 쪽을 향한 수평 법선이다.
+        /// <see cref="OnWallHit"/>은 닿는 순간 한 번뿐이라, 이미 벽에 붙은 채 시작한 돌진을 못 잡는다.
+        /// 레이어로 거르지 않는다 — 파괴물은 <c>Default</c>라 <see cref="WallMask"/>에 없을 수 있다.
+        /// </summary>
+        public event Action<Collider, Vector3> OnTouching;
+
         /// <summary>합산 수평 속도. 벽 반사와 디버그가 읽는다.</summary>
         public Vector3 HorizontalVelocity
         {
@@ -467,8 +474,25 @@ namespace Prototype
             continuousVelocity = Vector3.zero;
         }
 
+        private void OnCollisionStay(Collision collision) => ReportTouching(collision);
+
+        private void ReportTouching(Collision collision)
+        {
+            // 돌진하는 몸만 구독한다. 나머지는 접촉점을 읽지 않는다.
+            for (int i = 0; OnTouching != null && i < collision.contactCount; i++)
+            {
+                Vector3 normal = collision.GetContact(i).normal;
+                normal.y = 0f;
+                if (normal.sqrMagnitude < 0.25f) continue;   // 바닥 · 윗면
+
+                OnTouching.Invoke(collision.collider, normal.normalized);
+            }
+        }
+
         private void OnCollisionEnter(Collision collision)
         {
+            ReportTouching(collision);
+
             if ((wallMask.value & (1 << collision.gameObject.layer)) == 0)
                 return;
 

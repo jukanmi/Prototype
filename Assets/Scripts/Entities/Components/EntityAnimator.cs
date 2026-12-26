@@ -54,6 +54,9 @@ namespace Prototype
         /// </summary>
         private float stateSpeed = 1f;
 
+        /// <summary>마지막으로 튼 Animator 상태. 섞는 중에는 Animator에 물어도 이전 상태가 나와서 직접 기억한다.</summary>
+        private string playing;
+
         private void Awake()
         {
             entity = GetComponent<Entity>();
@@ -202,10 +205,24 @@ namespace Prototype
             Play(stateName);
         }
 
+        /// <summary>
+        /// <paramref name="stateName"/>이 <b>반복 클립</b>이고 아직 재생 중이면 대기 자세로 돌린다.
+        /// 한 번짜리 클립은 마지막 자세로 멈추므로 그대로 두고, 피격 · 사망이 이미 덮었으면 건드리지 않는다.
+        /// </summary>
+        public void StopLoop(string stateName)
+        {
+            if (animator == null || !animator.isActiveAndEnabled) return;
+            if (string.IsNullOrEmpty(stateName) || playing != stateName) return;
+
+            AnimationClip clip = FindClip(animator.runtimeAnimatorController, stateName);
+            if (clip != null && clip.isLooping) PlayState("Idle");
+        }
+
         /// <summary>Skill 슬롯의 첫 동작(10%)에서 멈춰 선다 — 어시스트 대기 자세.</summary>
         public void HoldSkillPose()
         {
             stateSpeed = 0f;
+            playing = "Skill";
             animator.Play("Skill", 0, 0.1f);
             animator.Update(0f);
         }
@@ -278,6 +295,7 @@ namespace Prototype
         {
             if (!HasState(stateName)) return;
 
+            playing = stateName;
             if (crossFade > 0f) animator.CrossFadeInFixedTime(stateName, crossFade, 0, 0f);
             else animator.Play(stateName, 0, 0f);
         }

@@ -308,5 +308,21 @@ namespace Prototype.Tests
             seq.Tick(Active, Vector3.right);
             Assert.That(seq.Phase, Is.EqualTo(EnemySpecialPhase.Recovery));
         }
+
+        // ── 돌진이 막혔는가 ─────────────────────────────
+
+        /// <summary>각도는 진행 방향과 면 사이다. 90도가 정면충돌, 0도가 나란히 스침.</summary>
+        [TestCase(90f, true)]
+        [TestCase(45f, true)]
+        [TestCase(20f, false)]
+        [TestCase(0f, false)]
+        [TestCase(-90f, false)]   // 등 뒤의 벽
+        public void Charge_IsBlockedOnlyHeadOn(float degrees, bool blocked)
+        {
+            float rad = degrees * Mathf.Deg2Rad;
+            var direction = new Vector3(Mathf.Sin(rad), 0f, Mathf.Cos(rad));
+
+            Assert.That(ChargeRules.IsBlocked(direction, Vector3.left), Is.EqualTo(blocked));
+        }
     }
 }

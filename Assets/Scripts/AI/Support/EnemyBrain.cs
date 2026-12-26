@@ -268,6 +268,17 @@ namespace Prototype
         Recovery,
     }
 
+    /// <summary>돌진이 막혔는지의 판단.</summary>
+    public static class ChargeRules
+    {
+        /// <summary>진행 방향이 면에 이만큼 정면이면 막힌 것이다(0.5 = 면과 30도). 그보다 얕으면 미끄러진다.</summary>
+        public const float BlockedDot = 0.5f;
+
+        /// <param name="normal">면에서 몸 쪽으로 나오는 수평 단위벡터.</param>
+        public static bool IsBlocked(Vector3 direction, Vector3 normal)
+            => Vector3.Dot(direction, -normal) >= BlockedDot;
+    }
+
     /// <summary>
     /// 특수 행동의 <b>시간 축</b>만 담당하는 순수 객체. MonoBehaviour도 물리도 모른다.
     /// 실행(회전·이동·히트박스)은 <see cref="IEnemySpecialAction"/> 구현체가 이 단계를 보고 한다.
