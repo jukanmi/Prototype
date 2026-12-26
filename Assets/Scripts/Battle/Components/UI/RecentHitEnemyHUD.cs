@@ -53,7 +53,7 @@ namespace Prototype
             public Text name;
             public RectTransform fill;
             public RectTransform trail;
-            /// <summary>막대 밑의 "현재/최대". 코드가 복제본마다 붙인다(기획서 5.2).</summary>
+            /// <summary>막대 밑의 "현재/최대". 코드가 복제본마다 붙인다.</summary>
             public Text numbers;
             public float expiresAt;
             public float shown;

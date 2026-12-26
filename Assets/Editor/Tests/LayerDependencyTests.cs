@@ -9,7 +9,7 @@ using UnityEngine;
 namespace Prototype.Tests
 {
     /// <summary>
-    /// 아래층 코드가 위층 타입을 직접 쓰지 않는가 — 소스를 읽어 찾는다. 층 순서는 docs/uml/README.md 가 정한다.
+    /// 아래층 코드가 위층 타입을 직접 쓰지 않는가 — 소스를 읽어 찾는다. 층 순서는 <see cref="Layers"/>가 정한다.
     ///
     /// 폴더를 asmdef로 안 쪼갠 동안은 컴파일러가 이 규칙을 못 막는다. 걸렸으면 셋 중 하나로 끊는다 —
     /// 타입을 아래층으로 옮기기 · 아래층에 인터페이스 두기(<see cref="BattleVfxSink"/>) · 이벤트로 알리기.
@@ -18,7 +18,12 @@ namespace Prototype.Tests
     /// </summary>
     public class LayerDependencyTests
     {
-        /// <summary>폴더 → 층. 낮을수록 아래다. 새 폴더를 만들면 여기와 문서에 같이 적는다.</summary>
+        /// <summary>
+        /// 폴더 → 층. 낮을수록 아래다. 새 폴더를 만들면 여기에 적는다.
+        ///
+        /// Vfx가 맨 위인 이유 — 연출을 갈아 끼울 때 Vfx 폴더만 바꾸면 되게 하려고. 아래층은 창구(<see cref="BattleVfxSink"/>)로만 알린다.
+        /// Input이 Control보다 아래인 이유 — 장치 입력은 게임 규칙을 몰라야 하고, 조작(<see cref="PlayerPilot"/>)이 그것을 읽는다.
+        /// </summary>
         private static readonly Dictionary<string, float> Layers = new Dictionary<string, float>
         {
             { "Core", 0f }, { "Stats", 0f }, { "StateMachine", 0f },
@@ -63,7 +68,7 @@ namespace Prototype.Tests
                 .Where(v => !Known.Contains(v.Key) && !NotTypes.Contains(v.Key)).ToList();
 
             Assert.That(fresh, Is.Empty,
-                        "아래층이 위층 타입을 직접 쓴다 — 옮기기 · 인터페이스 · 이벤트로 끊을 것(docs/uml/README.md):\n" +
+                        "아래층이 위층 타입을 직접 쓴다 — 옮기기 · 인터페이스 · 이벤트로 끊을 것:\n" +
                         string.Join("\n", fresh));
         }
 
@@ -82,7 +87,7 @@ namespace Prototype.Tests
             IEnumerable<string> folders = Directory.GetDirectories(ScriptsRoot).Select(Path.GetFileName);
 
             Assert.That(folders.Where(f => !Layers.ContainsKey(f)), Is.Empty,
-                        "층이 없는 폴더다 — Layers 와 docs/uml/README.md 에 적을 것.");
+                        "층이 없는 폴더다 — Layers 에 적을 것.");
         }
 
         // ── 검사기 자체 ─────────────────────────────────

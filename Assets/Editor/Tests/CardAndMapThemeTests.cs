@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace Prototype.Tests
 {
     /// <summary>
-    /// 6단계 — 카드 한 장의 규격 그림(<see cref="CardOfferView"/>)과 지도 칸 상태색. 기획서 4항 CardView · 5.4.
+    /// 카드 한 장의 규격 그림(<see cref="CardOfferView"/>)과 지도 칸 상태색.
     /// </summary>
     public class CardAndMapThemeTests
     {

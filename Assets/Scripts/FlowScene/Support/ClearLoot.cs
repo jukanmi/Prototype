@@ -190,6 +190,7 @@ namespace Prototype
         private static void EatFood(LootPickup food, float healRatio)
         {
             PartyHeal.Apply(healRatio);
+            AudioManager.Play(SfxId.Eat);
             LootPickup.Popup(food.transform.position, $"체력 +{healRatio:0%}", FoodTextColor);
 
             Debug.Log($"[Loot] 음식 — 파티 체력 +{healRatio:0%}");
@@ -211,6 +212,7 @@ namespace Prototype
         {
             RunProgression.Current.AddScroll(scroll);
             PlayLog.ScrollGained(scroll.Label);
+            AudioManager.Play(SfxId.ScrollPick);
             LootPickup.Popup(picked.transform.position, $"{scroll.Label} 획득 — {ScrollText.Trigger(scroll)}에 발동", UiTheme.Buff);
 
             Debug.Log($"[Loot] 스크롤 — {scroll.Label}");
@@ -232,7 +234,10 @@ namespace Prototype
             if (result == RelicSwapResult.Later || picked == null) return;
 
             if (result == RelicSwapResult.Replaced)
+            {
+                AudioManager.Play(SfxId.RelicPick);
                 LootPickup.Popup(picked.transform.position, $"유물 — {relic.Label}", UiTheme.Gold);
+            }
 
             Debug.Log($"[Loot] 유물 {relic.Label} — {(result == RelicSwapResult.Replaced ? "교체" : "포기")}");
             Object.Destroy(picked.gameObject);
@@ -256,6 +261,7 @@ namespace Prototype
         private static void PickGold(LootPickup coin, int gold)
         {
             RunProgression.Current.AddGold(gold);
+            AudioManager.Play(SfxId.Coin);
             LootPickup.Popup(coin.transform.position, $"+{gold} 골드", GoldTextColor);
 
             Debug.Log($"[Loot] 금화 — 골드 +{gold} (누적 {RunProgression.Current.Gold})");
@@ -280,6 +286,8 @@ namespace Prototype
                 LootPickup.Popup(box.transform.position, "텅 비었다", Color.gray);
                 return;
             }
+
+            AudioManager.Play(SfxId.ChestOpen);
 
             Vector3 from = box.transform.position;
             Vector3[] seats = ClearLootRules.SkillRow(from, room, exitLine, offers.Count);
@@ -325,6 +333,7 @@ namespace Prototype
             ComboCard granted = RunProgression.Current.Grant(new CardOffer { data = skill });
             BulletTimeController bulletTime = Object.FindAnyObjectByType<BulletTimeController>();
             if (granted != null && bulletTime != null) bulletTime.GrantCard(granted);
+            AudioManager.Play(SfxId.SkillPick);
 
             LootPickup.Popup(picked.transform.position, $"{skill.skillName} 획득", SkillTextColor);
             BattleLog.Log(LogCategory.State,

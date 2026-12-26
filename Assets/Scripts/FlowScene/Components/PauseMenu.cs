@@ -10,7 +10,7 @@ namespace Prototype
     /// (전투는 [마을로], 마을은 [타이틀로]).
     ///
     /// <b>정지는 <c>Time.timeScale = 0</c>이다.</b> 전투의 시간 정지(컷인 등)는 UI 애니메이션이 살아 있어야 해서
-    /// <see cref="TimeControl"/>만 쓰지만(결정 로그 ⑥), 일시정지는 화면 전체가 멈추는 게 맞다.
+    /// <see cref="TimeControl"/>만 쓰지만, 일시정지는 화면 전체가 멈추는 게 맞다.
     /// UI 클릭 · 입력은 timeScale 과 상관없이 돈다.
     ///
     /// 남의 창(대화 · 상점 · 덱 편집 · 마을 창 · 조작키)이 떠 있거나 방금 닫힌 프레임에는 열리지 않는다 —
@@ -18,7 +18,7 @@ namespace Prototype
     ///
     /// <b>[처음부터]</b>(런 전체 재시작)는 이 창 안에만 있다 — 실수로 누를 자리(화면 모서리)에
     /// 런을 지우는 버튼을 두지 않는다. 누르면 확인 창이 한 번 더 묻는다. 전투만 넘긴다(<c>onRestart</c>).
-    /// 골격은 <see cref="UiKit.Modal"/>이다(기획서 5.3).
+    /// 골격은 <see cref="UiKit.Modal"/>이다.
     /// </summary>
     public class PauseMenu : MonoBehaviour
     {

@@ -3,8 +3,6 @@
 // 그리기(RunMapScreen)와 판단(RunMapViewRules · RunMapLayout)을 나눴다. 칸이 어떤 상태인지,
 // 선이 지나온 길인지, 방향키가 어디로 가는지는 씬 없이 테스트가 본다.
 // 그림이 없어서 전부 코드로 짓는다(NodeWindows와 같은 방침). 아이콘이 생기면 칸 버튼만 바꾼다.
-//
-// 계획서: docs/Run_Map_Plan.md (2.6 · 2단계)
 
 using System;
 using System.Collections.Generic;
@@ -19,7 +17,7 @@ namespace Prototype
 
     /// <summary>
     /// 지도 씬의 화면. 진행(<see cref="RunMapProgress"/>)을 받아 그리고, 칸을 누르면 넘겨받은 콜백을 부른다.
-    /// <b>무엇을 할지는 부르는 쪽이 정한다</b> — 3단계에서 <c>GameManager</c>가 "그 칸으로 씬 전환"을 넘긴다.
+    /// <b>무엇을 할지는 부르는 쪽이 정한다.</b>
     ///
     /// <c>GameManager</c>가 런을 들고 있으면 그 진행을 그리고, 칸을 누르면 그 칸의 씬으로 간다.
     /// 없으면(지도 씬 단독 실행) <b>미리보기</b>다 — 레시피를 고를 때 게임을 처음부터 안 켜도 되게,
@@ -302,7 +300,7 @@ namespace Prototype
                                           NodeColor(node.Kind, state), RunMapLayout.NodeSize, UiTheme.Size.Heading);
             UiKit.Place(b, new Vector2(0.5f, 0.5f), RunMapLayout.PositionOf(map, node), RunMapLayout.NodeSize);
 
-            // 테두리가 상태를 말한다 — 갈 수 있는 칸은 청록, 지나온 칸은 금(기획서 5.4).
+            // 테두리가 상태를 말한다 — 갈 수 있는 칸은 청록, 지나온 칸은 금.
             UiFocusRim rim = b.GetComponent<UiFocusRim>();
             if (rim != null) rim.Rest = RimColor(state);
             UiKit.AddRim(b.GetComponent<Image>(), RimColor(state));

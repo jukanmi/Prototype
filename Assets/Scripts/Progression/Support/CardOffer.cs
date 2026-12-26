@@ -97,7 +97,7 @@ namespace Prototype
     /// 카드 선택지 <b>한 장</b>의 그림. <c>BulletTimeGaugeWidget</c>과 같은 꼴로,
     /// MonoBehaviour가 아니라 <see cref="Build"/>로 지어지고 참조만 들고 있는 위젯이다.
     ///
-    /// 카드 한 장의 규격 그림(기획서 4항 <c>CardView</c>, 6단계):
+    /// 카드 한 장의 규격 그림:
     /// <code>
     /// ┌──────────────┐ ← 종류 띠(직업 색)
     /// │    아트      │

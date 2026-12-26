@@ -86,7 +86,6 @@ namespace Prototype.Tests
         ///
         /// 아레나 스테이지(02 · 05)는 <c>StageRoom</c>이 없다. 그런 씬이 범위 있는 층에 들어가면 지도는 "방 크기 90%"라고
         /// 말하는데 전투는 원래 크기로 돈다(디렉터가 에러만 남긴다). 레시피는 문자열이라 이 대조가 컴파일에 안 걸린다.
-        /// 계획서: docs/Room_Size_Plan.md (2.4 · 8단계)
         /// </summary>
         [TestCase("Assets/Data/Map/RunMap_Main.asset", true)]
         [TestCase("Assets/Data/Map/RunMap_Debug.asset", false)]

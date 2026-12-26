@@ -15,7 +15,6 @@ namespace Prototype
     ///
     /// 창(편성 · 제단 · 기록판)이 떠 있는 동안 조작을 잠그고, ESC는 창을 닫는다.
     /// 창이 없을 때 ESC는 일시정지(<see cref="PauseMenu"/>) — 음량 · 조작키 · [타이틀로]. 마법사도 같은 창을 연다.
-    /// 계획서: docs/Lobby_Plan.md
     /// </summary>
     public class LobbyController : MonoBehaviour, IAssaultEditGate
     {

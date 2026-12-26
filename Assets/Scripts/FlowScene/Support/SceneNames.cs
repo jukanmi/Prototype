@@ -10,7 +10,7 @@ namespace Prototype
 
         /// <summary>
         /// 마을 — 런과 런 사이에 머무는 곳. <c>Stage_Training</c>을 복제해 걸어다니는 몸과 허수아비를 물려받았다.
-        /// 파일은 <c>Assets/Scenes/Lobby.unity</c>. 계획서: docs/Lobby_Plan.md
+        /// 파일은 <c>Assets/Scenes/Lobby.unity</c>.
         /// </summary>
         public const string Lobby = "Lobby";
 
@@ -61,8 +61,8 @@ namespace Prototype
         public const string Stage05 = "Stage_05";
 
         /// <summary>
-        /// 런 지도. 전투를 이기면 여기로 돌아와 다음 칸을 고른다(3단계부터).
-        /// 지금은 단독 실행 미리보기만 된다. 파일은 <c>Assets/Scenes/RunMap.unity</c>.
+        /// 런 지도. 전투를 이기면 여기로 돌아와 다음 칸을 고른다.
+        /// 이 씬만 단독으로 실행하면 미리보기로 돈다. 파일은 <c>Assets/Scenes/RunMap.unity</c>.
         /// </summary>
         public const string RunMap = "RunMap";
 

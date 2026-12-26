@@ -7,8 +7,7 @@ using UnityEngine.UI;
 namespace Prototype.Tests
 {
     /// <summary>
-    /// 3단계 — 창들이 공용 골격(<see cref="UiKit.Modal"/>) 위에 서는가, [처음부터]가 일시정지 창 안으로 옮겨 갔는가.
-    /// 근거는 <c>docs/UI_Unification_Plan.md</c> 5.3 · D5.
+    /// 창들이 공용 골격(<see cref="UiKit.Modal"/>) 위에 서는가, [처음부터]가 일시정지 창 안으로 옮겨 갔는가.
     /// </summary>
     public class ModalMigrationTests
     {
