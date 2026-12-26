@@ -1175,7 +1175,6 @@ MonoBehaviour:
   cooldown: 0
   buildDeckOnStart: 1
   standaloneStartupMode: 0
-  purgeCardsOnAllyDeath: 1
   useFixedHand: 0
   fixedHand: []
 --- !u!114 &8307145854047394853

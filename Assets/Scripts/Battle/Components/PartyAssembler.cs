@@ -209,7 +209,7 @@ namespace Prototype
             }
 
             BattleLog.Log(LogCategory.State,
-                $"파티 상태 복원 — 동료 {restored}명 · 전사 {state.DeadCount}명 · " +
+                $"파티 상태 복원 — 동료 {restored}명 · " +
                 $"주인공 체력 {state.HeroHpRatio:P0}", this);
         }
 
@@ -226,15 +226,10 @@ namespace Prototype
         /// <summary>
         /// 로드아웃대로 몸을 만든다.
         ///
-        /// <b>빈 칸과 전사한 동료는 아예 안 만든다.</b> 슬롯 시절에는 미리 구워진 몸을
+        /// <b>빈 칸은 아예 안 만든다.</b> 슬롯 시절에는 미리 구워진 몸을
         /// 지워야 했고, 그때 <c>SetActive(false)</c>를 <c>Destroy</c>보다 <b>먼저</b> 해야 한다는
         /// 함정이 있었다 — 안 그러면 그 몸이 한 프레임 동안 <see cref="BattleRegistry"/>에 올라
         /// 있지도 않을 동료를 적 AI가 타겟으로 잡았다. 만들지 않으면 그 함정 자체가 없다.
-        ///
-        /// 죽은 동료를 빈 칸과 똑같이 다루는 이유는 그대로다 — 죽은 상태로 세우려면
-        /// 사망 연출 · 레지스트리 · 상태머신이 한 번씩 더 돌아야 하는데, 3인 파티 경로
-        /// (<c>CollectPartyCards</c>의 skip · <c>AvailableRoles</c>에서 빠짐 ·
-        /// <c>DeckRules</c>의 목표 축소)가 이미 전부 성립한다.
         /// </summary>
         private void BuildParty()
         {
@@ -287,14 +282,6 @@ namespace Prototype
             {
                 PartyMemberData member = picked[i];
                 if (member == null) continue;
-
-                if (RunProgression.Current.Party.IsDead(member))
-                {
-                    BattleLog.Log(LogCategory.State,
-                        $"{member.Label} — 이번 런에서 전사했다. 몸을 만들지 않는다.", this);
-                    continue;
-                }
-
 
                 GameObject source = Resolve(member.prefab,
                                             defaultAllyPrefab != null ? defaultAllyPrefab.gameObject : null);

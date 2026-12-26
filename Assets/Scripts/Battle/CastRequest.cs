@@ -22,8 +22,7 @@ namespace Prototype
             BulletTime = bulletTime;
             TargetEntity = targetEntity;
         }
-        public bool IsValid => Caster != null && Skill != null &&
-                               Caster.Combat != null && !Caster.Combat.IsDead;
+        public bool IsValid => Caster != null && Skill != null && Caster.Combat != null;
     }
 
     public sealed class CastTicket

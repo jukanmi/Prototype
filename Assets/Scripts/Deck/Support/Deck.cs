@@ -41,16 +41,6 @@ namespace Prototype
             NotifyChanged();
         }
 
-        /// <summary>조건에 맞는 카드를 걷어낸다. 지운 장수를 돌려준다.</summary>
-        public int RemoveAll(Predicate<ComboCard> match)
-        {
-            if (match == null) return 0;
-
-            int removed = cards.RemoveAll(match);
-            if (removed > 0) NotifyChanged();
-            return removed;
-        }
-
         public void Clear()
         {
             cards.Clear();
@@ -80,7 +70,7 @@ namespace Prototype
         /// <b>만석 기준값</b> — 동료 4명 × 장착 4장. 스킬 표를 짤 때의 기준이다
         /// (<c>SkillTableBuilder</c>).
         ///
-        /// <b>런타임 검사에 이 상수를 쓰지 말 것.</b> 3인 파티나 동료가 영구 사망한 뒤에는
+        /// <b>런타임 검사에 이 상수를 쓰지 말 것.</b> 인원이 적은 파티는
         /// 목표가 12장·8장으로 줄고, 그때도 덱은 정상으로 굴러간다
         /// (<see cref="Draw"/>가 버린 더미를 회수한다). 지금 인원 기준의 목표는
         /// <see cref="DeckRules.TargetSize(int)"/>가 준다.
@@ -251,19 +241,6 @@ namespace Prototype
             OnChanged?.Invoke();
             return s;
         }
-
-        /// <summary>
-        /// 조건에 맞는 카드가 든 칸을 손패에서 걷어낸다. 지운 장수를 돌려준다.
-        /// 남은 칸은 왼쪽으로 당겨지므로 <b>인덱스가 밀린다</b>.
-        /// </summary>
-        public int RemoveAll(Predicate<ComboCard> match)
-        {
-            if (match == null) return 0;
-
-            int removed = slots.RemoveAll(s => match(s.card));
-            if (removed > 0) OnChanged?.Invoke();
-            return removed;
-        }
     }
 
     /// <summary>사용한 카드가 모이는 곳. 덱이 비면 통째로 회수된다.</summary>
@@ -409,8 +386,7 @@ namespace Prototype
             => TargetSize(CountFilled(party));
 
         /// <summary>
-        /// 런타임이 쓴다. <see cref="Player.Party"/>는 빈 칸에 <c>null</c>이 들어 있고,
-        /// 영구 사망한 동료의 슬롯도 <see cref="PartyAssembler"/>가 지워 <c>null</c>이 된다.
+        /// 런타임이 쓴다. <see cref="Player.Party"/>는 빈 칸에 <c>null</c>이 들어 있다.
         /// 그래서 이 값은 <b>지금 실제로 카드를 낼 수 있는 인원</b>과 같다.
         /// </summary>
         public static int TargetSize(IReadOnlyList<Ally> party)

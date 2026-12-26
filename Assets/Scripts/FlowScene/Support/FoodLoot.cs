@@ -69,7 +69,7 @@ namespace Prototype
     /// <summary>
     /// 몸이 서 있는 방에서 파티 전원을 회복한다 — 모닥불(<see cref="NodeSceneController.Rest"/>)과 같은 길이다.
     /// 몸 → 기록(<see cref="PartyState.Capture"/>), 기록을 바꾸고(<see cref="PartyState.ChangeHp"/>),
-    /// 기록 → 몸(<see cref="PartyAssembler.RestoreFromRecord"/>). 죽은 동료는 그대로 죽어 있다.
+    /// 기록 → 몸(<see cref="PartyAssembler.RestoreFromRecord"/>).
     /// </summary>
     public static class PartyHeal
     {

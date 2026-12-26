@@ -59,10 +59,6 @@ namespace Prototype
                  "· Pick  — 디버그 모드. 시작할 때 화면에서 카드를 직접 골라 짠다.")]
         [SerializeField] private DeckStartupMode standaloneStartupMode = DeckStartupMode.Party;
 
-        [Tooltip("동료가 죽으면 그 직업 카드를 덱 · 손패 · 버린 더미에서 전부 걷어낸다. " +
-                 "같은 직업 동료가 아직 살아 있으면 남긴다.")]
-        [SerializeField] private bool purgeCardsOnAllyDeath = true;
-
         [Header("견본 콤보 — 훈련장 · 시연용")]
         [Tooltip("켜면 덱·셔플을 건너뛰고 아래 스킬만 그 순서대로 손패에 채운다.\n\n" +
                  "콤보 한 싸이클을 매번 똑같이 굴려야 값을 비교할 수 있다. " +
@@ -85,12 +81,6 @@ namespace Prototype
         /// <summary>평타 카드 추첨에 당첨돼 다음 LateUpdate에 발동을 기다리는 중.</summary>
         private bool pendingBasicSkill;
         private readonly BasicAttackProcRoller basicProcRoller = new BasicAttackProcRoller();
-
-        /// <summary>
-        /// 동료 사망 구독. <see cref="Combat.OnDead"/>가 인자를 주지 않아 동료마다 클로저를 하나씩 만든다 —
-        /// 해제하려면 그때 넘긴 델리게이트 인스턴스를 그대로 들고 있어야 한다.
-        /// </summary>
-        private readonly List<(Combat combat, Action handler)> deathHooks = new List<(Combat, Action)>();
 
         /// <summary>자원. 인스펙터 값이 필요해서 Awake에서 만든다.</summary>
         private TacticGauge Budget => budget;
@@ -193,7 +183,6 @@ namespace Prototype
             CombatEvents.OnParried += HandleParried;
             CombatEvents.OnAnyBasicHitLanded += HandleBasicHitLanded;
             CombatEvents.OnAnyHitLanded += TrackRecentTarget;
-            SubscribeAllyDeaths();
         }
 
         private void OnDisable()
@@ -210,7 +199,6 @@ namespace Prototype
             CombatEvents.OnAnyBasicHitLanded -= HandleBasicHitLanded;
             CombatEvents.OnAnyHitLanded -= TrackRecentTarget;
             recentTarget = null;
-            UnsubscribeAllyDeaths();
         }
 
         private void Update()
@@ -428,7 +416,7 @@ namespace Prototype
             if (player == null) return null;
 
             foreach (Ally a in player.Party)
-                if (a != null && a.Role == role && !a.Combat.IsDead)
+                if (a != null && a.Role == role)
                     return a;
 
             return null;
@@ -443,88 +431,7 @@ namespace Prototype
             // 총공격 카드는 그 자리에서 만든 것이라 버린 더미로 돌릴 곳이 없다.
             if (assaultCast) return;
 
-            // 이미 걷어낸 직업의 카드는 되돌리지 않는다. 평타 적중으로 나간 카드는 시전이 끝나야
-            // 여기로 오므로, 그사이 시전자가 죽으면 걷어낸 직업의 카드가 흘러온다 —
-            // 그대로 넣으면 덱이 소진될 때 Discard가 회수되면서 죽은 동료 카드가 되살아난다.
-            if (purgeCardsOnAllyDeath && !Cards.UsesFixedHand && IsOrphanCard(card))
-            {
-                BattleLog.Log(LogCategory.Deck,
-                    $"{(card.Data != null ? card.Data.skillName : "(빈 카드)")} — " +
-                    "시전 직업이 전멸해 버린 더미로 보내지 않고 소멸", this);
-                return;
-            }
-
             Cards.Recycle(card);
-        }
-
-        /// <summary>살아 있는 시전자가 없어 영영 쓸 수 없게 된 카드인지.</summary>
-        private bool IsOrphanCard(ComboCard card)
-            => card != null && card.Data != null && ResolveCaster(card.Data.role) == null;
-
-        // ── 동료 사망 → 카드 회수 ─────────────────────────
-
-        private void SubscribeAllyDeaths()
-        {
-            if (player == null) return;
-
-            foreach (Ally a in player.Party)
-            {
-                if (a == null || a.Combat == null) continue;
-
-                Ally dead = a;
-                Action handler = () => HandleAllyDied(dead);
-
-                dead.Combat.OnDead += handler;
-                deathHooks.Add((dead.Combat, handler));
-            }
-        }
-
-        private void UnsubscribeAllyDeaths()
-        {
-            for (int i = 0; i < deathHooks.Count; i++)
-                if (deathHooks[i].combat != null)
-                    deathHooks[i].combat.OnDead -= deathHooks[i].handler;
-
-            deathHooks.Clear();
-        }
-
-        private void HandleAllyDied(Ally dead)
-        {
-            if (!purgeCardsOnAllyDeath || dead == null) return;
-
-            // 같은 직업 동료가 아직 살아 있으면 그 카드는 여전히 발동할 수 있다.
-            if (ResolveCaster(dead.Role) != null)
-            {
-                BattleLog.Log(LogCategory.Deck,
-                    $"{BattleLog.Name(dead)} 사망 — 같은 직업({dead.Role}) 동료가 살아 있어 카드는 남긴다", this);
-                return;
-            }
-
-            BattleLog.Log(LogCategory.Deck, $"<b>{BattleLog.Name(dead)} 사망</b> — {dead.Role} 카드를 걷어낸다", this);
-            PurgeRole(dead.Role);
-
-            // 런 덱에서도 걷는다. 여기가 빠지면 이 판에서만 사라지고, 다음 스테이지의
-            // BuildDeck이 RunProgression.Cards를 다시 읽는 순간 통째로 되살아난다.
-            int fromRun = RunProgression.Current.PurgeRole(dead.Role);
-            if (fromRun > 0)
-                BattleLog.Log(LogCategory.Deck,
-                    $"런 덱에서도 {dead.Role} 카드 {fromRun}장 제거 — 다음 스테이지로 안 넘어간다", this);
-        }
-
-        /// <summary>
-        /// 한 직업의 카드를 덱 · 손패 · 버린 더미에서 통째로 걷어낸다(<see cref="CardSupply.PurgeRole"/>).
-        /// </summary>
-        public int PurgeRole(Role role)
-        {
-            int total = Cards.PurgeRole(role);
-            if (total == 0) return 0;
-
-            // 손패에 구멍이 났으면 메운다. 실행 중에는 건드리지 않는다 —
-            // 아직 Discard로 안 간 카드가 다시 뽑히기 때문(OnExecuteFinished가 대신 채운다).
-            if (executor == null || !executor.IsRunning)
-                RefillHand();
-
-            return total;
         }
 
         // ── 덱 짓기 · 보상 ───────────────────────────────
@@ -551,8 +458,8 @@ namespace Prototype
             => StartupMode == DeckStartupMode.Pick && !RunProgression.Current.Seeded;
 
         /// <summary>
-        /// 지금 카드를 시전할 수 있는 직업들. <see cref="ResolveCaster"/>와 같은 규칙이라
-        /// (살아 있는 동료가 있는 직업) 사망 시 카드를 걷어내는 규칙과 어긋나지 않는다.
+        /// 지금 카드를 시전할 수 있는 직업들. <see cref="ResolveCaster"/>와 같은 규칙이다
+        /// (동료가 있는 직업).
         /// </summary>
         public List<Role> AvailableRoles()
         {
@@ -561,7 +468,7 @@ namespace Prototype
 
             foreach (Ally a in player.Party)
             {
-                if (a == null || a.Combat == null || a.Combat.IsDead) continue;
+                if (a == null) continue;
                 if (!roles.Contains(a.Role)) roles.Add(a.Role);
             }
 

@@ -155,30 +155,6 @@ namespace Prototype.Tests
             Assert.That(run.Gold, Is.EqualTo(0));
         }
 
-        // ── 상점이 거르는 직업 ──────────────────────────
-
-        [Test]
-        public void AvailableRoles_SkipsDeadAndDuplicates()
-        {
-            PartyMemberData tank = Member("Tan", Role.Tanker);
-            PartyMemberData war1 = Member("War1", Role.Warrior);
-            PartyMemberData war2 = Member("War2", Role.Warrior);
-            PartyMemberData wiz = Member("Wiz", Role.Wizard);
-
-            var state = new PartyState();
-            state.Record(wiz, 0f, dead: true);
-
-            List<Role> roles = NodeRules.AvailableRoles(new[] { tank, null, war1, war2, wiz }, state);
-
-            Assert.That(roles, Is.EquivalentTo(new[] { Role.Tanker, Role.Warrior }));
-        }
-
-        [Test]
-        public void AvailableRoles_NullRoster_IsEmpty()
-        {
-            Assert.That(NodeRules.AvailableRoles(null, new PartyState()), Is.Empty);
-        }
-
         // ── 몸 없는 체력 증감 ───────────────────────────
 
         [Test]
@@ -195,32 +171,18 @@ namespace Prototype.Tests
         }
 
         [Test]
-        public void ChangeHp_CapsAtFull_AndNeverKills()
+        public void ChangeHp_CapsAtFull_AndNeverDropsToZero()
         {
             PartyMemberData war = Member("War", Role.Warrior);
             var state = new PartyState();
-            state.Record(war, 0.9f, dead: false);
+            state.Record(war, 0.9f);
 
             state.ChangeHp(0.3f, new[] { war });
             Assert.That(state.HpRatioOf(war), Is.EqualTo(1f));
 
             state.ChangeHp(-5f, new[] { war });
-            Assert.That(state.IsDead(war), Is.False);
             Assert.That(state.HpRatioOf(war), Is.GreaterThan(0f));
             Assert.That(state.HeroHpRatio, Is.GreaterThan(0f));
-        }
-
-        [Test]
-        public void ChangeHp_DoesNotReviveTheDead()
-        {
-            PartyMemberData wiz = Member("Wiz", Role.Wizard);
-            var state = new PartyState();
-            state.Record(wiz, 0f, dead: true);
-
-            state.ChangeHp(NodeRules.RestHealRatio, new[] { wiz });
-
-            Assert.That(state.IsDead(wiz), Is.True);
-            Assert.That(state.HpRatioOf(wiz), Is.EqualTo(0f));
         }
 
         // ── 이벤트 선택지 ───────────────────────────────

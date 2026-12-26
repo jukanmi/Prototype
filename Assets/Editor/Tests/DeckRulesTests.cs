@@ -6,7 +6,7 @@ namespace Prototype.Tests
 {
     /// <summary>
     /// 덱 목표 장수. 상수 16을 파티 인원에서 유도한 값으로 바꾼 규칙이라,
-    /// 3인 파티와 <b>동료 영구 사망</b>이 둘 다 여기에 걸린다.
+    /// 인원이 적은 파티가 여기에 걸린다.
     /// </summary>
     public class DeckRulesTests
     {
@@ -210,14 +210,13 @@ namespace Prototype.Tests
         [Test]
         public void TargetSize_ZeroOrNegative_IsZero()
         {
-            // 예외가 아니라 0이다 — 동료가 전멸한 프레임에도 이 함수가 불린다.
+            // 예외가 아니라 0이다 — 동료를 안 데려간 편성에서도 이 함수가 불린다.
             Assert.That(DeckRules.TargetSize(0), Is.EqualTo(0));
             Assert.That(DeckRules.TargetSize(-1), Is.EqualTo(0));
         }
 
         /// <summary>
-        /// <see cref="Player.Party"/>는 빈 칸에 null이 들어 있고, 영구 사망한 동료의 슬롯도
-        /// <see cref="PartyAssembler"/>가 지워 null이 된다. 구멍을 세면 목표가 안 줄어든다.
+        /// <see cref="Player.Party"/>는 빈 칸에 null이 들어 있다. 구멍을 세면 목표가 안 줄어든다.
         /// </summary>
         [Test]
         public void CountFilled_SkipsHoles()

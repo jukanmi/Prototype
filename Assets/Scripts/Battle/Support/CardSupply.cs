@@ -105,29 +105,6 @@ namespace Prototype
             Discard.Add(card);
         }
 
-        // ── 걷어내기 ─────────────────────────────────────
-
-        /// <summary>
-        /// 한 직업의 카드를 덱 · 손패 · 버린 더미에서 통째로 걷어낸다.
-        /// <b>버린 더미까지 지우는 게 핵심</b> — 남겨 두면 덱이 소진될 때 회수돼 되살아난다.
-        /// 손패의 구멍은 부르는 쪽이 메운다(실행 중에는 메우면 안 된다).
-        /// </summary>
-        public int PurgeRole(Role role)
-        {
-            bool Match(ComboCard c) => c != null && c.Data != null && c.Data.role == role;
-
-            int fromDeck = Deck.RemoveAll(Match);
-            int fromHand = Hand.RemoveAll(Match);
-            int fromDiscard = Discard.RemoveAll(Match);
-            int total = fromDeck + fromHand + fromDiscard;
-
-            BattleLog.Log(LogCategory.Deck,
-                $"<b>{role} 카드 {total}장 제거</b> — 덱 {fromDeck} · 손패 {fromHand} · 버린 더미 {fromDiscard} → " +
-                $"덱 {Deck.Count} · 손패 {Hand.Count} · 버린 더미 {Discard.Count}", logContext);
-
-            return total;
-        }
-
         // ── 덱 짓기 ──────────────────────────────────────
 
         /// <summary>

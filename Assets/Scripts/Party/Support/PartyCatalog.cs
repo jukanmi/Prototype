@@ -187,10 +187,8 @@ namespace Prototype
         }
 
         /// <summary>
-        /// 이 파티가 시전할 수 있는 직업들. <see cref="BulletTimeController.AvailableRoles"/>의
-        /// 저작 시점 판본이다 — 사망은 보지 않는다.
-        ///
-        /// 파티 선택 화면이 "이 조합으로 뽑을 수 있는 스킬"을 미리 보여줄 때 쓴다.
+        /// 이 파티가 시전할 수 있는 직업들. <see cref="BulletTimeController.AvailableRoles"/>와
+        /// 같은 답을 몸 없이 편성만 보고 낸다 — 몸이 없는 상점 · 이벤트의 카드 후보도 이걸로 거른다.
         /// </summary>
         public static List<Role> RolesOf(PartyLoadout loadout)
             => RolesOf(loadout != null ? loadout.members : null);
@@ -265,8 +263,7 @@ namespace Prototype
         /// <summary>
         /// 두 번 이상 든 직업. <b>막지는 않는다</b> — 탱커 둘도 정상 동작한다.
         ///
-        /// 다만 덱이 그 직업으로 기울고(장착 8장), 한 명이 죽어도
-        /// <c>purgeCardsOnAllyDeath</c>가 카드를 안 걷는다(같은 직업이 살아 있으므로).
+        /// 다만 덱이 그 직업으로 기운다(장착 8장).
         /// 의도한 것이면 그대로 두면 되고, 아니면 화면에서 보고 고칠 수 있어야 한다.
         /// </summary>
         public static List<Role> DuplicateRoles(IReadOnlyList<PartyMemberData> party)

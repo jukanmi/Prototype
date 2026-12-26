@@ -75,8 +75,7 @@ namespace Prototype
         public static bool CanRunSlot(in ComboSlot slot)
         {
             if (slot.Data == null) return false;
-            if (slot.caster == null) return false;
-            return !slot.caster.Combat.IsDead;
+            return slot.caster != null;
         }
 
         /// <summary>
@@ -165,7 +164,7 @@ namespace Prototype
             SkillData data = slot.Data;
             Ally caster = slot.caster;
 
-            if (data == null || caster == null || caster.Combat.IsDead)
+            if (data == null || caster == null)
             {
                 BattleLog.Warn(LogCategory.Combo,
                     $"RunSlot 진입 직전 무효화 — data {(data == null ? "없음" : data.skillName)} / caster {BattleLog.Name(caster)}", this);
@@ -203,9 +202,8 @@ namespace Prototype
 
             while (elapsed < slotTimeout)
             {
-                if (caster.Combat.IsDead) break;
                 if (skillState != null && skillState.IsFinished) break;
-                if (caster.StateMachine.CurState != state) break;   // 사망 등으로 관통당함
+                if (caster.StateMachine.CurState != state) break;   // 다른 상태로 관통당함
 
                 elapsed += TimeControl.DeltaTime;
                 yield return null;
