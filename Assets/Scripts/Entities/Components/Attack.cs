@@ -60,7 +60,7 @@ namespace Prototype
             box.enabled = false;
             sweepMask = BuildSweepMask(gameObject.layer);
 
-            defaultSize = box is BoxCollider b ? b.size : Vector3.zero;
+            defaultSize = ReadSize();
             defaultLocalPos = transform.localPosition;
 
             WarnIfDuplicated();
@@ -125,14 +125,36 @@ namespace Prototype
             // 그 위에 선을 덧그리면 두 개가 겹쳐 보였다. 연출은 적중 순간에만 낸다.
         }
 
-        /// <summary>이번 타격만 쓰는 크기로 바꾼다. BoxCollider가 아니면 조용히 넘어간다.</summary>
+        /// <summary>지금 판정 크기. 상자와 <b>세운 캡슐</b>(평타)만 안다 — 다른 모양은 zero라 크기를 못 바꾼다.</summary>
+        private Vector3 ReadSize()
+        {
+            switch (box)
+            {
+                case BoxCollider b: return b.size;
+                case CapsuleCollider c when c.direction == 1: return new Vector3(c.radius * 2f, c.height, c.radius * 2f);
+                default: return Vector3.zero;
+            }
+        }
+
+        private void WriteSize(Vector3 size)
+        {
+            if (box is BoxCollider b) b.size = size;
+            else if (box is CapsuleCollider c)
+            {
+                c.radius = size.z * 0.5f;
+                c.height = size.y;
+            }
+        }
+
+        /// <summary>이번 타격만 쓰는 크기로 바꾼다. 크기를 모르는 모양이면 조용히 넘어간다.</summary>
         private void Resize(Vector3 size)
         {
             if (size.x <= 0f || size.y <= 0f || size.z <= 0f) return;
-            if (!(box is BoxCollider b)) return;
+            if (defaultSize == Vector3.zero) return;
 
-            b.size = size;
-            b.center = Vector3.zero;
+            WriteSize(size);
+            if (box is BoxCollider b) b.center = Vector3.zero;
+            else if (box is CapsuleCollider c) c.center = Vector3.zero;
             transform.localPosition = new Vector3(defaultLocalPos.x, defaultLocalPos.y, size.z * 0.5f);
             resized = true;
         }
@@ -142,7 +164,7 @@ namespace Prototype
         {
             if (!resized) return;
 
-            if (box is BoxCollider b) b.size = defaultSize;
+            WriteSize(defaultSize);
             transform.localPosition = defaultLocalPos;
             resized = false;
         }
