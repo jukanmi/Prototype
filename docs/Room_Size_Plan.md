@@ -181,7 +181,7 @@ public readonly struct EncounterModifier { public readonly int EliteEvery; publi
 
 | 방향 | 조건 | 깨지면 | 한계 |
 | --- | --- | --- | --- |
-| 작게 X·Z | 마법사가 정착한 구석에서 중앙 플레이어까지 거리 ≥ `Enemy_Ranged.preferredMinRange`(4) | 나오자마자 "너무 가깝다"로 물러나려는데 뒤가 벽이라 **벽에 붙어 떤다** | 80%에서 4.24 ✓ · 75%에서 3.96 ✗ → **80%** |
+| 작게 X·Z | 마법사가 정착한 구석에서 중앙 플레이어까지 거리 ≥ `Enemy_GoblinBomber.preferredMinRange`(4) | 나오자마자 "너무 가깝다"로 물러나려는데 뒤가 벽이라 **벽에 붙어 떤다** | 80%에서 4.24 ✓ · 75%에서 3.96 ✗ → **80%** |
 | 작게 Z | 반깊이 − 0.6 ≥ 마법사 줄 간격 1.5 | 마법사 줄 탐색이 전부 실패한다 | 반깊이 2.1 = 70% |
 | 작게 X | 비례 정착 거리(마법사: 반폭 × 0.2) > 등장 거리 0.6 | 걸어 들어오는 모션 없이 벽 앞에 그대로 선다 | 반폭 3.0 = 50% |
 | ~~크게 X~~ | ~~벽이 고정 카메라 화면 안~~ — **10단계에서 없앴다.** 방이 화면 가로를 채우고 카메라가 방 안에서 따라간다 | — | — |
@@ -194,7 +194,7 @@ public readonly struct EncounterModifier { public readonly int EliteEvery; publi
 → **`RoomRules.MinPercent = 80`, `MaxPercent = 125`.** 마법사 거리와 카메라 쪽 숫자는 계산 추정이라 4단계 씬 작업 때 눈으로 확인하고 필요하면 조인다.
 레시피 검사에 `RunMapProblem.BadRoomRange`(범위 밖 · min > max · 한쪽만 0)를 더한다.
 
-**하한이 애셋 값에 기대므로 테스트가 둘을 묶는다**(2단계): `Enemy_Ranged.asset`의 `preferredMinRange`를 읽어
+**하한이 애셋 값에 기대므로 테스트가 둘을 묶는다**(2단계): `Enemy_GoblinBomber.asset`의 `preferredMinRange`를 읽어
 `MinPercent` 방에서 마법사 기본 배치 거리가 그 값 이상인지 본다. 누가 마법사 후퇴 거리를 5로 올리면 이 테스트가 하한을 올리라고 알려 준다.
 
 **카메라는 방을 따라 줌하지 않는다.** 직교 크기를 방에 맞춰 바꾸면 방이 작아질 때 캐릭터가 커지고 커질 때 작아져서,
@@ -363,7 +363,7 @@ public class StageRoom : MonoBehaviour
   - 100% 방의 정착 거리가 옛 벽 기준 값 2.8 · 1.8 · 1.2와 같다
   - 한쪽 등장 전사가 줄을 돌려 써도 안 겹치고 중심을 안 넘는다(80% 6기 · 100% 8기) / 양쪽 등장 전사는 12기까지 안 당겨진다
   - 125% 방에서 마법사가 새 구석에 선다 / 중심이 원점이 아닌 방(돌진전사 줄 · 전사 중심 줄 · 마법사 구석 · `IsInsideRoom` · `ClampIntoRoom`)
-  - `RangedSettle_AtMinPercent_IsOutsideRetreatRange` — `Enemy_Ranged.asset`을 읽어, `MinPercent` 방 · 플레이어 중앙에서
+  - `RangedSettle_AtMinPercent_IsOutsideRetreatRange` — `Enemy_GoblinBomber.asset`을 읽어, `MinPercent` 방 · 플레이어 중앙에서
     마법사 기본 배치 거리 ≥ `preferredMinRange`(2.5). 애셋 값이 바뀌면 하한을 다시 보라고 실패한다.
 
 ### ~~3단계 — `StageRoom` 컴포넌트, 보드 · 디렉터가 읽는다~~ 완료

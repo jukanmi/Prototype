@@ -23,7 +23,10 @@ namespace Prototype.Tests
 
         private sealed class Spec
         {
-            public string art, prefab, data, baseData;
+            public string art, prefab, data;
+
+            /// <summary>수치 원본. 변형 적만 갖는다 — 없으면 자기 수치를 쓴다.</summary>
+            public string baseData;
         }
 
         private static readonly Spec Dagger = new Spec
@@ -39,7 +42,6 @@ namespace Prototype.Tests
             art = "GoblinBomber",
             prefab = "Assets/Prefabs/Enemy/Enemy_GoblinBomber.prefab",
             data = "Assets/Data/Enemy/Enemy_GoblinBomber.asset",
-            baseData = "Assets/Data/Enemy/Enemy_Ranged.asset",
         };
 
         private static readonly Spec Hound = new Spec
@@ -144,21 +146,26 @@ namespace Prototype.Tests
         }
 
         [TestCaseSource(nameof(Prefabs))]
-        public void Data_PointsToOriginalStats_AndUsesAttackTurn(string path)
+        public void Data_StatSourceIsWired_AndUsesAttackTurn(string path)
         {
             GameObject root = Load(path);
             Spec spec = SpecOf(path);
 
             var data = AssetDatabase.LoadAssetAtPath<EnemyData>(spec.data);
             Assert.That(data, Is.Not.Null);
-            Assert.That(data.statSource, Is.SameAs(AssetDatabase.LoadAssetAtPath<EnemyData>(spec.baseData)));
+            if (spec.baseData != null)
+                Assert.That(data.statSource, Is.SameAs(AssetDatabase.LoadAssetAtPath<EnemyData>(spec.baseData)));
+            else
+                Assert.That(data.statSource == null, Is.True, "원본이 없는 적이다 — 자기 수치를 써야 한다");
+
+            EnemyData stats = data.statSource != null ? data.statSource : data;
             Assert.That(data.prefab, Is.SameAs(root));
             Assert.That(data.specialOnAttackTurn, Is.True);
             Assert.That(data.specialRange, Is.EqualTo(0f), "평타 사거리 밖에서 따로 나가면 공격 빈도가 늘어난다");
-            Assert.That(data.specialInterval, Is.GreaterThan(data.statSource.attackInterval),
+            Assert.That(data.specialInterval, Is.GreaterThan(stats.attackInterval),
                 "특수 쿨이 평타 쿨보다 짧으면 평타가 한 번도 안 나간다");
-            Assert.That(data.specialInterval / data.statSource.attackInterval, Is.InRange(2.01f, 3f),
-                "추가 공격은 세 번에 한 번이다. 원본의 평타 쿨을 바꾸면 특수 쿨도 2.5배로 맞춘다");
+            Assert.That(data.specialInterval / stats.attackInterval, Is.InRange(2.01f, 3f),
+                "추가 공격은 세 번에 한 번이다. 평타 쿨을 바꾸면 특수 쿨도 2.5배로 맞춘다");
 
             Assert.That(root.GetComponent<Enemy>().Data, Is.SameAs(data));
         }
@@ -226,14 +233,13 @@ namespace Prototype.Tests
             var spawner = AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentInChildren<EnemySpawnService>(true);
             Assert.That(spawner.VariantFor(EnemyRole.Melee),
                 Is.SameAs(AssetDatabase.LoadAssetAtPath<EnemyData>(Dagger.data)));
-            Assert.That(spawner.VariantFor(EnemyRole.Ranged),
-                Is.SameAs(AssetDatabase.LoadAssetAtPath<EnemyData>(Bomber.data)));
+            Assert.That(spawner.VariantFor(EnemyRole.Ranged), Is.Null, "원거리는 폭탄광 하나뿐이다");
             Assert.That(spawner.VariantFor(EnemyRole.Charger), Is.Null, "돌진 자리는 바뀌지 않는다");
             Assert.That(spawner.VariantFor(EnemyRole.Boss), Is.Null, "보스 자리는 바뀌지 않는다");
             Assert.That(spawner.VariantChance, Is.EqualTo(VariantChance));
         }
 
-        /// <summary>원본 칸에 변형을 넣으면 확률이 무의미해지고, 기본 · 궁수 고블린이 영영 안 나온다.</summary>
+        /// <summary>전사 칸에 변형을 넣으면 확률이 무의미해지고, 기본 고블린이 영영 안 나온다. 원거리 칸은 폭탄광이다.</summary>
         [TestCase("Assets/Prefabs/StageDirector.prefab")]
         [TestCase("Assets/Prefabs/StageRunner.prefab")]
         public void Spawners_OriginalSlots_HoldOriginals(string path)
@@ -242,28 +248,9 @@ namespace Prototype.Tests
             Assert.That(spawner.DataFor(EnemyRole.Melee),
                 Is.SameAs(AssetDatabase.LoadAssetAtPath<EnemyData>(Dagger.baseData)));
             Assert.That(spawner.DataFor(EnemyRole.Ranged),
-                Is.SameAs(AssetDatabase.LoadAssetAtPath<EnemyData>(Bomber.baseData)));
+                Is.SameAs(AssetDatabase.LoadAssetAtPath<EnemyData>(Bomber.data)));
             Assert.That(spawner.CanSpawn(EnemyRole.Melee), Is.True);
             Assert.That(spawner.CanSpawn(EnemyRole.Ranged), Is.True);
-        }
-
-        /// <summary>궁수는 폭탄광 프리팹을 같이 쓴다 — 데이터를 넣으면 폭발이 꺼지고 화살이 나가야 한다.</summary>
-        [Test]
-        public void Archer_OnBomberPrefab_ShootsWithoutBlast()
-        {
-            var archer = AssetDatabase.LoadAssetAtPath<EnemyData>(Bomber.baseData);
-            GameObject body = Object.Instantiate(archer.prefab);
-            try
-            {
-                body.GetComponent<Enemy>().ApplyData(archer);
-                var profile = body.GetComponent<BasicAttackProfile>();
-
-                Assert.That(profile.Projectile, Is.SameAs(archer.basicProjectile));
-                Assert.That(profile.ProjectileBlast, Is.EqualTo(0f));
-                Assert.That(profile.ProjectileBurst, Is.False);
-                Assert.That(profile.ProjectileDetonateOnExpire, Is.False);
-            }
-            finally { Object.DestroyImmediate(body); }
         }
 
         /// <summary>튜토리얼은 정해진 적으로 조작을 가르친다 — 변형 확률이 씬에서 0으로 덮여 있어야 한다.</summary>

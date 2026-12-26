@@ -14,7 +14,7 @@ namespace Prototype
         [SerializeField] private EnemyData meleeData;
         [Tooltip("돌진전사.")]
         [SerializeField] private EnemyData chargerData;
-        [Tooltip("마법사(원거리).")]
+        [Tooltip("원거리(폭탄광 고블린).")]
         [SerializeField] private EnemyData rangedData;
         [Tooltip("보스. 보스 아레나에서만 쓴다.")]
         [SerializeField] private EnemyData bossData;
@@ -22,8 +22,6 @@ namespace Prototype
         [Header("변형 적 — 같은 자리에 확률로 대신 나온다")]
         [Tooltip("전사 자리에 대신 나오는 적(단도 고블린). 비우면 언제나 전사다.")]
         [SerializeField] private EnemyData meleeVariant;
-        [Tooltip("마법사(원거리) 자리에 대신 나오는 적(폭탄 고블린). 비우면 언제나 원본이다.")]
-        [SerializeField] private EnemyData rangedVariant;
         [Tooltip("자리마다 변형이 나올 확률(0~1). 튜토리얼 씬은 0으로 덮어 쓴다 — 정해진 적으로 조작을 가르치는 곳이다.")]
         [Range(0f, 1f)]
         [SerializeField] private float variantChance = 0.5f;
@@ -59,16 +57,8 @@ namespace Prototype
             nursery = holder.transform;
         }
 
-        /// <summary>이 자리에 대신 나올 수 있는 변형. 없으면 null — 전사 · 마법사 자리만 갖는다.</summary>
-        public EnemyData VariantFor(EnemyRole role)
-        {
-            switch (role)
-            {
-                case EnemyRole.Melee:  return meleeVariant;
-                case EnemyRole.Ranged: return rangedVariant;
-                default:               return null;
-            }
-        }
+        /// <summary>이 자리에 대신 나올 수 있는 변형. 없으면 null — 전사 자리만 갖는다.</summary>
+        public EnemyData VariantFor(EnemyRole role) => role == EnemyRole.Melee ? meleeVariant : null;
 
         public float VariantChance => variantChance;
 

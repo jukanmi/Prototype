@@ -177,15 +177,6 @@ namespace Prototype
             projectilePierce = Mathf.Max(0, pierce);
         }
 
-        /// <summary>평타 투사체의 폭발을 끈다. 직격 하나만 맞는 화살이 된다.</summary>
-        public void ClearProjectileBlast()
-        {
-            projectileBlast = 0f;
-            projectileBlastVfx = default;
-            projectileBurst = false;
-            projectileDetonateOnExpire = false;
-        }
-
         // ── 검증 ────────────────────────────────────────
 
         /// <summary>
