@@ -28,7 +28,7 @@ namespace Prototype
     {
         public enum Mode
         {
-            /// <summary>전투 — HUD 바닥층, 체력 숨김, 우하단 총공격 키 안내.</summary>
+            /// <summary>전투 — HUD 바닥층, 체력 숨김.</summary>
             Battle,
             /// <summary>지도 · 칸 — 전면 창 위에 얹힌다, 체력 보임.</summary>
             Overlay,
@@ -53,10 +53,6 @@ namespace Prototype
         private Text settingsKey;
         private BuffBarUI buffs;
 
-        /// <summary>전투 우하단 [키] 총공격 안내 — 총공격을 <b>내는</b> 키(기본 Space)다. 키 이름이 바뀌면(리바인드) 다시 짓는다.</summary>
-        private RectTransform assaultHint;
-        private string assaultKey;
-
         private float nextRefresh;
 
         // ── 테스트 · 배선이 읽는 것 ──────────────────────
@@ -76,7 +72,6 @@ namespace Prototype
         public Button Settings => settings;
         public BuffBarUI Buffs => buffs;
         public IReadOnlyList<Button> SlotButtons => slotButtons;
-        public RectTransform AssaultHint => assaultHint;
 
         /// <summary>씬에 붙인다. 씬과 함께 언로드되도록 <paramref name="owner"/>의 자식이 된다.</summary>
         public static RunBarUI Create(Transform owner, Mode mode)
@@ -252,8 +247,6 @@ namespace Prototype
         {
             RunProgression run = RunProgression.Current;
 
-            //if (mode == Mode.Battle) RefreshAssaultHint();
-
             if (settingsKey != null) settingsKey.text = InputHints.Pause;   // 게임패드로 바꿔 쥐면 이름이 달라진다
             gold.text = run.Gold.ToString();
             revives.text = run.Revives > 0 ? $"부활 {run.Revives}" : "";
@@ -282,38 +275,6 @@ namespace Prototype
                 // 아이콘이 없는 스킬은 첫 글자로라도 칸이 찼음을 보인다.
                 slotLetters[i].text = s == null && !string.IsNullOrEmpty(name) ? name.Substring(0, 1) : "";
             }
-        }
-
-        /// <summary>
-        /// 우하단 조작 안내(행동은 오른아래에 모은다). 플레이어 입력이 아직 없으면 미룬다 —
-        /// 런 바가 플레이어보다 먼저 지어질 수 있다.
-        /// </summary>
-        private void RefreshAssaultHint()
-        {
-            if (PlayerInputController.Instance == null) return;
-
-            // 편집창 키(BulletTime · E)가 아니라 총공격을 내는 키다 — 전투 중에 눌러야 하는 건 이쪽이다.
-            string key = InputHints.Key(InputActionNames.Gameplay.Map, InputActionNames.Gameplay.Assault);
-            SetAssaultHint(key);
-        }
-
-        /// <summary>안내를 이 키로 (다시) 짓는다. 같은 키면 아무것도 안 한다. 테스트가 직접 부른다.</summary>
-        public void SetAssaultHint(string key)
-        {
-            if (string.IsNullOrEmpty(key) || key == assaultKey) return;
-            assaultKey = key;
-
-            if (assaultHint != null) Destroy(assaultHint.gameObject);
-
-            assaultHint = UiKit.KeyHint(transform, "AssaultHint", key, "총공격");
-            assaultHint.anchorMin = assaultHint.anchorMax = assaultHint.pivot = new Vector2(1f, 0f);
-            assaultHint.anchoredPosition = new Vector2(-UiTheme.Space.Edge, UiTheme.Space.Edge);
-        }
-
-        private new static void Destroy(Object o)
-        {
-            if (Application.isPlaying) Object.Destroy(o);
-            else Object.DestroyImmediate(o);
         }
 
         /// <summary>"층 3 / 12". 런 밖(씬 단독 실행)이면 비운다.</summary>

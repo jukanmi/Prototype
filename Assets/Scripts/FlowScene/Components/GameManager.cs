@@ -32,8 +32,7 @@ namespace Prototype
         [Header("디버그 — 시작 덱")]
         [Tooltip("런의 첫 전투에서 시작 덱을 어떻게 정할지. 두 번째 전투부터는 런 덱이 이어진다.\n\n" +
                  "· Party — 파티 장착 카드 16장. 게임의 실제 시작이다.\n" +
-                 "· Empty — 테스트 모드. 0장으로 시작해 보상 상자로만 카드가 들어온다.\n" +
-                 "· Pick  — 디버그 모드. 시작할 때 화면에서 카드를 직접 골라 짠다.\n\n" +
+                 "· Empty — 테스트 모드. 0장으로 시작해 보상 상자로만 카드가 들어온다.\n\n" +
                  "런 단위 설정이라 여기가 스테이지 씬의 BulletTimeController 설정을 이긴다 — " +
                  "스테이지마다 시작 덱 규칙이 다르면 말이 안 되기 때문이다.")]
         [SerializeField] private DeckStartupMode deckStartupMode = DeckStartupMode.Party;

@@ -55,8 +55,7 @@ namespace Prototype
                  "Boot 씬을 거쳐 들어오면 GameManager(런의 주인)의 설정이 이긴다 — " +
                  "여기 값은 무시된다. 시작 덱은 런 단위 결정이라 스테이지마다 다를 수 없다.\n\n" +
                  "· Party — 파티 장착 카드 16장. 게임의 실제 시작이다.\n" +
-                 "· Empty — 테스트 모드. 0장으로 시작해 보상 상자로만 카드가 들어온다.\n" +
-                 "· Pick  — 디버그 모드. 시작할 때 화면에서 카드를 직접 골라 짠다.")]
+                 "· Empty — 테스트 모드. 0장으로 시작해 보상 상자로만 카드가 들어온다.")]
         [SerializeField] private DeckStartupMode standaloneStartupMode = DeckStartupMode.Party;
 
         [Header("견본 콤보 — 훈련장 · 시연용")]
@@ -451,13 +450,6 @@ namespace Prototype
                 : standaloneStartupMode;
 
         /// <summary>
-        /// 시작할 때 화면에서 덱을 짜야 하는가. 디버그 모드이고, 이 런이 아직 시작 덱을
-        /// 정하지 않았을 때만 — 두 번째 스테이지에서 또 물으면 진행이 끊긴다.
-        /// </summary>
-        private bool WantsDeckPicker
-            => StartupMode == DeckStartupMode.Pick && !RunProgression.Current.Seeded;
-
-        /// <summary>
         /// 지금 카드를 시전할 수 있는 직업들. <see cref="ResolveCaster"/>와 같은 규칙이다
         /// (동료가 있는 직업).
         /// </summary>
@@ -476,7 +468,7 @@ namespace Prototype
         }
 
         /// <summary>
-        /// 보상 상자와 디버그 편집기가 뽑을 수 있는 스킬 전부.
+        /// 보상 상자가 뽑을 수 있는 스킬 전부.
         ///
         /// <b>덱이 아니라 파티가 기준이다.</b> 지금 든 카드에서 모집단을 긁으면
         /// 0장으로 시작하는 테스트 모드에서 뽑을 것이 하나도 없어 상자가 빈다.
@@ -491,13 +483,6 @@ namespace Prototype
             List<ComboCard> partyCards = player != null ? CardSupply.CollectPartyCards(player, ref ignored) : null;
 
             return SkillCatalog.Pool(AvailableRoles(), partyCards);
-        }
-
-        /// <summary>덱을 다시 짓고 손패를 채운다. 시작 덱을 화면에서 짠 뒤 그쪽이 부른다.</summary>
-        public void RebuildDeckAndHand()
-        {
-            BuildDeck();
-            RefillHand();
         }
 
         /// <summary>포스트 배틀에서만 호출. 전투 중 덱 수정은 막는다(<see cref="CardSupply.Build"/>).</summary>
