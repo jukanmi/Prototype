@@ -140,18 +140,6 @@ namespace Prototype
         /// <summary>패널이 화면에 켜져 있는지. RecentHitEnemyHUD.IsVisible과 같은 선례.</summary>
         public bool IsVisible => panel != null && panel.activeSelf;
 
-        /// <summary>초상화가 비었을 때 쓰는 직업 색.</summary>
-        public static Color RoleColor(Role role)
-        {
-            switch (role)
-            {
-                case Role.Tanker:  return new Color32(0x3D, 0x6E, 0xA8, 0xFF);
-                case Role.Warrior: return new Color32(0xB0, 0x48, 0x3C, 0xFF);
-                case Role.Archer:  return new Color32(0x3F, 0x8F, 0x5B, 0xFF);
-                default:           return new Color32(0x7A, 0x4F, 0xA8, 0xFF);   // Wizard
-            }
-        }
-
         private void Awake()
         {
             // 프리팹에 박힌 글자에도 글꼴 · 외곽선 규격을 입힌다(UiTheme).
@@ -252,7 +240,7 @@ namespace Prototype
             Role role = caster != null ? caster.Role : Role.Wizard;
 
             portraitImage.sprite = portrait;
-            portraitImage.color = portrait != null ? Color.white : RoleColor(role);
+            portraitImage.color = portrait != null ? Color.white : UiTheme.RoleColor(role);
 
             // 그림이 없을 때만 이름을 띄운다 — 누구 차례인지는 알아야 한다.
             nameLabel.gameObject.SetActive(portrait == null);

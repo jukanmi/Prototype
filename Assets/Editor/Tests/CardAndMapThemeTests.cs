@@ -62,7 +62,7 @@ namespace Prototype.Tests
         public void Card_RoleBandTakesRoleColor()
         {
             CardOfferView view = ShowCard();
-            Assert.That(view.RoleBand.color, Is.EqualTo(SkillCutinUI.RoleColor(Role.Warrior)));
+            Assert.That(view.RoleBand.color, Is.EqualTo(UiTheme.RoleColor(Role.Warrior)));
         }
 
         [Test]

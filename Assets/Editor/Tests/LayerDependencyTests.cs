@@ -50,7 +50,6 @@ namespace Prototype.Tests
             "Battle/Support/SkillLogModel.cs → CombatStateVisuals",
             "Entities/Components/EntityAnimator.cs → SkillData",
             "Entities/Support/CombatEvents.cs → SkillData",
-            "Progression/Support/CardOffer.cs → SkillCutinUI",
         };
 
         /// <summary>타입이 아니라 이름만 같은 것.</summary>

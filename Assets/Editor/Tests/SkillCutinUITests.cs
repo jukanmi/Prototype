@@ -98,20 +98,6 @@ namespace Prototype.Tests
             Assert.That(TimeControl.Scale, Is.EqualTo(1f));
         }
 
-        [Test]
-        public void RoleColor_IsDistinctPerRole()
-        {
-            var seen = new HashSet<Color>
-            {
-                SkillCutinUI.RoleColor(Role.Tanker),
-                SkillCutinUI.RoleColor(Role.Warrior),
-                SkillCutinUI.RoleColor(Role.Archer),
-                SkillCutinUI.RoleColor(Role.Wizard),
-            };
-
-            Assert.That(seen.Count, Is.EqualTo(4), "직업마다 색이 달라야 폴백이 구실을 한다");
-        }
-
         // ── 헬퍼 ─────────────────────────────────────────
 
         private static void Drain(IEnumerator routine)

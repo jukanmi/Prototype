@@ -234,7 +234,7 @@ namespace Prototype
             nameLabel.text = data != null ? data.skillName : "(빈 카드)";
             subLabel.text = data != null ? $"{data.role} · {data.attackType}" : "";
             descLabel.text = data != null ? UiText.Format(data.description) : "";
-            roleBand.color = data != null ? SkillCutinUI.RoleColor(data.role) : UiTheme.TextOff;
+            roleBand.color = data != null ? UiTheme.RoleColor(data.role) : UiTheme.TextOff;
         }
 
         public void Hide()

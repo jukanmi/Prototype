@@ -103,6 +103,20 @@ namespace Prototype
             public static readonly Color Boss   = new Color(0.52f, 0.10f, 0.10f);
         }
 
+        // ── 직업 ─────────────────────────────────────────
+
+        /// <summary>직업 색. 초상화가 없어도 누구인지 구분되게 한다. 주인공은 직업이 없어 여기에 없다.</summary>
+        public static Color RoleColor(Role role)
+        {
+            switch (role)
+            {
+                case Role.Tanker:  return Hex(0x3D6EA8);
+                case Role.Warrior: return Hex(0xB0483C);
+                case Role.Archer:  return Hex(0x3F8F5B);
+                default:           return Hex(0x7A4FA8);   // Wizard
+            }
+        }
+
         // ── 글자 크기 — 6단계 ─────────────────────────────
 
         /// <summary>

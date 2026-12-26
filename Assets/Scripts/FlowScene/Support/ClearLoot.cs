@@ -296,7 +296,7 @@ namespace Prototype
             for (int i = 0; i < offers.Count; i++)
             {
                 SkillData skill = offers[i].data;
-                Color glow = SkillCutinUI.RoleColor(skill.role);
+                Color glow = UiTheme.RoleColor(skill.role);
                 glow.a = 0.55f;
 
                 LootPickup scroll = LootPickup.Create($"Loot_Skill_{i}", seats[i],

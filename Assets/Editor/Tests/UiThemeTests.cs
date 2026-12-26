@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -57,6 +58,13 @@ namespace Prototype.Tests
                 for (int j = i + 1; j < kinds.Length; j++)
                     Assert.That(UiKit.ButtonFill(kinds[i]), Is.Not.EqualTo(UiKit.ButtonFill(kinds[j])),
                                 $"{kinds[i]} 와 {kinds[j]} 버튼이 같은 바탕이다.");
+        }
+
+        [Test]
+        public void RoleColor_IsDistinctPerRole()
+        {
+            var roles = (Role[])System.Enum.GetValues(typeof(Role));
+            Assert.That(roles.Select(UiTheme.RoleColor), Is.Unique, "직업마다 색이 달라야 초상화 없이도 구분된다.");
         }
 
         // ── 글자 ─────────────────────────────────────────

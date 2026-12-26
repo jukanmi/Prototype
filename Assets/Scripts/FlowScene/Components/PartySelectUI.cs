@@ -349,7 +349,7 @@ namespace Prototype
                 r.sizeDelta = new Vector2(0f, RowHeight);
 
                 // 직업 색 띠. 초상화가 없어도 넷을 구분할 수 있어야 한다.
-                Image band = UiKit.NewImage(r, "Band", SkillCutinUI.RoleColor(m.role));
+                Image band = UiKit.NewImage(r, "Band", UiTheme.RoleColor(m.role));
                 RectTransform b = band.rectTransform;
                 b.anchorMin = new Vector2(0f, 0f);
                 b.anchorMax = new Vector2(0f, 1f);
@@ -461,7 +461,7 @@ namespace Prototype
                 (Image bg, Text name, Text role) = slots[i];
                 PartyMemberData m = i < picked.Count ? picked[i] : null;
 
-                bg.color = m != null ? SkillCutinUI.RoleColor(m.role) : SlotEmpty;
+                bg.color = m != null ? UiTheme.RoleColor(m.role) : SlotEmpty;
                 name.text = m != null ? m.Label : "";
                 role.text = m != null ? RoleNames.Of(m.role) : "비어 있음";
                 role.color = m != null ? UiTheme.TextSub : DimText;

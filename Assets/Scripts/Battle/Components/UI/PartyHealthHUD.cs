@@ -361,7 +361,7 @@ namespace Prototype
 
         /// <summary>직업 색. 주인공은 직업이 없으므로 금색으로 따로 둔다.</summary>
         private static Color TintOf(Entity body)
-            => body is Ally ally ? SkillCutinUI.RoleColor(ally.Role) : HeroTint;
+            => body is Ally ally ? UiTheme.RoleColor(ally.Role) : HeroTint;
 
         /// <summary>표가 있으면 그 이름, 없으면 오브젝트 이름. 표는 편성 화면과 같은 말을 쓴다.</summary>
         private static string NameOf(Entity body)

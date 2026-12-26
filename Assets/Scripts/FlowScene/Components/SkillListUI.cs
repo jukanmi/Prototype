@@ -216,7 +216,7 @@ namespace Prototype
 
             // 아이콘 — 직업 색 홈 위에.
             Image well = UiKit.Well(r, "IconWell");
-            if (data != null) well.color = SkillCutinUI.RoleColor(data.role).Shade(0.5f);
+            if (data != null) well.color = UiTheme.RoleColor(data.role).Shade(0.5f);
             UiKit.Place(well, new Vector2(0f, 0.5f), new Vector2(pad, 0f), new Vector2(IconSize, IconSize)).pivot = new Vector2(0f, 0.5f);
             Image icon = UiKit.NewImage(well.transform, "Icon", Color.white);
             UiKit.Stretch(icon.rectTransform, 4f);
