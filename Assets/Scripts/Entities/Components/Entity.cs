@@ -413,6 +413,12 @@ namespace Prototype
         /// <summary>평타 빠르기. 1.35면 35% 빠르다. 선딜 · 판정 · 후딜과 모션이 같이 줄고, 앞으로 미는 거리는 그대로다.</summary>
         public float AttackSpeedScale { get; set; } = 1f;
 
+        /// <summary>
+        /// 이 몸이 쓰는 스킬의 피해 배율. 스킬 피해는 표의 고정값이라 공격력 스탯을 안 읽는다 —
+        /// 공격력 강화(유물 · 스크롤 · 제단)를 <see cref="RelicBody"/>가 비율로 여기 건다.
+        /// </summary>
+        public float SkillDamageScale { get; set; } = 1f;
+
         /// <summary>공격 전조(평타 선딜 · 특수 행동의 차징과 예고)의 빠르기. 0.7이면 30% 느리다. 휘두르기 시작하면 원래 속도다.</summary>
         public float WindupSpeedScale { get; set; } = 1f;
 

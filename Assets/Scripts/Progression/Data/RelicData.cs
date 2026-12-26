@@ -21,7 +21,7 @@ namespace Prototype
     {
         MaxHealth,
 
-        /// <summary>평타 데미지. 스킬 데미지는 스킬 에셋의 값이라 이걸로 안 오른다.</summary>
+        /// <summary>공격력. 평타와 동료 스킬 피해가 같은 비율로 오른다.</summary>
         AttackPower,
 
         MoveSpeed,

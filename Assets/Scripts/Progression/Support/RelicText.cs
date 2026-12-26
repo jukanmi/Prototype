@@ -67,7 +67,7 @@ namespace Prototype
             switch (stat)
             {
                 case RelicStat.MaxHealth:   return "최대 체력";
-                case RelicStat.AttackPower: return "평타 데미지";
+                case RelicStat.AttackPower: return "공격력";
                 case RelicStat.MoveSpeed:   return "이동 속도";
                 default:                    return stat.ToString();
             }

@@ -41,8 +41,10 @@ namespace Prototype
                                 (run != null && scroll.HasValue ? run.ScrollTotal(scroll.Value) : 0f) +
                                 (meta != null ? meta.StatBonus(upgrade) : 0f));
 
-            body.Stats.Set(StatType.AttackPower,
-                           attackPower * Scale(MetaUpgrade.AttackPower, RelicStat.AttackPower, ScrollStat.AttackPower));
+            // 평타는 공격력 스탯을, 스킬은 배율을 읽는다. 같은 강화가 둘 다에 걸린다.
+            float attack = Scale(MetaUpgrade.AttackPower, RelicStat.AttackPower, ScrollStat.AttackPower);
+            body.Stats.Set(StatType.AttackPower, attackPower * attack);
+            body.SkillDamageScale = attack;
             body.Stats.Set(StatType.MoveSpeed,
                            moveSpeed * Scale(MetaUpgrade.MoveSpeed, RelicStat.MoveSpeed, ScrollStat.MoveSpeed));
             body.Stats.Set(StatType.DashCooldown,

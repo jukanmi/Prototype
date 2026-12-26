@@ -141,10 +141,12 @@ namespace Prototype.Tests
             body.Apply(held);
 
             Assert.That(ally.Stats.GetValue(StatType.AttackPower), Is.EqualTo(atk * 1.2f).Within(0.001f), "10% + 10%");
+            Assert.That(ally.SkillDamageScale, Is.EqualTo(1.2f).Within(0.001f), "스킬도 같은 비율");
             Assert.That(ally.Stats.GetValue(StatType.MoveSpeed), Is.EqualTo(speed).Within(0.001f));
 
             body.Apply(new RelicData[0]);
             Assert.That(ally.Stats.GetValue(StatType.AttackPower), Is.EqualTo(atk).Within(0.001f), "없어지면 돌아온다");
+            Assert.That(ally.SkillDamageScale, Is.EqualTo(1f).Within(0.001f));
         }
 
         [Test]

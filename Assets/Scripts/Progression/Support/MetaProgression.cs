@@ -20,7 +20,7 @@ namespace Prototype
         // ── 몸 — 파티 전원에게 걸린다(RelicBody)
         MaxHealth,
 
-        /// <summary>평타 피해. 스킬 피해는 스킬 에셋의 값이라 이걸로 안 오른다.</summary>
+        /// <summary>공격력. 평타와 동료 스킬 피해가 같은 비율로 오른다.</summary>
         AttackPower,
 
         AttackSpeed,
@@ -125,7 +125,7 @@ namespace Prototype
             switch (u)
             {
                 case MetaUpgrade.MaxHealth:    return "최대 체력";
-                case MetaUpgrade.AttackPower:  return "평타 피해";
+                case MetaUpgrade.AttackPower:  return "공격력";
                 case MetaUpgrade.AttackSpeed:  return "평타 빠르기";
                 case MetaUpgrade.Defense:      return "받는 피해";
                 case MetaUpgrade.MoveSpeed:    return "이동 속도";

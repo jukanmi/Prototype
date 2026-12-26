@@ -83,6 +83,9 @@ namespace Prototype.Tests
 
                 Assert.That(ally.Combat.Health.MaxValue, Is.EqualTo(hp * 1.15f).Within(0.01f));
                 Assert.That(ally.Stats.GetValue(StatType.AttackPower), Is.EqualTo(atk * 1.15f).Within(0.01f));
+                Assert.That(new SkillContext { caster = ally }.DamageScale, Is.EqualTo(1.15f).Within(0.001f), "스킬 피해");
+                Assert.That(new SkillContext { caster = ally, damageScale = 2f }.DamageScale,
+                            Is.EqualTo(2.3f).Within(0.001f), "카드 배율과 곱해진다");
                 Assert.That(ally.Stats.GetValue(StatType.MoveSpeed), Is.EqualTo(move * 1.09f).Within(0.01f));
                 Assert.That(ally.Stats.GetValue(StatType.DashCooldown), Is.EqualTo(dash * 0.85f).Within(0.01f));
                 Assert.That(ally.AttackSpeedScale, Is.EqualTo(1.12f).Within(0.001f));

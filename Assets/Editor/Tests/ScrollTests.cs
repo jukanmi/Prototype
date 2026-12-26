@@ -275,10 +275,12 @@ namespace Prototype.Tests
 
             relics.Apply(run.Relics, run);
             Assert.That(body.Stats.GetValue(StatType.AttackPower), Is.EqualTo(atk * 1.2f).Within(0.001f));
+            Assert.That(body.SkillDamageScale, Is.EqualTo(1.2f).Within(0.001f), "스킬도 같은 비율");
 
             run.EndBattle();
             relics.Apply(run.Relics, run);
             Assert.That(body.Stats.GetValue(StatType.AttackPower), Is.EqualTo(atk).Within(0.001f));
+            Assert.That(body.SkillDamageScale, Is.EqualTo(1f).Within(0.001f));
         }
 
         [Test]

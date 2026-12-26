@@ -1,11 +1,13 @@
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 
 namespace Prototype.Tests
 {
     /// <summary>
-    /// HitData.stepDistance에 따른 시전자 이동(전방 돌진/파고들기 및 후방 백스탭) 검증.
+    /// HitData.stepDistance에 따른 시전자 이동(전방 돌진/파고들기 및 후방 백스탭)과,
+    /// 공격력 강화가 스킬 피해에 실리는지 검증.
     /// </summary>
     public class SkillStepTests
     {
@@ -112,6 +114,67 @@ namespace Prototype.Tests
             Assert.That(s.hitDataList[last].pushDistance, Is.GreaterThan(0f));
         }
 
+        // ── 공격력 강화 → 실제 피해 ──────────────────────
+
+        /// <summary>스킬 피해 10이 유물 비율과 카드 배율을 곱한 만큼 적의 체력을 깎는다.</summary>
+        [TestCase(0f, 1f, 10f)]
+        [TestCase(0.4f, 1f, 14f)]
+        [TestCase(0.4f, 2f, 28f)]
+        public void AttackRelic_RaisesDamageOfSkillHit(float relic, float card, float expected)
+        {
+            Entity caster = CreateDummy(Vector3.zero, Vector3.forward);
+            Combat enemy = CreateEnemy(new Vector3(0f, 0f, 3f));
+            float full = enemy.Health.CurValue;
+            GiveAttackRelic(caster, relic);
+
+            // 물러나며 때리는 타는 몸에 붙은 히트박스 없이 그 자리에서 판정한다 — 에디트모드에서 바로 맞는다.
+            ExecuteSkillFirstHit(CreateSkill(stepDistance: -3f, fixedOrigin: false, castRangeScaleZ: 4f), caster, card);
+
+            Assert.That(full - enemy.Health.CurValue, Is.EqualTo(expected).Within(0.01f));
+        }
+
+        /// <summary>설치형은 피해를 따로 낸다(<see cref="Installation"/>). 여기만 배율이 빠질 수 있다.</summary>
+        [TestCase(0f, 1f, 10f)]
+        [TestCase(0.4f, 1f, 14f)]
+        [TestCase(0.4f, 2f, 28f)]
+        public void AttackRelic_RaisesDamageOfInstallation(float relic, float card, float expected)
+        {
+            Entity caster = CreateDummy(Vector3.zero, Vector3.forward);
+            Combat enemy = CreateEnemy(new Vector3(0f, 0f, 3f));
+            float full = enemy.Health.CurValue;
+            GiveAttackRelic(caster, relic);
+
+            SkillData skill = CreateSkill(stepDistance: 0f, fixedOrigin: false);
+            skill.install = true;
+            skill.radius = 4f;
+            HitData hit = skill.hitDataList[0];
+            hit.castRangeScale = Vector3.zero;   // 상자 대신 반경으로 때린다
+            skill.hitDataList[0] = hit;
+
+            // 두 번째 타를 남겨 둔다. 다 쏘면 Destroy를 부르는데 에디트모드에서는 에러가 난다.
+            hit.castDelay = 10f;
+            skill.hitDataList.Add(hit);
+
+            MethodInfo reset = typeof(Installation).GetMethod("ResetStatics", BindingFlags.Static | BindingFlags.NonPublic);
+            reset.Invoke(null, null);
+            try
+            {
+                ExecuteSkillFirstHit(skill, caster, card);
+                Assert.That(Installation.Live.Count, Is.EqualTo(1));
+                Installation placed = Installation.Live[0];
+                spawned.Add(placed.gameObject);
+
+                placed.Tick(0.01f);
+
+                Assert.That(placed.Fired, Is.EqualTo(1));
+                Assert.That(full - enemy.Health.CurValue, Is.EqualTo(expected).Within(0.01f));
+            }
+            finally
+            {
+                reset.Invoke(null, null);
+            }
+        }
+
         // ── 보호막 ───────────────────────────────────────
 
         /// <summary>동료는 무적이라 자기한테 건 보호막은 아무 일도 안 한다 — 고친 버그다(금강불괴).</summary>
@@ -147,6 +210,15 @@ namespace Prototype.Tests
             return s;
         }
 
+        /// <summary>공격력 유물을 하나 건다. 0이면 효과 없는 유물이다.</summary>
+        private void GiveAttackRelic(Entity body, float percent)
+        {
+            var relic = ScriptableObject.CreateInstance<RelicData>();
+            assets.Add(relic);
+            relic.bonuses.Add(new RelicBonus { stat = RelicStat.AttackPower, percent = percent });
+            new RelicBody(body).Apply(new[] { relic });
+        }
+
         private GameObject NewObject(string name)
         {
             var go = new GameObject(name);
@@ -166,13 +238,14 @@ namespace Prototype.Tests
             return enemy.Combat;
         }
 
-        private void ExecuteSkillFirstHit(SkillData skill, Entity caster)
+        private void ExecuteSkillFirstHit(SkillData skill, Entity caster, float cardScale = 1f)
         {
             var ctx = new SkillContext
             {
                 data = skill,
                 caster = caster,
                 targetInfo = TargetInfo.None,
+                damageScale = cardScale,
             };
 
             IState state = skill.CreateState(in ctx);
