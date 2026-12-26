@@ -133,23 +133,6 @@ namespace Prototype.Tests
             Assert.That(m.IsVisible, Is.False, "다 사라지면 패널을 내린다");
         }
 
-        [Test]
-        public void Reset_ClearsEverything()
-        {
-            ComboMeter m = New();
-            m.AddHit(10f);
-            m.Tick(0.2f);
-            m.AddHit(10f);
-
-            m.Reset();
-
-            Assert.That(m.Hits, Is.Zero);
-            Assert.That(m.Damage, Is.Zero);
-            Assert.That(m.Duration, Is.Zero);
-            Assert.That(m.IsRunning, Is.False);
-            Assert.That(m.IsVisible, Is.False);
-        }
-
         /// <summary>
         /// 정지 중(dt 0)에는 아무것도 흐르지 않아야 한다. 시간이 멈춘 동안
         /// 콤보가 혼자 끊기면 "정지 중에 콤보가 죽는다"가 된다.

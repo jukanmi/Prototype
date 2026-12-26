@@ -144,14 +144,6 @@ namespace Prototype
 
             BattleLog.Log(LogCategory.Deck, $"덱 소진 → Discard {recovered}장 회수 후 재셔플 (덱 {cards.Count})");
         }
-
-        /// <summary>포스트 배틀에서만 호출한다. 전투 중 덱 수정은 막는다.</summary>
-        public void Replace(IEnumerable<ComboCard> newCards)
-        {
-            cards.Clear();
-            if (newCards != null) cards.AddRange(newCards);
-            NotifyChanged();
-        }
     }
 
     /// <summary>
@@ -169,17 +161,12 @@ namespace Prototype
         public int Count => slots.Count;
         public bool IsFull => slots.Count >= Size;
 
-        /// <summary>칸 전부. 읽기 전용.</summary>
-        public IReadOnlyList<ComboSlot> Slots => slots;
-
         public event Action OnChanged;
 
         public ComboSlot Get(int idx)
             => idx >= 0 && idx < slots.Count ? slots[idx] : default;
 
         public ComboCard GetCard(int idx) => Get(idx).card;
-
-        public SkillData GetData(int idx) => Get(idx).Data;
 
         /// <summary>
         /// 덱에서 뽑아 <see cref="Size"/>까지 채운다.
@@ -230,17 +217,6 @@ namespace Prototype
             OnChanged?.Invoke();
             return s;
         }
-
-        /// <summary>맨 왼쪽 카드를 꺼낸다. 나머지는 왼쪽으로 당겨진다.</summary>
-        public ComboSlot Dequeue()
-        {
-            if (slots.Count == 0) return default;
-
-            ComboSlot s = slots[0];
-            slots.RemoveAt(0);
-            OnChanged?.Invoke();
-            return s;
-        }
     }
 
     /// <summary>사용한 카드가 모이는 곳. 덱이 비면 통째로 회수된다.</summary>
@@ -253,8 +229,6 @@ namespace Prototype
     public static class BasicAttackDrawRules
     {
         public const float DrawChance = 0.25f;
-
-        public static bool ShouldDraw(float roll) => roll >= 0f && roll < DrawChance;
 
         public static int SelectIndex(IReadOnlyList<ComboCard> cards, float roll)
         {
@@ -383,13 +357,6 @@ namespace Prototype
 
         /// <summary>편성 화면이 쓴다. 빈 칸은 세지 않는다.</summary>
         public static int TargetSize(IReadOnlyList<PartyMemberData> party)
-            => TargetSize(CountFilled(party));
-
-        /// <summary>
-        /// 런타임이 쓴다. <see cref="Player.Party"/>는 빈 칸에 <c>null</c>이 들어 있다.
-        /// 그래서 이 값은 <b>지금 실제로 카드를 낼 수 있는 인원</b>과 같다.
-        /// </summary>
-        public static int TargetSize(IReadOnlyList<Ally> party)
             => TargetSize(CountFilled(party));
 
         /// <summary>

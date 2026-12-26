@@ -102,16 +102,6 @@ namespace Prototype
             if (IsRunning && SinceLastHit >= Window)
                 IsRunning = false;
         }
-
-        /// <summary>전부 지운다. 씬 전환 · 전투 종료에서 부른다.</summary>
-        public void Reset()
-        {
-            Hits = 0;
-            Damage = 0f;
-            Duration = 0f;
-            SinceLastHit = 0f;
-            IsRunning = false;
-        }
     }
 
     // ══ ComboSlot ═══════════════════════════════════════════
@@ -137,7 +127,6 @@ namespace Prototype
         /// <summary>고정 대상. null이면 스킬의 자동 조준을 따른다.</summary>
         public Entity targetEntity;
 
-        public bool IsEmpty => card == null;
         public SkillData Data => card != null ? card.Data : null;
     }
 }

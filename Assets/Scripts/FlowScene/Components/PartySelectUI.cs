@@ -95,13 +95,6 @@ namespace Prototype
             return go.AddComponent<PartySelectUI>();
         }
 
-        /// <summary>
-        /// 지금 편성. 읽기 전용 창구다 — 확정된 값의 주인은 <c>GameManager.Loadout</c>이고,
-        /// <see cref="MainMenuController"/>도 이 화면이 아니라 그쪽에 물어본다.
-        /// 이 화면이 없는 경로(표를 아직 안 구운 상태)에서도 같은 답이 나와야 하기 때문이다.
-        /// </summary>
-        public IReadOnlyList<PartyMemberData> Picked => picked;
-
         private void Start()
         {
             IReadOnlyList<PartyMemberData> roster = PartyCatalog.AllMembers();

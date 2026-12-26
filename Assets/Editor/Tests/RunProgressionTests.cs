@@ -135,21 +135,6 @@ namespace Prototype.Tests
             Assert.That(run.Cards, Is.Empty);
         }
 
-        /// <summary>디버그 모드가 짠 덱은 이미 정해진 덱도 덮는다.</summary>
-        [Test]
-        public void SetDeck_ReplacesWhatWasThere()
-        {
-            var run = new RunProgression();
-            run.SeedDeck(new List<ComboCard> { Card(), Card(), Card() });
-
-            run.SetDeck(new List<ComboCard> { Card() });
-
-            Assert.That(run.Cards.Count, Is.EqualTo(1), "3장이 1장으로 갈아 끼워진다");
-
-            run.SetDeck(new List<ComboCard>());
-            Assert.That(run.Cards, Is.Empty, "빈 목록으로 덮으면 0장이어야 한다");
-        }
-
         /// <summary>SkillData가 없는 카드는 영영 발동할 수 없다. 런 덱에 들이지 않는다.</summary>
         [Test]
         public void SeedDeck_DropsCardsWithNoSkillData()

@@ -14,7 +14,7 @@ namespace Prototype
     /// 그래서 <b>GameManager 없이 스테이지 씬만 단독으로 Play 하면 승패 기능이 아예 돌지 않는다.</b>
     /// 배치와 전투 감각만 확인하는 용도다.
     /// </summary>
-    public class BattleSceneController : MonoBehaviour, IStageRestarter, IAssaultEditGate
+    public class BattleSceneController : MonoBehaviour, IAssaultEditGate
     {
         [Tooltip("조우 목록도 StageRoom 도 없는 씬(SampleScene · 훈련장)에서 쓸 출구선 X.\n\n" +
                  "있으면 스테이지가 끝나는 방(마지막 조우의 자리 · 방)의 오른쪽 벽에서 푼 값이 이긴다 — " +

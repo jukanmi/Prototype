@@ -182,8 +182,6 @@ namespace Prototype
         /// <summary>보스 층. 층이 없으면 -1.</summary>
         public int LastFloor => floors.Length - 1;
 
-        public int NodeCount => byId.Count;
-
         /// <summary>그 층의 칸들, 열 순. 범위 밖이면 빈 목록.</summary>
         public IReadOnlyList<MapNode> NodesOn(int floor)
             => floor >= 0 && floor < floors.Length ? floors[floor] : (IReadOnlyList<MapNode>)new MapNode[0];

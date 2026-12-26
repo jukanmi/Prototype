@@ -18,8 +18,6 @@ namespace Prototype
         [Tooltip("나올 수 있는 스크롤 전부.")]
         [SerializeField] private List<ScrollData> scrolls = new List<ScrollData>();
 
-        public IReadOnlyList<ScrollData> Scrolls => scrolls;
-
         /// <summary>표에 든 스크롤. 표가 없으면 빈 목록.</summary>
         public static IReadOnlyList<ScrollData> All()
         {

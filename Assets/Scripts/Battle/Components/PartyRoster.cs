@@ -25,9 +25,6 @@ namespace Prototype
         /// <summary>주인공(0번)과 동료들. <see cref="Start"/>에서 채워진다.</summary>
         public IReadOnlyList<Entity> Roster => roster;
 
-        /// <summary>조작 중인 몸. 언제나 주인공이다.</summary>
-        public Entity Current => player;
-
         /// <summary>살아 있는 조작 몸 수 — 주인공이 살아 있으면 1.</summary>
         public int AliveCount => player != null && !player.Combat.IsDead ? 1 : 0;
 

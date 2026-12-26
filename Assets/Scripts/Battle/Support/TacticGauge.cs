@@ -54,11 +54,6 @@ namespace Prototype
         /// <summary>게이지가 차는 속도 배율. 자연 회복과 모든 보상에 걸린다. 스크롤이 올린다.</summary>
         public float ChargeScale { get; set; } = 1f;
 
-        /// <summary>진입에 필요한 게이지 비율. 막대 위 임계 눈금이 여기 선다.</summary>
-        public float RequiredRatio => cfg.RequiredRatio;
-
-        public float ManaCost => cfg.ManaCost;
-
         /// <summary>남은 쿨타임(초). 0이면 쿨타임 아님.</summary>
         public float CooldownRemaining => UnityEngine.Mathf.Max(0f, cooldownTimer);
 

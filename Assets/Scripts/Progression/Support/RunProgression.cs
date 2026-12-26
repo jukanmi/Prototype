@@ -509,25 +509,6 @@ namespace Prototype
         }
 
         /// <summary>
-        /// 덱을 통째로 갈아 끼운다. 디버그 모드(<see cref="AssaultEditorUI"/>)가 짠 덱이 들어오는 통로다.
-        /// <see cref="SeedDeck"/>와 달리 이미 정해진 덱도 덮는다.
-        /// </summary>
-        public void SetDeck(IEnumerable<ComboCard> source)
-        {
-            ClearSkills();
-            Seeded = true;
-
-            if (source != null)
-                foreach (ComboCard c in source)
-                {
-                    if (c == null || c.Data == null) continue;
-                    AddSkill(c.Data);
-                }
-
-            OnChanged?.Invoke();
-        }
-
-        /// <summary>
         /// 고른 카드를 런 덱에 넣는다.
         /// 실제로 들어간 카드를 돌려준다 — 부르는 쪽이 <b>같은 인스턴스</b>를 손패에도 꽂는다.
         /// </summary>

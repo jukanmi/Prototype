@@ -111,7 +111,6 @@ namespace Prototype
         public Deck Deck => Cards.Deck;
         public Hand Hand => Cards.Hand;
         public Discard Discard => Cards.Discard;
-        public ComboExecutor Executor => executor;
         public CastDirector Director { get; private set; }
 
         public void SetCastDirector(CastDirector director)

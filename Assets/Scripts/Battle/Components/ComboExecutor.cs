@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Prototype
 {
     /// <summary>
-    /// 총공격 큐를 <see cref="CastDirector"/>에 넘기고 시작 · 카드 소비 · 끝을 알린다.
+    /// 총공격 큐를 <see cref="CastDirector"/>에 넘기고 카드 소비와 끝을 알린다.
     /// 동료를 세우고 스킬을 쓰게 하는 일은 감독이 한다.
     /// </summary>
     public class ComboExecutor : MonoBehaviour
@@ -17,7 +17,6 @@ namespace Prototype
 
         public bool IsRunning => executing;
 
-        public event Action OnExecuteStarted;
         public event Action OnExecuteFinished;
         /// <summary>실행이 끝난 카드. Discard로 옮기는 쪽이 구독한다.</summary>
         public event Action<ComboCard> OnSlotConsumed;
@@ -43,7 +42,6 @@ namespace Prototype
 
         private IEnumerator Run(Queue<ComboSlot> queue)
         {
-            OnExecuteStarted?.Invoke();
             var cards = new List<ComboCard>();
             var requests = new List<CastRequest>();
             while (queue.Count > 0)

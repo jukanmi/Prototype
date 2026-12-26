@@ -57,11 +57,7 @@ namespace Prototype
 
         // ── 테스트 · 배선이 읽는 것 ──────────────────────
 
-        public Mode CurrentMode => mode;
         public Text Gold => gold;
-        public Text Floor => floor;
-        /// <summary>남은 제단 부활. 없으면 빈 글자다.</summary>
-        public Text Revives => revives;
         /// <summary>[스킬 목록] 버튼과 그 글자.</summary>
         public Button SkillList => skillList;
         public Text SkillListLabel => skillListLabel;

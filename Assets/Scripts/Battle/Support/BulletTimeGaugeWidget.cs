@@ -9,7 +9,7 @@ namespace Prototype
     /// 총공격 게이지 막대.
     ///
     /// MonoBehaviour가 아니다. <see cref="BulletTimeGaugeUI"/>가 만들고 매 프레임 먹인다.
-    /// 계산 부분(<see cref="FillWidth"/> · <see cref="TickX"/> · <see cref="Chase"/>)은 순수 함수라 씬 없이 검증된다.
+    /// 계산 부분(<see cref="TickX"/> · <see cref="Chase"/>)은 순수 함수라 씬 없이 검증된다.
     /// </summary>
     public class BulletTimeGaugeWidget
     {
@@ -49,14 +49,7 @@ namespace Prototype
 
         public RectTransform Root => _root;
 
-        /// <summary>테스트가 읽는 표시 비율.</summary>
-        public float ShownRatio => _shown;
-
         // ── 순수 계산 ────────────────────────────────────
-
-        /// <summary>비율만큼 찬 채움 폭.</summary>
-        public static float FillWidth(float ratio, float fullWidth)
-            => Mathf.Clamp01(ratio) * Mathf.Max(0f, fullWidth);
 
         /// <summary>발동 임계 눈금이 설 자리. 채움 영역 <b>왼쪽 끝</b>에서의 거리다.</summary>
         public static float TickX(float requiredRatio, float fullWidth)

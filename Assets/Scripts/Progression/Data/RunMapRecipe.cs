@@ -18,8 +18,6 @@ namespace Prototype
         [Tooltip("위에서 아래로 0층 → 보스 층. 마지막 층은 보스 한 칸이어야 한다.")]
         public FloorRule[] floors = new FloorRule[0];
 
-        public IReadOnlyList<FloorRule> Floors => floors;
-
         public int FloorCount => floors != null ? floors.Length : 0;
 
         /// <summary>레시피의 저작 실수 전부. 비어 있어야 런을 열 수 있다.</summary>

@@ -74,8 +74,6 @@ namespace Prototype
         private bool done;
 
         public int RowCount => rows.Count;
-        public int Selected => selected;
-        public string PreviewText => preview.text;
 
         /// <summary>연다. 이미 떠 있으면 아무 일도 없다.</summary>
         /// <param name="onDone">창이 닫힐 때 한 번. 씬이 내려가며 사라질 때는 안 부른다.</param>

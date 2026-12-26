@@ -52,7 +52,6 @@ namespace Prototype
         private static readonly Color FocusColor = UiTheme.Focus;
         private static readonly Color HeaderColor = UiTheme.Gold;
         private static readonly Color InfoColor = UiTheme.TextMain;
-        private static readonly Color FloorLabelColor = UiTheme.TextSub;
 
         private const float EdgeThickness = 6f;
         private const float FocusPad = 8f;
@@ -73,7 +72,6 @@ namespace Prototype
         private GameObject lastSelected;
         private Button cornerButton;
 
-        public RunMapProgress Progress => progress;
         public RunMapRecipe PreviewRecipe => previewRecipe;
 
         private void Start()

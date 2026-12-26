@@ -44,7 +44,6 @@ namespace Prototype
         public CastTicket Cast(CastRequest request, Action<CastTicket> completed = null)
             => Assists.Queue(request, completed);
 
-        public void BeginSelection() => Assists.BeginSelection();
         public void EndSelection() => Assists.EndSelection();
 
         public IEnumerator Resolve(IReadOnlyList<CastRequest> requests, Action<int> consumed)

@@ -1,18 +1,9 @@
-// Battle 층의 계약 모음.
-// 재시작(IStageRestarter)은 BattleSceneController가,
-// 총공격 편성 문(IAssaultEditGate)은 칸 지휘자(BattleSceneController · NodeSceneController)가 구현한다.
+// Battle 층의 계약 — 총공격 편성 문(IAssaultEditGate).
+// 씬의 지휘자(BattleSceneController · NodeSceneController · LobbyController · RunMapScreen)가 구현한다.
 using UnityEngine;
 
 namespace Prototype
 {
-    // ══ IStageRestarter ═════════════════════════════════════════════
-    // 스테이지를 처음부터 다시 거는 쪽. [처음부터] 버튼(PauseMenu 안)은 이것만 알고,
-    // 구현(BattleSceneController · App 층)을 모른다.
-    public interface IStageRestarter
-    {
-        void RestartStage();
-    }
-
     // ══ IAssaultEditGate ════════════════════════════════════════════
     // 총공격 편성을 지금 바꿔도 되는가 — 칸(노드) 씬의 지휘자가 답한다.
     // 편집창(AssaultEditorUI)과 런 바는 이 계약만 알고, 구현(FlowScene 층)을 모른다.

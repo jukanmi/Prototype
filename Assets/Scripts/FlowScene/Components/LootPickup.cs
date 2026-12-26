@@ -43,8 +43,6 @@ namespace Prototype
         /// <summary>있으면 다가갔을 때 이 스킬의 설명 창을 띄운다.</summary>
         public SkillData Skill { get; set; }
 
-        public SpriteRenderer Sprite => sprite;
-
         /// <summary>
         /// 보상 하나를 바닥에 놓는다. <paramref name="ground"/>는 발밑(y = 바닥)이다.
         /// </summary>

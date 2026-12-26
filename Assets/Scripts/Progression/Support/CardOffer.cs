@@ -1,5 +1,5 @@
-// 카드 제안 — 후보 뽑기 규칙 · 지급 규칙 · 한 장을 그리는 뷰.
-// 뽑고(CardOfferRules) 주고(CardGrantRules) 보여 주는(CardOfferView) 한 흐름이다.
+// 카드 제안 — 후보를 뽑는 규칙(CardOfferRules)과 한 장을 그리는 뷰(CardOfferView).
+// 고른 카드는 RunProgression.Grant가 넣는다.
 
 using System.Collections.Generic;
 using System;
@@ -67,27 +67,6 @@ namespace Prototype
             }
 
             return bag;
-        }
-    }
-
-    // ══ CardGrantRules ═══════════════════════════════════════════
-
-    /// <summary>고른 선택지를 덱에 반영하는 규칙. 순수 함수라 리스트만 넘기면 된다.</summary>
-    public static class CardGrantRules
-    {
-        /// <summary>
-        /// 고른 카드를 덱에 넣는다. <b>실제로 들어간 카드</b>를 돌려준다(실패하면 null) —
-        /// 부르는 쪽이 같은 인스턴스를 손패에도 꽂으므로, 새로 만들게 두면 런 덱과 손패에
-        /// 서로 다른 몸이 하나씩 생긴다.
-        /// </summary>
-        public static ComboCard Apply(List<ComboCard> deck, in CardOffer pick)
-        {
-            if (deck == null || pick.IsEmpty) return null;
-
-            var card = new ComboCard(pick.data);
-            deck.Add(card);
-
-            return card;
         }
     }
 
@@ -235,11 +214,6 @@ namespace Prototype
             subLabel.text = data != null ? $"{data.role} · {data.attackType}" : "";
             descLabel.text = data != null ? UiText.Format(data.description) : "";
             roleBand.color = data != null ? UiTheme.RoleColor(data.role) : UiTheme.TextOff;
-        }
-
-        public void Hide()
-        {
-            if (Root != null) Root.gameObject.SetActive(false);
         }
 
         public void SetInteractable(bool value)

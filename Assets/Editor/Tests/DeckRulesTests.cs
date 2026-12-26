@@ -28,15 +28,6 @@ namespace Prototype.Tests
 
         // ── 목표 장수 ───────────────────────────────────
 
-        [TestCase(0f, true)]
-        [TestCase(0.2499f, true)]
-        [TestCase(0.25f, false)]
-        [TestCase(1f, false)]
-        public void BasicAttackDraw_HasTwentyFivePercentNominalThreshold(float roll, bool expected)
-        {
-            Assert.That(BasicAttackDrawRules.ShouldDraw(roll), Is.EqualTo(expected));
-        }
-
         [Test]
         public void BasicAttackProc_FailuresIncreaseChance_SuccessResetsIt()
         {
