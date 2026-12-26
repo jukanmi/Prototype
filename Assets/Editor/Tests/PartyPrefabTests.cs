@@ -150,7 +150,7 @@ namespace Prototype.Tests
                 Is.InstanceOf<Ally>(), "defaultAllyPrefab 이 Ally 가 아니다.");
         }
 
-        /// <summary>덱 · 콤보 · 컷인이 전부 여기 안에 있어야 씬에서 배선이 사라진다.</summary>
+        /// <summary>덱 · 콤보가 전부 여기 안에 있어야 씬에서 배선이 사라진다.</summary>
         [Test]
         public void Host_OwnsCombatManager()
         {

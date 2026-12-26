@@ -433,7 +433,7 @@ namespace Prototype
         {
             fighting = false;
 
-            // 컷인 중에 끝나면 시간이 멈춘 채로 남아 출구까지 못 걷는다(BattleSceneController.HandleVictory와 같다).
+            // 시간이 멈춘 채로 끝나면 출구까지 못 걷는다(BattleSceneController.HandleVictory와 같다).
             TimeControl.Reset();
 
             PartyBodies.Capture();

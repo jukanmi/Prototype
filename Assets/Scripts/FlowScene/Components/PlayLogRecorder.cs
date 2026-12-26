@@ -38,7 +38,7 @@ namespace Prototype
 
         private readonly List<Watch> watches = new List<Watch>();
 
-        /// <summary>전투 시계. 컷인으로 멈춘 동안은 안 간다 — 전조 길이가 부풀지 않게.</summary>
+        /// <summary>전투 시계. 시간이 멈춘 동안은 안 간다 — 전조 길이가 부풀지 않게.</summary>
         private float clock;
 
         private RunProgression run;

@@ -31,7 +31,6 @@ namespace Prototype.Tests
         public void Layers_BattleBarSitsInHudFloor()
         {
             Assert.That(UiLayer.RunBar, Is.GreaterThan(UiLayer.ComboDamage));
-            Assert.That(UiLayer.RunBar, Is.LessThan(UiLayer.SkillCutin), "컷인이 런 바 밑에 깔린다.");
             Assert.That(UiLayer.RunBar, Is.LessThan(UiLayer.Pause));
         }
 

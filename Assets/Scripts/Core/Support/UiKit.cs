@@ -41,11 +41,8 @@ namespace Prototype
         /// <summary>콤보 타수 · 누적 데미지.</summary>
         public const int ComboDamage = 5;
 
-        /// <summary>전투의 런 바(<see cref="RunBarUI"/>). HUD 바닥층 무리 — 콤보 위, 컷인 아래, 창이 뜨면 그 밑.</summary>
+        /// <summary>전투의 런 바(<see cref="RunBarUI"/>). HUD 바닥층 무리 — 콤보 위, 창이 뜨면 그 밑.</summary>
         public const int RunBar = 6;
-
-        /// <summary>스킬 컷인. 콤보 숫자를 덮는다.</summary>
-        public const int SkillCutin = 10;
 
         /// <summary>파티 체력 HUD.</summary>
         public const int PartyHealth = 15;

@@ -292,7 +292,7 @@ namespace Prototype
 
         private void HandleVictory()
         {
-            // 시간이 멈춘 채(컷인 중 등) 마지막 적이 죽으면 Scale 이 0 인 채로 남아 출구까지 걸어갈 수가 없다.
+            // 시간이 멈춘 채(튜토리얼 대사 등) 마지막 적이 죽으면 Scale 이 0 인 채로 남아 출구까지 걸어갈 수가 없다.
             TimeControl.Reset();
 
             // 튜토리얼은 보상도 지도도 없다. 걸어 나가면 다음 튜토리얼 씬이다.

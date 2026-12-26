@@ -261,7 +261,7 @@ namespace Prototype
                 ? UiTheme.TextOnLight
                 : UiTheme.TextMain;
 
-        /// <summary>스킬명. 비어 있으면 에셋 이름 — 빈 줄보다 낫다(컷인과 같은 규칙).</summary>
+        /// <summary>스킬명. 비어 있으면 에셋 이름 — 빈 줄보다 낫다.</summary>
         public static string NameOf(SkillData skill)
             => skill == null ? string.Empty
                 : string.IsNullOrEmpty(skill.skillName) ? skill.name : skill.skillName;

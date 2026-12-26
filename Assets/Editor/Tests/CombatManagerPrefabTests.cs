@@ -61,11 +61,6 @@ namespace Prototype.Tests
                 "_listeningRoot", "_footerRow", "_resetButton", "_closeButton");
 
         [Test]
-        public void SkillCutinUI_IsWired()
-            => AssertWired<SkillCutinUI>(
-                "panel", "portraitRect", "portraitImage", "nameLabel", "labelRect", "skillLabel");
-
-        [Test]
         public void RecentHitEnemyHUD_IsWired()
             => AssertWired<RecentHitEnemyHUD>("panel", "nameLabel", "healthFill", "healthTrail");
 
@@ -106,7 +101,6 @@ namespace Prototype.Tests
         /// 아래층의 클릭을 통째로 가로챈다. 증상이 UI가 아니라 조작에서 나온다.
         /// </summary>
         [TestCase("ComboDamageCanvas")]
-        [TestCase("SkillCutinCanvas")]
         [TestCase("RecentHitEnemyCanvas")]
         [TestCase("SkillLogCanvas")]
         public void PassiveHuds_HaveNoRaycaster(string child)
@@ -125,7 +119,6 @@ namespace Prototype.Tests
         [TestCase("GaugeCanvas", UiLayer.Gauge)]
         [TestCase("RecentHitEnemyCanvas", UiLayer.RecentHitEnemy)]
         [TestCase("ComboDamageCanvas", UiLayer.ComboDamage)]
-        [TestCase("SkillCutinCanvas", UiLayer.SkillCutin)]
         [TestCase("RebindCanvas", UiLayer.Rebind)]
         [TestCase("SkillLogCanvas", UiLayer.SkillLog)]
         public void CanvasOrder_MatchesUiLayer(string child, int expected)
