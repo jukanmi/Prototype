@@ -25,12 +25,6 @@ namespace Prototype
                  "채우면 지도 · 보상을 거치지 않고 그 씬을 바로 열고, 지면 결과창 없이 같은 씬을 다시 연다.")]
         [SerializeField] private string tutorialNextScene = "";
 
-        [Tooltip("전투 칸 클리어 보상으로 떨어지는 음식 — 확정 개수 · 추가 확률과 개수 · 하나당 회복량.")]
-        [SerializeField] private FoodDropTable foodDrop = new FoodDropTable();
-
-        [Tooltip("전투 칸 클리어 보상으로 스크롤 1개가 떨어질 확률 — 일반 전투 · 정예. 임시값.")]
-        [SerializeField] private ScrollDropTable scrollDrop = new ScrollDropTable();
-
         /// <summary>튜토리얼 씬인가. 지도 칸 없이 씬끼리 줄지어 이어진다.</summary>
         private bool IsTutorial => !string.IsNullOrWhiteSpace(tutorialNextScene);
 
@@ -157,7 +151,7 @@ namespace Prototype
             // 지도를 거치지 않고 이 씬이 떴다. 승리하면 갈 칸이 없어 전체 클리어로 보인다 —
             // Boot 에서 시작하면 생길 수 없는 상태라, 보이면 흐름이 어딘가 새고 있다는 뜻이다.
             if (gm.CurrentNode == null && !IsTutorial)
-                Debug.LogWarning($"[Battle] 들어가 있는 지도 칸이 없다({SceneName}). 이기면 전체 클리어로 처리된다.");
+                Debug.LogWarning($"[Battle] 들어가 있는 지도 노드가 없다({SceneName}). 이기면 전체 클리어로 처리된다.");
 
             Debug.Log($"[Battle] 전투 시작 {gm.FloorNumber}층 / {gm.FloorCount}층 ({SceneName}) — {gm.CurrentNodeModifier}");
 
@@ -321,15 +315,16 @@ namespace Prototype
 
             if (gm.HasNextNode)
             {
-                RelicData gained = DropLoot(gm.FloorNumber, kind);
+                NodeReward reward = gm.RunStage != null ? gm.RunStage.RewardOf(kind) : null;
+                int gold = reward != null ? reward.GoldAt(gm.FloorNumber) : 0;
+                RelicData gained = DropLoot(reward, gold, kind);
 
                 // 안내만 띄우고 조작은 막지 않는다. 걸어가야 넘어가는 방식이다. 안내 칸은 폭 260이라 짧게 쓴다.
-                // 정예는 배율 · 유물을 보여 준다 — 정예를 고른 값을 받았다는 것이 화면에서 확인돼야 다음에도 고른다.
-                // ×는 기본 폰트에 글리프가 있다는 보장이 없어 x로 쓴다(SkillOfferView의 "데미지 x1.5"와 같은 이유).
+                // 정예는 금화 · 유물을 보여 준다 — 정예를 고른 값을 받았다는 것이 화면에서 확인돼야 다음에도 고른다.
                 bool elite = kind == MapNodeKind.Elite;
                 string relic = gained != null ? " · 유물 1개" : "";
                 string label = elite
-                    ? $"금화 x{GoldRules.ClearRewardPercent(kind) / 100f:0.##}{relic} · 지도로"
+                    ? $"금화 {gold}{relic} · 지도로"
                     : "보상을 줍고 지도로";
 
                 resultUI?.ShowExitArrow(label, elite ? "정예 클리어" : "스테이지 클리어");
@@ -348,27 +343,31 @@ namespace Prototype
         /// <b>끝나는 방(<see cref="finalArea"/>) 안에 떨어진다.</b> 방이 여럿이면 마지막 방이다 — 중간 방을 깰 때는
         /// 이기지 않으므로(<see cref="StageProgressSource.ThreatsRemaining"/>) 여기까지 안 온다.
         ///
-        /// 층이 깊을수록 금화가 크고, 정예 칸이면 배율이 붙고 상자가 빨갛다. 유물은 줍지 않고 바로 들어온다 —
+        /// 무엇을 얼마나 주는지는 스테이지 에셋의 보상표(<see cref="NodeReward"/>)가 정한다. 정예 노드면 상자가 빨갛다. 유물은 줍지 않고 바로 들어온다 —
         /// 보유 한도가 찼을 때만 바닥에 놓이고, 주우면 교체 창이 뜬다.
         /// </summary>
         /// <returns>나온 유물. 없으면 null.</returns>
-        private RelicData DropLoot(int floor, MapNodeKind kind)
+        private RelicData DropLoot(NodeReward reward, int gold, MapNodeKind kind)
         {
-            int gold = GoldRules.StageClearReward(floor, kind);
+            if (reward == null)
+            {
+                Debug.LogWarning($"[Battle] 이 스테이지의 보상표에 {kind} 노드가 없다. 보상 없이 넘어간다.");
+                return null;
+            }
 
             // 끝나는 방 한가운데 — 마지막으로 서 있던 자리에 떨어지면 벽 · 출구 쪽에 몰려 글이 겹치거나 가린다.
             Vector3 at = new Vector3(finalArea.CenterX, 0f, finalArea.CenterZ);
 
             bool elite = kind == MapNodeKind.Elite;
-            ScrollData scroll = ScrollDropRules.Roll(scrollDrop, elite, ScrollCatalog.All(),
+            ScrollData scroll = ScrollDropRules.Roll(reward.scrollChance, ScrollCatalog.All(),
                                                      UnityEngine.Random.value, UnityEngine.Random.value);
 
             RunProgression run = RunProgression.Current;
-            RelicData relic = ClearRewardRules.GrantsRelic(kind) ? run.RollRelic(kind) : null;
+            RelicData relic = reward.relic ? run.RollRelic(kind) : null;
             bool taken = relic != null && run.AddRelic(relic, RelicCatalog.Get().MaxHeld);
 
-            ClearLoot.Drop(at, finalArea, exitLine, gold, ClearRewardRules.GrantsCard(kind), elite,
-                           foodDrop, scroll, taken ? null : relic);
+            ClearLoot.Drop(at, finalArea, exitLine, gold, reward.skillChest, elite,
+                           reward.food, scroll, taken ? null : relic);
 
             if (taken)
             {

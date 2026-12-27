@@ -60,7 +60,7 @@ namespace Prototype
         private static void ResetStatics() => standalone = null;
 
         /// <summary>
-        /// 런 골드. 전투 칸을 깨면 떨어지는 금화를 주워 들어오고(<see cref="GoldRules.StageClearReward"/>)
+        /// 런 골드. 전투 칸을 깨면 떨어지는 금화를 주워 들어오고(<see cref="NodeReward.GoldAt"/>)
         /// 상점 · 이벤트 칸에서 나간다. 적을 잡을 때는 안 들어온다.
         /// </summary>
         public int Gold { get; private set; }
@@ -587,72 +587,19 @@ namespace Prototype
     // ══ GoldRules ═══════════════════════════════════════════
 
     /// <summary>
-    /// 골드의 <b>수치 전부</b> — 들어오는 값과 나가는 값. 순수 함수라 씬 없이 검증한다.
+    /// 골드 계산. 얼마를 벌고 쓰는지는 스테이지 에셋에 있다(<see cref="RunStageData"/>).
     ///
-    /// <code>
-    ///   클리어 보상(n, 칸) = (40 + 10 × (n − 1)) × 배율     n = 1부터 세는 층 번호
-    ///   배율               = 정예 150% · 나머지 100%
-    ///   카드 값            = 50
-    /// </code>
-    ///
-    /// 1층 보상으로 카드 한 장을 못 산다. 두 판을 모아야 한 장이다 —
-    /// 매 판 한 장씩 사지면 상점이 보상 상자의 복사본이 된다.
-    ///
-    /// <b>정예 칸의 대가가 배율이다.</b> 더 어렵기만 하면 아무도 안 고른다. 150%면 3층 정예(90)가
-    /// 일반 전투(60)보다 카드 반 장 값을 더 준다 — "상점 앞에서 정예를 골라 한 장 더 산다"가 실제 선택이 된다.
-    /// 배율은 정수 백분율로 둔다. 기본 보상이 10 단위라 소수 없이 떨어지고, 부동소수점 올림 오차가 안 생긴다.
+    /// 값을 고칠 때 지킬 것은 둘이다. 1층 보상으로 스킬 하나를 못 산다 — 매 판 하나씩 사지면 상점이 보상 상자의 복사본이 된다.
+    /// 정예는 같은 층 일반 전투보다 스킬 반 개 값 이상을 더 준다 — 더 어렵기만 하면 아무도 안 고른다.
     /// </summary>
     public static class GoldRules
     {
-        public const int BaseClearReward = 40;
-        public const int ClearRewardPerStage = 10;
-
-        /// <summary>정예 칸 클리어 보상 배율(%).</summary>
-        public const int EliteClearRewardPercent = 150;
-
-        public const int CardPrice = 50;
-
         /// <summary>
-        /// 그 층의 그 칸을 클리어하면 받는 골드. 1보다 작은 번호는 1로 본다.
-        ///
-        /// <b>칸 종류를 기본값 없이 받는다.</b> 번호만 받는 오버로드를 남기면 정예 칸에서 그걸 부르는 자리가
-        /// 조용히 일반 보상으로 돈다.
+        /// 상점 물건 하나의 값. 유산 제단의 상점 할인이 걸린다(<see cref="MetaRules.ShopDiscountPercent"/>).
         /// </summary>
-        public static int StageClearReward(int floorNumber, MapNodeKind kind)
-            => BaseReward(floorNumber) * ClearRewardPercent(kind) / 100;
-
-        /// <summary>칸 종류가 거는 보상 배율(%). 화면 설명(<c>RunMapViewRules.Describe</c>)도 이 값을 읽는다.</summary>
-        public static int ClearRewardPercent(MapNodeKind kind)
-            => kind == MapNodeKind.Elite ? EliteClearRewardPercent : 100;
-
-        private static int BaseReward(int floorNumber)
-            => BaseClearReward + ClearRewardPerStage * (Math.Max(1, floorNumber) - 1);
-
-        /// <summary>
-        /// 상점에서 카드 한 장의 값. 유산 제단의 상점 할인이 걸린다(<see cref="MetaRules.ShopDiscountPercent"/>).
-        /// </summary>
-        public static int CardPriceNow() => PriceNow(CardPrice);
-
-        /// <summary>상점 물건 하나의 값 — 카드 · 음식 모두 같은 상점 할인이 걸린다.</summary>
         public static int PriceNow(int basePrice)
             => MetaRules.Discounted(basePrice,
                                     MetaRules.ShopDiscountPercent(MetaProgression.Current.LevelOf(MetaUpgrade.ShopDiscount)));
-    }
-
-    // ══ ClearRewardRules ═══════════════════════════════════════════
-
-    /// <summary>
-    /// 전투 칸을 깼을 때 받는 <b>물건</b>. 골드(<see cref="GoldRules"/>)와 별개다.
-    /// 일반 전투 · 정예는 상자 하나(스킬 셋 중 한 장)를 받고, 유물은 <b>정예와 보스에서만</b> 하나 나온다.
-    /// 보스가 런의 마지막 칸이면 가져갈 다음이 없어 보상 자체가 안 떨어진다(<c>BattleSceneController</c>).
-    /// 유물은 <see cref="RelicCatalog"/>에서 뽑는다 — 표가 비었으면 안 나온다.
-    /// </summary>
-    public static class ClearRewardRules
-    {
-        public static bool GrantsCard(MapNodeKind kind)
-            => kind == MapNodeKind.Battle || kind == MapNodeKind.Elite;
-
-        public static bool GrantsRelic(MapNodeKind kind) => kind == MapNodeKind.Elite || kind == MapNodeKind.Boss;
     }
 
     // ══ NodeRules ═══════════════════════════════════════════

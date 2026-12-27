@@ -36,7 +36,7 @@ namespace Prototype
     [Serializable]
     public struct NodeCandidate
     {
-        [Tooltip("열 씬 이름(파일명). 휴식 칸만 비워 둘 수 있다 — 비우면 씬 전환 없이 지도에서 바로 회복한다.")]
+        [Tooltip("열 씬 이름(파일명). 휴식 노드만 비워 둘 수 있다 — 비우면 씬 전환 없이 지도에서 바로 회복한다.")]
         public string scene;
 
         public MapNodeKind kind;
@@ -60,23 +60,23 @@ namespace Prototype
     [Serializable]
     public struct FloorRule
     {
-        [Tooltip("이 층에 놓을 칸 수의 하한.")]
+        [Tooltip("이 층에 놓을 노드 수의 하한.")]
         [Min(1)] public int minNodes;
 
-        [Tooltip("이 층에 놓을 칸 수의 상한. 굴릴 때 하한~상한에서 고른다.")]
+        [Tooltip("이 층에 놓을 노드 수의 상한. 굴릴 때 하한~상한에서 고른다.")]
         [Min(1)] public int maxNodes;
 
         public NodeCandidate[] candidates;
 
-        [Tooltip("이 층 전투 · 정예 칸의 방 크기 하한(%). 80~125, 5 단위.\n\n" +
-                 "하한 · 상한 둘 다 0이면 100% 고정이다. 보스 · 비전투 칸은 이 값과 무관하게 항상 100%다.\n\n" +
+        [Tooltip("이 층 전투 · 정예 노드의 방 크기 하한(%). 80~125, 5 단위.\n\n" +
+                 "하한 · 상한 둘 다 0이면 100% 고정이다. 보스 · 비전투 노드는 이 값과 무관하게 항상 100%다.\n\n" +
                  "방 크기 보정을 받는 씬(StageRoom 이 있는 웨이브 방)만 후보에 있어야 한다 — 아레나 씬이 섞인 층은 0으로 둔다.")]
         [Range(0, RoomRules.MaxPercent)] public int roomPercentMin;
 
         [Tooltip("방 크기 상한(%). 굴릴 때 하한~상한에서 5 단위로 고른다.")]
         [Range(0, RoomRules.MaxPercent)] public int roomPercentMax;
 
-        [Tooltip("이 층 전투 · 정예 칸이 도는 웨이브 수의 상한. 씬에 저작한 목록의 앞에서부터 이만큼만 돈다. 0이면 전부.\n\n" +
+        [Tooltip("이 층 전투 · 정예 노드가 도는 웨이브 수의 상한. 씬에 저작한 목록의 앞에서부터 이만큼만 돈다. 0이면 전부.\n\n" +
                  "같은 씬이 여러 층에 나오므로 층마다 다르게 줄일 때 쓴다.")]
         [Min(0)] public int maxWaves;
 
@@ -323,21 +323,21 @@ namespace Prototype
             {
                 case RunMapProblem.NoFloors:               return "층이 하나도 없다.";
                 case RunMapProblem.EmptyFloor:             return $"{floor}층: 후보가 없다.";
-                case RunMapProblem.BadNodeRange:           return $"{floor}층: 칸 수 범위가 잘못됐다(하한 ≥ 1, 상한 ≥ 하한).";
+                case RunMapProblem.BadNodeRange:           return $"{floor}층: 노드 수 범위가 잘못됐다(하한 ≥ 1, 상한 ≥ 하한).";
                 case RunMapProblem.ZeroWeight:             return $"{floor}층 {index}번 후보: 비중이 0 이하라 안 뽑힌다.";
-                case RunMapProblem.MissingScene:           return $"{floor}층 {index}번: 씬이 비었는데 휴식 칸이 아니다.";
+                case RunMapProblem.MissingScene:           return $"{floor}층 {index}번: 씬이 비었는데 휴식 노드가 아니다.";
                 case RunMapProblem.BossBeforeLastFloor:    return $"{floor}층 {index}번: 마지막 층이 아닌데 보스다.";
-                case RunMapProblem.LastFloorNotSingleBoss: return $"{floor}층(마지막): 보스 한 칸이어야 한다.";
-                case RunMapProblem.NoOutgoing:             return $"칸 #{index}({floor}층): 나가는 길이 없다.";
-                case RunMapProblem.NoIncoming:             return $"칸 #{index}({floor}층): 들어오는 길이 없다.";
-                case RunMapProblem.BrokenEdge:             return $"칸 #{index}({floor}층): 다음 층이 아닌 칸으로 이어진다.";
-                case RunMapProblem.CrossingEdges:          return $"칸 #{index}({floor}층): 간선이 다른 간선과 교차한다.";
-                case RunMapProblem.SameSceneInARow:        return $"칸 #{index}({floor}층): 다음 칸과 씬이 같다.";
-                case RunMapProblem.SameNodeKindInARow:     return $"칸 #{index}({floor}층): 다음 칸과 같은 비전투 칸이다.";
+                case RunMapProblem.LastFloorNotSingleBoss: return $"{floor}층(마지막): 보스 노드 하나여야 한다.";
+                case RunMapProblem.NoOutgoing:             return $"노드 #{index}({floor}층): 나가는 길이 없다.";
+                case RunMapProblem.NoIncoming:             return $"노드 #{index}({floor}층): 들어오는 길이 없다.";
+                case RunMapProblem.BrokenEdge:             return $"노드 #{index}({floor}층): 다음 층이 아닌 노드로 이어진다.";
+                case RunMapProblem.CrossingEdges:          return $"노드 #{index}({floor}층): 간선이 다른 간선과 교차한다.";
+                case RunMapProblem.SameSceneInARow:        return $"노드 #{index}({floor}층): 다음 노드와 씬이 같다.";
+                case RunMapProblem.SameNodeKindInARow:     return $"노드 #{index}({floor}층): 다음 노드와 같은 비전투 노드다.";
                 case RunMapProblem.GenerationFailed:       return "지도를 굴리지 못했다 — 레시피 후보가 제약에 비해 너무 좁다.";
                 case RunMapProblem.BadRoomRange:           return $"{floor}층: 방 크기 범위가 잘못됐다({RoomRules.MinPercent}~{RoomRules.MaxPercent}, " +
                                                                   $"{RoomRules.Step} 단위, 하한 ≤ 상한. 둘 다 0이면 100% 고정).";
-                case RunMapProblem.BadRoomPercent:         return $"칸 #{index}({floor}층): 방 크기가 규칙에 안 맞는다.";
+                case RunMapProblem.BadRoomPercent:         return $"노드 #{index}({floor}층): 방 크기가 규칙에 안 맞는다.";
                 default:                                   return problem.ToString();
             }
         }

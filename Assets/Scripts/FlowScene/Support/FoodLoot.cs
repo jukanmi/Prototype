@@ -8,38 +8,6 @@ using Object = UnityEngine.Object;
 
 namespace Prototype
 {
-    /// <summary>추가로 더 떨어지는 음식 한 줄 — 이 확률로 이만큼 더.</summary>
-    [Serializable]
-    public struct FoodBonus
-    {
-        [Tooltip("이 줄이 뽑힐 확률(0~1).")]
-        [Range(0f, 1f)] public float chance;
-
-        [Tooltip("뽑히면 확정 개수에 더하는 개수.")]
-        [Min(0)] public int extra;
-    }
-
-    /// <summary>
-    /// 전투 칸 클리어 때 떨어지는 음식 — 개수 표와 하나당 회복량. <see cref="BattleSceneController"/>의 인스펙터에서 조절한다.
-    /// </summary>
-    [Serializable]
-    public class FoodDropTable
-    {
-        [Tooltip("확정으로 떨어지는 개수.")]
-        [Min(0)] public int guaranteed = 1;
-
-        [Tooltip("추가 개수. 한 번 굴린 값으로 위에서부터 차례로 확률을 쌓아 하나만 고른다(겹치지 않는다).\n" +
-                 "기본: 25% 1개 더 · 10% 2개 더 · 나머지 65%는 확정분만.")]
-        public FoodBonus[] bonuses =
-        {
-            new FoodBonus { chance = 0.25f, extra = 1 },
-            new FoodBonus { chance = 0.10f, extra = 2 },
-        };
-
-        [Tooltip("하나 먹으면 파티 전원이 회복하는 체력(최대 체력 대비 비율). 모닥불과 같은 방식이다.")]
-        [Range(0f, 1f)] public float healRatio = 0.2f;
-    }
-
     // ══ FoodRules ═══════════════════════════════════════════
 
     /// <summary>떨어질 음식 개수. 순수 함수라 씬 없이 검증한다(<c>FoodRulesTests</c>).</summary>

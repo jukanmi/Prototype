@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24d128476745475faf3f4b8c24b7d23d, type: 3}
+  m_Name: RunStage_1
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.RunStageData
+  map: {fileID: 11400000, guid: 81d721137b41c1e4b829e58cc585005a, type: 2}
+  rewards:
+  - kind: 0
+    gold: 40
+    goldPerFloor: 10
+    skillChest: 1
+    relic: 0
+    scrollChance: 0.35
+    food:
+      guaranteed: 1
+      bonuses:
+      - chance: 0.25
+        extra: 1
+      - chance: 0.1
+        extra: 2
+      healRatio: 0.2
+  - kind: 1
+    gold: 60
+    goldPerFloor: 15
+    skillChest: 1
+    relic: 1
+    scrollChance: 0.6
+    food:
+      guaranteed: 1
+      bonuses:
+      - chance: 0.25
+        extra: 1
+      - chance: 0.1
+        extra: 2
+      healRatio: 0.2
+  - kind: 5
+    gold: 40
+    goldPerFloor: 10
+    skillChest: 0
+    relic: 1
+    scrollChance: 0.35
+    food:
+      guaranteed: 1
+      bonuses:
+      - chance: 0.25
+        extra: 1
+      - chance: 0.1
+        extra: 2
+      healRatio: 0.2
+  shop:
+    skillPrice: 50
+    foodPrice: 30
+    foodHealRatio: 0.25
+    foodStock: 1
+    removePrice: 50
+    removeStock: 1

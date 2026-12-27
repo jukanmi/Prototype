@@ -92,7 +92,7 @@ namespace Prototype.Tests
         [TestCase(MapNodeKind.Event, false)]
         [TestCase(MapNodeKind.Boss, true)]
         public void OnlyEliteAndBoss_GrantARelic(MapNodeKind kind, bool grants)
-            => Assert.That(ClearRewardRules.GrantsRelic(kind), Is.EqualTo(grants));
+            => Assert.That(RunStageDataTests.Stage1.RewardOf(kind)?.relic ?? false, Is.EqualTo(grants));
 
         [Test]
         public void BossNode_RollsOnlyBossRelics()

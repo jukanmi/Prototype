@@ -15,7 +15,7 @@ namespace Prototype
     [CreateAssetMenu(fileName = "RunMap_", menuName = "Prototype/런 지도 레시피", order = 40)]
     public class RunMapRecipe : ScriptableObject
     {
-        [Tooltip("위에서 아래로 0층 → 보스 층. 마지막 층은 보스 한 칸이어야 한다.")]
+        [Tooltip("위에서 아래로 0층 → 보스 층. 마지막 층은 보스 노드 하나여야 한다.")]
         public FloorRule[] floors = new FloorRule[0];
 
         public int FloorCount => floors != null ? floors.Length : 0;

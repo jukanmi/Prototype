@@ -24,7 +24,7 @@ namespace Prototype
         [Header("상자")]
         public Sprite chestClosed;
         public Sprite chestOpen;
-        [Tooltip("정예 칸의 상자. 비우면 일반 상자를 쓴다.")]
+        [Tooltip("정예 노드의 상자. 비우면 일반 상자를 쓴다.")]
         public Sprite eliteChestClosed;
         public Sprite eliteChestOpen;
 

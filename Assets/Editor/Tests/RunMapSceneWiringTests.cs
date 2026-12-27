@@ -54,8 +54,9 @@ namespace Prototype.Tests
             GameManager gm = Object.FindAnyObjectByType<GameManager>();
 
             Assert.That(gm, Is.Not.Null, "Boot 씬에 GameManager 가 없다.");
-            Assert.That(gm.Recipe, Is.Not.Null, "Boot 의 GameManager 에 런 지도 레시피가 비어 있다.");
-            Assert.That(gm.Recipe.Issues(), Is.Empty);
+            Assert.That(gm.RunStage, Is.Not.Null, "Boot 의 GameManager 에 런 스테이지가 비어 있다.");
+            Assert.That(gm.RunStage.map, Is.Not.Null, "런 스테이지에 지도 레시피가 비어 있다.");
+            Assert.That(gm.RunStage.map.Issues(), Is.Empty);
         }
 
         /// <summary>

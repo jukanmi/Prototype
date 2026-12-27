@@ -8,7 +8,7 @@ namespace Prototype
     public enum CutsceneMoment
     {
         [InspectorName("런 시작 (지도가 처음 뜰 때)")] RunStart = 0,
-        [InspectorName("칸 입장 (전투 · 상점 · 이벤트)")] NodeEnter = 1,
+        [InspectorName("노드 입장 (전투 · 상점 · 이벤트)")] NodeEnter = 1,
         [InspectorName("전투 승리 (보상 전)")] NodeClear = 2,
     }
 
@@ -47,7 +47,7 @@ namespace Prototype
         [Tooltip("몇 층에서. 0이면 모든 층. 런 시작에는 안 쓴다.")]
         [Min(0)] public int floor;
 
-        [Tooltip("켜면 아래 종류의 칸에서만 나온다. 런 시작에는 안 쓴다.")]
+        [Tooltip("켜면 아래 종류의 노드에서만 나온다. 런 시작에는 안 쓴다.")]
         public bool onlyKind;
         public MapNodeKind kind = MapNodeKind.Boss;
 

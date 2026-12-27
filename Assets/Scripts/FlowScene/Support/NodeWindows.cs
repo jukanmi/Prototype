@@ -99,7 +99,7 @@ namespace Prototype
     ///
     /// 아래 줄 [닫기] 왼쪽에 <b>음식</b>이 있다 — 사면 바닥에 떨어지지 않고 그 자리에서 파티 전원이 회복한다(<see cref="PartyHeal"/>).
     /// [닫기] 오른쪽은 <b>스킬 삭제</b>(UC16) — 창(<see cref="SkillRemoveWindow"/>)에서 골라 확인한 뒤에 골드가 빠진다. 취소하면 공짜다.
-    /// 값 · 회복량 · 개수는 <see cref="NodeSceneController"/>의 인스펙터에서 정한다.
+    /// 값 · 회복량 · 개수는 스테이지 에셋에서 정한다(<see cref="ShopData"/>).
     /// </summary>
     public class ShopWindow
     {
@@ -128,6 +128,7 @@ namespace Prototype
 
         private static readonly Vector2 FoodSize = new Vector2(380f, 64f);
 
+        private readonly int skillPrice;
         private readonly int foodPrice;
         private readonly float foodHeal;
         private int foodLeft;
@@ -142,21 +143,17 @@ namespace Prototype
 
         private static RunProgression Run => RunProgression.Current;
 
-        /// <param name="foodPrice">음식 한 개의 값(할인 전).</param>
-        /// <param name="foodHeal">음식 하나가 회복하는 체력 비율.</param>
-        /// <param name="foodStock">살 수 있는 음식 개수. 0이면 음식 칸이 없다.</param>
-        /// <param name="removePrice">스킬 삭제 한 번의 값(할인 전).</param>
-        /// <param name="removeStock">지울 수 있는 횟수. 0이면 삭제 칸이 없다.</param>
+        /// <param name="shop">파는 것의 값 · 재고. 재고가 0이면 그 칸이 없다.</param>
         /// <param name="onClose">[닫기]. 창만 닫는다 — 칸은 오른쪽 벽으로 걸어가야 끝난다.</param>
         public ShopWindow(Transform root, IReadOnlyList<PartyMemberData> roster,
-                          int foodPrice, float foodHeal, int foodStock,
-                          int removePrice, int removeStock, Action onClose)
+                          ShopData shop, Action onClose)
         {
-            this.foodPrice = foodPrice;
-            this.foodHeal = foodHeal;
-            foodLeft = foodStock;
-            this.removePrice = removePrice;
-            removeLeft = removeStock;
+            skillPrice = shop.skillPrice;
+            foodPrice = shop.foodPrice;
+            foodHeal = shop.foodHealRatio;
+            foodLeft = shop.foodStock;
+            removePrice = shop.removePrice;
+            removeLeft = shop.removeStock;
 
             // 화면을 덮지 않고 대화창 위에 뜬다. 조작 설명은 대화창에 적는다(Controls).
             RectTransform panel = NodeWindows.PanelAboveDialogue(root, "상점", Size);
@@ -232,7 +229,7 @@ namespace Prototype
         }
 
         private bool CanBuy(int index)
-            => index >= 0 && index < offers.Count && !sold[index] && Run.Gold >= GoldRules.CardPriceNow();
+            => index >= 0 && index < offers.Count && !sold[index] && Run.Gold >= GoldRules.PriceNow(skillPrice);
 
         /// <summary>카드만 키운다. [닫기]는 테두리만으로 충분하다.</summary>
         private void Scale(int index, float scale)
@@ -245,7 +242,7 @@ namespace Prototype
         {
             if (index < 0 || index >= offers.Count || sold[index]) return;
 
-            int price = GoldRules.CardPriceNow();
+            int price = GoldRules.PriceNow(skillPrice);
             if (!Run.TrySpendGold(price))
             {
                 notice.text = $"골드가 모자라다 ({Run.Gold} / {price})";
@@ -345,7 +342,7 @@ namespace Prototype
 
             for (int i = 0; i < offers.Count; i++)
             {
-                int price = GoldRules.CardPriceNow();
+                int price = GoldRules.PriceNow(skillPrice);
                 bool affordable = Run.Gold >= price;
 
                 views[i].SetInteractable(!sold[i] && affordable);

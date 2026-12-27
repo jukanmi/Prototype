@@ -292,11 +292,15 @@ namespace Prototype.Tests
             recipe.floors = new[] { start, FloorRule.Of(1, 1, NodeCandidate.Of("Stage_Boss", MapNodeKind.Boss)) };
             assets.Add(recipe);
 
+            var stage = ScriptableObject.CreateInstance<RunStageData>();
+            stage.map = recipe;
+            assets.Add(stage);
+
             var go = new GameObject("GameManager");
             spawned.Add(go);
 
             GameManager gm = go.AddComponent<GameManager>();
-            gm.Configure(recipe, 4242);
+            gm.Configure(stage, 4242);
             Assert.That(gm.StartNewRun(), Is.True);
 
             return gm;

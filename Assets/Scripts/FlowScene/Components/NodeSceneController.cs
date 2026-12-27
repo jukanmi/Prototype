@@ -38,7 +38,7 @@ namespace Prototype
     /// </summary>
     public class NodeSceneController : MonoBehaviour, IAssaultEditGate
     {
-        [Tooltip("이 씬이 어떤 칸인가.")]
+        [Tooltip("이 씬이 어떤 노드인가.")]
         [SerializeField] private NodeSceneKind kind = NodeSceneKind.Event;
 
         [Tooltip("OpenEvent가 뽑을 후보. 창을 처음 열 때 하나를 무작위로 고른다.")]
@@ -61,26 +61,9 @@ namespace Prototype
         [Tooltip("적이 선 뒤 AI가 깨어나기까지 서 있는 시간.")]
         [SerializeField] private float fightHoldSeconds = 0.6f;
 
-        [Tooltip("정예로 세운다 — 체력 · 공격 배율과 정예 표식은 전투 칸의 정예와 같다(EnemySpawnService).\n" +
+        [Tooltip("정예로 세운다 — 체력 · 공격 배율과 정예 표식은 전투 노드의 정예와 같다(EnemySpawnService).\n" +
                  "어떤 패턴을 쓰는지는 적 프리팹의 EnemyPatternAction이 정한다(검객: Enemy_Duelist).")]
         [SerializeField] private bool fightElite = true;
-
-        [Header("상점 — 음식 (OpenShop)")]
-        [Tooltip("음식 한 개의 값(골드). 카드처럼 유산 제단의 상점 할인이 걸린다(GoldRules.PriceNow).")]
-        [Min(0)] [SerializeField] private int foodPrice = 30;
-
-        [Tooltip("사는 즉시 파티 전원이 회복하는 체력(최대 체력 대비 비율). 모닥불 · 드랍 음식과 같은 방식이다.")]
-        [Range(0f, 1f)] [SerializeField] private float foodHealRatio = 0.25f;
-
-        [Tooltip("한 번 방문에 살 수 있는 음식 개수. 다 사면 \"품절\"로 잠긴다.")]
-        [Min(0)] [SerializeField] private int foodStock = 1;
-
-        [Header("상점 — 스킬 삭제 (OpenShop)")]
-        [Tooltip("스킬 하나를 지우는 값(골드). 상점 할인이 걸린다. 임시값.")]
-        [Min(0)] [SerializeField] private int removePrice = 50;
-
-        [Tooltip("한 번 방문에 지울 수 있는 횟수. 0이면 삭제 칸이 없다. 임시값.")]
-        [Min(0)] [SerializeField] private int removeStock = 1;
 
         private readonly Dictionary<string, GameObject> windows = new Dictionary<string, GameObject>();
         private GameObject openWindow;
@@ -134,6 +117,12 @@ namespace Prototype
                 ? GameManager.Instance.Loadout.Members
                 : null;
 
+        /// <summary>이 스테이지의 상점. 씬만 따로 실행하면 스테이지가 없어 기본값을 쓴다.</summary>
+        private static ShopData Shop
+            => GameManager.Instance != null && GameManager.Instance.RunStage != null
+                ? GameManager.Instance.RunStage.shop
+                : new ShopData();
+
         private void Start()
         {
             UiKit.EnsureEventSystem();
@@ -149,7 +138,7 @@ namespace Prototype
             exitLine = ResolveExitLine();
             ShowExit();
 
-            Debug.Log($"[Node] {kind} 칸 진입 ({SceneName}) — 골드 {RunProgression.Current.Gold}");
+            Debug.Log($"[Node] {kind} 노드 진입 ({SceneName}) — 골드 {RunProgression.Current.Gold}");
             if (GameManager.Instance != null) Cutscenes.Play(CutsceneMoment.NodeEnter, GameManager.Instance.CurrentNode);
         }
 
@@ -197,8 +186,7 @@ namespace Prototype
             if (!Show("Shop", root =>
                 {
                     used = RunProgression.Current.FireScrolls(ScrollTrigger.Shop);
-                    new ShopWindow(root, Roster, foodPrice, foodHealRatio, foodStock,
-                                   removePrice, removeStock, CloseWindow);
+                    new ShopWindow(root, Roster, Shop, CloseWindow);
                 })) return;
             PlayLog.ShopOpened();
 
@@ -510,7 +498,7 @@ namespace Prototype
                 // 들어가 있는 칸이 없다 — 지도를 안 거치고 이 씬이 떴다. 갇히지 않게 마을로 보낸다.
                 if (gm.CurrentNode != null || !gm.ReturnToLobby(SceneName, PlayMenuBgm)) return false;
 
-                Debug.LogWarning($"[Node] 들어가 있는 지도 칸이 없다({SceneName}) — 마을로 돌아간다.");
+                Debug.LogWarning($"[Node] 들어가 있는 지도 노드가 없다({SceneName}) — 마을로 돌아간다.");
                 return true;
             });
         }

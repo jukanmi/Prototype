@@ -21,10 +21,10 @@ namespace Prototype
     {
         public static GameManager Instance { get; private set; }
 
-        [Header("런 지도")]
-        [Tooltip("[시작]을 누를 때 굴릴 지도 레시피. 비어 있거나 검사에 걸리면 런이 안 열린다.\n\n" +
-                 "일렬 디버그 경로(미니 → 보스)는 RunMap_Debug 를 꽂는다.")]
-        [SerializeField] private RunMapRecipe recipe;
+        [Header("런 스테이지")]
+        [Tooltip("[시작]을 누를 때 여는 스테이지. 지도, 노드 보상, 상점이 들어 있다. 비어 있거나 지도가 검사에 걸리면 런이 안 열린다.\n\n" +
+                 "일렬 디버그 경로(미니 → 보스)는 스테이지의 지도에 RunMap_Debug 를 꽂는다.")]
+        [SerializeField] private RunStageData stage;
 
         [Tooltip("0이면 [시작]마다 새 시드. 숫자를 넣으면 매번 같은 지도가 나온다 — 로그에 찍힌 시드로 재현할 때 쓴다.")]
         [SerializeField] private int debugSeed;
@@ -99,15 +99,16 @@ namespace Prototype
         /// <summary>지도 위 진행. 런이 없으면 null.</summary>
         public RunMapProgress Progress { get; private set; }
 
-        public RunMapRecipe Recipe => recipe;
+        /// <summary>지금 도는 스테이지의 데이터.</summary>
+        public RunStageData RunStage => stage;
 
         /// <summary>
-        /// 레시피와 시드를 한 번에 꽂는다. <b>테스트가 들어오는 이음매</b>다 —
+        /// 스테이지와 시드를 한 번에 꽂는다. <b>테스트가 들어오는 이음매</b>다 —
         /// <see cref="StageWaveBoard.Configure(StageEncounter[])"/>와 같은 이유로 <c>SerializedObject</c>를 안 쓴다.
         /// </summary>
-        public void Configure(RunMapRecipe mapRecipe, int seed)
+        public void Configure(RunStageData runStage, int seed)
         {
-            recipe = mapRecipe;
+            stage = runStage;
             debugSeed = seed;
         }
 
@@ -179,9 +180,10 @@ namespace Prototype
         /// </summary>
         public bool StartNewRun()
         {
+            RunMapRecipe recipe = stage != null ? stage.map : null;
             if (recipe == null)
             {
-                Debug.LogError("[GameManager] 런 지도 레시피가 비어 있다. 런을 열 수 없다.", this);
+                Debug.LogError("[GameManager] 런 스테이지나 그 지도 레시피가 비어 있다. 런을 열 수 없다.", this);
                 return false;
             }
 
@@ -253,7 +255,7 @@ namespace Prototype
             if (Progress == null) return;
 
             int got = Meta.Settle(Progress, percent);
-            Debug.Log($"[GameManager] 런 정산 — {Progress.Visited.Count}칸" +
+            Debug.Log($"[GameManager] 런 정산 — {Progress.Visited.Count}개 노드" +
                       (Progress.IsFinished ? " · 보스 클리어" : "") +
                       $" · {percent}% → 기억 조각 +{got} (보유 {Meta.Currency})");
 
@@ -283,7 +285,7 @@ namespace Prototype
             {
                 if (!RunMapRules.CanSkipScene(node.Kind))
                 {
-                    Debug.LogError($"[GameManager] 씬 없는 {node.Kind} 칸은 처리할 수 없다 — {node}", this);
+                    Debug.LogError($"[GameManager] 씬 없는 {node.Kind} 노드는 처리할 수 없다 — {node}", this);
                     return false;
                 }
 

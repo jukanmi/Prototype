@@ -43,7 +43,7 @@ namespace Prototype
         [SerializeField] private int previewSeed;
 
         [Header("입력")]
-        [Tooltip("칸 고르기에 쓸 상호작용 키(Gameplay/Interact)를 읽는 액션 자산. 이 씬에는 PlayerInput이 없어 직접 받는다.")]
+        [Tooltip("노드 고르기에 쓸 상호작용 키(Gameplay/Interact)를 읽는 액션 자산. 이 씬에는 PlayerInput이 없어 직접 받는다.")]
         [SerializeField] private InputActionAsset actions;
 
         private InputAction interact;
@@ -98,7 +98,7 @@ namespace Prototype
             }
 
             if (gm != null)
-                Debug.LogWarning("[RunMap] GameManager 는 있는데 런이 없다 — 미리보기로 띄운다. 칸을 골라도 전투로 안 간다.");
+                Debug.LogWarning("[RunMap] GameManager 는 있는데 런이 없다 — 미리보기로 띄운다. 노드를 골라도 전투로 안 간다.");
 
             StartPreview(previewSeed != 0 ? previewSeed : Environment.TickCount);
         }
@@ -204,7 +204,7 @@ namespace Prototype
         {
             if (actions == null)
             {
-                Debug.LogWarning("[RunMap] 입력 액션 자산이 비어 있다 — 상호작용 키로 칸을 못 고른다(Enter · 클릭은 된다).", this);
+                Debug.LogWarning("[RunMap] 입력 액션 자산이 비어 있다 — 상호작용 키로 노드를 못 고른다(Enter · 클릭은 된다).", this);
                 return;
             }
 
@@ -403,7 +403,7 @@ namespace Prototype
         {
             if (progress == null || !progress.CanSelect(node.Id)) return;
 
-            Debug.Log($"[RunMap] 칸 선택 — {node}");
+            Debug.Log($"[RunMap] 노드 선택 — {node}");
             onPick?.Invoke(node);
         }
 
