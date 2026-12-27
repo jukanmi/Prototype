@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 using Prototype;
 using UnityEngine;
@@ -27,6 +28,9 @@ namespace Prototype.Tests
         [TearDown]
         public void TearDown()
         {
+            // UseCatalog로 바꿔 둔 표를 버린다. 다음에 부를 때 진짜 에셋을 다시 읽는다.
+            typeof(SkillCatalog).GetMethod("ResetStatics", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, null);
+
             for (int i = 0; i < assets.Count; i++) Object.DestroyImmediate(assets[i]);
             assets.Clear();
         }
@@ -98,10 +102,10 @@ namespace Prototype.Tests
         [Test]
         public void Pool_KeepsOnlySkillsThePartyCanCast()
         {
-            var everything = new List<ComboCard> { Card(tank), Card(warrior), Card(archer), Card(wizard) };
+            UseCatalog(tank, warrior, archer, wizard);
             var roles = new List<Role> { Role.Tanker, Role.Archer };
 
-            List<SkillData> pool = SkillCatalog.Pool(roles, everything);
+            List<SkillData> pool = SkillCatalog.Pool(roles, null);
 
             Assert.That(pool, Has.Member(tank));
             Assert.That(pool, Has.Member(archer));
@@ -116,10 +120,20 @@ namespace Prototype.Tests
         [Test]
         public void Pool_WithNoRoles_FiltersNothing()
         {
-            var everything = new List<ComboCard> { Card(tank), Card(wizard) };
+            UseCatalog(tank, wizard);
 
-            Assert.That(SkillCatalog.Pool(null, everything).Count, Is.EqualTo(2));
-            Assert.That(SkillCatalog.Pool(new List<Role>(), everything).Count, Is.EqualTo(2));
+            Assert.That(SkillCatalog.Pool(null, null).Count, Is.EqualTo(2));
+            Assert.That(SkillCatalog.Pool(new List<Role>(), null).Count, Is.EqualTo(2));
+        }
+
+        /// <summary>표가 비어 있으면 지금 든 카드에서 뽑는다. 그때도 직업으로 거른다.</summary>
+        [Test]
+        public void Pool_WithEmptyCatalog_FallsBackToOwnedCards()
+        {
+            UseCatalog();
+            var owned = new List<ComboCard> { Card(tank), Card(wizard) };
+
+            Assert.That(SkillCatalog.Pool(new List<Role> { Role.Tanker }, owned), Is.EqualTo(new[] { tank }));
         }
 
         // ── 도구 ────────────────────────────────────────
@@ -133,6 +147,21 @@ namespace Prototype.Tests
         private List<SkillData> Pool() => new List<SkillData> { tank, warrior, archer, wizard };
 
         private static ComboCard Card(SkillData data) => new ComboCard(data);
+
+        /// <summary>
+        /// 진짜 <see cref="SkillCatalog"/> 에셋 대신 이 스킬만 든 표를 쓴다.
+        /// 에셋을 그대로 쓰면 보상 스킬을 더하거나 뺄 때마다 테스트가 깨진다.
+        /// </summary>
+        private void UseCatalog(params SkillData[] skills)
+        {
+            var catalog = ScriptableObject.CreateInstance<SkillCatalog>();
+            assets.Add(catalog);
+
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic;
+            typeof(SkillCatalog).GetField("skills", flags).SetValue(catalog, new List<SkillData>(skills));
+            typeof(SkillCatalog).GetField("cached", flags).SetValue(null, catalog);
+            typeof(SkillCatalog).GetField("loaded", flags).SetValue(null, true);
+        }
 
         private SkillData NewSkill(string name, Role role)
         {

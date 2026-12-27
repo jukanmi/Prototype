@@ -214,8 +214,8 @@ namespace Prototype.Tests
             Assert.That(hud, Is.Not.Null,
                 "PartyHealthHUD 가 없다 — 파티 체력이 화면에 안 뜬다.");
 
-            Assert.That(new SerializedObject(hud).FindProperty("swap").objectReferenceValue,
-                Is.Not.Null, "PartyHealthHUD.swap 이 비어 있다 — 로스터를 못 읽는다.");
+            Assert.That(new SerializedObject(hud).FindProperty("roster").objectReferenceValue,
+                Is.Not.Null, "PartyHealthHUD.roster 가 비어 있다 — 로스터를 못 읽는다.");
         }
 
     }

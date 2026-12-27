@@ -230,7 +230,7 @@ namespace Prototype.Tests
             Assert.That(run.Party.HeroHpRatio, Is.EqualTo(0.9f).Within(1e-4f));
             Assert.That(card, Is.Not.Null);
             Assert.That(card.Data, Is.SameAs(skill));
-            Assert.That(run.Cards, Has.Member(card));
+            Assert.That(run.CountOf(skill.skillName), Is.EqualTo(1), "뽑은 스킬이 보유 목록에 들어온다");
         }
 
         /// <summary>표 배선이 빠져 뽑을 카드가 없어도 골드 · 체력은 적용된다.</summary>

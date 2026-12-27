@@ -21,7 +21,9 @@ namespace Prototype
         public static readonly string[] Tutorials = { "Tutorial_01", "Tutorial_02", "Tutorial_03", "Tutorial_04" };
 
         /// <summary>
-        /// 본편 스테이지(<c>Stage_01</c>~<c>Stage_05</c>)의 처음과 끝. 씬에는 적이 <b>하나도 없다</b> —
+        /// 본편 지도의 첫 칸과 마지막 칸(보스). 보스 방에는 보스가 씬에 놓여 있고 웨이브가 없다.
+        ///
+        /// 나머지 본편 스테이지(<c>Stage_01</c>~<c>Stage_05</c>)의 씬에는 적이 <b>하나도 없다</b> —
         /// 웨이브 방은 <see cref="Prototype.StageDirector"/>가, 아레나 방은
         /// <see cref="Prototype.StageRunner"/>가 표를 읽어 그때그때 소환한다.
         /// 그래서 배치를 고칠 때 씬을 열 필요가 없다.
@@ -33,7 +35,7 @@ namespace Prototype
         /// 번호는 파일명과 같은 두 자리다 — 한 자리로 두면 Stage_1 과 Stage_10 이 목록에서 섞인다.
         /// </summary>
         public const string Stage01 = "Stage_01";
-        public const string Stage05 = "Stage_05";
+        public const string StageBoss = "Stage_Boss";
 
         /// <summary>
         /// 런 지도. 전투를 이기면 여기로 돌아와 다음 칸을 고른다.

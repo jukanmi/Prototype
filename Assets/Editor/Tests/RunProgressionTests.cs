@@ -59,7 +59,7 @@ namespace Prototype.Tests
             Assert.That(run.Seeded, Is.True);
 
             Assert.That(run.SeedDeck(seed), Is.False, "두 번째 씨뿌리기는 거부된다");
-            Assert.That(run.Cards.Count, Is.EqualTo(2), "덱이 두 배로 불어나면 안 된다");
+            Assert.That(run.CountOf(skill.skillName), Is.EqualTo(2), "덱이 두 배로 불어나면 안 된다");
         }
 
         /// <summary>시작 스킬은 처음부터 총공격 슬롯에 앞에서부터 들어간다. 같은 스킬은 한 칸, 다섯째부터는 안 들어간다.</summary>

@@ -490,7 +490,7 @@ namespace Prototype.Tests
         /// 레시피 값이 바뀌면 이 테스트도 같이 바꾼다. 조용히 바뀌는 것만 막는다.
         /// </summary>
         [Test]
-        public void MainRecipe_StartsAtStage01_EndsAtStage05Boss()
+        public void MainRecipe_StartsAtStage01_EndsAtStageBoss()
         {
             var recipe = AssetDatabase.LoadAssetAtPath<RunMapRecipe>(MainRecipePath);
             Assert.That(recipe, Is.Not.Null);
@@ -503,7 +503,7 @@ namespace Prototype.Tests
 
                 MapNode boss = map.NodesOn(map.LastFloor).Single();
                 Assert.That(boss.Kind, Is.EqualTo(MapNodeKind.Boss));
-                Assert.That(boss.Scene, Is.EqualTo(SceneNames.Stage05));
+                Assert.That(boss.Scene, Is.EqualTo(SceneNames.StageBoss));
             }
         }
     }

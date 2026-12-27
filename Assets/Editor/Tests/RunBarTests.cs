@@ -69,7 +69,7 @@ namespace Prototype.Tests
             RunBarUI bar = RunBarUI.Create(owner.transform, RunBarUI.Mode.Battle);
 
             Assert.That(bar.HpVisible, Is.False, "전투 중 체력은 좌하단 HUD가 주인이다.");
-            Assert.That(bar.SlotButtons, Has.Count.EqualTo(RunProgression.AssaultSlotCount));
+            Assert.That(bar.SlotButtons.Count, Is.EqualTo(RunProgression.AssaultSlotCount));
         }
 
         [Test]
