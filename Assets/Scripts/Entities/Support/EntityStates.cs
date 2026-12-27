@@ -61,7 +61,10 @@ namespace Prototype
 
                 case Command.Dash:
                     Entity.Consume();
-                    Physics.Dash(Entity.MoveDirection, Entity.Stats.GetValue(StatType.DashSpeed, 18f));
+                    float dashSpeed = Entity.Stats.GetValue(StatType.DashSpeed, 18f);
+                    Physics.Dash(Entity.MoveDirection, dashSpeed);
+                    // Physics.Dash에 두지 않는다. 평타 전진과 적 돌진이 매 프레임 불러 콘솔이 넘친다.
+                    BattleLog.Log(LogCategory.Physics, $"{Entity.name} 대쉬 dir={Physics.Facing} speed={dashSpeed:0.#}", Entity);
                     BattleVfxSink.Current?.Dash(Entity);
                     // 패링은 유저가 직접 민 대시에만 열린다. AI 대시까지 무적을 주면 난이도가 통째로 흔들린다.
                     // 쿨도 여기서 돈다 — 명령을 낼 때 태우면 몸이 못 받은 프레임에 쿨만 날아간다.
