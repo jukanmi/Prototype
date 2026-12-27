@@ -1069,13 +1069,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Prototype.BulletTimeController
   player: {fileID: 0}
   executor: {fileID: 0}
-  maxGauge: 100
-  gaugeRegen: 8
-  requiredRatio: 1
-  parryGaugeReward: 12
-  basicAttackGaugeReward: 2
-  manaCost: 0
-  cooldown: 0
   buildDeckOnStart: 1
   standaloneStartupMode: 0
   useFixedHand: 0

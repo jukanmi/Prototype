@@ -9,7 +9,7 @@ namespace Prototype
     ///
     /// <b>무엇이 어디 있나.</b>
     /// <list type="bullet">
-    /// <item>자원(게이지 · 쿨 · 마나 · 보상) — <see cref="AssaultGauge"/></item>
+    /// <item>총공격 게이지와 보상 — <see cref="AssaultGauge"/></item>
     /// <item>카드 더미(덱 · 손패 · 버린 더미 · 덱 짓기 · 걷어내기) — <see cref="CardSupply"/></item>
     /// <item>페이즈(RealTime → Resolve) — TacticStates.cs 의 private 중첩 클래스</item>
     /// <item>여기 — 인스펙터 값 · 씬 배선 · 이벤트 구독, 그리고 셋을 잇는 결정</item>
@@ -29,23 +29,6 @@ namespace Prototype
         [Header("참조")]
         [SerializeField] private Player player;
         [SerializeField] private AssaultRunner executor;
-
-        [Header("게이지")]
-        [SerializeField] private float maxGauge = 100f;
-        [Tooltip("초당 자연 충전량.")]
-        [SerializeField] private float gaugeRegen = 8f;
-        [Tooltip("총공격에 필요한 게이지 비율.")]
-        [Range(0f, 1f)][SerializeField] private float requiredRatio = 1f;
-        [Tooltip("대시 패링 한 번의 게이지 보상. 위험을 감수한 대가를 전술 자원으로 돌려준다.")]
-        [SerializeField] private float parryGaugeReward = 12f;
-        [Tooltip("동료의 평타 한 대가 적에게 적중했을 때의 게이지 보상. 0이면 끈다.\n" +
-                 "빗맞거나 패링 · 무적에 흘리면 없다. 한 대가 적 여럿을 맞혀도 한 번만 준다 — " +
-                 "몰려 있는 적을 긁는 것만으로 게이지가 폭주하지 않게. 연타는 타마다 따로 센다.")]
-        [SerializeField] private float basicAttackGaugeReward = 2f;
-
-        [Header("코스트 — 둘 다 구현해 두고 실험 후 결정")]
-        [SerializeField] private float manaCost = 0f;
-        [SerializeField] private float cooldown = 0f;
 
         [Header("덱")]
         [Tooltip("Start에서 파티 장착 카드로 덱을 짠다. 포스트 배틀 흐름이 붙기 전까지만.")]
@@ -80,7 +63,7 @@ namespace Prototype
         /// <summary>평타 카드 추첨에 당첨돼 다음 LateUpdate에 발동을 기다리는 중.</summary>
         private bool pendingBasicSkill;
 
-        /// <summary>자원. 인스펙터 값이 필요해서 Awake에서 만든다.</summary>
+        /// <summary>총공격 게이지. 밸런스 에셋을 읽어야 해서 Awake에서 만든다.</summary>
         private AssaultGauge Budget => budget;
 
         /// <summary>
@@ -93,18 +76,9 @@ namespace Prototype
         public TacticPhase Phase => CurTactic?.Phase ?? TacticPhase.RealTime;
 
         // ── UI가 읽는 값 ─────────────────────────────────
-        // 게이지 막대가 "얼마나 찼나"만으로는 못 그린다. 어디까지 차야 쓸 수 있는지,
-        // 지금 쿨타임인지까지 보여야 총공격키를 언제 눌러도 되는지 안다.
-
         public Energy Gauge => budget?.Gauge;
 
-        /// <summary>총공격에 필요한 게이지 비율. 막대 위 임계 눈금이 여기 선다.</summary>
-        public float RequiredRatio => requiredRatio;
-
-        /// <summary>남은 쿨타임(초). 0이면 쿨타임 아님.</summary>
-        public float CooldownRemaining => budget != null ? budget.CooldownRemaining : 0f;
-
-        /// <summary>게이지만 놓고 봤을 때 발동선을 넘었는지. 쿨타임 · 마나는 안 본다.</summary>
+        /// <summary>게이지가 가득 찼는지. 적이 있는지, 주인공이 살아 있는지는 안 본다.</summary>
         public bool IsGaugeReady => budget != null && budget.IsReady;
 
         public Deck Deck => Cards.Deck;
@@ -140,9 +114,7 @@ namespace Prototype
 
         private void Awake()
         {
-            budget = new AssaultGauge(new AssaultGauge.Config(
-                maxGauge, gaugeRegen, requiredRatio, parryGaugeReward,
-                basicAttackGaugeReward, manaCost, cooldown), this);
+            budget = new AssaultGauge(this);
 
             Cards.UseFixedHand(useFixedHand ? fixedHand : null);
 
@@ -202,7 +174,7 @@ namespace Prototype
             RunProgression run = RunProgression.Current;
             budget.ChargeScale = Mathf.Max(0f, 1f + run.ScrollTotal(ScrollStat.GaugeCharge));
 
-            // 게이지와 쿨타임은 전투 시간으로 흐른다 — TimeControl이 멈추면 같이 멈춘다.
+            // 게이지는 전투 시간으로 찬다 — TimeControl이 멈추면 같이 멈춘다.
             // 총공격은 여기서 내지 않는다. 키를 눌렀을 때만 나간다(TryFireAssault).
             budget.Tick(TimeControl.DeltaTime);
             tactic.Tick(TimeControl.UnscaledDeltaTime);
@@ -269,12 +241,10 @@ namespace Prototype
         /// </summary>
         public AssaultBlock TryFireAssault()
         {
-            string shortfall = budget != null ? budget.Shortfall(player) : "자원 없음";
-
             AssaultBlock block = AssaultRules.CheckFire(
                 running: Phase != TacticPhase.RealTime || assaultCast || executor == null || executor.IsRunning,
                 heroDown: player != null && player.Combat.IsDead,
-                resourcesReady: shortfall == null,
+                gaugeReady: IsGaugeReady,
                 aliveEnemies: BattleRegistry.AliveEnemyCount());
 
             // 슬롯은 나머지가 다 될 때만 지어 본다 — 시전자를 못 찾은 슬롯이 누를 때마다 경고를 남긴다.
@@ -287,7 +257,7 @@ namespace Prototype
 
             if (block != AssaultBlock.None)
             {
-                string detail = block == AssaultBlock.Charging ? $" ({shortfall})" : "";
+                string detail = block == AssaultBlock.Charging ? $" ({(Gauge != null ? Gauge.Ratio : 0f) * 100f:0}%)" : "";
                 BattleLog.Log(LogCategory.Assault, $"총공격 안 나감 — {AssaultRules.Describe(block)}{detail}", this);
                 return block;
             }

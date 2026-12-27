@@ -9,7 +9,7 @@ namespace Prototype
     /// 총공격 게이지 막대.
     ///
     /// MonoBehaviour가 아니다. <see cref="AssaultGaugeHUD"/>가 만들고 매 프레임 먹인다.
-    /// 계산 부분(<see cref="TickX"/> · <see cref="Chase"/>)은 순수 함수라 씬 없이 검증된다.
+    /// 계산 부분(<see cref="Chase"/>)은 순수 함수라 씬 없이 검증된다.
     /// </summary>
     public class AssaultGaugeBar
     {
@@ -20,13 +20,8 @@ namespace Prototype
         /// <summary>트랙 안쪽 여백. 이만큼이 테두리로 남는다 — 체력바 테두리와 같은 두께.</summary>
         public const float Inset = HudLayout.Border;
 
-        public const float TickWidth = 2f;
-
         /// <summary>표시 비율이 실제 비율을 뒤쫓는 빠르기(1/s). 느려야 소모가 "쭉 빠지는" 연출로 읽힌다.</summary>
         public const float ChaseSpeed = 7f;
-
-        /// <summary>채움이 실제로 그려지는 폭. 테두리를 뺀 값이다.</summary>
-        public static float InnerWidth => Width - Inset * 2f;
 
         private static readonly Color TrackColor = UiTheme.InkDeep;
         // 위의 체력 막대와 같은 검은 테두리 — 한 묶음으로 읽히게.
@@ -35,13 +30,10 @@ namespace Prototype
         private static readonly Color ReadyLowColor = UiTheme.Gauge;
         private static readonly Color ReadyHighColor = UiTheme.Gauge.Shade(1.35f);
         private static readonly Color ActiveColor = UiTheme.Gauge.Shade(1.5f);
-        private static readonly Color CooldownColor = UiTheme.TextOff;
-        private static readonly Color TickColor = UiTheme.Gold.WithAlpha(0.85f);
         private static readonly Color LabelColor = UiTheme.TextMain;
 
         private RectTransform _root;
         private SlantedBar _fill;
-        private RectTransform _tickRect;
         private Text _label;
 
         /// <summary>화면에 그려지는 비율. 실제 비율을 뒤쫓는다 — 소모가 "쭉 빠지는" 연출이 된다.</summary>
@@ -50,14 +42,6 @@ namespace Prototype
         public RectTransform Root => _root;
 
         // ── 순수 계산 ────────────────────────────────────
-
-        /// <summary>발동 임계 눈금이 설 자리. 채움 영역 <b>왼쪽 끝</b>에서의 거리다.</summary>
-        public static float TickX(float requiredRatio, float fullWidth)
-            => Mathf.Clamp01(requiredRatio) * Mathf.Max(0f, fullWidth);
-
-        /// <summary>임계선을 그릴 만한 값인지. 100%면 막대 끝과 겹쳐 눈금이 의미가 없다.</summary>
-        public static bool ShowsTick(float requiredRatio)
-            => requiredRatio > 0.02f && requiredRatio < 0.99f;
 
         /// <summary>
         /// 다 찼을 때의 글. <b>눌러야 나간다</b>는 걸 키 이름과 함께 적는다 — 저절로 나가는 줄 알면 기다리기만 한다.
@@ -101,13 +85,6 @@ namespace Prototype
             UiKit.Stretch(_fill.rectTransform, Inset);
             _fill.Fill = 0f;
 
-            Image tick = UiKit.NewImage(_root, "Tick", TickColor);
-            _tickRect = tick.rectTransform;
-            _tickRect.anchorMin = new Vector2(0f, 0f);
-            _tickRect.anchorMax = new Vector2(0f, 1f);
-            _tickRect.pivot = new Vector2(0.5f, 0.5f);
-            _tickRect.sizeDelta = new Vector2(TickWidth, -Inset * 2f);
-
             _label = UiKit.NewText(_root, "Label", 13, LabelColor, FontStyle.Bold);
             UiKit.Stretch(_label.rectTransform);
             // 꺾인 끝만큼 오른쪽을 비워 글자가 곧은 구간 가운데 오게 한다.
@@ -141,23 +118,10 @@ namespace Prototype
 
             _fill.Fill = _shown;
 
-            float required = bt.RequiredRatio;
-            bool showTick = ShowsTick(required);
-            _tickRect.gameObject.SetActive(showTick);
-            if (showTick)
-                _tickRect.anchoredPosition = new Vector2(Inset + TickX(required, InnerWidth), 0f);
-
-            float cooldown = bt.CooldownRemaining;
-
             if (bt.Phase == TacticPhase.Resolve)
             {
                 _fill.color = ActiveColor;
                 _label.text = "총공격 진행 중";
-            }
-            else if (cooldown > 0f)
-            {
-                _fill.color = CooldownColor;
-                _label.text = $"재사용까지 {cooldown:0.0}s";
             }
             else if (bt.IsGaugeReady)
             {

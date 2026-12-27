@@ -3,50 +3,22 @@ using System.Collections.Generic;
 namespace Prototype
 {
     /// <summary>
-    /// 불릿타임의 <b>자원</b> — 게이지 · 쿨타임 · 마나 코스트와, 게이지를 채워 주는 보상 규칙.
-    /// <see cref="BulletTimeController"/>가 소유한다. 총공격을 <b>낼지</b>의 자원 쪽 절반이 여기 있고,
-    /// 나머지 절반(콤보가 도는 중인가 · 주인공이 살아 있나)은 컨트롤러가 본다.
-    ///
-    /// 값은 전부 컨트롤러의 인스펙터에서 온다 — 프리팹에 저장된 튜닝값을 옮기지 않으려고
-    /// 필드는 그쪽에 두고 생성자로 넘겨받는다.
+    /// 총공격 게이지와, 게이지를 채워 주는 보상 규칙. <see cref="BulletTimeController"/>가 소유한다.
+    /// 총공격을 <b>낼지</b>는 게이지가 가득 찼는지만 여기서 보고,
+    /// 나머지(콤보가 도는 중인가 · 주인공이 살아 있나)는 컨트롤러가 본다. 값은 <see cref="AssaultGaugeBalance"/>가 든다.
     /// </summary>
     public sealed class AssaultGauge
     {
-        public readonly struct Config
-        {
-            public readonly float Max;
-            public readonly float Regen;
-            public readonly float RequiredRatio;
-            public readonly float ParryReward;
-            public readonly float BasicHitReward;
-            public readonly float ManaCost;
-            public readonly float Cooldown;
-
-            public Config(float max, float regen, float requiredRatio, float parryReward,
-                          float basicHitReward, float manaCost, float cooldown)
-            {
-                Max = max;
-                Regen = regen;
-                RequiredRatio = requiredRatio;
-                ParryReward = parryReward;
-                BasicHitReward = basicHitReward;
-                ManaCost = manaCost;
-                Cooldown = cooldown;
-            }
-        }
-
-        private readonly Config cfg;
+        private readonly AssaultGaugeBalance numbers = Balance.Get<AssaultGaugeBalance>();
         private readonly UnityEngine.Object logContext;
-        private float cooldownTimer;
 
         /// <summary>평타 적중 보상을 이미 받은 평타 번호. 한 대가 여럿을 맞혀도 한 번만 주려고 든다.</summary>
         private readonly BasicHitLedger basicHitLedger = new BasicHitLedger();
 
-        public AssaultGauge(in Config config, UnityEngine.Object logContext = null)
+        public AssaultGauge(UnityEngine.Object logContext = null)
         {
-            cfg = config;
             this.logContext = logContext;
-            Gauge = new Energy(EnergyType.BulletTimeGauge, config.Max);
+            Gauge = new Energy(EnergyType.BulletTimeGauge, numbers.Max);
         }
 
         public Energy Gauge { get; }
@@ -54,52 +26,18 @@ namespace Prototype
         /// <summary>게이지가 차는 속도 배율. 자연 회복과 모든 보상에 걸린다. 스크롤이 올린다.</summary>
         public float ChargeScale { get; set; } = 1f;
 
-        /// <summary>남은 쿨타임(초). 0이면 쿨타임 아님.</summary>
-        public float CooldownRemaining => UnityEngine.Mathf.Max(0f, cooldownTimer);
+        /// <summary>가득 찼는가. 총공격은 이때만 나간다.</summary>
+        public bool IsReady => Gauge.Ratio >= 1f;
 
-        /// <summary>게이지만 놓고 봤을 때 발동선을 넘었는지. 쿨타임 · 마나는 안 본다.</summary>
-        public bool IsReady => Gauge.Ratio >= cfg.RequiredRatio;
+        public void Tick(float dt) => Gauge.Recover(numbers.Regen * dt * ChargeScale);
 
-        /// <summary>쿨타임을 줄이고 게이지를 채운다.</summary>
-        public void Tick(float dt)
-        {
-            if (cooldownTimer > 0f) cooldownTimer -= dt;
-            Gauge.Recover(cfg.Regen * dt * ChargeScale);
-        }
-
-        /// <summary>자원이 모자라 진입할 수 없는 이유. 진입할 수 있으면 null.</summary>
-        public string Shortfall(Player payer)
-        {
-            if (cooldownTimer > 0f) return $"쿨타임 {cooldownTimer:0.##}s 남음";
-            if (!IsReady) return $"게이지 {Gauge.Ratio * 100f:0}% / 필요 {cfg.RequiredRatio * 100f:0}%";
-
-            if (cfg.ManaCost > 0f && payer != null)
-            {
-                Energy mana = payer.Energies.GetEnergy(EnergyType.Mana);
-                if (mana == null || mana.CurValue < cfg.ManaCost) return "마나 부족";
-            }
-
-            return null;
-        }
-
-        /// <summary>총공격 코스트 지불. 총공격(Resolve 진입) 시 1회.</summary>
-        public void PayEntry(Player payer)
-        {
-            if (cfg.ManaCost > 0f && payer != null)
-                payer.Energies.GetEnergy(EnergyType.Mana)?.Lose(cfg.ManaCost);
-        }
-
-        /// <summary>실행에 들어가며 게이지를 비우고 쿨을 돌린다.</summary>
-        public void Spend()
-        {
-            Gauge.Lose(Gauge.MaxValue);
-            cooldownTimer = cfg.Cooldown;
-        }
+        /// <summary>총공격을 내며 게이지를 비운다.</summary>
+        public void Spend() => Gauge.Lose(Gauge.MaxValue);
 
         // ── 보상 ─────────────────────────────────────────
 
         /// <summary>
-        /// 이 몸의 행동이 불릿타임 게이지를 채우는가. 아군 진영만 — 적의 패링 · 평타는 보상이 아니다.
+        /// 이 몸의 행동이 총공격 게이지를 채우는가. 아군 진영만 — 적의 패링 · 평타는 보상이 아니다.
         /// </summary>
         public static bool EarnsGauge(Entity actor) => actor != null && actor.Faction == Faction.Ally;
 
@@ -118,7 +56,7 @@ namespace Prototype
         {
             if (defender == null || !EarnsGauge(defender.Owner)) return;
 
-            float reward = cfg.ParryReward * ChargeScale;
+            float reward = numbers.ParryReward * ChargeScale;
             Gauge.Recover(reward);
 
             BattleLog.Log(LogCategory.Combo,
@@ -139,7 +77,7 @@ namespace Prototype
             if (!EarnsBasicHitGauge(attacker.Owner, victim.Owner)) return false;
             if (!basicHitLedger.TryClaim(attacker, swing)) return false;
 
-            if (cfg.BasicHitReward > 0f) Gauge.Recover(cfg.BasicHitReward * ChargeScale);
+            if (numbers.BasicHitReward > 0f) Gauge.Recover(numbers.BasicHitReward * ChargeScale);
             return true;
         }
     }

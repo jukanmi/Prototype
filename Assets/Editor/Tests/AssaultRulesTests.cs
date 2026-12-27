@@ -38,7 +38,7 @@ namespace Prototype.Tests
         [Test]
         public void Fire_GoesOnlyWhenEverythingIsReady()
         {
-            Assert.That(AssaultRules.CheckFire(running: false, heroDown: false, resourcesReady: true, aliveEnemies: 3),
+            Assert.That(AssaultRules.CheckFire(running: false, heroDown: false, gaugeReady: true, aliveEnemies: 3),
                 Is.EqualTo(AssaultBlock.None));
         }
 
@@ -46,7 +46,7 @@ namespace Prototype.Tests
         public void Fire_GaugeNotFull_DoesNotGo()
         {
             // 게이지가 100이 아니면 키를 눌러도 안 나간다.
-            Assert.That(AssaultRules.CheckFire(false, false, resourcesReady: false, aliveEnemies: 3),
+            Assert.That(AssaultRules.CheckFire(false, false, gaugeReady: false, aliveEnemies: 3),
                 Is.EqualTo(AssaultBlock.Charging));
         }
 

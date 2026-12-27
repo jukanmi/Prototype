@@ -71,7 +71,6 @@ namespace Prototype
             public override void Enter()
             {
                 TimeControl.Scale = 1f;
-                Ctx.Budget.PayEntry(Ctx.player);
                 Ctx.Budget.Spend();
 
                 Queue<ComboSlot> queue = Ctx.assaultQueue;

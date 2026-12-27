@@ -4,40 +4,12 @@ using UnityEngine;
 namespace Prototype.Tests
 {
     /// <summary>
-    /// 총공격 게이지 막대의 순수 계산 — 발동 임계 눈금 · 표시 비율.
+    /// 총공격 게이지 막대의 순수 계산 — 맥박 · 표시 비율.
     /// 막대를 실제로 그리는 건 씬이 있어야 하므로 여기서는 숫자만 본다.
     /// </summary>
     public class AssaultGaugeHUDTests
     {
         private const float Eps = 0.0001f;
-
-        // ── 막대 채움 ────────────────────────────────────
-
-        /// <summary>채움 폭은 테두리를 뺀 안쪽이다. 트랙 전체 폭을 쓰면 테두리를 덮는다.</summary>
-        [Test]
-        public void InnerWidth_LeavesTheBorderShowing()
-        {
-            Assert.That(AssaultGaugeBar.InnerWidth, Is.LessThan(AssaultGaugeBar.Width));
-            Assert.That(AssaultGaugeBar.InnerWidth, Is.GreaterThan(0f));
-        }
-
-        // ── 발동 임계 눈금 ───────────────────────────────
-
-        [Test]
-        public void Tick_SitsAtTheRequiredRatio()
-        {
-            Assert.That(AssaultGaugeBar.TickX(0.5f, 400f), Is.EqualTo(200f).Within(Eps));
-            Assert.That(AssaultGaugeBar.TickX(0f, 400f), Is.EqualTo(0f).Within(Eps));
-        }
-
-        /// <summary>100%가 필요하면 눈금은 막대 끝과 겹쳐 아무것도 안 알려 준다. 안 그린다.</summary>
-        [Test]
-        public void Tick_HiddenWhenTheWholeBarIsRequired()
-        {
-            Assert.That(AssaultGaugeBar.ShowsTick(1f), Is.False);
-            Assert.That(AssaultGaugeBar.ShowsTick(0f), Is.False);
-            Assert.That(AssaultGaugeBar.ShowsTick(0.6f), Is.True);
-        }
 
         [Test]
         public void Pulse_StaysInsideZeroToOne()

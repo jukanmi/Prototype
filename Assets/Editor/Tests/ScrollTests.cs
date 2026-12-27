@@ -17,6 +17,7 @@ namespace Prototype.Tests
         {
             foreach (Object o in spawned) Object.DestroyImmediate(o);
             spawned.Clear();
+            BalanceStub.Clear();
         }
 
         // ── 기다림 · 발동 ───────────────────────────────
@@ -390,7 +391,8 @@ namespace Prototype.Tests
         [Test]
         public void ChargeScale_DoublesGaugeRegen()
         {
-            var gauge = new AssaultGauge(new AssaultGauge.Config(100f, 5f, 1f, 0f, 0f, 0f, 0f)) { ChargeScale = 2f };
+            BalanceStub.Use<AssaultGaugeBalance>(("max", 100f), ("regen", 5f));
+            var gauge = new AssaultGauge { ChargeScale = 2f };
             gauge.Spend();
 
             gauge.Tick(1f);

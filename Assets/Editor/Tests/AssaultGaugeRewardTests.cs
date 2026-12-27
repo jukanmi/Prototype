@@ -6,11 +6,11 @@ using UnityEngine;
 namespace Prototype.Tests
 {
     /// <summary>
-    /// 불릿타임 게이지 보상 — 평타 적중과 대시 패링(저스트 회피).
+    /// 총공격 게이지 보상 — 평타 적중과 대시 패링(저스트 회피).
     ///
-    /// 게이지를 실제로 채우는 <see cref="BulletTimeController"/>는 Awake · OnEnable이 돌아야 살아나므로
-    /// 여기서는 그 앞의 조각만 본다: 평타 번호가 찍히는가, 적중 신호가 제대로 울리는가,
-    /// 진영 필터가 맞는가, 한 대당 한 번으로 세는가.
+    /// 신호를 게이지에 잇는 <see cref="BulletTimeController"/>는 Awake · OnEnable이 돌아야 살아나므로
+    /// 여기서는 그 조각만 본다: 평타 번호가 찍히는가, 적중 신호가 제대로 울리는가,
+    /// 진영 필터가 맞는가, 한 대당 한 번으로 세는가, 게이지가 에셋의 값만큼 차는가.
     /// </summary>
     public class AssaultGaugeRewardTests
     {
@@ -23,6 +23,40 @@ namespace Prototype.Tests
                 Object.DestroyImmediate(spawned[i]);
 
             spawned.Clear();
+            BalanceStub.Clear();
+        }
+
+        // ── 차는 양 ──────────────────────────────────────
+
+        [Test]
+        public void Gauge_ChargesByTheNumbersInTheAsset()
+        {
+            BalanceStub.Use<AssaultGaugeBalance>(("max", 50f), ("regen", 3f), ("parryReward", 7f), ("basicHitReward", 4f));
+            Combat ally = NewCombat<Ally>("Ally", Vector3.zero), enemy = NewCombat<Enemy>("Enemy", InFront);
+            var gauge = new AssaultGauge();
+            Assert.That(gauge.Gauge.MaxValue, Is.EqualTo(50f));
+            gauge.Spend();
+            Assert.That(gauge.Gauge.CurValue, Is.Zero);
+
+            gauge.Tick(2f);
+            Assert.That(gauge.Gauge.CurValue, Is.EqualTo(6f).Within(0.001f));
+            gauge.RewardParry(ally);
+            Assert.That(gauge.Gauge.CurValue, Is.EqualTo(13f).Within(0.001f));
+            Assert.That(gauge.RewardBasicHit(ally, enemy, 1), Is.True);
+            Assert.That(gauge.Gauge.CurValue, Is.EqualTo(17f).Within(0.001f));
+        }
+
+        [Test]
+        public void Gauge_IsReadyOnlyWhenFull()
+        {
+            BalanceStub.Use<AssaultGaugeBalance>(("max", 100f), ("regen", 10f));
+            var gauge = new AssaultGauge();
+            gauge.Spend();
+
+            gauge.Tick(9.9f);
+            Assert.That(gauge.IsReady, Is.False);
+            gauge.Tick(0.2f);
+            Assert.That(gauge.IsReady, Is.True);
         }
 
         // ── 진영 필터 ────────────────────────────────────

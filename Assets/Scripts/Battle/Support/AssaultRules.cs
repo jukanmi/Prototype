@@ -13,7 +13,7 @@ namespace Prototype
         /// <summary>주인공이 쓰러졌다.</summary>
         HeroDown,
 
-        /// <summary>게이지 · 쿨타임 · 마나가 모자라다. 자세한 이유는 <see cref="AssaultGauge.Shortfall"/>.</summary>
+        /// <summary>게이지가 덜 찼다.</summary>
         Charging,
 
         /// <summary>노릴 적이 없다 — 내면 게이지만 날아간다.</summary>
@@ -45,11 +45,11 @@ namespace Prototype
         /// 슬롯(<see cref="AssaultBlock.NoSlots"/>)은 큐를 지어 봐야 알아서 <see cref="CheckQueue"/>가 따로 본다.
         /// 큐부터 지으면 게이지가 덜 찼을 때 누를 때마다 "슬롯 건너뜀" 경고가 쌓인다.
         /// </summary>
-        public static AssaultBlock CheckFire(bool running, bool heroDown, bool resourcesReady, int aliveEnemies)
+        public static AssaultBlock CheckFire(bool running, bool heroDown, bool gaugeReady, int aliveEnemies)
         {
             if (running) return AssaultBlock.Busy;
             if (heroDown) return AssaultBlock.HeroDown;
-            if (!resourcesReady) return AssaultBlock.Charging;
+            if (!gaugeReady) return AssaultBlock.Charging;
             if (aliveEnemies <= 0) return AssaultBlock.NoEnemy;
             return AssaultBlock.None;
         }
