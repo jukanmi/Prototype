@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -22,8 +23,7 @@ namespace Prototype.Tests
         /// 빈 GameObject에 컴포넌트만 붙이면 판도 체력 바도 없어 <c>IsVisible</c>이 늘 false다 —
         /// 이 클래스의 검사 대부분이 조용히 무의미해진다.
         ///
-        /// <c>CombatManager</c> 전체가 아니라 <c>RecentHitEnemyCanvas</c> 자식만 떠 온다.
-        /// 통째로 띄우면 BulletTimeController 같은 이웃의 Awake까지 에디트모드에서 돈다.
+        /// <c>CombatManager</c> 전체가 아니라 <c>RecentHitEnemyCanvas</c> 자식만 떠 온다. 이 화면만 보면 된다.
         /// </summary>
         [SetUp]
         public void SetUp()
@@ -35,18 +35,22 @@ namespace Prototype.Tests
             Assert.That(canvas, Is.Not.Null,
                 $"{PrefabPath} 에 {CanvasName} 자식이 없다 — 프리팹 계층이 바뀌었다.");
 
-            // HUD를 먼저 만들어 OnEnable이 static 이벤트를 구독하게 한다.
             GameObject go = Object.Instantiate(canvas.gameObject);
             spawned.Add(go);
 
             hud = go.GetComponent<RecentHitEnemyHUD>();
             Assert.That(hud, Is.Not.Null, $"{CanvasName} 에 RecentHitEnemyHUD 가 없다.");
+
+            // 에디트 모드는 OnEnable을 안 부른다. 직접 불러 static 이벤트를 구독하게 한다.
+            Call("OnEnable");
         }
 
         [TearDown]
         public void TearDown()
         {
-            // HUD를 먼저 지운다 — OnDisable이 static 구독을 떼어내야 다음 테스트가 오염되지 않는다.
+            // OnDisable도 안 부른다. 직접 불러 static 구독을 떼어내야 다음 테스트가 오염되지 않는다.
+            if (hud != null) Call("OnDisable");
+
             for (int i = 0; i < spawned.Count; i++)
                 Object.DestroyImmediate(spawned[i]);
 
@@ -268,19 +272,23 @@ namespace Prototype.Tests
             fixedDir = Vector3.forward,
         };
 
+        private void Call(string method)
+            => typeof(RecentHitEnemyHUD).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(hud, null);
+
         private Combat NewAlly() => NewCombatant<Ally>("Ally");
 
         private Combat NewEnemy() => NewCombatant<Enemy>("Enemy");
 
-        /// <summary>
-        /// Entity.Combat은 Entity.Awake가 채우므로 여기서는 GetComponent로 직접 집는다.
-        /// Combat은 [RequireComponent]로 Entity보다 먼저 붙는다.
-        /// </summary>
+        /// <summary>에디트 모드는 Awake를 안 부른다. 직접 부른다.</summary>
         private Combat NewCombatant<T>(string name) where T : Entity
         {
-            GameObject go = NewObject(name);
-            go.AddComponent<T>();
-            return go.GetComponent<Combat>();
+            Entity body = NewObject(name).AddComponent<T>();
+
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            typeof(Physics).GetMethod("Awake", flags).Invoke(body.Physics, null);
+            typeof(Combat).GetMethod("Awake", flags).Invoke(body.Combat, null);
+            typeof(Entity).GetMethod("Awake", flags).Invoke(body, null);
+            return body.Combat;
         }
 
         private GameObject NewObject(string name)
