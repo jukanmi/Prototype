@@ -29,7 +29,6 @@ namespace Prototype.Tests
             "Assets/Scenes/Level/Stage_Boss.unity",
             "Assets/Scenes/Level/Stage_Mini.unity",
             "Assets/Scenes/Level/Stage_Training.unity",
-            "Assets/Scenes/SampleScene.unity",
         };
 
         private string reopen;

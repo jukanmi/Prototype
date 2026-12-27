@@ -23,7 +23,7 @@ namespace Prototype
 
         [Header("런 지도")]
         [Tooltip("[시작]을 누를 때 굴릴 지도 레시피. 비어 있거나 검사에 걸리면 런이 안 열린다.\n\n" +
-                 "일렬 디버그 경로(미니 → SampleScene → 보스)는 RunMap_Debug 를 꽂는다.")]
+                 "일렬 디버그 경로(미니 → 보스)는 RunMap_Debug 를 꽂는다.")]
         [SerializeField] private RunMapRecipe recipe;
 
         [Tooltip("0이면 [시작]마다 새 시드. 숫자를 넣으면 매번 같은 지도가 나온다 — 로그에 찍힌 시드로 재현할 때 쓴다.")]

@@ -16,7 +16,7 @@ namespace Prototype
     /// </summary>
     public class BattleSceneController : MonoBehaviour, IAssaultEditGate
     {
-        [Tooltip("조우 목록도 StageRoom 도 없는 씬(SampleScene · 훈련장)에서 쓸 출구선 X.\n\n" +
+        [Tooltip("조우 목록도 StageRoom 도 없는 씬(훈련장)에서 쓸 출구선 X.\n\n" +
                  "있으면 스테이지가 끝나는 방(마지막 조우의 자리 · 방)의 오른쪽 벽에서 푼 값이 이긴다 — " +
                  "방 크기 보정이 벽을 옮기고, 방이 여럿이면 마지막 방이 저 멀리 있으므로 고정값은 맞지 않는다.")]
         [SerializeField] private float exitX = StageOutcomeRules.ExitLine(RoomRect.Default.MaxX);
@@ -64,7 +64,7 @@ namespace Prototype
 
         /// <summary>
         /// 웨이브 · 라운드를 굴리는 쪽. <b>없어도 된다</b> — 씬에 적을 직접 놓은 방
-        /// (SampleScene · Stage_Mini · 훈련장)은 지금까지처럼 그대로 돈다.
+        /// (Stage_Mini · 훈련장)은 지금까지처럼 그대로 돈다.
         /// 있으면 승리 판정이 이쪽에 "아직 나올 적이 남았는지"를 물어본다.
         /// </summary>
         private StageProgressSource progress;
@@ -257,7 +257,7 @@ namespace Prototype
         /// <item>조우 목록(<see cref="StageProgressSource.TryGetFinalArea"/>) — 방이 여럿이면 <b>마지막 방</b>.
         /// 아레나 · 통로 스테이지와 웨이브 방이 전부 이 길로 온다.</item>
         /// <item>씬의 방(<see cref="StageRoom"/>) — 조우 목록 없이 방만 있는 씬.</item>
-        /// <item>저작값(<see cref="exitX"/>) — 둘 다 없는 씬(SampleScene · 훈련장).</item>
+        /// <item>저작값(<see cref="exitX"/>) — 둘 다 없는 씬(훈련장).</item>
         /// </list>
         ///
         /// <b>"씬의 방 하나"를 가정하면 안 된다.</b> 통로로 이어진 아레나 스테이지는 방이 없어 기준 방(x −6~6)으로
