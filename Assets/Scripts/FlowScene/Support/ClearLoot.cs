@@ -124,12 +124,12 @@ namespace Prototype
     /// </summary>
     public static class ClearLoot
     {
-        private static readonly Color GoldTextColor = new Color(1f, 0.86f, 0.35f);
-        private static readonly Color SkillTextColor = new Color(0.75f, 0.92f, 1f);
+        private static readonly Color GoldTextColor = UiTheme.Gold;
+        private static readonly Color SkillTextColor = UiTheme.SkillGain;
 
         private const float CoinSize = 0.55f;
         private const float ChestSize = 1.15f;
-        private static readonly Color FoodTextColor = new Color(0.55f, 1f, 0.55f);
+        private static readonly Color FoodTextColor = UiTheme.Buff;
 
         private const float ScrollSize = 0.8f;
         private const float FoodSize = 0.6f;
@@ -178,8 +178,7 @@ namespace Prototype
         {
             Sprite sprite = art != null ? (art.food != null ? art.food : art.coin) : null;
             // 그림이 있으면 제 색 그대로, 없으면 원 그림을 음식 색으로 칠한다.
-            Color color = art != null && art.food != null ? Color.white
-                        : art != null ? art.foodColor : new Color(0.95f, 0.55f, 0.35f);
+            Color color = art != null && art.food == null ? art.foodColor : Color.white;
 
             for (int i = 0; i < count; i++)
                 LootPickup.Create($"Loot_Food_{i}", seats[i], sprite, color, FoodSize, 0.2f,
@@ -246,8 +245,8 @@ namespace Prototype
         private static void DropGold(Vector3 at, int gold, LootArt art)
         {
             Sprite round = art != null ? art.coin : null;
-            Color rim = art != null ? art.coinColor : new Color(1f, 0.85f, 0.35f);
-            Color face = art != null ? art.coinFaceColor : new Color(0.93f, 0.66f, 0.18f);
+            Color rim = art != null ? art.coinColor : Color.white;   // 에셋이 없으면 그림도 없어 색이 보이지 않는다
+            Color face = art != null ? art.coinFaceColor : Color.white;
 
             LootPickup coin = LootPickup.Create("Loot_Gold", at, round, rim, CoinSize, 0.25f,
                                                 $"금화 {gold}", ClearLootRules.PickRadius,

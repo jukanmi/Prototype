@@ -131,7 +131,7 @@ namespace Prototype
 
             var shadowRenderer = shadow.gameObject.AddComponent<SpriteRenderer>();
             shadowRenderer.sprite = round;
-            shadowRenderer.color = new Color(0f, 0f, 0f, ShadowAlpha);
+            shadowRenderer.color = Color.black.WithAlpha(ShadowAlpha);
             shadowRenderer.sortingOrder = order;
 
             view = new GameObject("View").transform;

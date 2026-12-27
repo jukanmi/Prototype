@@ -6,7 +6,6 @@ namespace Prototype.Tests
 {
     /// <summary>
     /// UI 규격(<see cref="UiTheme"/>) 자체의 약속 — 읽히는 대비, 금 · 청록의 역할 분리, 6단계 글자, 강조 표식.
-    /// 근거는 <c>docs/UI_Unification_Plan.md</c> 2 · 3항.
     /// </summary>
     public class UiThemeTests
     {

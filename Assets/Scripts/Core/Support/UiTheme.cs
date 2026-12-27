@@ -7,7 +7,6 @@ namespace Prototype
     ///
     /// 창마다 파일 맨 위에 자기 색을 적던 것을 여기로 걷어 왔다. 같은 뜻의 색이 파일마다
     /// 미세하게 달라지는 것(금색 세 벌, 판 검정 네 벌)이 이걸로 끝난다.
-    /// 근거와 표는 <c>docs/UI_Unification_Plan.md</c> 3항.
     ///
     /// <b>새 색이 필요하면 여기에 이름을 붙여 추가한다.</b> UI 스크립트에 <c>new Color(</c>를 직접 쓰면
     /// <c>UiThemeUsageTests</c>가 잡는다. 알파만 다른 변형은 <see cref="WithAlpha"/>로 만든다.
@@ -70,6 +69,9 @@ namespace Prototype
         /// <summary>총공격 게이지.</summary>
         public static readonly Color Gauge = Hex(0xA873FF);
 
+        /// <summary>스킬을 얻었다는 알림.</summary>
+        public static readonly Color SkillGain = new Color(0.75f, 0.92f, 1f);
+
         // ── 버튼 바탕 ────────────────────────────────────
 
         /// <summary>권하는 행동([계속] · [마을로] · 확정).</summary>
@@ -105,7 +107,10 @@ namespace Prototype
 
         // ── 직업 ─────────────────────────────────────────
 
-        /// <summary>직업 색. 초상화가 없어도 누구인지 구분되게 한다. 주인공은 직업이 없어 여기에 없다.</summary>
+        /// <summary>주인공 색. 주인공은 직업이 없어 따로 둔다.</summary>
+        public static readonly Color Hero = Hex(0xD8B04C);
+
+        /// <summary>직업 색. 초상화가 없어도 누구인지 구분되게 한다.</summary>
         public static Color RoleColor(Role role)
         {
             switch (role)

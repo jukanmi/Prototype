@@ -194,7 +194,7 @@ namespace Prototype
             Interactable who = Interactable.Current;
             string text = ShopWindow.Controls();
             foreach (ScrollData s in used)
-                text = $"<color=#FFDB73>상인에게 던졌다: {s.Label} · 골드 +{s.Sum(ScrollStat.Gold):0}</color>\n{text}";
+                text = UiText.Kw($"상인에게 던졌다: {s.Label} · 골드 +{s.Sum(ScrollStat.Gold):0}") + $"\n{text}";
             DialogueWindow.Hold(who != null ? who.Label : "상점", text);
         }
 
@@ -260,9 +260,9 @@ namespace Prototype
                 RunProgression.Current.Party.ChangeHp(heal, Roster);
                 PartyBodies.Restore();
 
-                line = $"모닥불 앞에서 숨을 고른다.\n<color=#FFDB73>파티 전원의 체력이 {heal:0%} 회복됐다.</color>";
+                line = "모닥불 앞에서 숨을 고른다.\n" + UiText.Kw($"파티 전원의 체력이 {heal:0%} 회복됐다.");
                 foreach (ScrollData s in used)
-                    line += $"\n<color=#FFDB73>{s.Label} — 최대 체력 +{s.Sum(ScrollStat.MaxHealth):0}</color>";
+                    line += "\n" + UiText.Kw($"{s.Label} — 최대 체력 +{s.Sum(ScrollStat.MaxHealth):0}");
             }
             else
             {
@@ -320,7 +320,7 @@ namespace Prototype
             if (card != null) summary += $"\n{card.Data.skillName} 카드를 얻었다.";
 
             string story = string.IsNullOrWhiteSpace(choice.outcome) ? "" : choice.outcome + "\n";
-            eventResult = new[] { $"{story}<color=#FFDB73>{summary}</color>" };
+            eventResult = new[] { story + UiText.Kw(summary) };
 
             if (choice.fight) pendingFight = choice;
             else PartyBodies.Restore();   // 선택지가 기록의 체력을 바꿨다 — 몸에도 보이게

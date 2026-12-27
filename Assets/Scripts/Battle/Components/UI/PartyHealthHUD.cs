@@ -31,7 +31,7 @@ namespace Prototype
         private static readonly Color TrailColor = UiTheme.TextMain.WithAlpha(0.9f);
         private static readonly Color NumberText = UiTheme.TextMain.WithAlpha(0.95f);
         private static readonly Color FaceDead   = UiTheme.TextOff;
-        private static readonly Color HeroTint   = new Color32(0xD8, 0xB0, 0x4C, 0xFF);
+        private static readonly Color HeroTint   = UiTheme.Hero;
 
         /// <summary>막대 테두리. 총공격 게이지 테두리와 같은 색이다.</summary>
         public static readonly Color BarBorderColor = UiTheme.OutlineColor.WithAlpha(0.95f);

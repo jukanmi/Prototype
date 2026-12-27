@@ -362,7 +362,7 @@ namespace Prototype
                 UiKit.Stretch(label.rectTransform, 10f);
                 label.rectTransform.offsetMin = new Vector2(44f, 0f);
                 label.alignment = TextAnchor.MiddleLeft;
-                label.text = $"{m.Label}  <color=#9AA0A8>{RoleNames.Of(m.role)}</color>";
+                label.text = $"{m.Label}  {UiText.Paint(RoleNames.Of(m.role), UiTheme.TextSub)}";
                 label.supportRichText = true;
 
                 Text cards = UiKit.NewText(r, "Cards", 14, NoteColor, FontStyle.Normal);

@@ -31,7 +31,7 @@ namespace Prototype
             public Action pick;
         }
 
-        private static readonly Color FrameColor = new Color(1f, 0.86f, 0.45f);
+        private static readonly Color FrameColor = UiTheme.Gold;
 
         /// <summary>테두리가 칸 밖으로 내미는 두께.</summary>
         private const float Pad = 7f;
@@ -191,7 +191,7 @@ namespace Prototype
 
             // 일시정지(timeScale 0)에도 깜빡여야 "여기"가 보인다.
             float a = 0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 6f);
-            frame.color = new Color(FrameColor.r, FrameColor.g, FrameColor.b, a);
+            frame.color = FrameColor.WithAlpha(a);
 
             // 칸이 커지면(포커스 확대) 테두리도 따라간다.
             RectTransform target = cursor >= 0 && cursor < items.Count ? items[cursor].rect : null;

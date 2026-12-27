@@ -58,8 +58,8 @@ namespace Prototype
         /// <summary>그림 발끝이 상자 뒤로 숨는 깊이 — 상자 위에 선 것처럼 보인다.</summary>
         private const float PortraitTuck = 10f;
 
-        private static readonly Color ChoiceColor = new Color(0.17f, 0.19f, 0.24f, 1f);
-        private static readonly Color DisabledColor = new Color(0.45f, 0.47f, 0.50f);
+        private static readonly Color ChoiceColor = UiTheme.ButtonNormal;
+        private static readonly Color DisabledColor = UiTheme.TextOff;
 
         private static DialogueWindow current;
 
