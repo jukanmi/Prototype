@@ -33,8 +33,8 @@ namespace Prototype
 
         [Min(0)] public int gold;
 
-        [Tooltip("스킬 상자(셋 중 하나를 고른다)를 놓는가.")]
-        public bool skillChest;
+        [Tooltip("스킬 상자를 열면 나오는 스킬 개수. 그중 하나를 고른다. 0이면 상자가 없다.")]
+        [Min(0)] public int skillChoices;
 
         [Tooltip("유물을 하나 주는가.")]
         public bool relic;
@@ -51,6 +51,9 @@ namespace Prototype
     {
         [Tooltip("스킬 하나의 값(골드).")]
         [Min(0)] public int skillPrice = 50;
+
+        [Tooltip("파는 스킬 개수. 상점 창에는 4개까지 들어간다.")]
+        [Range(0, 4)] public int skillStock = 3;
 
         [Tooltip("음식 한 개의 값(골드).")]
         [Min(0)] public int foodPrice = 30;

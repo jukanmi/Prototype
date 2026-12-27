@@ -90,7 +90,7 @@ namespace Prototype
     // ══ ShopWindow ═══════════════════════════════════════════
 
     /// <summary>
-    /// 카드 세 장을 골드로 사는 창. 들어올 때 한 번 뽑고, 산 칸은 "구매함"으로 잠긴다.
+    /// 카드를 골드로 사는 창. 들어올 때 한 번 뽑고, 산 칸은 "구매함"으로 잠긴다.
     /// 카드 선택 그림(<see cref="SkillOfferView"/>)을 그대로 쓴다 — 같은 카드가
     /// 두 화면에서 다르게 생기면 같은 물건으로 안 읽힌다.
     ///
@@ -165,7 +165,7 @@ namespace Prototype
             notice = UiKit.CreateText(panel, "Notice", "", 22, NodeWindows.WarnColor);
             UiKit.Place(notice, new Vector2(0.5f, 0f), new Vector2(0f, 130f), new Vector2(900f, 36f));
 
-            offers = SkillOfferRules.Build(NodeWindows.CardPool(roster), () => UnityEngine.Random.value);
+            offers = SkillOfferRules.Build(NodeWindows.CardPool(roster), shop.skillStock, () => UnityEngine.Random.value);
             views = new SkillOfferView[offers.Count];
             prices = new Text[offers.Count];
             sold = new bool[offers.Count];

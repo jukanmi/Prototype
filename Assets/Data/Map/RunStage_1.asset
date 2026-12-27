@@ -16,7 +16,7 @@ MonoBehaviour:
   rewards:
   - kind: 0
     gold: 25
-    skillChest: 1
+    skillChoices: 3
     relic: 0
     scrollChance: 0.35
     food:
@@ -29,7 +29,7 @@ MonoBehaviour:
       healRatio: 0.2
   - kind: 1
     gold: 25
-    skillChest: 1
+    skillChoices: 3
     relic: 1
     scrollChance: 0.6
     food:
@@ -42,7 +42,7 @@ MonoBehaviour:
       healRatio: 0.2
   - kind: 5
     gold: 50
-    skillChest: 0
+    skillChoices: 0
     relic: 1
     scrollChance: 0.35
     food:
@@ -55,6 +55,7 @@ MonoBehaviour:
       healRatio: 0.2
   shop:
     skillPrice: 50
+    skillStock: 3
     foodPrice: 30
     foodHealRatio: 0.25
     foodStock: 1

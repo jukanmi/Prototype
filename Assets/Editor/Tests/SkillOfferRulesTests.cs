@@ -42,12 +42,18 @@ namespace Prototype.Tests
         {
             List<SkillOffer> offers = Build(Pool(), Rolls(0f));
 
-            Assert.That(offers.Count, Is.EqualTo(SkillOfferRules.OfferCount));
+            Assert.That(offers.Count, Is.EqualTo(3));
 
             var seen = new HashSet<SkillData>();
             foreach (SkillOffer o in offers)
                 Assert.That(seen.Add(o.data), Is.True, $"{o.data.skillName}가 두 번 나왔다");
         }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(4)]
+        public void Build_GivesAsManyAsAsked(int count)
+            => Assert.That(SkillOfferRules.Build(Pool(), count, Rolls(0f)).Count, Is.EqualTo(count));
 
         /// <summary>모집단이 3종보다 적으면 있는 만큼만 낸다. 같은 카드로 채우면 안 된다.</summary>
         [Test]
@@ -65,7 +71,7 @@ namespace Prototype.Tests
         public void Build_WithEmptyPool_GivesNothing()
         {
             Assert.That(Build(new List<SkillData>(), Rolls(0f)), Is.Empty);
-            Assert.That(SkillOfferRules.Build(null, Rolls(0f)), Is.Empty);
+            Assert.That(SkillOfferRules.Build(null, 3, Rolls(0f)), Is.Empty);
         }
 
         /// <summary>null과 중복이 섞인 표를 그대로 쓰면 빈 카드가 선택지에 뜬다.</summary>
@@ -92,7 +98,7 @@ namespace Prototype.Tests
         {
             List<SkillOffer> offers = Build(Pool(), Rolls(0f));
 
-            Assert.That(offers.Count, Is.EqualTo(SkillOfferRules.OfferCount));
+            Assert.That(offers.Count, Is.EqualTo(3));
         }
 
         /// <summary>
@@ -139,7 +145,7 @@ namespace Prototype.Tests
         // ── 도구 ────────────────────────────────────────
 
         private static List<SkillOffer> Build(IReadOnlyList<SkillData> pool, System.Func<float> roll)
-            => SkillOfferRules.Build(pool, roll);
+            => SkillOfferRules.Build(pool, 3, roll);
 
         /// <summary>항상 같은 값을 주는 난수원.</summary>
         private static System.Func<float> Rolls(float value) => () => value;

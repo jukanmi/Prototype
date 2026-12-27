@@ -113,8 +113,8 @@ namespace Prototype
     ///
     /// <list type="bullet">
     /// <item><b>금화</b> — 주우면 그 칸의 클리어 골드(<see cref="NodeReward.gold"/>)가 들어온다.</item>
-    /// <item><b>상자</b> — 열면 스킬 두루마리 셋이 튀어나온다(<see cref="SkillOfferRules"/>로 뽑는다).
-    /// 하나를 주우면 런 덱과 지금 손패에 들어가고 나머지 둘은 사라진다. 상자는 여는 순간 사라진다.</item>
+    /// <item><b>상자</b> — 열면 스킬 두루마리가 튀어나온다(<see cref="NodeReward.skillChoices"/>개, <see cref="SkillOfferRules"/>로 뽑는다).
+    /// 하나를 주우면 런 덱과 지금 손패에 들어가고 나머지는 사라진다. 상자는 여는 순간 사라진다.</item>
     /// <item><b>음식</b> — 개수는 <see cref="FoodRules.DropCount"/>가 뽑는다. 먹으면 사라지고 파티 전원이 회복한다(<see cref="PartyHeal"/>).</item>
     /// <item><b>스크롤</b> — 확률로 하나(<see cref="ScrollDropRules"/>). 주우면 버프칸에 들어가 조건이 되면 저절로 쓰인다.</item>
     /// <item><b>유물</b> — 보유 한도가 찼을 때만 바닥에 놓인다(자리가 있으면 바로 들어온다). 주우면 교체 창(<see cref="RelicSwapWindow"/>)이 뜬다.</item>
@@ -137,12 +137,12 @@ namespace Prototype
 
         /// <param name="spot">보상이 놓일 한가운데 — 끝나는 방의 한가운데를 준다.</param>
         /// <param name="gold">금화 하나에 든 골드. 0 이하면 금화를 안 놓는다.</param>
-        /// <param name="chest">상자를 놓는가(일반 전투 · 정예).</param>
+        /// <param name="skillChoices">상자에 든 스킬 개수. 0이면 상자를 안 놓는다.</param>
         /// <param name="elite">정예 칸 — 빨간 상자.</param>
         /// <param name="food">음식 개수 표와 회복량. null이면 음식을 안 놓는다.</param>
         /// <param name="scroll">떨어진 스크롤. 없으면 null.</param>
         /// <param name="relic">한도가 차서 못 들어온 유물. 없으면 null.</param>
-        public static void Drop(Vector3 spot, RoomRect room, float exitLine, int gold, bool chest, bool elite,
+        public static void Drop(Vector3 spot, RoomRect room, float exitLine, int gold, int skillChoices, bool elite,
                                 FoodDropTable food, ScrollData scroll, RelicData relic)
         {
             LootArt art = LootArt.Get();
@@ -158,17 +158,17 @@ namespace Prototype
             if (scroll != null) DropScroll(back[foodCount], scroll, art);
             if (relic != null) DropRelic(back[count - 1], relic, art);
 
-            if (chest)
+            if (skillChoices > 0)
             {
                 Vector3 at = ClearLootRules.ChestAt(center);
                 Sprite closed = art != null ? art.ChestOf(elite, false) : null;
 
                 LootPickup.Create(elite ? "Loot_EliteChest" : "Loot_Chest", at, closed, Color.white, ChestSize, 0f,
                                   "상자", ClearLootRules.PickRadius,
-                                  box => OpenChest(box, room, exitLine));
+                                  box => OpenChest(box, skillChoices, room, exitLine));
             }
 
-            Debug.Log($"[Loot] 보상 — 금화 {gold} · 상자 {(chest ? (elite ? "정예" : "일반") : "없음")} · 음식 {foodCount} · " +
+            Debug.Log($"[Loot] 보상 — 금화 {gold} · 상자 {(skillChoices > 0 ? (elite ? "정예" : "일반") : "없음")} · 음식 {foodCount} · " +
                       $"스크롤 {(scroll != null ? scroll.Label : "없음")} · 놓인 유물 {(relic != null ? relic.Label : "없음")} @ {center}");
         }
 
@@ -270,14 +270,14 @@ namespace Prototype
 
         // ── 상자 ────────────────────────────────────────
 
-        private static void OpenChest(LootPickup box, RoomRect room, float exitLine)
+        private static void OpenChest(LootPickup box, int skillChoices, RoomRect room, float exitLine)
         {
             // Destroy는 프레임 끝에 일어나 아래에서 box 자리를 읽어도 된다.
             Object.Destroy(box.gameObject);
 
             LootArt art = LootArt.Get();
 
-            List<SkillOffer> offers = SkillOfferRules.Build(SkillPool(), () => Random.value);
+            List<SkillOffer> offers = SkillOfferRules.Build(SkillPool(), skillChoices, () => Random.value);
             if (offers.Count == 0)
             {
                 // 표 배선이 빠졌다. 조용히 빈 상자가 되면 원인을 못 찾는다.

@@ -8,9 +8,6 @@ namespace Prototype
     /// </summary>
     public static class SkillFusion
     {
-        /// <summary>레벨당 데미지 배율 증가분(곱연산).</summary>
-        public const float DamagePerLevel = 1.1f;
-
         /// <summary>
         /// 개수 → (레벨, 레벨 몫을 뺀 잔여 개수). 0 이하는 (0, 0).
         /// 레벨 = 최상위 비트 위치 + 1, 잔여 = count - 2^(레벨-1).
@@ -35,9 +32,9 @@ namespace Prototype
             return $"Lv{level} {extra}/{NeededForNext(level)}";
         }
 
-        /// <summary>레벨 N의 데미지 배율. 1렙 = 1배, 이후 레벨마다 ×1.1.</summary>
+        /// <summary>레벨 N의 데미지 배율. 1렙 = 1배, 이후 레벨마다 <see cref="SkillFusionBalance.DamagePerLevel"/>을 곱한다.</summary>
         public static float DamageMul(int level)
-            => level <= 1 ? 1f : Mathf.Pow(DamagePerLevel, level - 1);
+            => level <= 1 ? 1f : Mathf.Pow(Balance.Get<SkillFusionBalance>().DamagePerLevel, level - 1);
 
         public static float DamageMulFromCount(int count) => DamageMul(FromCount(count).level);
     }

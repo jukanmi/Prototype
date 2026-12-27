@@ -90,6 +90,16 @@ namespace Prototype.Tests
             Assert.That(TextOf("Btn_Remove"), Is.Null);
         }
 
+        [TestCase(0)]
+        [TestCase(2)]
+        [TestCase(4)]
+        public void Shop_SellsAsManySkillsAsItsStock(int stock)
+        {
+            Shop(new ShopData { skillStock = stock });
+
+            Assert.That(root.GetComponentsInChildren<Text>(true).Count(t => t.name.StartsWith("Price_")), Is.EqualTo(stock));
+        }
+
         private void Shop(ShopData shop)
         {
             root = new GameObject("Root", typeof(RectTransform));

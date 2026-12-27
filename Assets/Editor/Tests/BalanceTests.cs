@@ -103,5 +103,15 @@ namespace Prototype.Tests
             Assert.That(MetaRules.MaxLevel(MetaUpgrade.Defense), Is.Zero, "줄이 없으면 살 수 없다");
             Assert.That(MetaRules.UpgradeCost(MetaUpgrade.Defense, 0), Is.Zero);
         }
+
+        [Test]
+        public void SkillFusion_ReadsTheAsset()
+        {
+            BalanceStub.Use<SkillFusionBalance>(("damagePerLevel", 2f));
+
+            Assert.That(SkillFusion.DamageMul(1), Is.EqualTo(1f));
+            Assert.That(SkillFusion.DamageMul(3), Is.EqualTo(4f).Within(1e-5f));
+            Assert.That(SkillFusion.DamageMulFromCount(4), Is.EqualTo(4f).Within(1e-5f), "4개면 3레벨이다");
+        }
     }
 }

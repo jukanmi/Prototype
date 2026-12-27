@@ -365,7 +365,7 @@ namespace Prototype
             RelicData relic = reward.relic ? run.RollRelic(kind) : null;
             bool taken = relic != null && run.AddRelic(relic, RelicCatalog.Get().MaxHeld);
 
-            ClearLoot.Drop(at, finalArea, exitLine, reward.gold, reward.skillChest, elite,
+            ClearLoot.Drop(at, finalArea, exitLine, reward.gold, reward.skillChoices, elite,
                            reward.food, scroll, taken ? null : relic);
 
             if (taken)

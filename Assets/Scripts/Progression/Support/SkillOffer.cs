@@ -24,19 +24,17 @@ namespace Prototype
     /// </summary>
     public static class SkillOfferRules
     {
-        /// <summary>한 번에 보여 주는 카드 수.</summary>
-        public const int OfferCount = 3;
-
-        /// <summary>선택지를 짠다. 모집단이 <see cref="OfferCount"/>보다 적으면 있는 만큼만 낸다.</summary>
+        /// <summary>선택지를 짠다. 모집단이 <paramref name="count"/>보다 적으면 있는 만큼만 낸다.</summary>
         /// <param name="pool">뽑을 수 있는 스킬 전부. null·중복은 걸러진다.</param>
+        /// <param name="count">몇 개를 낼지. 보상 상자, 상점, 이벤트가 각자 정한다.</param>
         /// <param name="roll">0 이상 1 미만을 돌려주는 난수원.</param>
-        public static List<SkillOffer> Build(IReadOnlyList<SkillData> pool, Func<float> roll)
+        public static List<SkillOffer> Build(IReadOnlyList<SkillData> pool, int count, Func<float> roll)
         {
-            var offers = new List<SkillOffer>(OfferCount);
+            var offers = new List<SkillOffer>(count);
             if (pool == null || roll == null) return offers;
 
             List<SkillData> bag = Distinct(pool);
-            int take = Math.Min(OfferCount, bag.Count);
+            int take = Math.Min(count, bag.Count);
 
             for (int i = 0; i < take; i++)
             {
