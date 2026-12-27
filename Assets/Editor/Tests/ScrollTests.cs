@@ -312,6 +312,48 @@ namespace Prototype.Tests
             Assert.That(enemy.CombatState, Is.EqualTo(CombatState.LightHit));
         }
 
+        /// <summary>회복 스크롤 간격과 가시 경직은 표(<see cref="ScrollCatalog"/>)의 값을 쓴다.</summary>
+        [Test]
+        public void Watcher_UsesTheNumbersInTheCatalog()
+        {
+            var table = new SerializedObject(ScrollCatalog.Current);
+            float cooldown = ScrollCatalog.Current.LowHealthCooldown, stun = ScrollCatalog.Current.ThornsStun;
+            Set(5f, 0.6f);
+            try
+            {
+                Combat enemy = NewBody<Enemy>().Combat, hero = NewBody<Ally>().Combat;
+                var run = new RunProgression();
+                run.AddScroll(Asset("Thorns"));
+                run.AddScroll(Asset("Recovery"));
+                run.AddScroll(Asset("Recovery"));
+                Battle(run);
+                var watcher = new ScrollWatcher();
+                var none = new Entity[0];
+
+                watcher.OnDamage(run, enemy, hero, 1f);
+                hero.Health.SetRatio(0.1f);
+                watcher.Tick(run, hero, none, 0.1f);
+                enemy.Tick(0.5f);
+                Assert.That(enemy.CombatState, Is.EqualTo(CombatState.LightHit), "0.6초 동안 굳는다");
+                enemy.Tick(0.2f);
+                Assert.That(enemy.CombatState, Is.EqualTo(CombatState.Neutral));
+
+                hero.Health.SetRatio(0.1f);
+                watcher.Tick(run, hero, none, 4.9f);
+                Assert.That(run.Scrolls.Count, Is.EqualTo(1), "5초 안에는 또 안 쓴다");
+                watcher.Tick(run, hero, none, 0.2f);
+                Assert.That(run.Scrolls, Is.Empty);
+            }
+            finally { Set(cooldown, stun); }
+
+            void Set(float seconds, float stunSeconds)
+            {
+                table.FindProperty("lowHealthCooldown").floatValue = seconds;
+                table.FindProperty("thornsStun").floatValue = stunSeconds;
+                table.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
         [Test]
         public void Sticky_SlowsEveryEnemy_IncludingLateOnes_ThenLetsGo()
         {

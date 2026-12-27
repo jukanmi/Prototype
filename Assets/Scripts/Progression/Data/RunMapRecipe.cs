@@ -18,6 +18,10 @@ namespace Prototype
         [Tooltip("위에서 아래로 0층 → 보스 층. 마지막 층은 보스 노드 하나여야 한다.")]
         public FloorRule[] floors = new FloorRule[0];
 
+        [Tooltip("노드마다 다음 층의 이웃 노드로 길을 하나 더 낼 확률. 높을수록 갈림길이 많다.\n\n" +
+                 "길이 교차하거나 지도 밖으로 나가는 자리면 내지 않아서, 실제로는 이보다 적게 생긴다.")]
+        [Range(0f, 1f)] public float extraEdgeChance = 0.4f;
+
         public int FloorCount => floors != null ? floors.Length : 0;
 
         /// <summary>레시피의 저작 실수 전부. 비어 있어야 런을 열 수 있다.</summary>
@@ -25,6 +29,6 @@ namespace Prototype
 
         /// <summary><see cref="RunMapGenerator.TryGenerate"/>를 이 레시피로 부른다.</summary>
         public bool TryGenerate(int seed, out RunMap map, out List<RunMapIssue> issues)
-            => RunMapGenerator.TryGenerate(floors, seed, out map, out issues);
+            => RunMapGenerator.TryGenerate(floors, extraEdgeChance, seed, out map, out issues);
     }
 }

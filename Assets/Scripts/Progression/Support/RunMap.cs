@@ -600,14 +600,12 @@ namespace Prototype
         /// </summary>
         public const int MaxAttempts = 32;
 
-        /// <summary>단조 연결 뒤, 칸마다 이웃 칸으로 간선을 하나 더 얹을 확률. 갈림길이 여기서 생긴다.</summary>
-        public const double ExtraEdgeChance = 0.4;
-
         /// <summary>
         /// 지도를 굴린다. 레시피가 잘못됐거나 <see cref="MaxAttempts"/>번 안에 제약을 못 맞추면 거짓이고
         /// <paramref name="map"/>은 null, <paramref name="issues"/>에 이유가 든다.
         /// </summary>
-        public static bool TryGenerate(IReadOnlyList<FloorRule> floors, int seed,
+        /// <param name="extraEdgeChance">단조 연결 뒤, 노드마다 이웃 노드로 간선을 하나 더 얹을 확률.</param>
+        public static bool TryGenerate(IReadOnlyList<FloorRule> floors, float extraEdgeChance, int seed,
                                        out RunMap map, out List<RunMapIssue> issues)
         {
             map = null;
@@ -619,7 +617,7 @@ namespace Prototype
 
             for (int attempt = 0; attempt < MaxAttempts; attempt++)
             {
-                RunMap rolled = Roll(floors, seed, rng);
+                RunMap rolled = Roll(floors, extraEdgeChance, seed, rng);
                 if (rolled == null) continue;
 
                 // 거르면서 만들었으니 여기서 걸리면 생성기 버그다. 그래도 내보내지 않는다.
@@ -635,7 +633,7 @@ namespace Prototype
         }
 
         /// <summary>한 번 굴린다. 어떤 칸에도 놓을 후보가 없으면 null.</summary>
-        private static RunMap Roll(IReadOnlyList<FloorRule> floors, int seed, System.Random rng)
+        private static RunMap Roll(IReadOnlyList<FloorRule> floors, float extraEdgeChance, int seed, System.Random rng)
         {
             int floorCount = floors.Count;
 
@@ -646,7 +644,7 @@ namespace Prototype
             // edges[f][i] = f층 i열에서 f+1층으로 가는 열 번호들
             var edges = new List<int>[floorCount][];
             for (int f = 0; f < floorCount - 1; f++)
-                edges[f] = Connect(counts[f], counts[f + 1], rng);
+                edges[f] = Connect(counts[f], counts[f + 1], extraEdgeChance, rng);
 
             var picked = new NodeCandidate[floorCount][];
 
@@ -677,7 +675,7 @@ namespace Prototype
         ///    그 위층 칸의 오른쪽 이웃은 이 칸보다 오른쪽을 가리키므로 역시 교차가 없다.
         /// ③ 칸마다 확률로 이웃 열에 하나 더. 이것만 교차를 직접 검사한다.
         /// </summary>
-        private static List<int>[] Connect(int n1, int n2, System.Random rng)
+        private static List<int>[] Connect(int n1, int n2, float extraEdgeChance, System.Random rng)
         {
             var targets = new List<int>[n1];
             var baseTarget = new int[n1];
@@ -707,7 +705,7 @@ namespace Prototype
             for (int i = 0; i < n1; i++)
             {
                 // 난수 소비 횟수를 칸마다 같게 둔다 — 조건에 따라 건너뛰면 뒤 칸의 결과가 밀린다.
-                bool extra = rng.NextDouble() < ExtraEdgeChance;
+                bool extra = rng.NextDouble() < extraEdgeChance;
                 bool right = rng.Next(2) == 1;
                 if (!extra) continue;
 
