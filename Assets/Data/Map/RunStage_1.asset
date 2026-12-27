@@ -61,3 +61,5 @@ MonoBehaviour:
     foodStock: 1
     removePrice: 70
     removeStock: 1
+  rest:
+    healRatio: 0.3

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Prototype
 {
     /// <summary>
-    /// 스테이지 하나 — 지도, 노드 종류별 클리어 보상, 상점. 스테이지마다 에셋을 하나씩 만든다.
+    /// 스테이지 하나 — 지도, 노드 종류별 클리어 보상, 상점, 휴식. 스테이지마다 에셋을 하나씩 만든다.
     /// <c>GameManager</c>가 지금 도는 스테이지를 든다. 전투 방 하나(<c>Stage_01</c> 씬, <c>StageRoom</c>)와는 다른 말이다.
     ///
     /// 보상은 스테이지와 노드 종류로만 정해진다. 같은 스테이지의 같은 종류는 보상이 모두 같다.
@@ -20,6 +20,8 @@ namespace Prototype
         public NodeReward[] rewards = new NodeReward[0];
 
         public ShopData shop = new ShopData();
+
+        public RestData rest = new RestData();
 
         /// <summary>그 종류의 전투 노드를 깼을 때 받는 보상. 줄이 없으면 null.</summary>
         public NodeReward RewardOf(MapNodeKind kind) => Array.Find(rewards, r => r.kind == kind);
@@ -69,6 +71,15 @@ namespace Prototype
 
         [Tooltip("한 번 방문에 지울 수 있는 횟수. 0이면 스킬 삭제가 없다. 임시값.")]
         [Min(0)] public int removeStock = 1;
+    }
+
+    /// <summary>휴식 노드.</summary>
+    [Serializable]
+    public class RestData
+    {
+        [Tooltip("모닥불에서 한 번 쉬면 파티 전원이 회복하는 체력(최대 체력 대비 비율).\n\n" +
+                 "유산 제단의 휴식 회복량 강화가 여기에 더해진다.")]
+        [Range(0f, 1f)] public float healRatio = 0.3f;
     }
 
     /// <summary>추가로 더 떨어지는 음식 한 줄 — 이 확률로 이만큼 더.</summary>

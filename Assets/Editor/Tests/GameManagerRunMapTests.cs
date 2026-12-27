@@ -167,13 +167,15 @@ namespace Prototype.Tests
             RunMapRecipe rest = Recipe(
                 FloorRule.Of(1, 1, N("", MapNodeKind.Rest)),
                 FloorRule.Of(1, 1, N("Stage_Boss", MapNodeKind.Boss)));
-            gm.Configure(Stage(rest), Seed);
+            RunStageData stage = Stage(rest);
+            stage.rest.healRatio = 0.17f;
+            gm.Configure(stage, Seed);
             gm.StartNewRun();
             gm.Run.Party.ChangeHp(-0.5f, null);
 
             Assert.That(gm.EnterNode(First.Id, SceneNames.RunMap), Is.True);
 
-            Assert.That(gm.Run.Party.HeroHpRatio, Is.EqualTo(0.5f + NodeRules.RestHealRatio).Within(1e-4f));
+            Assert.That(gm.Run.Party.HeroHpRatio, Is.EqualTo(0.5f + NodeRules.RestHealRatio(stage.rest)).Within(1e-4f));
             Assert.That(gm.Progress.Current, Is.EqualTo(First.Id));
             Assert.That(gm.Progress.HasPending, Is.False);
 

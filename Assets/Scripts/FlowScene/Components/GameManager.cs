@@ -292,7 +292,7 @@ namespace Prototype
                 Progress.TrySelect(nodeId);
                 PlayLog.EnterNode(node);
                 Run.FireScrolls(ScrollTrigger.Rest);
-                Run.Party.ChangeHp(NodeRules.RestHealRatio, Loadout != null ? Loadout.Members : null);
+                Run.Party.ChangeHp(NodeRules.RestHealRatio(stage.rest), Loadout != null ? Loadout.Members : null);
                 Progress.CompletePending();
                 Run.EndBattle();
                 PlayLog.LeaveNode(PlayNode.Cleared);

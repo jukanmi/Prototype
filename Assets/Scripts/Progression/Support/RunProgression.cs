@@ -604,17 +604,13 @@ namespace Prototype
     // ══ NodeRules ═══════════════════════════════════════════
 
     /// <summary>
-    /// 비전투 칸(휴식 · 상점 · 이벤트)의 수치와 판단. 창을 그리는 쪽(<c>NodeWindows</c>)은
-    /// 여기 값을 읽기만 한다.
+    /// 비전투 노드의 계산. 숫자는 스테이지 에셋에 있다(<see cref="RunStageData"/>).
     /// </summary>
     public static class NodeRules
     {
-        /// <summary>휴식 칸에 들어가면 파티 전원이 회복하는 체력 비율.</summary>
-        public const float BaseRestHealRatio = 0.3f;
-
-        /// <summary>휴식 회복 비율 — 기본값 + 유산 제단 강화(<see cref="MetaRules.RestHealBonus"/>).</summary>
-        public static float RestHealRatio
-            => BaseRestHealRatio + MetaRules.RestHealBonus(MetaProgression.Current.LevelOf(MetaUpgrade.RestHeal));
+        /// <summary>휴식 회복 비율 — 스테이지의 값 + 유산 제단 강화(<see cref="MetaRules.RestHealBonus"/>).</summary>
+        public static float RestHealRatio(RestData rest)
+            => rest.healRatio + MetaRules.RestHealBonus(MetaProgression.Current.LevelOf(MetaUpgrade.RestHeal));
     }
 
     // ══ PartyState ═══════════════════════════════════════════
@@ -637,18 +633,10 @@ namespace Prototype
     /// </summary>
     public class PartyState
     {
-        /// <summary>
-        /// 주인공이 쓰러진 채로 스테이지를 넘겼을 때 되살아나는 체력 비율.
-        ///
-        /// 주인공은 <c>FindAnyObjectByType&lt;Player&gt;()</c>가 여러 군데에서 찾는 앵커라 없앨 수가 없고,
-        /// 0인 채로 넘기면 다음 스테이지를 시작할 방법이 없다.
-        /// </summary>
-        public const float HeroReviveRatio = 0.3f;
-
         /// <summary>동료별 잔여 체력 비율.</summary>
         private readonly Dictionary<PartyMemberData, float> members = new Dictionary<PartyMemberData, float>();
 
-        /// <summary>주인공의 잔여 체력 비율. 쓰러졌으면 <see cref="HeroReviveRatio"/>로 낮춰 담는다.</summary>
+        /// <summary>주인공의 잔여 체력 비율.</summary>
         public float HeroHpRatio { get; private set; } = 1f;
 
         /// <summary>한 번이라도 기록했는가. 로그와 디버그용이다.</summary>
@@ -675,9 +663,7 @@ namespace Prototype
 
             HasSnapshot = true;
 
-            HeroHpRatio = player.Combat != null && player.Combat.IsDead
-                ? HeroReviveRatio
-                : Ratio(player);
+            HeroHpRatio = Ratio(player);
 
             int recorded = 0;
             int skipped = 0;

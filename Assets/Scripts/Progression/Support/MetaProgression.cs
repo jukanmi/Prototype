@@ -55,9 +55,6 @@ namespace Prototype
         /// <summary>잠긴 동료 한 명 고용 값.</summary>
         public static int HireCost => Numbers.HireCost;
 
-        /// <summary>제단 부활로 일어날 때의 체력 비율. 부활 스크롤과 같다.</summary>
-        public const float ReviveHpRatio = 0.3f;
-
         /// <summary>런 하나를 끝냈을 때 받는 기억 조각.</summary>
         public static int Reward(int completedNodes, bool bossCleared, int percent)
         {

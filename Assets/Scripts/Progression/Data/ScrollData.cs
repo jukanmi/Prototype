@@ -13,7 +13,7 @@ namespace Prototype
         /// <summary>강화 개체나 보스가 나타날 때.</summary>
         EliteSpawn,
 
-        /// <summary>주인공이 쓰러지는 순간.</summary>
+        /// <summary>주인공이 쓰러지는 순간. 이때 쓰이는 스크롤은 주인공을 일으킨다(<see cref="PartyAssembler"/>).</summary>
         Death,
 
         /// <summary>주인공 체력이 <see cref="ScrollData.triggerValue"/> 이하일 때.</summary>
@@ -47,11 +47,8 @@ namespace Prototype
         /// <summary>최대 체력 대비 회복 비율.</summary>
         Heal,
 
-        /// <summary>되살아날 때의 체력 비율.</summary>
-        Revive,
-
         /// <summary>골드(개수).</summary>
-        Gold,
+        Gold = 8,   // 7은 지운 값이다. 뒤의 번호가 에셋에 저장돼 있어 당기지 않는다.
 
         /// <summary>주인공 최대 체력(양). 런이 끝날 때까지 간다.</summary>
         MaxHealth,

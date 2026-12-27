@@ -137,7 +137,7 @@ namespace Prototype.Tests
             ScrollData[] pool =
             {
                 Scroll(ScrollTrigger.BattleStart, ScrollStat.MoveSpeed, 0.3f),
-                Scroll(ScrollTrigger.Death, ScrollStat.Revive, 0.3f),
+                Scroll(ScrollTrigger.Death, ScrollStat.Heal, 0.3f),
                 Scroll(ScrollTrigger.BattleStart, ScrollStat.GaugeCharge, 1f),
                 Scroll(ScrollTrigger.BattleStart, ScrollStat.SkillChance, 1f),
             };
@@ -449,7 +449,8 @@ namespace Prototype.Tests
                 var scroll = AssetDatabase.LoadAssetAtPath<ScrollData>(path);
                 Assert.That(scroll.scrollName, Is.Not.Empty, $"{path}: 이름이 없다");
                 Assert.That(scroll.description, Is.Not.Empty, $"{path}: 설명이 없다");
-                Assert.That(scroll.effects, Is.Not.Empty, $"{path}: 효과가 없다");
+                if (scroll.trigger != ScrollTrigger.Death)   // 부활의 숫자는 ReviveBalance에 있다
+                    Assert.That(scroll.effects, Is.Not.Empty, $"{path}: 효과가 없다");
                 Assert.That(ScrollCatalog.All().Contains(scroll), Is.True, $"{path}: ScrollCatalog에 안 넣었다");
             }
         }

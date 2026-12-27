@@ -117,11 +117,11 @@ namespace Prototype
                 ? GameManager.Instance.Loadout.Members
                 : null;
 
-        /// <summary>이 스테이지의 상점. 씬만 따로 실행하면 스테이지가 없어 기본값을 쓴다.</summary>
-        private static ShopData Shop
-            => GameManager.Instance != null && GameManager.Instance.RunStage != null
-                ? GameManager.Instance.RunStage.shop
-                : new ShopData();
+        /// <summary>지금 도는 스테이지. 씬만 따로 실행하면 null이라 상점과 휴식은 기본값을 쓴다.</summary>
+        private static RunStageData Stage => GameManager.Instance != null ? GameManager.Instance.RunStage : null;
+
+        private static ShopData Shop => Stage != null ? Stage.shop : new ShopData();
+        private static RestData RestNumbers => Stage != null ? Stage.rest : new RestData();
 
         private void Start()
         {
@@ -256,10 +256,11 @@ namespace Prototype
                 rested = true;
                 List<ScrollData> used = RunProgression.Current.FireScrolls(ScrollTrigger.Rest);
                 PartyBodies.Capture();
-                RunProgression.Current.Party.ChangeHp(NodeRules.RestHealRatio, Roster);
+                float heal = NodeRules.RestHealRatio(RestNumbers);
+                RunProgression.Current.Party.ChangeHp(heal, Roster);
                 PartyBodies.Restore();
 
-                line = $"모닥불 앞에서 숨을 고른다.\n<color=#FFDB73>파티 전원의 체력이 {NodeRules.RestHealRatio:0%} 회복됐다.</color>";
+                line = $"모닥불 앞에서 숨을 고른다.\n<color=#FFDB73>파티 전원의 체력이 {heal:0%} 회복됐다.</color>";
                 foreach (ScrollData s in used)
                     line += $"\n<color=#FFDB73>{s.Label} — 최대 체력 +{s.Sum(ScrollStat.MaxHealth):0}</color>";
             }

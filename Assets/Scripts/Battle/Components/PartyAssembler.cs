@@ -56,10 +56,6 @@ namespace Prototype
                  "여기 값은 무시된다. BulletTimeController 의 standaloneStartupMode 와 같은 규칙이다.")]
         [SerializeField] private PartyLoadout standaloneLoadout;
 
-        [Header("부활 — 임시값(기획 미정)")]
-        [Tooltip("되살아난 직후 무적인 시간(초).")]
-        [Min(0f)] [SerializeField] private float reviveInvulnSeconds = 2f;
-
         /// <summary>실제로 쓰인 조합. 파티 선택 UI · 디버그 HUD가 읽는다.</summary>
         public PartyLoadout Loadout { get; private set; }
 
@@ -122,8 +118,8 @@ namespace Prototype
             List<ScrollData> fired = run.FireScrolls(ScrollTrigger.Death, 1);
             if (fired.Count == 0 && !run.TryUseRevive()) return false;
 
-            Hero.Combat.Revive(fired.Count > 0 ? fired[0].Sum(ScrollStat.Revive) : MetaRules.ReviveHpRatio,
-                               reviveInvulnSeconds);
+            var numbers = Balance.Get<ReviveBalance>();
+            Hero.Combat.Revive(numbers.HpRatio, numbers.InvulnSeconds);
 
             SkillVfx style = SkillVfx.Default;
             BattleVfxSink.Current?.Burst(Hero.Physics.GroundPosition, Hero.Physics.Height, 2f, in style);
