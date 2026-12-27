@@ -63,7 +63,7 @@ namespace Prototype
         [ContextMenu("지금 보기 (플레이 중에만)")]
         private void Preview()
         {
-            if (Application.isPlaying) CutsceneUI.Show(new[] { this }, null);
+            if (Application.isPlaying) CutsceneScreen.Show(new[] { this }, null);
             else Debug.LogWarning("[Cutscene] 플레이 중에만 볼 수 있다.");
         }
     }
@@ -118,7 +118,7 @@ namespace Prototype
         /// <param name="onDone">다 보거나 건너뛴 뒤. 낼 것이 없으면 바로 부른다.</param>
         public static void Play(CutsceneMoment moment, MapNode node = null, Action onDone = null)
         {
-            if (CutsceneUI.IsOpen || (moment != CutsceneMoment.RunStart && node == null))
+            if (CutsceneScreen.IsOpen || (moment != CutsceneMoment.RunStart && node == null))
             {
                 onDone?.Invoke();
                 return;
@@ -137,7 +137,7 @@ namespace Prototype
                 return;
             }
 
-            CutsceneUI.Show(picked, () =>
+            CutsceneScreen.Show(picked, () =>
             {
                 foreach (CutsceneData c in picked)
                 {

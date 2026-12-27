@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace Prototype
 {
     /// <summary>
-    /// 스킬 목록 — 이번 런에서 가진 스킬을 한눈에 보는 창. 런 바 오른쪽 [스킬 목록]이 연다(<see cref="RunBarUI"/>).
+    /// 스킬 목록 — 이번 런에서 가진 스킬을 한눈에 보는 창. 런 바 오른쪽 [스킬 목록]이 연다(<see cref="RunBarHUD"/>).
     ///
     /// <code>
     /// ┌──────────────── 스킬 목록 ────────────────┐
@@ -16,12 +16,12 @@ namespace Prototype
     /// └───────────────[ 닫기 ]──────────────────┘
     /// </code>
     ///
-    /// 보기 전용이다 — 총공격 슬롯을 바꾸는 곳은 <see cref="AssaultEditorUI"/>. 열려 있는 동안 게임 조작을 잠그고,
+    /// 보기 전용이다 — 총공격 슬롯을 바꾸는 곳은 <see cref="AssaultEditorWindow"/>. 열려 있는 동안 게임 조작을 잠그고,
     /// ESC · [닫기]로 닫는다. 지도 · 칸 씬엔 플레이어 입력이 없어 ESC를 키보드에서 직접 읽는다.
     ///
     /// 골격은 <see cref="UiKit.Modal"/>, 줄 정렬은 <see cref="Order"/>가 정한다.
     /// </summary>
-    public class SkillListUI : MonoBehaviour
+    public class SkillListWindow : MonoBehaviour
     {
         public static readonly Vector2 PanelSize = new Vector2(860f, 760f);
         public const float RowHeight = 96f;
@@ -30,12 +30,12 @@ namespace Prototype
 
         // ── 씬에 하나 ────────────────────────────────────
 
-        private static SkillListUI instance;
+        private static SkillListWindow instance;
 
         public static bool IsOpen => instance != null && instance.isOpen;
 
         /// <summary>지금 떠 있는 창. 테스트가 읽는다.</summary>
-        public static SkillListUI Current => instance;
+        public static SkillListWindow Current => instance;
 
 #if UNITY_EDITOR
         [UnityEditor.InitializeOnLoadMethod]
@@ -50,8 +50,8 @@ namespace Prototype
         {
             if (instance == null)
             {
-                var go = new GameObject(nameof(SkillListUI), typeof(RectTransform));
-                instance = go.AddComponent<SkillListUI>();
+                var go = new GameObject(nameof(SkillListWindow), typeof(RectTransform));
+                instance = go.AddComponent<SkillListWindow>();
                 instance.Build();
             }
             instance.Show();

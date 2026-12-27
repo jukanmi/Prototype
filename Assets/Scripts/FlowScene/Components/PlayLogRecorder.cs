@@ -113,7 +113,7 @@ namespace Prototype
 
             TickEditor(s, dt);
             if (PlayLog.ShopOpen) s.shopSeconds += dt;
-            if (RelicSwapUI.IsOpen) s.relicSwapSeconds += dt;
+            if (RelicSwapWindow.IsOpen) s.relicSwapSeconds += dt;
 
             if (Time.timeScale <= 0f) return;   // 일시정지 · 기록 창
 
@@ -152,7 +152,7 @@ namespace Prototype
 
         private void TickEditor(PlayStats s, float dt)
         {
-            bool open = AssaultEditorUI.IsOpen;
+            bool open = AssaultEditorWindow.IsOpen;
             if (open) s.assaultEditSeconds += dt;
             if (open == editorOpen) return;
 

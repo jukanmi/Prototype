@@ -98,7 +98,7 @@ namespace Prototype
     /// 보고 있는 카드는 금색 테두리가 깜빡이고 조금 커진다. 마우스 클릭도 그대로 된다.
     ///
     /// 아래 줄 [닫기] 왼쪽에 <b>음식</b>이 있다 — 사면 바닥에 떨어지지 않고 그 자리에서 파티 전원이 회복한다(<see cref="PartyHeal"/>).
-    /// [닫기] 오른쪽은 <b>스킬 삭제</b>(UC16) — 창(<see cref="SkillRemoveUI"/>)에서 골라 확인한 뒤에 골드가 빠진다. 취소하면 공짜다.
+    /// [닫기] 오른쪽은 <b>스킬 삭제</b>(UC16) — 창(<see cref="SkillRemoveWindow"/>)에서 골라 확인한 뒤에 골드가 빠진다. 취소하면 공짜다.
     /// 값 · 회복량 · 개수는 <see cref="NodeSceneController"/>의 인스펙터에서 정한다.
     /// </summary>
     public class ShopWindow
@@ -292,7 +292,7 @@ namespace Prototype
         {
             if (!CanBuyRemoval()) return;
 
-            if (!SkillRemoveUI.Open(Remove))
+            if (!SkillRemoveWindow.Open(Remove))
             {
                 notice.text = "삭제할 스킬이 없다.";
                 return;

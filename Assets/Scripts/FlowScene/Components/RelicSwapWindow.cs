@@ -34,7 +34,7 @@ namespace Prototype
     /// 유물을 주운 키(F)를 연달아 눌러 버리는 사고를 막는다. 골격은 <see cref="UiKit.Modal"/>, 커서는 <see cref="KeyMenu"/>.
     /// 열 때마다 새로 짓고 닫으면 지운다.
     /// </summary>
-    public class RelicSwapUI : MonoBehaviour
+    public class RelicSwapWindow : MonoBehaviour
     {
         private static readonly Vector2 PanelSize = new Vector2(1160f, 780f);
         private static readonly Vector2 ButtonSize = new Vector2(240f, UiTheme.ButtonHeight.Medium);
@@ -46,12 +46,12 @@ namespace Prototype
         private const float MaxRowHeight = 96f;
         private const float RowGap = UiTheme.Space.S12;
 
-        private static RelicSwapUI instance;
+        private static RelicSwapWindow instance;
 
         public static bool IsOpen => instance != null;
 
         /// <summary>지금 떠 있는 창. 테스트가 읽는다.</summary>
-        public static RelicSwapUI Current => instance;
+        public static RelicSwapWindow Current => instance;
 
 #if UNITY_EDITOR
         [UnityEditor.InitializeOnLoadMethod]
@@ -81,8 +81,8 @@ namespace Prototype
         {
             if (IsOpen || incoming == null) return;
 
-            var go = new GameObject(nameof(RelicSwapUI), typeof(RectTransform));
-            instance = go.AddComponent<RelicSwapUI>();
+            var go = new GameObject(nameof(RelicSwapWindow), typeof(RectTransform));
+            instance = go.AddComponent<RelicSwapWindow>();
             instance.run = RunProgression.Current;
             instance.incoming = incoming;
             instance.onDone = onDone;

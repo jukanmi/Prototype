@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5741b5b6187a5e945a5a035e2725cff6, type: 3}
   m_Name: Event_Camp
-  m_EditorClassIdentifier: Assembly-CSharp::Prototype.RunEventAsset
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.RunEventData
   title: "\uBC84\uB824\uC9C4 \uC57C\uC601\uC9C0"
   body: "\uB204\uAD70\uAC00 \uAE09\uD788 \uB5A0\uB09C \uD754\uC801\uC774 \uB0A8\uC740
     \uC57C\uC601\uC9C0\uB2E4. \uC9D0 \uB354\uBBF8 \uC0AC\uC774\uB85C \uBC18\uC9DD\uC774\uB294

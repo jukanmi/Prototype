@@ -49,7 +49,7 @@ namespace Prototype
         private Slider master, bgm, sfx;
         private Button rebindButton, shakeButton, restartButton;
         private Button first;
-        private RebindUI rebind;
+        private RebindWindow rebind;
         private Button hint;
 
         /// <summary>[처음부터] 확인 창. 이 창의 바탕막 위에 한 겹 더 뜬다.</summary>
@@ -71,7 +71,7 @@ namespace Prototype
         /// 짓는다. 창은 처음 열 때 그린다. 씬과 함께 언로드되도록 <paramref name="owner"/>의 자식이 된다.
         /// </summary>
         /// <param name="showHint">
-        /// 우측 상단에 [ESC 일시정지] 버튼을 띄울지. <b>지금은 아무 씬도 안 켠다</b> — 전투는 런 바(<see cref="RunBarUI"/>)의
+        /// 우측 상단에 [ESC 일시정지] 버튼을 띄울지. <b>지금은 아무 씬도 안 켠다</b> — 전투는 런 바(<see cref="RunBarHUD"/>)의
         /// [ESC] 설정이 이 자리를 흡수했고, 마을은 그 자리에 재화가 있다. 런 바 없는 씬을 위해 남겨 둔다.
         /// </param>
         /// <param name="onRestart">
@@ -167,7 +167,7 @@ namespace Prototype
             PlayerInputController.SetSuspended(true);
 
             // 조작키 창은 씬 배선(BattleInput 프리팹)이다. 열 때마다 찾는다 — 없는 씬이면 버튼을 숨긴다.
-            rebind = FindAnyObjectByType<RebindUI>();
+            rebind = FindAnyObjectByType<RebindWindow>();
             rebindButton.gameObject.SetActive(rebind != null);
 
             Sync();

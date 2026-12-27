@@ -19,7 +19,7 @@ namespace Prototype
     /// <b>칸(노드) 안에서, 싸움이 없을 때만 열린다</b>(<see cref="CanOpen"/>). E키와 런 바의 슬롯 버튼이 같은 문을 지난다.
     /// 지도 위에서도 열린다(마우스 · ESC만). 전투 중 · 다른 창이 떠 있을 때는 열리지 않는다.
     /// </summary>
-    public class AssaultEditorUI : MonoBehaviour
+    public class AssaultEditorWindow : MonoBehaviour
     {
         // ── 치수 ─────────────────────────────────────────
 
@@ -53,7 +53,7 @@ namespace Prototype
 
         // ── 씬에 하나 ────────────────────────────────────
 
-        private static AssaultEditorUI Instance { get; set; }
+        private static AssaultEditorWindow Instance { get; set; }
 
         public static bool IsOpen => Instance != null && Instance.isOpen;
 
@@ -93,8 +93,8 @@ namespace Prototype
             }
 
             if (Instance == null)
-                Instance = new GameObject(nameof(AssaultEditorUI), typeof(RectTransform))
-                    .AddComponent<AssaultEditorUI>();
+                Instance = new GameObject(nameof(AssaultEditorWindow), typeof(RectTransform))
+                    .AddComponent<AssaultEditorWindow>();
 
             if (Instance.isOpen) return;
             Instance.Open();
@@ -126,7 +126,7 @@ namespace Prototype
         private class CellHandler : MonoBehaviour,
             IPointerClickHandler, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler
         {
-            public AssaultEditorUI Owner;
+            public AssaultEditorWindow Owner;
             public Area Kind;
             public int Index;
 

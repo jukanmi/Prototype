@@ -11,9 +11,9 @@ namespace Prototype
     /// <b>고르기만 한다.</b> 값을 받고 실제로 지우는 일은 연 쪽이 한다 — 상점은 삭제가 정해진 뒤에 골드를 뺀다.
     /// ESC는 확인 → 목록 → 취소 순서로 한 단계씩 물러난다. 확인 창의 커서는 [취소]에서 시작한다.
     ///
-    /// 줄 순서는 스킬 목록(<see cref="SkillListUI.Order"/>)과 같다. 열 때마다 새로 짓고 닫으면 지운다.
+    /// 줄 순서는 스킬 목록(<see cref="SkillListWindow.Order"/>)과 같다. 열 때마다 새로 짓고 닫으면 지운다.
     /// </summary>
-    public class SkillRemoveUI : MonoBehaviour
+    public class SkillRemoveWindow : MonoBehaviour
     {
         private static readonly Vector2 PanelSize = new Vector2(900f, 780f);
         private static readonly Vector2 ConfirmSize = new Vector2(720f, 340f);
@@ -30,12 +30,12 @@ namespace Prototype
 
         private static readonly float RowWidth = PanelSize.x - 2f * UiKit.ModalPadding - 2f * Pad;
 
-        private static SkillRemoveUI instance;
+        private static SkillRemoveWindow instance;
 
         public static bool IsOpen => instance != null;
 
         /// <summary>지금 떠 있는 창. 테스트가 읽는다.</summary>
-        public static SkillRemoveUI Current => instance;
+        public static SkillRemoveWindow Current => instance;
 
 #if UNITY_EDITOR
         [UnityEditor.InitializeOnLoadMethod]
@@ -69,11 +69,11 @@ namespace Prototype
             RunProgression run = RunProgression.Current;
             if (IsOpen || !run.HasDeck) return false;
 
-            var go = new GameObject(nameof(SkillRemoveUI), typeof(RectTransform));
-            instance = go.AddComponent<SkillRemoveUI>();
+            var go = new GameObject(nameof(SkillRemoveWindow), typeof(RectTransform));
+            instance = go.AddComponent<SkillRemoveWindow>();
             instance.run = run;
             instance.onDone = onDone;
-            instance.names = SkillListUI.Order(run);
+            instance.names = SkillListWindow.Order(run);
 
             PlayerInputController.SetSuspended(true);
             instance.Build();

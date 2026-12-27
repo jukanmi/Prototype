@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5741b5b6187a5e945a5a035e2725cff6, type: 3}
   m_Name: Event_Duel
-  m_EditorClassIdentifier: Assembly-CSharp::Prototype.RunEventAsset
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.RunEventData
   title: "\uAE38\uC744 \uB9C9\uB294 \uAC80\uAC1D"
   body: "\uB0A1\uC740 \uAC80\uC744 \uB4E0 \uAC80\uAC1D\uC774 \uAE38 \uD55C\uAC00\uC6B4\uB370 \uBC84\uD2F0\uACE0 \uC130\uB2E4. \uC9C0\uB098\uAC00\uB824\uBA74 \uD1B5\uD589\uB8CC\uB97C \uB0B4\uAC70\uB098, \uAC80\uC73C\uB85C \uAE38\uC744 \uC5F4\uC5B4\uC57C \uD55C\uB2E4."
   choices:

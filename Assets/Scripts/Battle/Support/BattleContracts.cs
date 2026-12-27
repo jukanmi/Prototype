@@ -6,7 +6,7 @@ namespace Prototype
 {
     // ══ IAssaultEditGate ════════════════════════════════════════════
     // 총공격 편성을 지금 바꿔도 되는가 — 칸(노드) 씬의 지휘자가 답한다.
-    // 편집창(AssaultEditorUI)과 런 바는 이 계약만 알고, 구현(FlowScene 층)을 모른다.
+    // 편집창(AssaultEditorWindow)과 런 바는 이 계약만 알고, 구현(FlowScene 층)을 모른다.
 
     /// <summary>
     /// 칸 하나의 편성 문. 판단 규칙은 <see cref="AssaultRules"/>에 있고,

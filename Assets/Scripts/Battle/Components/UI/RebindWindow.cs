@@ -11,7 +11,7 @@ namespace Prototype
     /// 열려 있는 동안 게임 조작을 잠근다. 안 잠그면 키 목록을 보는 내내 뒤에서
     /// 캐릭터가 움직인다.
     /// </summary>
-    public class RebindUI : MonoBehaviour
+    public class RebindWindow : MonoBehaviour
     {
         // ── 줄 치수 ───────────────────────────────────────
         // 창 · 뷰포트 · 버튼 치수는 프리팹이 쥔다. 여기 남은 건 줄 하나의 내부 배분뿐이다 —
@@ -166,7 +166,7 @@ namespace Prototype
 
             _warned = true;
             Debug.LogWarning(
-                "[RebindUI] 배선이 비어 있다 — 조작키 설정 화면이 안 뜬다. " +
+                "[RebindWindow] 배선이 비어 있다 — 조작키 설정 화면이 안 뜬다. " +
                 "CombatManager 프리팹의 RebindCanvas 배선을 확인할 것.", this);
         }
 
@@ -263,7 +263,7 @@ namespace Prototype
             if (resolved == null)
             {
                 Debug.LogWarning(
-                    "[RebindUI] 쓸 액션 자산이 없다. 플레이어가 없는 씬이면 Fallback Actions를 채워라.", this);
+                    "[RebindWindow] 쓸 액션 자산이 없다. 플레이어가 없는 씬이면 Fallback Actions를 채워라.", this);
                 return false;
             }
 

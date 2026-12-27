@@ -117,7 +117,7 @@ namespace Prototype
     /// 하나를 주우면 런 덱과 지금 손패에 들어가고 나머지 둘은 사라진다. 상자는 여는 순간 사라진다.</item>
     /// <item><b>음식</b> — 개수는 <see cref="FoodRules.DropCount"/>가 뽑는다. 먹으면 사라지고 파티 전원이 회복한다(<see cref="PartyHeal"/>).</item>
     /// <item><b>스크롤</b> — 확률로 하나(<see cref="ScrollDropRules"/>). 주우면 버프칸에 들어가 조건이 되면 저절로 쓰인다.</item>
-    /// <item><b>유물</b> — 보유 한도가 찼을 때만 바닥에 놓인다(자리가 있으면 바로 들어온다). 주우면 교체 창(<see cref="RelicSwapUI"/>)이 뜬다.</item>
+    /// <item><b>유물</b> — 보유 한도가 찼을 때만 바닥에 놓인다(자리가 있으면 바로 들어온다). 주우면 교체 창(<see cref="RelicSwapWindow"/>)이 뜬다.</item>
     /// </list>
     ///
     /// 줍지 않고 출구로 가도 된다 — 그 보상은 버린 것이다.
@@ -225,7 +225,7 @@ namespace Prototype
             LootPickup.Create("Loot_Relic", at, own ? relic.icon : art != null ? art.coin : null,
                               own ? Color.white : RelicText.RarityColor(relic.rarity), ScrollSize, 0.35f,
                               $"유물 — {relic.Label}", ClearLootRules.FoodRadius,
-                              picked => RelicSwapUI.Open(relic, result => RelicDecided(picked, relic, result)));
+                              picked => RelicSwapWindow.Open(relic, result => RelicDecided(picked, relic, result)));
         }
 
         /// <summary>교체 창이 닫혔다. 결정을 미뤘으면 바닥에 그대로 남아 다시 주울 수 있다.</summary>

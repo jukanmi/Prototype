@@ -9,7 +9,7 @@ namespace Prototype
     /// 잠긴 동료는 눌러서 기억 조각으로 고용한다(<see cref="MetaProgression.TryHire"/>).
     /// <see cref="Show"/>로 열고 [닫기]로 닫는다 — 처음 열 때 짓는다.
     ///
-    /// <see cref="PauseMenu"/> · <see cref="StageResultUI"/>와 같이 캔버스를 코드로 짓는다 —
+    /// <see cref="PauseMenu"/> · <see cref="StageResultScreen"/>과 같이 캔버스를 코드로 짓는다 —
     /// 씬 · 프리팹 배선이 필요 없고, MainMenu 씬을 다시 굽지 않아도 붙는다.
     ///
     /// <b>고른 순서가 곧 슬롯 순서다.</b> 그래서 슬롯을 누르면
@@ -22,7 +22,7 @@ namespace Prototype
     /// 명단이 비어 있으면 <b>스스로 숨는다</b> — 표(<see cref="PartyMemberData"/>)를 아직
     /// 굽지 않은 상태이고, 그때는 <c>GameManager</c>의 기본 조합이 알아서 간다.
     /// </summary>
-    public class PartySelectUI : MonoBehaviour
+    public class PartySelectWindow : MonoBehaviour
     {
         private const float PanelWidth = 420f;
         private const float ScreenMargin = 24f;
@@ -85,14 +85,14 @@ namespace Prototype
         private PartyLoadout runtime;
 
         /// <summary>짓기만 한다 — 화면은 <see cref="Show"/> 때 처음 그린다. 씬과 함께 언로드되도록 컨트롤러의 자식으로 붙인다.</summary>
-        public static PartySelectUI Create(MonoBehaviour owner)
+        public static PartySelectWindow Create(MonoBehaviour owner)
         {
             if (owner == null) return null;
 
-            var go = new GameObject("PartySelectUI", typeof(RectTransform));
+            var go = new GameObject("PartySelectWindow", typeof(RectTransform));
             go.transform.SetParent(owner.transform, false);
 
-            return go.AddComponent<PartySelectUI>();
+            return go.AddComponent<PartySelectWindow>();
         }
 
         private void Start()

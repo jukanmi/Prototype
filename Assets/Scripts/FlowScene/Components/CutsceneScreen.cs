@@ -18,7 +18,7 @@ namespace Prototype
     /// Update에서 닫으면 같은 프레임의 F · Enter가 뒤의 지도 칸이나 보상까지 누른다.
     /// </summary>
     [DefaultExecutionOrder(100)]
-    public class CutsceneUI : MonoBehaviour
+    public class CutsceneScreen : MonoBehaviour
     {
         private const float LettersPerSecond = 40f;
         private const float PictureFade = 0.4f;
@@ -32,7 +32,7 @@ namespace Prototype
         private const float SideMargin = 260f;
         private static readonly Vector2 PortraitSize = new Vector2(320f, 400f);
 
-        private static CutsceneUI current;
+        private static CutsceneScreen current;
 
         private readonly List<CutsceneData.Page> pages = new List<CutsceneData.Page>();
         private Action onDone;
@@ -76,7 +76,7 @@ namespace Prototype
             }
 
             // 부모 없이 활성 씬에 짓는다 — 그 씬과 함께 내려간다.
-            current = new GameObject(nameof(CutsceneUI), typeof(RectTransform)).AddComponent<CutsceneUI>();
+            current = new GameObject(nameof(CutsceneScreen), typeof(RectTransform)).AddComponent<CutsceneScreen>();
             current.pages.AddRange(all);
             current.onDone = onDone;
             current.Open();

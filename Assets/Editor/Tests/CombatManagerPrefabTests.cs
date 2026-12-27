@@ -55,8 +55,8 @@ namespace Prototype.Tests
             => AssertWired<ComboDamageHUD>("panel", "group", "hitsLabel", "damageLabel", "detailLabel");
 
         [Test]
-        public void RebindUI_IsWired()
-            => AssertWired<RebindUI>(
+        public void RebindWindow_IsWired()
+            => AssertWired<RebindWindow>(
                 "_openButton", "_panelRoot", "_content", "_statusText",
                 "_listeningRoot", "_footerRow", "_resetButton", "_closeButton");
 

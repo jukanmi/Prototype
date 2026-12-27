@@ -19,7 +19,7 @@ namespace Prototype
     ///
     /// 전부 클리어 · 패배 창의 골격은 <see cref="UiKit.Modal"/>이다 — 제목은 <see cref="UiTheme.Size.Display"/>.
     /// </summary>
-    public class StageResultUI : MonoBehaviour
+    public class StageResultScreen : MonoBehaviour
     {
         public static readonly Vector2 PanelSize = new Vector2(620f, 300f);
         public static readonly Vector2 ButtonSize = new Vector2(240f, UiTheme.ButtonHeight.Medium);
@@ -45,14 +45,14 @@ namespace Prototype
         private Action onMenu;
 
         /// <summary>배틀 씬에 결과 UI를 붙인다. 씬과 함께 언로드되도록 컨트롤러의 자식으로 둔다.</summary>
-        public static StageResultUI Create(Component owner)
+        public static StageResultScreen Create(Component owner)
         {
             if (owner == null) return null;
 
-            var go = new GameObject("StageResultUI", typeof(RectTransform));
+            var go = new GameObject("StageResultScreen", typeof(RectTransform));
             go.transform.SetParent(owner.transform, false);
 
-            return go.AddComponent<StageResultUI>();
+            return go.AddComponent<StageResultScreen>();
         }
 
         private void Awake()

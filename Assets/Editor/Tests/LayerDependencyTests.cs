@@ -44,9 +44,9 @@ namespace Prototype.Tests
         /// </summary>
         private static readonly string[] Known =
         {
-            "Battle/Components/UI/RebindUI.cs → NodeWindows",
+            "Battle/Components/UI/RebindWindow.cs → NodeWindows",
             "Battle/Components/UI/EnemyHealthHUD.cs → EnemyStateLabel",
-            "Battle/Components/UI/StageResultUI.cs → NodeWindows",
+            "Battle/Components/UI/StageResultScreen.cs → NodeWindows",
             "Battle/Support/SkillLogModel.cs → CombatStateVisuals",
             "Entities/Components/EntityAnimator.cs → SkillData",
             "Entities/Support/CombatEvents.cs → SkillData",

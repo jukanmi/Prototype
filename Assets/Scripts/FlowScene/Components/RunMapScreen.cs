@@ -81,7 +81,7 @@ namespace Prototype
             SetUpInteractKey();
 
             // 런 바 — 골드 · 층 · 덱은 이 띠가 보인다. 지도 머리글은 미리보기 표시만 남는다.
-            RunBarUI.Create(this, RunBarUI.Mode.Overlay);
+            RunBarHUD.Create(this, RunBarHUD.Mode.Overlay);
 
             GameManager gm = GameManager.Instance;
 
@@ -188,9 +188,9 @@ namespace Prototype
             UiKit.Stretch(backdrop.rectTransform);
             frame = backdrop.rectTransform;
 
-            // 런 바(RunBarUI.Height) 밑으로 내린다.
+            // 런 바(RunBarHUD.Height) 밑으로 내린다.
             header = UiKit.NewText(frame, "Header", UiTheme.Size.Heading, HeaderColor, FontStyle.Bold);
-            UiKit.Place(header, new Vector2(0.5f, 1f), new Vector2(0f, -(RunBarUI.Height + 36f)), new Vector2(1200f, 44f));
+            UiKit.Place(header, new Vector2(0.5f, 1f), new Vector2(0f, -(RunBarHUD.Height + 36f)), new Vector2(1200f, 44f));
 
             info = UiKit.NewText(frame, "Info", UiTheme.Size.Heading, InfoColor, FontStyle.Normal);
             UiKit.Place(info, new Vector2(0.5f, 0f), new Vector2(0f, 70f), new Vector2(1500f, 44f));
@@ -379,7 +379,7 @@ namespace Prototype
             var size = new Vector2(220f, UiTheme.ButtonHeight.Medium);
             Button b = UiKit.NewButton(mapRoot, "Btn_Corner", label, ButtonKind.Ghost, size);
             // 런 바 밑, 화면 왼쪽 여백에 맞춘다.
-            UiKit.Place(b, new Vector2(0f, 1f), new Vector2(UiTheme.Space.Edge + size.x / 2f, -(RunBarUI.Height + 44f)), size);
+            UiKit.Place(b, new Vector2(0f, 1f), new Vector2(UiTheme.Space.Edge + size.x / 2f, -(RunBarHUD.Height + 44f)), size);
             cornerButton = b;
             if (selectables.Count > 0)
             {

@@ -410,7 +410,7 @@ namespace Prototype.Tests
 
             try
             {
-                BuffBarUI bar = RunBarUI.Create(owner.transform, RunBarUI.Mode.Battle).Buffs;
+                BuffBarHUD bar = RunBarHUD.Create(owner.transform, RunBarHUD.Mode.Battle).Buffs;
                 bar.Refresh();
                 Assert.That(bar.VisibleCount, Is.Zero);
 

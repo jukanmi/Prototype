@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace Prototype
 {
     /// <summary>
-    /// 버프칸 — 얻은 스크롤이 떠 있는 줄. 런 바(<see cref="RunBarUI"/>)의 층 표시 오른쪽에 붙는다.
+    /// 버프칸 — 얻은 스크롤이 떠 있는 줄. 런 바(<see cref="RunBarHUD"/>)의 층 표시 오른쪽에 붙는다.
     ///
     /// <list type="bullet">
     /// <item><b>기다리는 것</b>은 흐리게, <b>효과가 도는 것</b>은 밝게 초록 테두리로. 도는 것이 앞에 선다.</item>
@@ -16,7 +16,7 @@ namespace Prototype
     ///
     /// 스크롤이 쓰이면 주인공 머리 위에 "발동!"을 띄운다.
     /// </summary>
-    public class BuffBarUI : MonoBehaviour
+    public class BuffBarHUD : MonoBehaviour
     {
         public const int MaxCells = 8;
 
@@ -41,16 +41,16 @@ namespace Prototype
         public string LetterAt(int i) => cells[i].letter.text;
         public string CountAt(int i) => cells[i].count.text;
 
-        public static BuffBarUI Create(Transform parent)
+        public static BuffBarHUD Create(Transform parent)
         {
             RectTransform root = UiKit.NewRect(parent, "BuffBar");
-            float width = MaxCells * (RunBarUI.SlotSize + UiTheme.Space.S8);
+            float width = MaxCells * (RunBarHUD.SlotSize + UiTheme.Space.S8);
             root.anchorMin = root.anchorMax = new Vector2(0.5f, 0.5f);
             root.pivot = new Vector2(0f, 0.5f);
             root.anchoredPosition = new Vector2(FromCenter, 0f);
-            root.sizeDelta = new Vector2(width, RunBarUI.SlotSize);
+            root.sizeDelta = new Vector2(width, RunBarHUD.SlotSize);
 
-            BuffBarUI bar = root.gameObject.AddComponent<BuffBarUI>();
+            BuffBarHUD bar = root.gameObject.AddComponent<BuffBarHUD>();
             for (int i = 0; i < MaxCells; i++) bar.cells.Add(bar.BuildCell(i));
             return bar;
         }
@@ -60,8 +60,8 @@ namespace Prototype
             Image well = UiKit.Well(transform, $"Buff_{index}", raycast: true);
             RectTransform r = well.rectTransform;
             r.anchorMin = r.anchorMax = r.pivot = new Vector2(0f, 0.5f);
-            r.anchoredPosition = new Vector2(index * (RunBarUI.SlotSize + UiTheme.Space.S8), 0f);
-            r.sizeDelta = new Vector2(RunBarUI.SlotSize, RunBarUI.SlotSize);
+            r.anchoredPosition = new Vector2(index * (RunBarHUD.SlotSize + UiTheme.Space.S8), 0f);
+            r.sizeDelta = new Vector2(RunBarHUD.SlotSize, RunBarHUD.SlotSize);
 
             var cell = new Cell { root = well.gameObject, rim = UiKit.AddRim(well, UiTheme.Rim) };
 

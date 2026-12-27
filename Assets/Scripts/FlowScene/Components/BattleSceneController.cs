@@ -60,7 +60,7 @@ namespace Prototype
 
         private StageOutcome outcome = StageOutcome.Undecided;
 
-        private StageResultUI resultUI;
+        private StageResultScreen resultUI;
 
         /// <summary>
         /// 웨이브 · 라운드를 굴리는 쪽. <b>없어도 된다</b> — 씬에 적을 직접 놓은 방
@@ -119,7 +119,7 @@ namespace Prototype
             // 런 재시작([처음부터])은 창 안에 있다. 우측 상단 [ESC 일시정지] 안내는 런 바의 [ESC] 설정이 흡수했다.
             PauseMenu.Create(this, "마을로", ExitToLobby, onRestart: RestartStage);
             // 런 바 — 지도 · 칸과 같은 상단 띠. 일시정지 창보다 뒤에 지어야 [ESC] 설정이 붙는다.
-            RunBarUI.Create(this, RunBarUI.Mode.Battle);
+            RunBarHUD.Create(this, RunBarHUD.Mode.Battle);
 
             progress = FindAnyObjectByType<StageProgressSource>();
 
@@ -139,7 +139,7 @@ namespace Prototype
             }
 
             flowEnabled = true;
-            resultUI = StageResultUI.Create(this);
+            resultUI = StageResultScreen.Create(this);
 
             BeginStage();
         }

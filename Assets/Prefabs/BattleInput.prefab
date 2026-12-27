@@ -441,7 +441,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 964d3b45860197044a19f74e2c6cc689, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Prototype.BattleCommander
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.AssaultInput
   bulletTime: {fileID: 1490962342387795252}
 --- !u!114 &5110503542116373734
 MonoBehaviour:
@@ -1247,7 +1247,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1873b354129138347bc2c98e3094f366, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Prototype.ComboExecutor
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.AssaultRunner
 --- !u!4 &9150906497582170388 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 9153631484317662589, guid: 90ba82afc3f567e449a10a1abc8dc8c6, type: 3}

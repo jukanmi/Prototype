@@ -1091,7 +1091,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1873b354129138347bc2c98e3094f366, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Prototype.ComboExecutor
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.AssaultRunner
 --- !u!114 &3955337989427356649
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1103,7 +1103,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c4e942902b9a06a4d8d36854c3033bb9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Prototype.BulletTimeGaugeUI
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.AssaultGaugeHUD
   _canvas: {fileID: 336357427132469762}
 --- !u!114 &6238742055571183245
 MonoBehaviour:
@@ -1116,7 +1116,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1cce87deb7b9fde46ad13e4058f5439f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Prototype.RebindUI
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.RebindWindow
   presets: []
   resetPreset: {fileID: 11400000, guid: 73212f08932eb41448c7b098ac434fac, type: 2}
   fallbackActions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
@@ -1969,7 +1969,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 524713eb44d548e1a3ad46cb0efbbf8e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Prototype.RecentHitEnemyHUD
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.EnemyHealthHUD
   panel: {fileID: 2557796404094219455}
   nameLabel: {fileID: 5179542886113063837}
   healthFill: {fileID: 1707399865162278772}

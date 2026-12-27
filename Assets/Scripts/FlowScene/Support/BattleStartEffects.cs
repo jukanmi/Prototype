@@ -6,7 +6,7 @@ namespace Prototype
 {
     /// <summary>
     /// 전투가 시작될 때 쓰이는 스크롤과 유물. 전투 칸(<see cref="BattleSceneController"/>)과
-    /// 이벤트 싸움(<see cref="NodeSceneController"/>)이 같이 부른다. "발동!" 글은 <see cref="BuffBarUI"/>가 띄운다.
+    /// 이벤트 싸움(<see cref="NodeSceneController"/>)이 같이 부른다. "발동!" 글은 <see cref="BuffBarHUD"/>가 띄운다.
     /// </summary>
     public static class BattleStartEffects
     {

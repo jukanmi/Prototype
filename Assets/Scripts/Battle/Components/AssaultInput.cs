@@ -31,7 +31,7 @@ namespace Prototype
             if (input.AssaultPressed && !TimeControl.IsFrozen)
                 bulletTime.TryFireAssault();
 
-            // 편집창은 칸 안 · 싸움 밖에서만 열린다(AssaultEditorUI.CanOpen).
+            // 편집창은 칸 안 · 싸움 밖에서만 열린다(AssaultEditorWindow.CanOpen).
             if (input.BulletTimePressed)
                 bulletTime.OpenAssaultEditor();
         }

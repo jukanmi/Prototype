@@ -338,12 +338,12 @@ namespace Prototype
 
         /// <summary>
         /// 총공격 슬롯 편집창을 연다(E키). 총공격이 도는 중이면 무시한다.
-        /// "칸 안 · 싸움 밖"은 편집창이 직접 본다(<see cref="AssaultEditorUI.CanOpen"/>) — 런 바의 슬롯 버튼도 같은 문을 지난다.
+        /// "칸 안 · 싸움 밖"은 편집창이 직접 본다(<see cref="AssaultEditorWindow.CanOpen"/>) — 런 바의 슬롯 버튼도 같은 문을 지난다.
         /// </summary>
         public void OpenAssaultEditor()
         {
             if (Phase != TacticPhase.RealTime || assaultCast) return;
-            AssaultEditorUI.RequestOpen();
+            AssaultEditorWindow.RequestOpen();
         }
 
         private bool HasAutomaticCardCandidate()

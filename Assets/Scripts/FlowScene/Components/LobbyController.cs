@@ -22,7 +22,7 @@ namespace Prototype
 
         private static readonly Color HudColor = UiTheme.Gold;
 
-        private PartySelectUI party;
+        private PartySelectWindow party;
         private PauseMenu pause;
         private GameObject window;
 
@@ -83,7 +83,7 @@ namespace Prototype
             if (GameManager.Instance == null)
                 Debug.LogWarning("[Lobby] GameManager 없음 — 씬 단독 실행이다. 출발 · 저장이 안 된다. Boot 에서 시작할 것.");
 
-            party = PartySelectUI.Create(this);
+            party = PartySelectWindow.Create(this);
             party.Hide();
 
             // ESC · 마법사가 여는 설정. 마을에서 나가는 길은 [타이틀로]다.

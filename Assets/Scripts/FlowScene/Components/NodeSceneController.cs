@@ -101,7 +101,7 @@ namespace Prototype
         private bool defeated;
         private bool leaving;
 
-        private StageResultUI resultUI;
+        private StageResultScreen resultUI;
         private PartyRoster party;
 
         public NodeSceneKind Kind => kind;
@@ -142,10 +142,10 @@ namespace Prototype
                 Debug.LogWarning("[Node] GameManager 없음. 씬 단독 실행 — 나가면 이 씬을 다시 연다.");
 
             // 런 바 — 지도 · 전투와 같은 상단 띠.
-            RunBarUI.Create(this, RunBarUI.Mode.Overlay);
+            RunBarHUD.Create(this, RunBarHUD.Mode.Overlay);
 
             party = FindAnyObjectByType<PartyRoster>();
-            resultUI = StageResultUI.Create(this);
+            resultUI = StageResultScreen.Create(this);
             exitLine = ResolveExitLine();
             ShowExit();
 
@@ -162,7 +162,7 @@ namespace Prototype
         private void Update()
         {
             if (leaving || defeated) return;
-            if (SkillRemoveUI.IsOpen) return;   // 상점 위에 겹쳐 뜬다 — ESC는 그 창 것이다
+            if (SkillRemoveWindow.IsOpen) return;   // 상점 위에 겹쳐 뜬다 — ESC는 그 창 것이다
 
             if (openWindow != null)
             {
@@ -301,7 +301,7 @@ namespace Prototype
                 return;
             }
 
-            SkillRemoveUI.Open(skill =>
+            SkillRemoveWindow.Open(skill =>
             {
                 if (skill != null) ApplyChoice(choice, skill, speaker, face);
             });
@@ -443,7 +443,7 @@ namespace Prototype
 
             // 지울 스킬이 없으면 안 열리고, 취소하면 삭제 없이 끝난다.
             if (reward.removeSkill)
-                SkillRemoveUI.Open(skill =>
+                SkillRemoveWindow.Open(skill =>
                 {
                     if (RunProgression.Current.RemoveSkill(skill)) Debug.Log($"[Node] 싸움 보상 스킬 삭제 — {skill}", this);
                 });

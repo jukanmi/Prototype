@@ -15,16 +15,16 @@ namespace Prototype
     ///
     /// <list type="bullet">
     /// <item><b>체력</b>은 전투에서 숨긴다 — 전투 중 체력의 주인은 좌하단 HUD다.</item>
-    /// <item><b>총공격 슬롯</b>은 편성할 수 있을 때만 눌린다 — 칸 안에서 싸움이 없을 때(<see cref="AssaultEditorUI.CanOpen"/>).
+    /// <item><b>총공격 슬롯</b>은 편성할 수 있을 때만 눌린다 — 칸 안에서 싸움이 없을 때(<see cref="AssaultEditorWindow.CanOpen"/>).
     /// 전투 칸은 이긴 뒤 · 방 사이 통로, 상점 · 이벤트 칸은 싸움이 안 벌어진 동안, 마을은 늘. 지도에서는 늘 읽기 전용이다.</item>
     /// <item><b>[ESC] 설정</b>은 씬에 일시정지 창이 있을 때만 — 우측 상단 [ESC 일시정지] 안내를 이걸로 흡수했다.</item>
-    /// <item><b>[스킬 목록]</b>은 어느 씬에서나 눌린다 — 보유 스킬 창(<see cref="SkillListUI"/>)을 연다. 예전 "덱 N" 자리다.</item>
+    /// <item><b>[스킬 목록]</b>은 어느 씬에서나 눌린다 — 보유 스킬 창(<see cref="SkillListWindow"/>)을 연다. 예전 "덱 N" 자리다.</item>
     /// </list>
     ///
     /// 값은 이벤트를 구독하지 않고 짧은 주기로 다시 읽는다 — 골드 · 층 · 슬롯이 바뀌는 길이 여러 군데라
     /// 구독을 빠뜨리면 조용히 낡은 숫자가 남는다. 읽는 값은 전부 싸다.
     /// </summary>
-    public class RunBarUI : MonoBehaviour
+    public class RunBarHUD : MonoBehaviour
     {
         public enum Mode
         {
@@ -51,7 +51,7 @@ namespace Prototype
         private Button[] slotButtons = new Button[RunProgression.AssaultSlotCount];
         private Button settings;
         private Text settingsKey;
-        private BuffBarUI buffs;
+        private BuffBarHUD buffs;
 
         private float nextRefresh;
 
@@ -66,23 +66,23 @@ namespace Prototype
         public Text Hp => hp;
         public bool HpVisible => hpGroup != null && hpGroup.activeSelf;
         public Button Settings => settings;
-        public BuffBarUI Buffs => buffs;
+        public BuffBarHUD Buffs => buffs;
         public IReadOnlyList<Button> SlotButtons => slotButtons;
 
         /// <summary>씬에 붙인다. 씬과 함께 언로드되도록 <paramref name="owner"/>의 자식이 된다.</summary>
-        public static RunBarUI Create(Transform owner, Mode mode)
+        public static RunBarHUD Create(Transform owner, Mode mode)
         {
             var go = new GameObject("RunBar", typeof(RectTransform));
             go.transform.SetParent(owner, false);
 
-            RunBarUI bar = go.AddComponent<RunBarUI>();
+            RunBarHUD bar = go.AddComponent<RunBarHUD>();
             bar.mode = mode;
             bar.Build();
             bar.Refresh();
             return bar;
         }
 
-        public static RunBarUI Create(Component owner, Mode mode) => Create(owner.transform, mode);
+        public static RunBarHUD Create(Component owner, Mode mode) => Create(owner.transform, mode);
 
         private void Update()
         {
@@ -150,7 +150,7 @@ namespace Prototype
             floor = UiKit.IconStat(p, "Floor", UiTheme.Art.IconFloor, "", UiTheme.TextMain);
             UiKit.Place(floor.transform.parent, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(220f, UiKit.StatIconSize));
 
-            buffs = BuffBarUI.Create(p);
+            buffs = BuffBarHUD.Create(p);
 
             // ── 오른쪽: 스킬 목록 · 설정
             float rx = UiTheme.Space.Edge;
@@ -178,7 +178,7 @@ namespace Prototype
             skillList = listRoot.gameObject.AddComponent<Button>();
             skillList.targetGraphic = listHit;
             skillList.navigation = new Navigation { mode = Navigation.Mode.None };
-            skillList.onClick.AddListener(SkillListUI.Toggle);
+            skillList.onClick.AddListener(SkillListWindow.Toggle);
         }
 
         private const float StatWidth = 150f;
@@ -215,8 +215,8 @@ namespace Prototype
             b.targetGraphic = well;
             b.navigation = new Navigation { mode = Navigation.Mode.None };
             UiKit.DressButton(b);
-            b.interactable = AssaultEditorUI.CanOpen;   // Refresh가 계속 맞춘다
-            b.onClick.AddListener(AssaultEditorUI.RequestOpen);
+            b.interactable = AssaultEditorWindow.CanOpen;   // Refresh가 계속 맞춘다
+            b.onClick.AddListener(AssaultEditorWindow.RequestOpen);
             slotButtons[index] = b;
         }
 
@@ -254,7 +254,7 @@ namespace Prototype
             buffs.Refresh();
 
             // 슬롯은 편성할 수 있을 때만 눌린다. 키(E)와 같은 문이라 둘이 다른 답을 하지 않는다.
-            bool editable = AssaultEditorUI.CanOpen;
+            bool editable = AssaultEditorWindow.CanOpen;
             foreach (Button b in slotButtons)
                 if (b != null) b.interactable = editable;
 

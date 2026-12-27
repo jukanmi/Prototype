@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5741b5b6187a5e945a5a035e2725cff6, type: 3}
   m_Name: Event_Spring
-  m_EditorClassIdentifier: Assembly-CSharp::Prototype.RunEventAsset
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.RunEventData
   title: "\uB0A1\uC740 \uC0D8"
   body: "\uC774\uB07C \uB080 \uC11D\uC870 \uC0D8\uC5D0\uC11C \uB9D1\uC740 \uBB3C\uC774
     \uC19F\uB294\uB2E4. \uBC14\uB2E5\uC5D0 \uB3D9\uC804\uC774 \uC794\uB729 \uAE54\uB824
