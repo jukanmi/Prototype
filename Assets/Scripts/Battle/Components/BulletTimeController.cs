@@ -79,7 +79,6 @@ namespace Prototype
 
         /// <summary>평타 카드 추첨에 당첨돼 다음 LateUpdate에 발동을 기다리는 중.</summary>
         private bool pendingBasicSkill;
-        private readonly BasicAttackProcRoller basicProcRoller = new BasicAttackProcRoller();
 
         /// <summary>자원. 인스펙터 값이 필요해서 Awake에서 만든다.</summary>
         private AssaultGauge Budget => budget;
@@ -171,7 +170,6 @@ namespace Prototype
 
         private void OnEnable()
         {
-            basicProcRoller.Reset();
             if (executor != null)
             {
                 executor.OnSlotConsumed += HandleSlotConsumed;
@@ -203,7 +201,6 @@ namespace Prototype
         {
             RunProgression run = RunProgression.Current;
             budget.ChargeScale = Mathf.Max(0f, 1f + run.ScrollTotal(ScrollStat.GaugeCharge));
-            basicProcRoller.ChanceScale = Mathf.Max(0f, 1f + run.ScrollTotal(ScrollStat.SkillChance));
 
             // 게이지와 쿨타임은 전투 시간으로 흐른다 — TimeControl이 멈추면 같이 멈춘다.
             // 총공격은 여기서 내지 않는다. 키를 눌렀을 때만 나간다(TryFireAssault).
@@ -222,7 +219,9 @@ namespace Prototype
 
             if (Phase != TacticPhase.RealTime || assaultCast || Director == null || pendingBasicSkill || TimeControl.Scale <= 0f) return;
             if (!HasAutomaticCardCandidate()) return;
-            if (!basicProcRoller.TryRoll(UnityEngine.Random.value)) return;
+
+            float chanceScale = 1f + RunProgression.Current.ScrollTotal(ScrollStat.SkillChance);
+            if (!BasicAttackDrawRules.Procs(UnityEngine.Random.value, chanceScale)) return;
 
             // 적중 콜백 안에서 상태를 바꾸면 진행 중인 평타의 히트박스 처리가 깨질 수 있다.
             pendingBasicSkill = true;

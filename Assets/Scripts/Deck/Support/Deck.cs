@@ -228,7 +228,16 @@ namespace Prototype
     /// <summary>평타 적중 추첨. 카드마다 같은 몫이다.</summary>
     public static class BasicAttackDrawRules
     {
+        /// <summary>
+        /// 평타가 맞을 때마다 스킬이 나갈 확률. 임시로 모든 스킬이 같다 —
+        /// 기획(<c>스킬 발동 규칙</c>)대로 스킬마다 확률을 가지면 이 상수는 없어진다.
+        /// </summary>
         public const float DrawChance = 0.25f;
+
+        /// <summary>이번 적중에 스킬이 나가는가. 앞의 적중은 결과에 영향을 주지 않는다.</summary>
+        /// <param name="roll">0 이상 1 미만의 난수.</param>
+        /// <param name="chanceScale">확률의 배율(스크롤 효과). 1이면 그대로.</param>
+        public static bool Procs(float roll, float chanceScale) => roll < DrawChance * chanceScale;
 
         public static int SelectIndex(IReadOnlyList<ComboCard> cards, float roll)
         {
@@ -270,68 +279,6 @@ namespace Prototype
             if (picked < 0) return null;
             int source = indices[picked];
             return source < handCount ? hand.RemoveAt(source).card : deck.TakeAt(source - handCount);
-        }
-    }
-
-    /// <summary>Stateful automatic-card pseudo-random roll, calibrated to the nominal average.</summary>
-    public sealed class BasicAttackProcRoller
-    {
-        // P(success on attempt n since last proc) = min(1, increment * n).
-        // Calibrate 1 / E(attempts until success) to DrawChance, rather than adding
-        // 25 percentage points per failure (which would inflate the average rate).
-        private static readonly float baseIncrement = Calibrate(BasicAttackDrawRules.DrawChance);
-        private float increment = baseIncrement;
-        private float chanceScale = 1f;
-        private int failures;
-
-        /// <summary>평균 확률의 배율. 2면 평균이 두 배다 — 증가폭을 두 배로 하면 평균은 그만큼 안 올라서 다시 맞춘다.</summary>
-        public float ChanceScale
-        {
-            get => chanceScale;
-            set
-            {
-                if (Mathf.Approximately(chanceScale, value)) return;
-
-                chanceScale = value;
-                increment = Mathf.Approximately(value, 1f)
-                    ? baseIncrement
-                    : Calibrate(Mathf.Clamp01(BasicAttackDrawRules.DrawChance * value));
-            }
-        }
-
-        public int ConsecutiveFailures => failures;
-        public float CurrentChance => Mathf.Min(1f, increment * (failures + 1));
-
-        public bool TryRoll(float roll)
-        {
-            if (float.IsNaN(roll) || roll < 0f || roll > 1f) return false;
-            if (CurrentChance >= 1f || roll < CurrentChance)
-            {
-                Reset();
-                return true;
-            }
-            failures++;
-            return false;
-        }
-
-        public void Reset() => failures = 0;
-
-        private static float Calibrate(float target)
-        {
-            double low = 0d, high = target;
-            for (int iteration = 0; iteration < 40; iteration++)
-            {
-                double step = (low + high) * 0.5d;
-                double survival = 1d, expectedAttempts = 1d;
-                for (int attempt = 1; survival > 1e-12; attempt++)
-                {
-                    survival *= 1d - Math.Min(1d, step * attempt);
-                    expectedAttempts += survival;
-                }
-                if (1d / expectedAttempts > target) high = step;
-                else low = step;
-            }
-            return (float)((low + high) * 0.5d);
         }
     }
 

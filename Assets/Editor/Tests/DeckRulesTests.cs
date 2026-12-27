@@ -28,84 +28,24 @@ namespace Prototype.Tests
 
         // ── 목표 장수 ───────────────────────────────────
 
+        /// <summary>적중마다 따로 굴린다 — 앞에서 몇 번 안 나갔든 같은 확률이다.</summary>
         [Test]
-        public void BasicAttackProc_FailuresIncreaseChance_SuccessResetsIt()
+        public void BasicAttackProc_ComparesTheRollWithTheChance()
         {
-            var roller = new BasicAttackProcRoller();
-            float initial = roller.CurrentChance;
-            Assert.That(initial, Is.InRange(0.084f, 0.085f));
-            Assert.That(roller.TryRoll(0.99f), Is.False);
-            Assert.That(roller.CurrentChance, Is.GreaterThan(initial));
-            Assert.That(roller.ConsecutiveFailures, Is.EqualTo(1));
-            Assert.That(roller.TryRoll(0f), Is.True);
-            Assert.That(roller.CurrentChance, Is.EqualTo(initial));
-            Assert.That(roller.ConsecutiveFailures, Is.Zero);
+            float chance = BasicAttackDrawRules.DrawChance;
+
+            for (int i = 0; i < 50; i++) Assert.That(BasicAttackDrawRules.Procs(chance + 0.001f, 1f), Is.False);
+            Assert.That(BasicAttackDrawRules.Procs(chance - 0.001f, 1f), Is.True);
         }
 
         [Test]
-        public void BasicAttackProc_GuaranteesSuccessByTwelfthEligibleHit()
+        public void BasicAttackProc_ChanceScale_MultipliesTheChance()
         {
-            var roller = new BasicAttackProcRoller();
-            for (int i = 0; i < 11; i++) Assert.That(roller.TryRoll(1f), Is.False);
-            Assert.That(roller.CurrentChance, Is.EqualTo(1f));
-            Assert.That(roller.TryRoll(1f), Is.True);
-        }
+            float chance = BasicAttackDrawRules.DrawChance;
 
-        [Test]
-        public void BasicAttackProc_CalibratedExpectedRateIsTwentyFivePercent()
-        {
-            var roller = new BasicAttackProcRoller();
-            double survival = 1d, expectedHits = 1d;
-            for (int i = 0; i < 12; i++)
-            {
-                survival *= 1d - roller.CurrentChance;
-                expectedHits += survival;
-                if (roller.CurrentChance >= 1f) break;
-                roller.TryRoll(1f);
-            }
-            Assert.That(1d / expectedHits, Is.EqualTo(0.25d).Within(0.000001d));
-        }
-
-        [Test]
-        public void BasicAttackProc_SeededLongRunMaintainsNominalRate()
-        {
-            var roller = new BasicAttackProcRoller();
-            var random = new System.Random(19482);
-            int successes = 0;
-            for (int i = 0; i < 100000; i++)
-                if (roller.TryRoll((float)random.NextDouble())) successes++;
-            Assert.That(successes / 100000f, Is.InRange(0.245f, 0.255f));
-        }
-
-        [Test]
-        public void BasicAttackProc_ChanceScale_DoublesTheAverageRate_AndGoesBack()
-        {
-            var roller = new BasicAttackProcRoller();
-            float initial = roller.CurrentChance;
-            var random = new System.Random(19482);
-
-            roller.ChanceScale = 2f;
-            int successes = 0;
-            for (int i = 0; i < 100000; i++)
-                if (roller.TryRoll((float)random.NextDouble())) successes++;
-            Assert.That(successes / 100000f, Is.InRange(0.495f, 0.505f));
-
-            roller.ChanceScale = 1f;
-            roller.Reset();
-            Assert.That(roller.CurrentChance, Is.EqualTo(initial));
-        }
-
-        [Test]
-        public void BasicAttackProc_ResetAndInvalidRollsDoNotCarryFailureHistory()
-        {
-            var roller = new BasicAttackProcRoller();
-            roller.TryRoll(1f);
-            float before = roller.CurrentChance;
-            foreach (float roll in new[] { -1f, 2f, float.NaN })
-                Assert.That(roller.TryRoll(roll), Is.False);
-            Assert.That(roller.CurrentChance, Is.EqualTo(before));
-            roller.Reset();
-            Assert.That(roller.ConsecutiveFailures, Is.Zero);
+            Assert.That(BasicAttackDrawRules.Procs(chance * 2f - 0.001f, 2f), Is.True);
+            Assert.That(BasicAttackDrawRules.Procs(chance * 2f + 0.001f, 2f), Is.False);
+            Assert.That(BasicAttackDrawRules.Procs(0f, 0f), Is.False, "배율이 0이면 안 나간다");
         }
 
         private SkillData Skill()
