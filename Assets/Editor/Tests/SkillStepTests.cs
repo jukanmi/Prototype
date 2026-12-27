@@ -216,7 +216,7 @@ namespace Prototype.Tests
             var relic = ScriptableObject.CreateInstance<RelicData>();
             assets.Add(relic);
             relic.bonuses.Add(new RelicBonus { stat = RelicStat.AttackPower, percent = percent });
-            new RelicBody(body).Apply(new[] { relic });
+            new BodyBonuses(body).Apply(new[] { relic });
         }
 
         private GameObject NewObject(string name)

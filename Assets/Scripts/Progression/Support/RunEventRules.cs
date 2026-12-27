@@ -48,7 +48,7 @@ namespace Prototype
 
             if (choice.grantCard && roll != null)
             {
-                List<CardOffer> offers = CardOfferRules.Build(pool, roll);
+                List<SkillOffer> offers = SkillOfferRules.Build(pool, roll);
                 if (offers.Count > 0) granted = run.Grant(offers[0]);
             }
 

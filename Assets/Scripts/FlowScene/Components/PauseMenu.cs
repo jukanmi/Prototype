@@ -333,7 +333,7 @@ namespace Prototype
         {
             var canvasGo = new GameObject("PauseHintCanvas", typeof(RectTransform));
             canvasGo.transform.SetParent(transform, false);
-            // 이벤트 시스템은 여기서 만들지 않는다 — 전투 씬은 BulletTimeGaugeUI.Start 가 보장하고,
+            // 이벤트 시스템은 여기서 만들지 않는다 — 전투 씬은 AssaultGaugeHUD.Start 가 보장하고,
             // 여기서 만들면 에디트모드 테스트가 씬에 이벤트 시스템을 흘리고 간다.
             UiKit.BuildCanvas(canvasGo, UiLayer.PauseHint, match: 1f, raycaster: true);
 

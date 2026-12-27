@@ -9,7 +9,7 @@ namespace Prototype
     ///
     /// <b>무엇이 어디 있나.</b>
     /// <list type="bullet">
-    /// <item>자원(게이지 · 쿨 · 마나 · 보상) — <see cref="TacticGauge"/></item>
+    /// <item>자원(게이지 · 쿨 · 마나 · 보상) — <see cref="AssaultGauge"/></item>
     /// <item>카드 더미(덱 · 손패 · 버린 더미 · 덱 짓기 · 걷어내기) — <see cref="CardSupply"/></item>
     /// <item>페이즈(RealTime → Resolve) — TacticStates.cs 의 private 중첩 클래스</item>
     /// <item>여기 — 인스펙터 값 · 씬 배선 · 이벤트 구독, 그리고 셋을 잇는 결정</item>
@@ -28,7 +28,7 @@ namespace Prototype
     {
         [Header("참조")]
         [SerializeField] private Player player;
-        [SerializeField] private ComboExecutor executor;
+        [SerializeField] private AssaultRunner executor;
 
         [Header("게이지")]
         [SerializeField] private float maxGauge = 100f;
@@ -74,7 +74,7 @@ namespace Prototype
         private ResolveState resolveState;
 
         private TacticState CurTactic => tactic?.CurState as TacticState;
-        private TacticGauge budget;
+        private AssaultGauge budget;
         private CardSupply cards;
 
         /// <summary>평타 카드 추첨에 당첨돼 다음 LateUpdate에 발동을 기다리는 중.</summary>
@@ -82,7 +82,7 @@ namespace Prototype
         private readonly BasicAttackProcRoller basicProcRoller = new BasicAttackProcRoller();
 
         /// <summary>자원. 인스펙터 값이 필요해서 Awake에서 만든다.</summary>
-        private TacticGauge Budget => budget;
+        private AssaultGauge Budget => budget;
 
         /// <summary>
         /// 카드 더미. 첫 접근에 만든다 — Awake 없이 손패를 구독하는 경로(에디터 테스트 · UI)가 있다.
@@ -141,14 +141,14 @@ namespace Prototype
 
         private void Awake()
         {
-            budget = new TacticGauge(new TacticGauge.Config(
+            budget = new AssaultGauge(new AssaultGauge.Config(
                 maxGauge, gaugeRegen, requiredRatio, parryGaugeReward,
                 basicAttackGaugeReward, manaCost, cooldown), this);
 
             Cards.UseFixedHand(useFixedHand ? fixedHand : null);
 
             if (player == null) player = FindAnyObjectByType<Player>();
-            if (executor == null) executor = GetComponentInChildren<ComboExecutor>();
+            if (executor == null) executor = GetComponentInChildren<AssaultRunner>();
 
             tactic = new StateMachine { OwnerName = "전술" };
             realTimeState = new RealTimeState(this);
@@ -289,13 +289,13 @@ namespace Prototype
             if (block != AssaultBlock.None)
             {
                 string detail = block == AssaultBlock.Charging ? $" ({shortfall})" : "";
-                BattleLog.Log(LogCategory.Bullet, $"총공격 안 나감 — {AssaultRules.Describe(block)}{detail}", this);
+                BattleLog.Log(LogCategory.Assault, $"총공격 안 나감 — {AssaultRules.Describe(block)}{detail}", this);
                 return block;
             }
 
             assaultQueue = queue;
             assaultCast = true;
-            BattleLog.Log(LogCategory.Bullet, $"<b>총공격 발동</b> — {queue.Count}슬롯", this);
+            BattleLog.Log(LogCategory.Assault, $"<b>총공격 발동</b> — {queue.Count}슬롯", this);
             ChangePhase(resolveState);
             return AssaultBlock.None;
         }

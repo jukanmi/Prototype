@@ -41,10 +41,10 @@ namespace Prototype
         [TextArea] public string outcome;
     }
 
-    // ══ RunEventAsset ═══════════════════════════════════════════
+    // ══ RunEventData ═══════════════════════════════════════════
 
     [CreateAssetMenu(fileName = "Event_", menuName = "Prototype/이벤트", order = 30)]
-    public class RunEventAsset : ScriptableObject
+    public class RunEventData : ScriptableObject
     {
         public string title = "";
 

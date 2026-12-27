@@ -13,7 +13,7 @@ namespace Prototype
     /// 몸을 실제로 움직이는 건 <see cref="PlayerPilot"/>이다. 여기는 몸과 무관한 키만 본다.
     /// </summary>
     [DefaultExecutionOrder(-150)]
-    public class BattleCommander : MonoBehaviour
+    public class AssaultInput : MonoBehaviour
     {
         [SerializeField] private BulletTimeController bulletTime;
 

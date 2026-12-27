@@ -91,7 +91,7 @@ namespace Prototype
 
     /// <summary>
     /// 카드 세 장을 골드로 사는 창. 들어올 때 한 번 뽑고, 산 칸은 "구매함"으로 잠긴다.
-    /// 카드 선택 그림(<see cref="CardOfferView"/>)을 그대로 쓴다 — 같은 카드가
+    /// 카드 선택 그림(<see cref="SkillOfferView"/>)을 그대로 쓴다 — 같은 카드가
     /// 두 화면에서 다르게 생기면 같은 물건으로 안 읽힌다.
     ///
     /// 키보드로 고른다(<see cref="KeyMenu"/>) — 좌우로 카드, 아래로 [닫기], F · Enter로 산다.
@@ -118,8 +118,8 @@ namespace Prototype
         /// <summary>보고 있는 카드의 확대 배율. 테두리와 함께 "이 카드"를 가리킨다.</summary>
         private const float FocusScale = 1.06f;
 
-        private readonly List<CardOffer> offers;
-        private readonly CardOfferView[] views;
+        private readonly List<SkillOffer> offers;
+        private readonly SkillOfferView[] views;
         private readonly Text[] prices;
         private readonly bool[] sold;
         private readonly Text gold;
@@ -168,19 +168,19 @@ namespace Prototype
             notice = UiKit.CreateText(panel, "Notice", "", 22, NodeWindows.WarnColor);
             UiKit.Place(notice, new Vector2(0.5f, 0f), new Vector2(0f, 130f), new Vector2(900f, 36f));
 
-            offers = CardOfferRules.Build(NodeWindows.CardPool(roster), () => UnityEngine.Random.value);
-            views = new CardOfferView[offers.Count];
+            offers = SkillOfferRules.Build(NodeWindows.CardPool(roster), () => UnityEngine.Random.value);
+            views = new SkillOfferView[offers.Count];
             prices = new Text[offers.Count];
             sold = new bool[offers.Count];
 
-            float step = CardOfferView.Width + Gap;
+            float step = SkillOfferView.Width + Gap;
             float left = -step * (offers.Count - 1) * 0.5f;
 
             for (int i = 0; i < offers.Count; i++)
             {
                 int captured = i;
 
-                var view = new CardOfferView();
+                var view = new SkillOfferView();
                 view.Build(panel, i);
                 UiKit.Place(view.Root, new Vector2(0.5f, 0.5f), new Vector2(left + step * i, 50f), view.Root.sizeDelta);
                 view.Show(offers[i]);
@@ -189,8 +189,8 @@ namespace Prototype
 
                 prices[i] = UiKit.CreateText(panel, $"Price_{i}", "", 26, UiTheme.TextMain);
                 UiKit.Place(prices[i], new Vector2(0.5f, 0.5f),
-                            new Vector2(left + step * i, 50f - CardOfferView.Height * 0.5f - 36f),
-                            new Vector2(CardOfferView.Width, 36f));
+                            new Vector2(left + step * i, 50f - SkillOfferView.Height * 0.5f - 36f),
+                            new Vector2(SkillOfferView.Width, 36f));
 
                 menu.Add(view.Root, 0, () => CanBuy(captured), () => Buy(captured));
             }

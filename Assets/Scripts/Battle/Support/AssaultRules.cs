@@ -13,7 +13,7 @@ namespace Prototype
         /// <summary>주인공이 쓰러졌다.</summary>
         HeroDown,
 
-        /// <summary>게이지 · 쿨타임 · 마나가 모자라다. 자세한 이유는 <see cref="TacticGauge.Shortfall"/>.</summary>
+        /// <summary>게이지 · 쿨타임 · 마나가 모자라다. 자세한 이유는 <see cref="AssaultGauge.Shortfall"/>.</summary>
         Charging,
 
         /// <summary>노릴 적이 없다 — 내면 게이지만 날아간다.</summary>
@@ -29,7 +29,7 @@ namespace Prototype
     /// 총공격의 두 규칙 — <b>언제 나가는가</b>와 <b>언제 편성을 바꾸는가</b>. 순수 함수라 씬 없이 테스트한다.
     ///
     /// <b>나가는 건 총공격키를 눌렀을 때뿐이다.</b> 이 규칙을 부르는 길은 <see cref="BulletTimeController.TryFireAssault"/>
-    /// 하나고, 그걸 부르는 건 총공격키(<see cref="BattleCommander"/>)뿐이다. 예전에는 컨트롤러가 매 프레임 이 검사를 스스로 돌려서
+    /// 하나고, 그걸 부르는 건 총공격키(<see cref="AssaultInput"/>)뿐이다. 예전에는 컨트롤러가 매 프레임 이 검사를 스스로 돌려서
     /// 게이지가 차는 순간 · 다음 방의 적이 나타나는 순간 · 편집창을 닫는 순간에 저절로 나갔다 — 고친 버그다.
     ///
     /// <b>편성은 칸(노드) 안에서, 싸움 밖에서만</b> 바꾼다. 칸의 지휘자가 지금 상태를 아래 규칙에 넣어

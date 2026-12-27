@@ -15,7 +15,7 @@ namespace Prototype
     /// <b>화면은 프리팹이 쥔다</b> — 이 컴포넌트는 <c>CombatManager</c> 프리팹의
     /// <c>RecentHitEnemyCanvas</c>에 붙어 있다. 막대 모양 · 색을 바꾸려면 프리팹을 연다.
     /// </summary>
-    public class RecentHitEnemyHUD : MonoBehaviour
+    public class EnemyHealthHUD : MonoBehaviour
     {
         /// <summary>마지막으로 맞은 뒤 막대가 떠 있는 시간.</summary>
         public const float VisibleDuration = 3f;
@@ -148,7 +148,7 @@ namespace Prototype
 
             warned = true;
             Debug.LogWarning(
-                "[RecentHitEnemyHUD] 배선이 비어 있다 — 적 체력 바가 안 뜬다. " +
+                "[EnemyHealthHUD] 배선이 비어 있다 — 적 체력 바가 안 뜬다. " +
                 "CombatManager 프리팹의 RecentHitEnemyCanvas 배선을 확인할 것.", this);
         }
 

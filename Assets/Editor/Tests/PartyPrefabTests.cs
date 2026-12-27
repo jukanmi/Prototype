@@ -158,8 +158,8 @@ namespace Prototype.Tests
 
             Assert.That(host.GetComponentInChildren<BulletTimeController>(true), Is.Not.Null,
                 "BattleInput 안에 BulletTimeController 가 없다 — 덱이 씬 소유로 남아 있다.");
-            Assert.That(host.GetComponentInChildren<ComboExecutor>(true), Is.Not.Null,
-                "BattleInput 안에 ComboExecutor 가 없다.");
+            Assert.That(host.GetComponentInChildren<AssaultRunner>(true), Is.Not.Null,
+                "BattleInput 안에 AssaultRunner 가 없다.");
         }
 
         // ── 카메라 앵커 ─────────────────────────────────

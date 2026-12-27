@@ -512,7 +512,7 @@ namespace Prototype
         /// 고른 카드를 런 덱에 넣는다.
         /// 실제로 들어간 카드를 돌려준다 — 부르는 쪽이 <b>같은 인스턴스</b>를 손패에도 꽂는다.
         /// </summary>
-        public ComboCard Grant(in CardOffer pick)
+        public ComboCard Grant(in SkillOffer pick)
         {
             if (pick.IsEmpty) return null;
 

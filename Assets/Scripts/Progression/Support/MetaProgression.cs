@@ -16,7 +16,7 @@ namespace Prototype
     /// </summary>
     public enum MetaUpgrade
     {
-        // ── 몸 — 파티 전원에게 걸린다(RelicBody)
+        // ── 몸 — 파티 전원에게 걸린다(BodyBonuses)
         MaxHealth,
 
         /// <summary>공격력. 평타와 동료 스킬 피해가 같은 비율로 오른다.</summary>

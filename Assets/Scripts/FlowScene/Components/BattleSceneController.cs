@@ -150,7 +150,7 @@ namespace Prototype
 
             // 총공격 칸이 비어 있으면 보유 스킬로 채운다 — 빈 채로 들어가면 총공격키가 헛돈다.
             RunProgression.Current.FillEmptyAssaultSlots();
-            BattleStart.Fire();
+            BattleStartEffects.Fire();
 
             GameManager gm = GameManager.Instance;
 
@@ -325,7 +325,7 @@ namespace Prototype
 
                 // 안내만 띄우고 조작은 막지 않는다. 걸어가야 넘어가는 방식이다. 안내 칸은 폭 260이라 짧게 쓴다.
                 // 정예는 배율 · 유물을 보여 준다 — 정예를 고른 값을 받았다는 것이 화면에서 확인돼야 다음에도 고른다.
-                // ×는 기본 폰트에 글리프가 있다는 보장이 없어 x로 쓴다(CardOfferView의 "데미지 x1.5"와 같은 이유).
+                // ×는 기본 폰트에 글리프가 있다는 보장이 없어 x로 쓴다(SkillOfferView의 "데미지 x1.5"와 같은 이유).
                 bool elite = kind == MapNodeKind.Elite;
                 string relic = gained != null ? " · 유물 1개" : "";
                 string label = elite

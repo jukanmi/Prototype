@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace Prototype.Tests
 {
     /// <summary>
-    /// 카드 한 장의 규격 그림(<see cref="CardOfferView"/>)과 지도 칸 상태색.
+    /// 카드 한 장의 규격 그림(<see cref="SkillOfferView"/>)과 지도 칸 상태색.
     /// </summary>
     public class CardAndMapThemeTests
     {
@@ -29,11 +29,11 @@ namespace Prototype.Tests
             Object.DestroyImmediate(skill);
         }
 
-        private CardOfferView ShowCard()
+        private SkillOfferView ShowCard()
         {
-            var view = new CardOfferView();
+            var view = new SkillOfferView();
             view.Build(root.transform, 0);
-            var offer = new CardOffer { data = skill };
+            var offer = new SkillOffer { data = skill };
             view.Show(in offer);
             return view;
         }
@@ -41,7 +41,7 @@ namespace Prototype.Tests
         [Test]
         public void Card_NameIsGoldHeading()
         {
-            CardOfferView view = ShowCard();
+            SkillOfferView view = ShowCard();
 
             Assert.That(view.NameLabel.text, Is.EqualTo("회전베기"));
             Assert.That(view.NameLabel.color, Is.EqualTo(UiTheme.Gold));
@@ -51,7 +51,7 @@ namespace Prototype.Tests
         [Test]
         public void Card_DescriptionUsesKeywordMarkup()
         {
-            CardOfferView view = ShowCard();
+            SkillOfferView view = ShowCard();
 
             Assert.That(view.DescLabel.text, Does.Contain(UiText.Kw("광역")));
             Assert.That(view.DescLabel.text, Does.Contain(UiText.Num(12, 10)), "기본보다 큰 수치가 초록으로 안 바뀌었다.");
@@ -61,14 +61,14 @@ namespace Prototype.Tests
         [Test]
         public void Card_RoleBandTakesRoleColor()
         {
-            CardOfferView view = ShowCard();
+            SkillOfferView view = ShowCard();
             Assert.That(view.RoleBand.color, Is.EqualTo(UiTheme.RoleColor(Role.Warrior)));
         }
 
         [Test]
         public void Card_BodyHasRim()
         {
-            CardOfferView view = ShowCard();
+            SkillOfferView view = ShowCard();
             Transform body = view.Root.Find("Body");
             Assert.That(body.GetComponent<Outline>(), Is.Not.Null, "카드 테두리가 없다.");
         }

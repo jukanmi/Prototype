@@ -3,15 +3,15 @@ using UnityEngine;
 
 namespace Prototype
 {
-    // ══ BulletTimeGaugeWidget ═══════════════════════════════════════════
+    // ══ AssaultGaugeBar ═══════════════════════════════════════════
 
     /// <summary>
     /// 총공격 게이지 막대.
     ///
-    /// MonoBehaviour가 아니다. <see cref="BulletTimeGaugeUI"/>가 만들고 매 프레임 먹인다.
+    /// MonoBehaviour가 아니다. <see cref="AssaultGaugeHUD"/>가 만들고 매 프레임 먹인다.
     /// 계산 부분(<see cref="TickX"/> · <see cref="Chase"/>)은 순수 함수라 씬 없이 검증된다.
     /// </summary>
-    public class BulletTimeGaugeWidget
+    public class AssaultGaugeBar
     {
         // 초상화 옆, 체력바 바로 밑에 테두리를 맞대고 붙는다. 체력보다 얇고 짧다(HudLayout).
         public const float Width = HudLayout.GaugeWidth;

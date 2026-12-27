@@ -1,4 +1,4 @@
-// 카드 제안 — 후보를 뽑는 규칙(CardOfferRules)과 한 장을 그리는 뷰(CardOfferView).
+// 카드 제안 — 후보를 뽑는 규칙(SkillOfferRules)과 한 장을 그리는 뷰(SkillOfferView).
 // 고른 카드는 RunProgression.Grant가 넣는다.
 
 using System.Collections.Generic;
@@ -8,10 +8,10 @@ using UnityEngine;
 
 namespace Prototype
 {
-    // ══ CardOfferRules ═══════════════════════════════════════════
+    // ══ SkillOfferRules ═══════════════════════════════════════════
 
     /// <summary>카드 선택지 한 칸.</summary>
-    public struct CardOffer
+    public struct SkillOffer
     {
         public SkillData data;
 
@@ -22,7 +22,7 @@ namespace Prototype
     /// 카드 선택지를 짜는 규칙. 순수 함수다.
     /// <b>난수를 주입받는다.</b> 실사용은 <c>() =&gt; UnityEngine.Random.value</c>를 넘긴다.
     /// </summary>
-    public static class CardOfferRules
+    public static class SkillOfferRules
     {
         /// <summary>한 번에 보여 주는 카드 수.</summary>
         public const int OfferCount = 3;
@@ -30,9 +30,9 @@ namespace Prototype
         /// <summary>선택지를 짠다. 모집단이 <see cref="OfferCount"/>보다 적으면 있는 만큼만 낸다.</summary>
         /// <param name="pool">뽑을 수 있는 스킬 전부. null·중복은 걸러진다.</param>
         /// <param name="roll">0 이상 1 미만을 돌려주는 난수원.</param>
-        public static List<CardOffer> Build(IReadOnlyList<SkillData> pool, Func<float> roll)
+        public static List<SkillOffer> Build(IReadOnlyList<SkillData> pool, Func<float> roll)
         {
-            var offers = new List<CardOffer>(OfferCount);
+            var offers = new List<SkillOffer>(OfferCount);
             if (pool == null || roll == null) return offers;
 
             List<SkillData> bag = Distinct(pool);
@@ -41,7 +41,7 @@ namespace Prototype
             for (int i = 0; i < take; i++)
             {
                 int index = Index(roll(), bag.Count);
-                offers.Add(new CardOffer { data = bag[index] });
+                offers.Add(new SkillOffer { data = bag[index] });
                 bag.RemoveAt(index);
             }
 
@@ -70,10 +70,10 @@ namespace Prototype
         }
     }
 
-    // ══ CardOfferView ═══════════════════════════════════════════
+    // ══ SkillOfferView ═══════════════════════════════════════════
 
     /// <summary>
-    /// 카드 선택지 <b>한 장</b>의 그림. <c>BulletTimeGaugeWidget</c>과 같은 꼴로,
+    /// 카드 선택지 <b>한 장</b>의 그림. <c>AssaultGaugeBar</c>와 같은 꼴로,
     /// MonoBehaviour가 아니라 <see cref="Build"/>로 지어지고 참조만 들고 있는 위젯이다.
     ///
     /// 카드 한 장의 규격 그림:
@@ -87,7 +87,7 @@ namespace Prototype
     /// └──────────────┘ ← 놋쇠 테두리, 포커스 땐 청록 띠가 뒤에서 내민다
     /// </code>
     /// </summary>
-    public class CardOfferView
+    public class SkillOfferView
     {
         public const float Width = 260f;
         public const float Height = 360f;
@@ -201,7 +201,7 @@ namespace Prototype
             UiKit.Band(descLabel, new Vector2(0f, 0.03f), new Vector2(1f, 0.28f), 14f);
         }
 
-        public void Show(in CardOffer offer)
+        public void Show(in SkillOffer offer)
         {
             Root.gameObject.SetActive(true);
 

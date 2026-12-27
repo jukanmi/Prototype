@@ -20,9 +20,9 @@ namespace Prototype.Tests
         private static readonly string[] Scope =
         {
             "Battle/Components/UI",
-            "Battle/Support/BulletTimeGaugeWidget.cs",
+            "Battle/Support/AssaultGaugeBar.cs",
             "FlowScene",
-            "Progression/Support/CardOffer.cs",
+            "Progression/Support/SkillOffer.cs",
             "Core/Support/UiKit.cs",
             "Core/Support/UiParts.cs",
         };

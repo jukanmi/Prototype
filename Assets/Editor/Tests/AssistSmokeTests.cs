@@ -38,7 +38,7 @@ namespace Prototype.Tests
 
             var automatic = director.Cast(new CastRequest(a, data, TargetInfo.None));
             float entryDeadline = Time.realtimeSinceStartup + 5f;
-            while (a.GetComponent<AssistControlModule>().Phase != AssistPhase.Casting)
+            while (a.GetComponent<AssistControl>().Phase != AssistPhase.Casting)
             {
                 Assert.That(Time.realtimeSinceStartup, Is.LessThan(entryDeadline));
                 yield return null;
@@ -209,7 +209,7 @@ namespace Prototype.Tests
                     foreach (Ally ally in data.party)
                     {
                         if (ally == Context.caster) continue;
-                        if (!ally.GetComponent<AssistControlModule>().InFormation) data.allPreparedOnFirstCast = false;
+                        if (!ally.GetComponent<AssistControl>().InFormation) data.allPreparedOnFirstCast = false;
                     }
                 }
                 else if (data.aimPoints.Count == 2)

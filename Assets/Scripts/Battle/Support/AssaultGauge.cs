@@ -10,7 +10,7 @@ namespace Prototype
     /// 값은 전부 컨트롤러의 인스펙터에서 온다 — 프리팹에 저장된 튜닝값을 옮기지 않으려고
     /// 필드는 그쪽에 두고 생성자로 넘겨받는다.
     /// </summary>
-    public sealed class TacticGauge
+    public sealed class AssaultGauge
     {
         public readonly struct Config
         {
@@ -42,7 +42,7 @@ namespace Prototype
         /// <summary>평타 적중 보상을 이미 받은 평타 번호. 한 대가 여럿을 맞혀도 한 번만 주려고 든다.</summary>
         private readonly BasicHitLedger basicHitLedger = new BasicHitLedger();
 
-        public TacticGauge(in Config config, UnityEngine.Object logContext = null)
+        public AssaultGauge(in Config config, UnityEngine.Object logContext = null)
         {
             cfg = config;
             this.logContext = logContext;

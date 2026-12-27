@@ -79,7 +79,7 @@ namespace Prototype.Tests
                 float move = ally.Stats.GetValue(StatType.MoveSpeed);
                 float dash = ally.Stats.GetValue(StatType.DashCooldown);
 
-                new RelicBody(ally).Apply(new RelicData[0], meta: Maxed());
+                new BodyBonuses(ally).Apply(new RelicData[0], meta: Maxed());
 
                 Assert.That(ally.Combat.Health.MaxValue, Is.EqualTo(hp * 1.15f).Within(0.01f));
                 Assert.That(ally.Stats.GetValue(StatType.AttackPower), Is.EqualTo(atk * 1.15f).Within(0.01f));

@@ -7,7 +7,7 @@ namespace Prototype
     /// 몸 하나에 보유 유물 · 스크롤 · 제단 강화의 효과를 건다. <b>아무것도 안 걸렸을 때의 값</b>을 기억해 두고 매번 거기서 다시 계산하므로
     /// 몇 번을 불러도 겹쳐 쌓이지 않는다. 표(<see cref="PlayerData"/> · <see cref="PartyMemberData"/>)가 적용된 뒤에 만들 것.
     /// </summary>
-    public class RelicBody
+    public class BodyBonuses
     {
         /// <summary>동작 빠르기의 바닥. 0이면 공격이 영영 안 끝난다.</summary>
         public const float MinPace = 0.1f;
@@ -18,7 +18,7 @@ namespace Prototype
         private readonly float moveSpeed;
         private readonly float dashCooldown;
 
-        public RelicBody(Entity body)
+        public BodyBonuses(Entity body)
         {
             this.body = body;
             maxHealth = body.Combat.Health.MaxValue;

@@ -113,7 +113,7 @@ namespace Prototype
     ///
     /// <list type="bullet">
     /// <item><b>금화</b> — 주우면 그 칸의 클리어 골드(<see cref="GoldRules.StageClearReward"/>)가 들어온다.</item>
-    /// <item><b>상자</b> — 열면 스킬 두루마리 셋이 튀어나온다(<see cref="CardOfferRules"/>로 뽑는다).
+    /// <item><b>상자</b> — 열면 스킬 두루마리 셋이 튀어나온다(<see cref="SkillOfferRules"/>로 뽑는다).
     /// 하나를 주우면 런 덱과 지금 손패에 들어가고 나머지 둘은 사라진다. 상자는 여는 순간 사라진다.</item>
     /// <item><b>음식</b> — 개수는 <see cref="FoodRules.DropCount"/>가 뽑는다. 먹으면 사라지고 파티 전원이 회복한다(<see cref="PartyHeal"/>).</item>
     /// <item><b>스크롤</b> — 확률로 하나(<see cref="ScrollDropRules"/>). 주우면 버프칸에 들어가 조건이 되면 저절로 쓰인다.</item>
@@ -277,7 +277,7 @@ namespace Prototype
 
             LootArt art = LootArt.Get();
 
-            List<CardOffer> offers = CardOfferRules.Build(SkillPool(), () => Random.value);
+            List<SkillOffer> offers = SkillOfferRules.Build(SkillPool(), () => Random.value);
             if (offers.Count == 0)
             {
                 // 표 배선이 빠졌다. 조용히 빈 상자가 되면 원인을 못 찾는다.
@@ -330,7 +330,7 @@ namespace Prototype
             SkillData skill = picked.Skill;
 
             // 런 덱에 넣고, 들어간 <b>그 카드</b>를 지금 손패에 바로 꽂는다 — 다음 판까지 기다리면 고른 보람이 없다.
-            ComboCard granted = RunProgression.Current.Grant(new CardOffer { data = skill });
+            ComboCard granted = RunProgression.Current.Grant(new SkillOffer { data = skill });
             BulletTimeController bulletTime = Object.FindAnyObjectByType<BulletTimeController>();
             if (granted != null && bulletTime != null) bulletTime.GrantCard(granted);
             AudioManager.Play(SfxId.SkillPick);

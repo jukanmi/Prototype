@@ -10,7 +10,7 @@ namespace Prototype.Tests
     /// <summary>
     /// 카드 선택지를 짜는 규칙. 난수를 주입받는다.
     /// </summary>
-    public class CardOfferRulesTests
+    public class SkillOfferRulesTests
     {
         private readonly List<Object> assets = new List<Object>();
 
@@ -40,12 +40,12 @@ namespace Prototype.Tests
         [Test]
         public void Build_GivesThreeDistinctCards()
         {
-            List<CardOffer> offers = Build(Pool(), Rolls(0f));
+            List<SkillOffer> offers = Build(Pool(), Rolls(0f));
 
-            Assert.That(offers.Count, Is.EqualTo(CardOfferRules.OfferCount));
+            Assert.That(offers.Count, Is.EqualTo(SkillOfferRules.OfferCount));
 
             var seen = new HashSet<SkillData>();
-            foreach (CardOffer o in offers)
+            foreach (SkillOffer o in offers)
                 Assert.That(seen.Add(o.data), Is.True, $"{o.data.skillName}가 두 번 나왔다");
         }
 
@@ -55,7 +55,7 @@ namespace Prototype.Tests
         {
             var pool = new List<SkillData> { tank, warrior };
 
-            List<CardOffer> offers = Build(pool, Rolls(0f));
+            List<SkillOffer> offers = Build(pool, Rolls(0f));
 
             Assert.That(offers.Count, Is.EqualTo(2));
             Assert.That(offers[0].data, Is.Not.EqualTo(offers[1].data));
@@ -65,7 +65,7 @@ namespace Prototype.Tests
         public void Build_WithEmptyPool_GivesNothing()
         {
             Assert.That(Build(new List<SkillData>(), Rolls(0f)), Is.Empty);
-            Assert.That(CardOfferRules.Build(null, Rolls(0f)), Is.Empty);
+            Assert.That(SkillOfferRules.Build(null, Rolls(0f)), Is.Empty);
         }
 
         /// <summary>null과 중복이 섞인 표를 그대로 쓰면 빈 카드가 선택지에 뜬다.</summary>
@@ -74,10 +74,10 @@ namespace Prototype.Tests
         {
             var pool = new List<SkillData> { tank, null, tank, warrior, null };
 
-            List<CardOffer> offers = Build(pool, Rolls(0f));
+            List<SkillOffer> offers = Build(pool, Rolls(0f));
 
             Assert.That(offers.Count, Is.EqualTo(2));
-            foreach (CardOffer o in offers) Assert.That(o.data, Is.Not.Null);
+            foreach (SkillOffer o in offers) Assert.That(o.data, Is.Not.Null);
         }
 
         // ── 모집단 ──────────────────────────────────────
@@ -90,9 +90,9 @@ namespace Prototype.Tests
         [Test]
         public void EmptyDeck_StillGetsAFullOffer()
         {
-            List<CardOffer> offers = Build(Pool(), Rolls(0f));
+            List<SkillOffer> offers = Build(Pool(), Rolls(0f));
 
-            Assert.That(offers.Count, Is.EqualTo(CardOfferRules.OfferCount));
+            Assert.That(offers.Count, Is.EqualTo(SkillOfferRules.OfferCount));
         }
 
         /// <summary>
@@ -138,8 +138,8 @@ namespace Prototype.Tests
 
         // ── 도구 ────────────────────────────────────────
 
-        private static List<CardOffer> Build(IReadOnlyList<SkillData> pool, System.Func<float> roll)
-            => CardOfferRules.Build(pool, roll);
+        private static List<SkillOffer> Build(IReadOnlyList<SkillData> pool, System.Func<float> roll)
+            => SkillOfferRules.Build(pool, roll);
 
         /// <summary>항상 같은 값을 주는 난수원.</summary>
         private static System.Func<float> Rolls(float value) => () => value;

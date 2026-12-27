@@ -9,7 +9,7 @@ namespace Prototype
     /// 총공격 큐를 <see cref="CastDirector"/>에 넘기고 카드 소비와 끝을 알린다.
     /// 동료를 세우고 스킬을 쓰게 하는 일은 감독이 한다.
     /// </summary>
-    public class ComboExecutor : MonoBehaviour
+    public class AssaultRunner : MonoBehaviour
     {
         private Coroutine running;
         private bool executing;

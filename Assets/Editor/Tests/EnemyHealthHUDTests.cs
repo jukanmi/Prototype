@@ -10,10 +10,10 @@ namespace Prototype.Tests
     /// asmdef로 만든 어셈블리는 Assembly-CSharp(게임 코드)를 참조할 수 없다는 유니티 제약 때문에,
     /// 게임 코드 전체를 asmdef로 쪼개기 전까지는 이 위치가 유일하게 동작하는 자리다.
     /// </summary>
-    public class RecentHitEnemyHUDTests
+    public class EnemyHealthHUDTests
     {
         private readonly List<GameObject> spawned = new List<GameObject>();
-        private RecentHitEnemyHUD hud;
+        private EnemyHealthHUD hud;
 
         private const string PrefabPath = "Assets/Prefabs/CombatManager.prefab";
         private const string CanvasName = "RecentHitEnemyCanvas";
@@ -38,8 +38,8 @@ namespace Prototype.Tests
             GameObject go = Object.Instantiate(canvas.gameObject);
             spawned.Add(go);
 
-            hud = go.GetComponent<RecentHitEnemyHUD>();
-            Assert.That(hud, Is.Not.Null, $"{CanvasName} 에 RecentHitEnemyHUD 가 없다.");
+            hud = go.GetComponent<EnemyHealthHUD>();
+            Assert.That(hud, Is.Not.Null, $"{CanvasName} 에 EnemyHealthHUD 가 없다.");
 
             // 에디트 모드는 OnEnable을 안 부른다. 직접 불러 static 이벤트를 구독하게 한다.
             Call("OnEnable");
@@ -146,7 +146,7 @@ namespace Prototype.Tests
             attacker.Attack(target, in Poke);
 
             Assert.That(hud.CurrentNumbers,
-                        Is.EqualTo(RecentHitEnemyHUD.FormatNumbers(target.Health.CurValue, target.Health.MaxValue)));
+                        Is.EqualTo(EnemyHealthHUD.FormatNumbers(target.Health.CurValue, target.Health.MaxValue)));
         }
 
         [TestCase(27.3f, 165f, "28/165")]
@@ -155,7 +155,7 @@ namespace Prototype.Tests
         [TestCase(-3f, 100f, "0/100")]
         public void FormatNumbers_RoundsUp_AndClampsAtZero(float cur, float max, string expected)
         {
-            Assert.That(RecentHitEnemyHUD.FormatNumbers(cur, max), Is.EqualTo(expected));
+            Assert.That(EnemyHealthHUD.FormatNumbers(cur, max), Is.EqualTo(expected));
         }
 
         [Test]
@@ -273,7 +273,7 @@ namespace Prototype.Tests
         };
 
         private void Call(string method)
-            => typeof(RecentHitEnemyHUD).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(hud, null);
+            => typeof(EnemyHealthHUD).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(hud, null);
 
         private Combat NewAlly() => NewCombatant<Ally>("Ally");
 

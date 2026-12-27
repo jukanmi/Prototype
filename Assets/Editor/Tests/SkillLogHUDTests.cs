@@ -8,7 +8,7 @@ namespace Prototype.Tests
 {
     /// <summary>
     /// 스킬 로그 화면(<see cref="SkillLogHUD"/>). <c>CombatManager</c>의 <c>SkillLogCanvas</c>만 떠 와서 돌린다 —
-    /// <see cref="RecentHitEnemyHUDTests"/>와 같다.
+    /// <see cref="EnemyHealthHUDTests"/>와 같다.
     /// </summary>
     public class SkillLogHUDTests
     {

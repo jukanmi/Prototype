@@ -42,7 +42,7 @@ namespace Prototype
         [SerializeField] private NodeSceneKind kind = NodeSceneKind.Event;
 
         [Tooltip("OpenEvent가 뽑을 후보. 창을 처음 열 때 하나를 무작위로 고른다.")]
-        [SerializeField] private RunEventAsset[] events = new RunEventAsset[0];
+        [SerializeField] private RunEventData[] events = new RunEventData[0];
 
         [Tooltip("방(StageRoom)이 없는 씬에서만 쓰는 출구선 X. 방이 있으면 그 오른쪽 벽에서 1 안쪽(StageOutcomeRules.ExitLine)이 이긴다 " +
                  "— 방 크기를 바꿔도 출구가 따라간다.")]
@@ -87,7 +87,7 @@ namespace Prototype
         private bool rested;
 
         /// <summary>처음 말을 걸 때 하나 뽑아 둔다 — 다시 말을 걸어도 같은 이벤트다.</summary>
-        private RunEventAsset eventAsset;
+        private RunEventData eventAsset;
 
         /// <summary>고른 뒤의 결과 글. 있으면 이미 고른 것이다 — 다시 말을 걸면 이것만 보인다.</summary>
         private string[] eventResult;
@@ -105,7 +105,7 @@ namespace Prototype
         private PartyRoster party;
 
         public NodeSceneKind Kind => kind;
-        public IReadOnlyList<RunEventAsset> Events => events;
+        public IReadOnlyList<RunEventData> Events => events;
         public GameObject FightNpc => fightNpc;
         public EnemyData FightEnemy => fightEnemy;
 
@@ -379,11 +379,11 @@ namespace Prototype
         }
 
         /// <summary>빈 칸을 뺀 후보 중 하나. 후보가 없으면 null — 대화창이 그 사실을 적는다.</summary>
-        private RunEventAsset PickEvent()
+        private RunEventData PickEvent()
         {
-            var pool = new List<RunEventAsset>();
+            var pool = new List<RunEventData>();
             if (events != null)
-                foreach (RunEventAsset e in events)
+                foreach (RunEventData e in events)
                     if (e != null) pool.Add(e);
 
             if (pool.Count == 0)
@@ -417,7 +417,7 @@ namespace Prototype
 
             reward = choice;
             fighting = true;
-            BattleStart.Fire();
+            BattleStartEffects.Fire();
             resultUI?.HideExitArrow();
 
             Debug.Log($"[Node] 싸움 시작 — {fightEnemy.name}", this);

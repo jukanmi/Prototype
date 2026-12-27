@@ -30,7 +30,7 @@ namespace Prototype.Tests
         [Test]
         public void BottomBand_IsDrawnBeforeTheMap()
         {
-            RectTransform band = BulletTimeGaugeUI.BuildBottomBand(owner.transform, cam);
+            RectTransform band = AssaultGaugeHUD.BuildBottomBand(owner.transform, cam);
             Canvas canvas = band.GetComponentInParent<Canvas>();
 
             Assert.That(canvas.renderMode, Is.EqualTo(RenderMode.ScreenSpaceCamera), "오버레이면 맵 위에 그려진다.");
@@ -42,7 +42,7 @@ namespace Prototype.Tests
         [Test]
         public void BottomBand_SpansTheBottom_InTheBarColor()
         {
-            RectTransform band = BulletTimeGaugeUI.BuildBottomBand(owner.transform, cam);
+            RectTransform band = AssaultGaugeHUD.BuildBottomBand(owner.transform, cam);
 
             Assert.That(band.anchorMin, Is.EqualTo(Vector2.zero));
             Assert.That(band.anchorMax, Is.EqualTo(new Vector2(1f, 0f)), "띠가 화면 폭을 다 채우지 않는다.");
@@ -54,7 +54,7 @@ namespace Prototype.Tests
         public void NoCamera_NoBand()
         {
             // 오버레이로 대신 깔면 다시 맵을 가린다 — 없는 편이 낫다.
-            Assert.That(BulletTimeGaugeUI.BuildBottomBand(owner.transform, null), Is.Null);
+            Assert.That(AssaultGaugeHUD.BuildBottomBand(owner.transform, null), Is.Null);
         }
 
         [Test]

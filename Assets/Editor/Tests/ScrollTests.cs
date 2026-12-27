@@ -180,7 +180,7 @@ namespace Prototype.Tests
             body.Stats.Set(StatType.DashCooldown, 0.6f);
             body.Stats.Set(StatType.MoveSpeed, 6f);
             float max = body.Combat.Health.MaxValue;
-            var relics = new RelicBody(body);
+            var relics = new BodyBonuses(body);
             var run = new RunProgression();
             run.AddScroll(Asset("DashRun"));
             Battle(run);
@@ -250,7 +250,7 @@ namespace Prototype.Tests
         public void Swiftness_SpeedsUpAttacks_UntilTheBattleEnds()
         {
             Entity body = NewBody<Ally>();
-            var relics = new RelicBody(body);
+            var relics = new BodyBonuses(body);
             var run = new RunProgression();
             run.AddScroll(Asset("Swiftness"));
             Battle(run);
@@ -268,7 +268,7 @@ namespace Prototype.Tests
         {
             Entity body = NewBody<Ally>();
             float atk = body.Stats.GetValue(StatType.AttackPower);
-            var relics = new RelicBody(body);
+            var relics = new BodyBonuses(body);
             var run = new RunProgression();
             run.AddScroll(Asset("Strength"));
             Battle(run);
@@ -390,7 +390,7 @@ namespace Prototype.Tests
         [Test]
         public void ChargeScale_DoublesGaugeRegen()
         {
-            var gauge = new TacticGauge(new TacticGauge.Config(100f, 5f, 1f, 0f, 0f, 0f, 0f)) { ChargeScale = 2f };
+            var gauge = new AssaultGauge(new AssaultGauge.Config(100f, 5f, 1f, 0f, 0f, 0f, 0f)) { ChargeScale = 2f };
             gauge.Spend();
 
             gauge.Tick(1f);

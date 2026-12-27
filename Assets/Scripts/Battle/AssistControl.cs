@@ -6,7 +6,7 @@ namespace Prototype
     public enum AssistPhase { Hidden, Arriving, Ready, Casting, Departing }
 
     /// <summary>A pooled companion's orders. The entity's state machine runs movement and skills.</summary>
-    public sealed class AssistControlModule : Control
+    public sealed class AssistControl : Control
     {
         private readonly Queue<CastTicket> automatic = new Queue<CastTicket>();
         private CastTicket current;

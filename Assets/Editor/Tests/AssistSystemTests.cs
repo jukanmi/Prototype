@@ -56,7 +56,7 @@ namespace Prototype.Tests
 
         private void Pump(float seconds)
         {
-            var control = ally.GetComponent<AssistControlModule>();
+            var control = ally.GetComponent<AssistControl>();
             for (float t = 0f; t < seconds; t += 0.05f)
             {
                 if (!ally.gameObject.activeSelf) continue;
@@ -171,11 +171,11 @@ namespace Prototype.Tests
         {
             manager.Queue(new CastRequest(ally, skill, TargetInfo.None));
             Pump(3.7f);
-            Assert.That(ally.GetComponent<AssistControlModule>().Phase, Is.EqualTo(AssistPhase.Departing));
+            Assert.That(ally.GetComponent<AssistControl>().Phase, Is.EqualTo(AssistPhase.Departing));
             manager.BeginSelection();
             Pump(4f);
             Assert.That(ally.gameObject.activeSelf, Is.True);
-            Assert.That(ally.GetComponent<AssistControlModule>().Phase, Is.EqualTo(AssistPhase.Ready));
+            Assert.That(ally.GetComponent<AssistControl>().Phase, Is.EqualTo(AssistPhase.Ready));
         }
 
         [Test]

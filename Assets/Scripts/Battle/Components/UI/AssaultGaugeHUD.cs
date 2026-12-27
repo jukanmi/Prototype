@@ -5,12 +5,12 @@ namespace Prototype
 {
     /// <summary>
     /// 화면 <b>좌측 하단</b>, 주인공 초상화 옆 · 체력바 바로 밑의 총공격 게이지. 자리는 <see cref="HudLayout"/>이 정한다.
-    /// 막대는 <see cref="BulletTimeGaugeWidget"/>이 코드로 짓고,
+    /// 막대는 <see cref="AssaultGaugeBar"/>가 코드로 짓고,
     /// 여기서는 그 막대를 프리팹의 캔버스에 앉혀 매 프레임 먹인다.
     /// <see cref="BulletTimeController"/>가 붙은 GameObject에 둔다.
     /// </summary>
     [RequireComponent(typeof(BulletTimeController))]
-    public class BulletTimeGaugeUI : MonoBehaviour
+    public class AssaultGaugeHUD : MonoBehaviour
     {
         /// <summary>
         /// 막대가 앉는 자리 — 화면 왼쪽 아래 기준, 막대의 왼쪽 아래 꼭짓점.
@@ -23,7 +23,7 @@ namespace Prototype
         [SerializeField] private RectTransform _canvas;
 
         private BulletTimeController _bulletTime;
-        private readonly BulletTimeGaugeWidget _gauge = new BulletTimeGaugeWidget();
+        private readonly AssaultGaugeBar _gauge = new AssaultGaugeBar();
 
         private void Awake() => _bulletTime = GetComponent<BulletTimeController>();
 
@@ -35,7 +35,7 @@ namespace Prototype
             if (_canvas == null)
             {
                 Debug.LogWarning(
-                    "[BulletTimeGaugeUI] 캔버스 배선이 비어 있다 — 게이지가 안 뜬다. " +
+                    "[AssaultGaugeHUD] 캔버스 배선이 비어 있다 — 게이지가 안 뜬다. " +
                     "CombatManager 프리팹의 GaugeCanvas 배선을 확인할 것.", this);
                 return;
             }

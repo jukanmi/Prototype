@@ -123,7 +123,7 @@ namespace Prototype.Tests
             Assert.That(ctrl, Is.Not.Null);
             Assert.That(ctrl.Events.Count, Is.GreaterThan(0), "이벤트 후보가 비어 있다.");
 
-            foreach (RunEventAsset e in ctrl.Events)
+            foreach (RunEventData e in ctrl.Events)
             {
                 Assert.That(e, Is.Not.Null, "이벤트 후보에 빈 칸이 있다.");
                 Assert.That(e.ChoiceCount, Is.GreaterThan(0), $"{e.name} 에 선택지가 없다.");

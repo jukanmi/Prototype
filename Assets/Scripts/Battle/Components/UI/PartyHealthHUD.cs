@@ -18,7 +18,7 @@ namespace Prototype
     /// </list>
     ///
     /// 이름 · 바탕판은 없다. 초상화 옆에 오른쪽 끝이 꺾인 체력바(<see cref="SlantedBar"/>)가 붙고,
-    /// 그 바로 밑에 총공격 게이지(<see cref="BulletTimeGaugeUI"/>)가 더 얇고 짧게 테두리를 맞대고 붙는다 —
+    /// 그 바로 밑에 총공격 게이지(<see cref="AssaultGaugeHUD"/>)가 더 얇고 짧게 테두리를 맞대고 붙는다 —
     /// 두 자리는 <see cref="HudLayout"/> 한 표로 맞춘다. 줄 안의 배치는 프리팹에 박혀 있다.
     /// </summary>
     public class PartyHealthHUD : MonoBehaviour
@@ -138,7 +138,7 @@ namespace Prototype
 
         /// <summary>
         /// 막대 테두리 · 홈 색을 규격에 맞춘다 — 밑의 총공격 게이지와 같은 색이어야 한 묶음으로 읽힌다
-        /// (<see cref="BulletTimeGaugeWidget"/>도 테두리 <see cref="UiTheme.OutlineColor"/>, 홈 <see cref="UiTheme.InkDeep"/>).
+        /// (<see cref="AssaultGaugeBar"/>도 테두리 <see cref="UiTheme.OutlineColor"/>, 홈 <see cref="UiTheme.InkDeep"/>).
         /// 숫자는 굵게. 자리 · 크기는 프리팹 그대로.
         /// </summary>
         public static void ApplyTheme(Component root)

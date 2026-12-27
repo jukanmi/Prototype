@@ -89,7 +89,7 @@ namespace Prototype
         private static void SlowEnemies(RunProgression run, IReadOnlyList<Entity> enemies)
         {
             float walk = Mathf.Max(0f, 1f + run.ScrollTotal(ScrollStat.EnemyMoveSpeed));
-            float windup = Mathf.Max(RelicBody.MinPace, 1f + run.ScrollTotal(ScrollStat.EnemyWindupSpeed));
+            float windup = Mathf.Max(BodyBonuses.MinPace, 1f + run.ScrollTotal(ScrollStat.EnemyWindupSpeed));
 
             for (int i = 0; i < enemies.Count; i++)
             {

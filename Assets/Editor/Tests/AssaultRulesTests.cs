@@ -196,9 +196,9 @@ namespace Prototype.Tests
         public void ReadyLabels_NameTheKey()
         {
             // "다 차면 저절로 나간다"로 읽히면 안 된다 — 눌러야 하는 키가 글에 있어야 한다.
-            Assert.That(BulletTimeGaugeWidget.ReadyLabel("Space"), Does.Contain("Space"));
+            Assert.That(AssaultGaugeBar.ReadyLabel("Space"), Does.Contain("Space"));
             Assert.That(AssaultEditorUI.SlotTitle("Space"), Does.Contain("Space"));
-            Assert.That(BulletTimeGaugeWidget.ReadyLabel("Space"), Does.Not.Contain("자동"));
+            Assert.That(AssaultGaugeBar.ReadyLabel("Space"), Does.Not.Contain("자동"));
             Assert.That(AssaultEditorUI.SlotTitle("Space"), Does.Not.Contain("자동"));
         }
     }

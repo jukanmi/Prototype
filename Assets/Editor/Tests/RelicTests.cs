@@ -132,7 +132,7 @@ namespace Prototype.Tests
             Ally ally = NewAlly();
             float atk = ally.Stats.GetValue(StatType.AttackPower);
             float speed = ally.Stats.GetValue(StatType.MoveSpeed);
-            var body = new RelicBody(ally);
+            var body = new BodyBonuses(ally);
 
             RelicData power = Relic("힘", stackable: true, bonuses: Bonus(RelicStat.AttackPower, 0.1f));
             var held = new[] { power, power };
@@ -157,7 +157,7 @@ namespace Prototype.Tests
             float max = health.MaxValue;
             health.SetRatio(0.5f);
 
-            new RelicBody(ally).Apply(new[] { Relic("활력", bonuses: Bonus(RelicStat.MaxHealth, 0.2f)) });
+            new BodyBonuses(ally).Apply(new[] { Relic("활력", bonuses: Bonus(RelicStat.MaxHealth, 0.2f)) });
 
             Assert.That(health.MaxValue, Is.EqualTo(max * 1.2f).Within(0.001f));
             Assert.That(health.Ratio, Is.EqualTo(0.5f).Within(0.001f));

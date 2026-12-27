@@ -12,7 +12,7 @@ namespace Prototype.Tests
     /// 여기서는 그 앞의 조각만 본다: 평타 번호가 찍히는가, 적중 신호가 제대로 울리는가,
     /// 진영 필터가 맞는가, 한 대당 한 번으로 세는가.
     /// </summary>
-    public class BulletTimeGaugeRewardTests
+    public class AssaultGaugeRewardTests
     {
         private readonly List<GameObject> spawned = new List<GameObject>();
 
@@ -30,13 +30,13 @@ namespace Prototype.Tests
         [Test]
         public void Ally_EarnsGauge()
         {
-            Assert.That(TacticGauge.EarnsGauge(New<Ally>("Ally")), Is.True);
+            Assert.That(AssaultGauge.EarnsGauge(New<Ally>("Ally")), Is.True);
         }
 
         [Test]
         public void Enemy_DoesNotEarnGauge()
         {
-            Assert.That(TacticGauge.EarnsGauge(New<Enemy>("Enemy")), Is.False,
+            Assert.That(AssaultGauge.EarnsGauge(New<Enemy>("Enemy")), Is.False,
                 "적이 패링할 때마다 플레이어 게이지가 차면 안 된다");
         }
 
@@ -44,26 +44,26 @@ namespace Prototype.Tests
         public void Null_DoesNotEarnGauge()
         {
             // 공격자를 모르는 타격(장판 등)이 흘러 들어오는 경로가 있다.
-            Assert.That(TacticGauge.EarnsGauge(null), Is.False);
+            Assert.That(AssaultGauge.EarnsGauge(null), Is.False);
         }
 
         [Test]
         public void AllyHittingEnemy_EarnsBasicHitGauge()
         {
-            Assert.That(TacticGauge.EarnsBasicHitGauge(New<Ally>("Ally"), New<Enemy>("Enemy")), Is.True);
+            Assert.That(AssaultGauge.EarnsBasicHitGauge(New<Ally>("Ally"), New<Enemy>("Enemy")), Is.True);
         }
 
         [Test]
         public void EnemyHittingAlly_DoesNotEarnBasicHitGauge()
         {
-            Assert.That(TacticGauge.EarnsBasicHitGauge(New<Enemy>("Enemy"), New<Ally>("Ally")), Is.False,
+            Assert.That(AssaultGauge.EarnsBasicHitGauge(New<Enemy>("Enemy"), New<Ally>("Ally")), Is.False,
                 "적 평타에 맞았다고 플레이어 게이지가 차면 안 된다");
         }
 
         [Test]
         public void AllyHittingAlly_DoesNotEarnBasicHitGauge()
         {
-            Assert.That(TacticGauge.EarnsBasicHitGauge(New<Ally>("A"), New<Ally>("B")), Is.False,
+            Assert.That(AssaultGauge.EarnsBasicHitGauge(New<Ally>("A"), New<Ally>("B")), Is.False,
                 "적에게 맞혀야 보상이다");
         }
 

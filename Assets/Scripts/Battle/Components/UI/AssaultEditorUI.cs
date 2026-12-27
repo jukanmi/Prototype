@@ -86,7 +86,7 @@ namespace Prototype
 
             if (!CanOpen)
             {
-                BattleLog.Log(LogCategory.Bullet, AssaultEditGate.CanEdit
+                BattleLog.Log(LogCategory.Assault, AssaultEditGate.CanEdit
                     ? "총공격 편집창 안 열림 — 다른 창이 떠 있다"
                     : "총공격 편집창 안 열림 — 칸 안에서 싸움이 없을 때만 편성할 수 있다");
                 return;

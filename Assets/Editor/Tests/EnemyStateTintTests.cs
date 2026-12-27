@@ -8,7 +8,7 @@ namespace Prototype.Tests
     /// <summary>
     /// 상태는 실제 타격 경로(<c>Combat.Attack</c>)로 만든다.
     /// <c>Combat.SetCombatState</c>가 private이라 밖에서 상태를 직접 세울 수 없다 —
-    /// RecentHitEnemyHUDTests와 같은 방식이다.
+    /// EnemyHealthHUDTests와 같은 방식이다.
     /// </summary>
     public class EnemyStateTintTests
     {

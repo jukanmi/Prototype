@@ -154,16 +154,16 @@ namespace Prototype
 
         // ── 유물 · 스크롤 · 제단 강화 ────────────────────────────────────────
 
-        private readonly List<RelicBody> relicBodies = new List<RelicBody>();
+        private readonly List<BodyBonuses> relicBodies = new List<BodyBonuses>();
         private RunProgression relicRun;
         private MetaProgression meta;
 
         /// <summary>선 몸들의 기준값을 잡고 보유 유물 · 스크롤 · 제단 강화를 건다. 방 안에서 얻거나 마을에서 강화하면 그 자리에서 다시 건다.</summary>
         private void BindRelics()
         {
-            if (Hero != null) relicBodies.Add(new RelicBody(Hero));
+            if (Hero != null) relicBodies.Add(new BodyBonuses(Hero));
             foreach (Ally a in Members)
-                if (a != null) relicBodies.Add(new RelicBody(a));
+                if (a != null) relicBodies.Add(new BodyBonuses(a));
 
             relicRun = RunProgression.Current;
             relicRun.OnRelicsChanged += ApplyRelics;
