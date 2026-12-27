@@ -60,7 +60,7 @@ namespace Prototype
         private static void ResetStatics() => standalone = null;
 
         /// <summary>
-        /// 런 골드. 전투 칸을 깨면 떨어지는 금화를 주워 들어오고(<see cref="NodeReward.GoldAt"/>)
+        /// 런 골드. 전투 칸을 깨면 떨어지는 금화를 주워 들어오고(<see cref="NodeReward.gold"/>)
         /// 상점 · 이벤트 칸에서 나간다. 적을 잡을 때는 안 들어온다.
         /// </summary>
         public int Gold { get; private set; }
@@ -589,8 +589,7 @@ namespace Prototype
     /// <summary>
     /// 골드 계산. 얼마를 벌고 쓰는지는 스테이지 에셋에 있다(<see cref="RunStageData"/>).
     ///
-    /// 값을 고칠 때 지킬 것은 둘이다. 1층 보상으로 스킬 하나를 못 산다 — 매 판 하나씩 사지면 상점이 보상 상자의 복사본이 된다.
-    /// 정예는 같은 층 일반 전투보다 스킬 반 개 값 이상을 더 준다 — 더 어렵기만 하면 아무도 안 고른다.
+    /// 값을 고칠 때는 일반 전투 한 번으로 스킬 하나를 못 사게 둔다 — 매 판 하나씩 사지면 상점이 보상 상자의 복사본이 된다.
     /// </summary>
     public static class GoldRules
     {

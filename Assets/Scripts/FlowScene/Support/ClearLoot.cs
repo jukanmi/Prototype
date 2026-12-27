@@ -112,7 +112,7 @@ namespace Prototype
     /// 전투 칸을 깨면 <see cref="BattleSceneController"/>가 부른다 — 금화와 상자를 바닥에 놓는다.
     ///
     /// <list type="bullet">
-    /// <item><b>금화</b> — 주우면 그 칸의 클리어 골드(<see cref="NodeReward.GoldAt"/>)가 들어온다.</item>
+    /// <item><b>금화</b> — 주우면 그 칸의 클리어 골드(<see cref="NodeReward.gold"/>)가 들어온다.</item>
     /// <item><b>상자</b> — 열면 스킬 두루마리 셋이 튀어나온다(<see cref="SkillOfferRules"/>로 뽑는다).
     /// 하나를 주우면 런 덱과 지금 손패에 들어가고 나머지 둘은 사라진다. 상자는 여는 순간 사라진다.</item>
     /// <item><b>음식</b> — 개수는 <see cref="FoodRules.DropCount"/>가 뽑는다. 먹으면 사라지고 파티 전원이 회복한다(<see cref="PartyHeal"/>).</item>

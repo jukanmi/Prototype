@@ -7,7 +7,7 @@ namespace Prototype
     /// 스테이지 하나 — 지도, 노드 종류별 클리어 보상, 상점. 스테이지마다 에셋을 하나씩 만든다.
     /// <c>GameManager</c>가 지금 도는 스테이지를 든다. 전투 방 하나(<c>Stage_01</c> 씬, <c>StageRoom</c>)와는 다른 말이다.
     ///
-    /// 보상은 스테이지, 노드 종류, 층으로 정해진다. 층마다 달라지지 않게 하려면 <see cref="NodeReward.goldPerFloor"/>를 0으로 둔다.
+    /// 보상은 스테이지와 노드 종류로만 정해진다. 같은 스테이지의 같은 종류는 보상이 모두 같다.
     /// </summary>
     [CreateAssetMenu(fileName = "RunStage_", menuName = "Prototype/런 스테이지", order = 39)]
     public class RunStageData : ScriptableObject
@@ -31,11 +31,7 @@ namespace Prototype
     {
         public MapNodeKind kind;
 
-        [Tooltip("1층에서 받는 골드.")]
         [Min(0)] public int gold;
-
-        [Tooltip("한 층 올라갈 때마다 더 받는 골드. 0이면 층과 상관없이 같다.")]
-        [Min(0)] public int goldPerFloor;
 
         [Tooltip("스킬 상자(셋 중 하나를 고른다)를 놓는가.")]
         public bool skillChest;
@@ -47,9 +43,6 @@ namespace Prototype
         [Range(0f, 1f)] public float scrollChance;
 
         public FoodDropTable food = new FoodDropTable();
-
-        /// <summary>그 층에서 받는 골드. 층 번호는 1부터 세고, 1보다 작으면 1로 본다.</summary>
-        public int GoldAt(int floorNumber) => gold + goldPerFloor * (Mathf.Max(1, floorNumber) - 1);
     }
 
     /// <summary>상점이 파는 것의 값과 재고. 값은 모두 할인 전이다(<see cref="GoldRules.PriceNow"/>).</summary>

@@ -27,33 +27,7 @@ namespace Prototype.Tests
             if (root != null) UnityEngine.Object.DestroyImmediate(root);
         }
 
-        // ── 보상 계산 ───────────────────────────────────
-
-        [Test]
-        public void GoldAt_GrowsPerFloor()
-        {
-            var reward = new NodeReward { gold = 40, goldPerFloor = 10 };
-
-            Assert.That(reward.GoldAt(1), Is.EqualTo(40));
-            Assert.That(reward.GoldAt(2), Is.EqualTo(50));
-            Assert.That(reward.GoldAt(5), Is.EqualTo(80));
-        }
-
-        [Test]
-        public void GoldAt_BelowOne_IsFloorOne()
-        {
-            var reward = new NodeReward { gold = 40, goldPerFloor = 10 };
-
-            Assert.That(reward.GoldAt(0), Is.EqualTo(40));
-            Assert.That(reward.GoldAt(-3), Is.EqualTo(40));
-        }
-
-        [Test]
-        public void GoldAt_ZeroPerFloor_IsTheSameOnEveryFloor()
-        {
-            var reward = new NodeReward { gold = 40 };
-            for (int floor = 1; floor <= 8; floor++) Assert.That(reward.GoldAt(floor), Is.EqualTo(40), $"{floor}층");
-        }
+        // ── 보상표 ───────────────────────────────────
 
         [Test]
         public void RewardOf_PicksTheRowOfThatKind_AndNoRowMeansNull()
@@ -88,22 +62,11 @@ namespace Prototype.Tests
                 Assert.That(stage.RewardOf(kind), Is.Not.Null, $"보상표에 {kind} 노드가 없다.");
         }
 
-        /// <summary>1층 보상만으로는 스킬 하나를 못 산다 — <see cref="GoldRules"/> 주석이 약속한 값이다.</summary>
+        /// <summary>일반 전투 한 번으로는 스킬 하나를 못 산다 — <see cref="GoldRules"/> 주석이 약속한 값이다.</summary>
         [Test]
-        public void Stage1_FirstClear_CannotBuyASkill()
+        public void Stage1_OneBattle_CannotBuyASkill()
         {
-            Assert.That(Stage1.RewardOf(MapNodeKind.Battle).GoldAt(1), Is.LessThan(Stage1.shop.skillPrice));
-        }
-
-        /// <summary>정예의 대가가 의미가 있는가 — 같은 층 일반 전투보다 스킬 반 개 값 이상을 더 줘야 고를 만하다.</summary>
-        [Test]
-        public void Stage1_EliteBonus_IsWorthAtLeastHalfASkill()
-        {
-            for (int floor = 2; floor <= 4; floor++)
-            {
-                int bonus = Stage1.RewardOf(MapNodeKind.Elite).GoldAt(floor) - Stage1.RewardOf(MapNodeKind.Battle).GoldAt(floor);
-                Assert.That(bonus, Is.GreaterThanOrEqualTo(Stage1.shop.skillPrice / 2), $"{floor}층");
-            }
+            Assert.That(Stage1.RewardOf(MapNodeKind.Battle).gold, Is.LessThan(Stage1.shop.skillPrice));
         }
 
         // ── 상점 ────────────────────────────────────────

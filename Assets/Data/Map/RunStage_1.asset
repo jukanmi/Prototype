@@ -16,7 +16,6 @@ MonoBehaviour:
   rewards:
   - kind: 0
     gold: 40
-    goldPerFloor: 10
     skillChest: 1
     relic: 0
     scrollChance: 0.35
@@ -30,7 +29,6 @@ MonoBehaviour:
       healRatio: 0.2
   - kind: 1
     gold: 60
-    goldPerFloor: 15
     skillChest: 1
     relic: 1
     scrollChance: 0.6
@@ -44,7 +42,6 @@ MonoBehaviour:
       healRatio: 0.2
   - kind: 5
     gold: 40
-    goldPerFloor: 10
     skillChest: 0
     relic: 1
     scrollChance: 0.35

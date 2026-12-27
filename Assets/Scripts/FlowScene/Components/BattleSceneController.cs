@@ -316,15 +316,14 @@ namespace Prototype
             if (gm.HasNextNode)
             {
                 NodeReward reward = gm.RunStage != null ? gm.RunStage.RewardOf(kind) : null;
-                int gold = reward != null ? reward.GoldAt(gm.FloorNumber) : 0;
-                RelicData gained = DropLoot(reward, gold, kind);
+                RelicData gained = DropLoot(reward, kind);
 
                 // 안내만 띄우고 조작은 막지 않는다. 걸어가야 넘어가는 방식이다. 안내 칸은 폭 260이라 짧게 쓴다.
                 // 정예는 금화 · 유물을 보여 준다 — 정예를 고른 값을 받았다는 것이 화면에서 확인돼야 다음에도 고른다.
                 bool elite = kind == MapNodeKind.Elite;
                 string relic = gained != null ? " · 유물 1개" : "";
-                string label = elite
-                    ? $"금화 {gold}{relic} · 지도로"
+                string label = elite && reward != null
+                    ? $"금화 {reward.gold}{relic} · 지도로"
                     : "보상을 줍고 지도로";
 
                 resultUI?.ShowExitArrow(label, elite ? "정예 클리어" : "스테이지 클리어");
@@ -347,7 +346,7 @@ namespace Prototype
         /// 보유 한도가 찼을 때만 바닥에 놓이고, 주우면 교체 창이 뜬다.
         /// </summary>
         /// <returns>나온 유물. 없으면 null.</returns>
-        private RelicData DropLoot(NodeReward reward, int gold, MapNodeKind kind)
+        private RelicData DropLoot(NodeReward reward, MapNodeKind kind)
         {
             if (reward == null)
             {
@@ -366,7 +365,7 @@ namespace Prototype
             RelicData relic = reward.relic ? run.RollRelic(kind) : null;
             bool taken = relic != null && run.AddRelic(relic, RelicCatalog.Get().MaxHeld);
 
-            ClearLoot.Drop(at, finalArea, exitLine, gold, reward.skillChest, elite,
+            ClearLoot.Drop(at, finalArea, exitLine, reward.gold, reward.skillChest, elite,
                            reward.food, scroll, taken ? null : relic);
 
             if (taken)
