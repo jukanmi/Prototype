@@ -61,8 +61,8 @@ namespace Prototype
         [Tooltip("한 번 방문에 살 수 있는 음식 개수. 0이면 음식을 안 판다.")]
         [Min(0)] public int foodStock = 1;
 
-        [Tooltip("스킬 하나를 지우는 값(골드). 임시값.")]
-        [Min(0)] public int removePrice = 50;
+        [Tooltip("스킬 하나를 지우는 값(골드).")]
+        [Min(0)] public int removePrice = 70;
 
         [Tooltip("한 번 방문에 지울 수 있는 횟수. 0이면 스킬 삭제가 없다. 임시값.")]
         [Min(0)] public int removeStock = 1;
