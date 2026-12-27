@@ -340,8 +340,9 @@ namespace Prototype.Tests
         public void BasicAttack_TakesTheScaledTime(float attackSpeed, float windupSpeed)
         {
             Entity body = NewBody<Enemy>();
+            body.gameObject.AddComponent<BasicAttackProfile>();   // 평타 시간은 이 컴포넌트가 든다
             BasicAttackTiming t = body.GetBasicStageTiming(0);
-            Assume.That(t.windup, Is.GreaterThan(0f));
+            Assert.That(t.windup, Is.GreaterThan(0f), "선행 조건: 선딜이 있어야 전조 감속을 잴 수 있다");
             body.AttackSpeedScale = attackSpeed;
             body.WindupSpeedScale = windupSpeed;
 

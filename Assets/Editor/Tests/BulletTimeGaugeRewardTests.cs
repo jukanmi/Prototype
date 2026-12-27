@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -94,8 +95,8 @@ namespace Prototype.Tests
         [Test]
         public void BasicHitLanding_FiresOnAnyBasicHitLanded()
         {
-            Combat attacker = NewCombat("Attacker", Vector3.zero);
-            Combat victim = NewCombat("Victim", InFront);
+            Combat attacker = NewCombat<Ally>("Attacker", Vector3.zero);
+            Combat victim = NewCombat<Enemy>("Victim", InFront);
             HitData hit = Basic(7);
 
             var calls = new List<(Combat a, Combat v, int swing)>();
@@ -121,8 +122,8 @@ namespace Prototype.Tests
         [Test]
         public void NonBasicHit_DoesNotFire()
         {
-            Combat attacker = NewCombat("Attacker", Vector3.zero);
-            Combat victim = NewCombat("Victim", InFront);
+            Combat attacker = NewCombat<Ally>("Attacker", Vector3.zero);
+            Combat victim = NewCombat<Enemy>("Victim", InFront);
 
             int calls = 0;
             void Handler(Combat a, Combat v, int s) => calls++;
@@ -130,7 +131,7 @@ namespace Prototype.Tests
             CombatEvents.OnAnyBasicHitLanded += Handler;
             try
             {
-                attacker.Attack(victim, in Poke);
+                Assert.That(attacker.Attack(victim, in Poke), Is.True, "선행 조건: 적중했다");
             }
             finally
             {
@@ -143,8 +144,8 @@ namespace Prototype.Tests
         [Test]
         public void ParriedBasicHit_DoesNotFire()
         {
-            Combat attacker = NewCombat("Attacker", InFront);
-            Combat victim = NewCombat("Victim", Vector3.zero);
+            Combat attacker = NewCombat<Enemy>("Attacker", InFront);
+            Combat victim = NewCombat<Ally>("Victim", Vector3.zero);
             HitData hit = Basic(3);
 
             int calls = 0;
@@ -155,6 +156,7 @@ namespace Prototype.Tests
             {
                 victim.BeginParryWindow();
                 Assert.That(attacker.Attack(victim, in hit), Is.False, "선행 조건: 패링당했다");
+                Assert.That(victim.IsParryInvulnerable, Is.True, "선행 조건: 다른 까닭이 아니라 패링으로 막았다");
             }
             finally
             {
@@ -236,10 +238,19 @@ namespace Prototype.Tests
             return go.AddComponent<T>();
         }
 
-        private Combat NewCombat(string name, Vector3 position)
+        /// <summary>
+        /// 같은 편은 때릴 수 없으니 때리는 쪽과 맞는 쪽을 다른 편으로 만든다.
+        /// 에디트 모드는 Awake를 안 부른다. 직접 부른다.
+        /// </summary>
+        private Combat NewCombat<T>(string name, Vector3 position) where T : Entity
         {
-            Ally body = New<Ally>(name);
+            Entity body = New<T>(name);
             body.transform.position = position;
+
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            typeof(Physics).GetMethod("Awake", flags).Invoke(body.Physics, null);
+            typeof(Combat).GetMethod("Awake", flags).Invoke(body.Combat, null);
+            typeof(Entity).GetMethod("Awake", flags).Invoke(body, null);
             return body.Combat;
         }
     }
