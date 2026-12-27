@@ -94,12 +94,17 @@ namespace Prototype.Tests
             var recipe = AssetDatabase.LoadAssetAtPath<RunMapRecipe>(recipePath);
             Assert.That(recipe, Is.Not.Null, $"{recipePath} 가 없다.");
 
+            // 씬을 열면 유니티가 안 쓰는 에셋을 메모리에서 내린다. 지역 변수로만 쥔 레시피도 안 쓰는 것으로 친다.
+            // 그래서 필요한 값은 첫 씬을 열기 전에 꺼내 둔다.
+            string recipeName = recipe.name;
+            FloorRule[] floors = recipe.floors;
+
             var checkedScenes = new Dictionary<string, StageRoom>();
             int rangedFloors = 0;
 
-            for (int f = 0; f < recipe.FloorCount; f++)
+            for (int f = 0; f < floors.Length; f++)
             {
-                FloorRule floor = recipe.floors[f];
+                FloorRule floor = floors[f];
                 if (!floor.HasRoomRange) continue;
 
                 rangedFloors++;
@@ -109,18 +114,18 @@ namespace Prototype.Tests
                     if (!RunMapRules.GetsRoomModifier(c.kind) || !c.HasScene) continue;
 
                     string path = ScenePathOf(c.Scene);
-                    Assert.That(path, Is.Not.Null, $"{recipe.name} {f}층: '{c.Scene}' 를 Build Settings 에서 못 찾는다.");
+                    Assert.That(path, Is.Not.Null, $"{recipeName} {f}층: '{c.Scene}' 를 Build Settings 에서 못 찾는다.");
 
                     StageRoom room = StageRoom.FindIn(EditorSceneManager.OpenScene(path, OpenSceneMode.Single));
                     Assert.That(room, Is.Not.Null,
-                        $"{recipe.name} {f}층: 방 크기 범위({floor.roomPercentMin}~{floor.roomPercentMax}%)가 있는데 " +
+                        $"{recipeName} {f}층: 방 크기 범위({floor.roomPercentMin}~{floor.roomPercentMax}%)가 있는데 " +
                         $"후보 '{c.Scene}' 에 StageRoom 이 없다 — 이 층의 범위를 0으로 두거나 씬을 다른 층으로 옮길 것.");
 
                     foreach (int percent in new[] { floor.roomPercentMin, floor.roomPercentMax })
                     {
                         RoomRect sized = RoomRules.Scale(room.BaseRoom, percent);
                         Assert.That(RoomRules.Fits(sized), Is.True,
-                            $"{recipe.name} {f}층 '{c.Scene}': 기준 방 {room.BaseRoom} 을 {percent}%로 바꾸면 {sized} — 규칙을 못 지킨다.");
+                            $"{recipeName} {f}층 '{c.Scene}': 기준 방 {room.BaseRoom} 을 {percent}%로 바꾸면 {sized} — 규칙을 못 지킨다.");
                     }
 
                     checkedScenes[c.Scene] = room;
@@ -130,12 +135,12 @@ namespace Prototype.Tests
             // 조건이 잘못 좁혀져 전부 건너뛰면 이 테스트는 아무것도 안 보면서 통과한다.
             if (expectRanges)
             {
-                Assert.That(rangedFloors, Is.GreaterThan(0), $"{recipe.name}: 방 크기 범위가 있는 층이 하나도 없다");
-                Assert.That(checkedScenes.Count, Is.GreaterThan(0), $"{recipe.name}: 확인한 씬이 없다");
+                Assert.That(rangedFloors, Is.GreaterThan(0), $"{recipeName}: 방 크기 범위가 있는 층이 하나도 없다");
+                Assert.That(checkedScenes.Count, Is.GreaterThan(0), $"{recipeName}: 확인한 씬이 없다");
             }
             else
             {
-                Assert.That(rangedFloors, Is.Zero, $"{recipe.name}: 디버그 경로는 방 크기를 흔들지 않는다");
+                Assert.That(rangedFloors, Is.Zero, $"{recipeName}: 디버그 경로는 방 크기를 흔들지 않는다");
             }
         }
 
