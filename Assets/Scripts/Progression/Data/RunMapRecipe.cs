@@ -1,5 +1,6 @@
 // 런 지도의 모양 = 애셋 하나. 층 목록과 층마다 뽑을 후보.
-// 모델과 생성 규칙은 RunMap.cs에 있다. 이 파일은 유니티가 애셋 타입마다 자기 이름의 파일을 요구해서 따로 있다.
+// 모델(RunMap.cs) · 규칙(RunMapRules.cs) · 생성(RunMapGenerator.cs) · 진행(RunMapProgress.cs)은 Progression/Support에 있다.
+// 이 파일은 유니티가 애셋 타입마다 자기 이름의 파일을 요구해서 따로 있다.
 
 using System.Collections.Generic;
 using UnityEngine;
