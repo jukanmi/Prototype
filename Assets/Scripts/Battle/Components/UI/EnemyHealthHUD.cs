@@ -405,7 +405,7 @@ namespace Prototype
             if (bar.name.gameObject.activeSelf && owner != null && owner.Physics != null)
             {
                 Vector3 head = cam.WorldToScreenPoint(
-                    EnemyStateLabel.LabelPosition(ground, owner.Physics.Height, NameHeadOffset));
+                    BeltScroll.HeadPosition(ground, owner.Physics.Height, NameHeadOffset));
 
                 if (RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, head, null, out Vector2 headLocal))
                     bar.name.rectTransform.position = canvasRect.TransformPoint(headLocal);

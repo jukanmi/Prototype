@@ -86,6 +86,14 @@ namespace Prototype
         public static Vector3 ToView(Vector3 ground, float height = 0f)
             => ground + Vector3.up * height;
 
+        /// <summary>
+        /// 캐릭터 머리 위에 띄우는 표시(이름표 · 상태 라벨 · 게이지 · 마커)의 월드 위치.
+        /// <see cref="ToView"/>로 점프 높이를 얹은 뒤, 기울어진 카메라의 화면 위(<see cref="ScreenUp"/>)로
+        /// <paramref name="headOffset"/>만큼 올린다.
+        /// </summary>
+        public static Vector3 HeadPosition(Vector3 ground, float height, float headOffset)
+            => ToView(ground, height) + ScreenUp * headOffset;
+
         /// <summary>그리는 위치 → 바닥 좌표. 높이만 떨군다.</summary>
         public static Vector3 ToGround(Vector3 world, float groundY = 0f)
             => new Vector3(world.x, groundY, world.z);

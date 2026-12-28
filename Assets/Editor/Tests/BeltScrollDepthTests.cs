@@ -87,6 +87,29 @@ namespace Prototype.Tests
             Assert.That(p.z, Is.EqualTo(-1.75f).Within(0.0001f));
         }
 
+        /// <summary>머리 위 좌표는 점프 높이를 얹은 뒤 기울어진 화면 위(<see cref="BeltScroll.ScreenUp"/>)로 올린다.</summary>
+        [Test]
+        public void HeadPosition_LiftsAlongScreenUp_WithoutSidewaysShift()
+        {
+            var ground = new Vector3(3f, 0f, -1.5f);
+            Vector3 p = BeltScroll.HeadPosition(ground, height: 2f, headOffset: 2.7f);
+
+            Assert.That(p.x, Is.EqualTo(3f).Within(0.0001f));
+            Assert.That(p.y, Is.EqualTo(2f + 2.7f * BeltScrollTestCamera.Cos).Within(0.0001f));
+            Assert.That(p.z, Is.EqualTo(-1.5f + 2.7f * BeltScrollTestCamera.Sin).Within(0.0001f));
+        }
+
+        /// <summary>HUD와 Vfx 머리 위 표시가 모두 같은 <see cref="BeltScroll.HeadPosition"/> 공식을 공유한다.</summary>
+        [Test]
+        public void HeadPosition_MatchesVfxDelegates()
+        {
+            var ground = new Vector3(-1.2f, 0f, 2.4f);
+            Vector3 expected = BeltScroll.HeadPosition(ground, height: 1.5f, headOffset: 2.2f);
+
+            Assert.That(EnemyStateLabel.LabelPosition(ground, 1.5f, 2.2f), Is.EqualTo(expected));
+            Assert.That(WorldMarker.Position(ground, 1.5f, 2.2f), Is.EqualTo(expected));
+        }
+
         [Test]
         public void ViewToGround_RoundTrip_StillMatches()
         {

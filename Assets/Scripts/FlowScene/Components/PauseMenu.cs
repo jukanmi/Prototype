@@ -173,7 +173,7 @@ namespace Prototype
             Sync();
             root.SetActive(true);
             SetHintVisible(false);
-            NodeWindows.Focus(first);
+            UiKit.Focus(first);
         }
 
         public void Close()
@@ -208,14 +208,14 @@ namespace Prototype
         {
             if (confirm == null) return;
             confirm.SetActive(true);
-            NodeWindows.Focus(confirmCancel);   // 기본 포커스는 물러나는 쪽 — Enter 연타로 런이 날아가지 않게
+            UiKit.Focus(confirmCancel);   // 기본 포커스는 물러나는 쪽 — Enter 연타로 런이 날아가지 않게
         }
 
         private void HideConfirm()
         {
             if (confirm == null) return;
             confirm.SetActive(false);
-            NodeWindows.Focus(restartButton);
+            UiKit.Focus(restartButton);
         }
 
         private void ConfirmRestart()

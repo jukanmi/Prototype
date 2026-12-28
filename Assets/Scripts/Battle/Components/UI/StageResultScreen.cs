@@ -151,7 +151,7 @@ namespace Prototype
 
             Button menuButton = UiKit.NewButton(m.Buttons, "Btn_Menu", "마을로", ButtonKind.Primary, ButtonSize);
             menuButton.onClick.AddListener(HandleMenu);
-            NodeWindows.Focus(menuButton);
+            UiKit.Focus(menuButton);
         }
 
         // ── 패배 ────────────────────────────────────────
@@ -168,7 +168,7 @@ namespace Prototype
 
             Button menuButton = UiKit.NewButton(m.Buttons, "Btn_Menu", "마을로", ButtonKind.Primary, ButtonSize);
             menuButton.onClick.AddListener(HandleMenu);
-            NodeWindows.Focus(menuButton);
+            UiKit.Focus(menuButton);
         }
 
         // ── 공용 ────────────────────────────────────────

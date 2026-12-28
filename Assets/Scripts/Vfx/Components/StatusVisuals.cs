@@ -75,8 +75,7 @@ namespace Prototype
         public static Vector3 RowPosition(Vector3 ground, float height, float headOffset,
                                           int row, float rowStep, float width)
         {
-            Vector3 center = BeltScroll.ToView(ground, height)
-                           + BeltScroll.ScreenUp * (headOffset + row * rowStep);
+            Vector3 center = BeltScroll.HeadPosition(ground, height, headOffset + row * rowStep);
             center.x -= width * 0.5f;
             return center;
         }

@@ -5,7 +5,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Prototype
@@ -63,16 +62,6 @@ namespace Prototype
             UiKit.Place(b, new Vector2(0.5f, 0f), new Vector2(0f, 60f), ExitSize);
             b.onClick.AddListener(() => onClick?.Invoke());
             return b;
-        }
-
-        /// <summary>
-        /// 키보드로도 누를 수 있게 이 칸을 잡아 둔다(EventSystem 선택). 마을 창 · 일시정지가 쓴다.
-        /// 상점 · 선택지는 따로 커서(<see cref="KeyMenu"/>)를 쓴다.
-        /// </summary>
-        public static void Focus(Selectable target)
-        {
-            if (target == null || EventSystem.current == null) return;
-            EventSystem.current.SetSelectedGameObject(target.gameObject);
         }
 
         /// <summary>

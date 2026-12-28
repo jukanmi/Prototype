@@ -294,7 +294,7 @@ namespace Prototype
         {
             body.text = lines[index];
             hint.text = index < lines.Length - 1 ? $"[{InteractKey}] 다음 ▶" : $"[{InteractKey}] 닫기";
-            NodeWindows.Focus(box);
+            UiKit.Focus(box);
         }
 
         /// <summary>다음 장. 마지막 장이었으면 닫고 <see cref="onFinished"/>를 부른다.</summary>
@@ -361,7 +361,7 @@ namespace Prototype
 
             // 빈 곳을 클릭하면 선택이 풀려 Enter가 안 먹는다. 되잡는다.
             if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject != box.gameObject)
-                NodeWindows.Focus(box);
+                UiKit.Focus(box);
         }
 
         /// <summary>

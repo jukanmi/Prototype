@@ -253,6 +253,16 @@ namespace Prototype
 #endif
         }
 
+        /// <summary>
+        /// 키보드로도 누를 수 있게 이 칸을 잡아 둔다(EventSystem 선택). 창 · 일시정지 · 결과 화면이 쓴다.
+        /// 상점 · 선택지는 따로 커서(<see cref="MenuCursor"/>)를 쓴다.
+        /// </summary>
+        public static void Focus(Selectable target)
+        {
+            if (target == null || EventSystem.current == null) return;
+            EventSystem.current.SetSelectedGameObject(target.gameObject);
+        }
+
         // ── 조각 ─────────────────────────────────────────
 
         public static RectTransform NewRect(Transform parent, string name)

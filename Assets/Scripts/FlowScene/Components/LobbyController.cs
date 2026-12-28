@@ -291,7 +291,7 @@ namespace Prototype
             }
 
             Button close = NodeWindows.BottomButton(panel, "닫기", NodeWindows.ExitColor, CloseWindows);
-            NodeWindows.Focus(first != null ? first : close);
+            UiKit.Focus(first != null ? first : close);
         }
 
         // ── 기록판 ──────────────────────────────────────
@@ -307,7 +307,7 @@ namespace Prototype
                  -190f, 26, NodeWindows.BodyColor);
             Line(panel, "Currency", $"기억 조각  {meta.Currency}", -240f, 26, NodeWindows.SubColor);
 
-            NodeWindows.Focus(NodeWindows.BottomButton(panel, "닫기", NodeWindows.ExitColor, CloseWindows));
+            UiKit.Focus(NodeWindows.BottomButton(panel, "닫기", NodeWindows.ExitColor, CloseWindows));
         }
 
         // ── 화면 ────────────────────────────────────────

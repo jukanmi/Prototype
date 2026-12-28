@@ -201,7 +201,7 @@ namespace Prototype
             if (_reselect != null)
             {
                 if (AnyKeyHeld()) return;
-                NodeWindows.Focus(_reselect);
+                UiKit.Focus(_reselect);
                 _reselect = null;
             }
 
@@ -232,7 +232,7 @@ namespace Prototype
 
             // 첫 [변경]을 잡아 둔다 — 아무것도 안 잡혀 있으면 방향키 · Enter가 먹지 않는다.
             _lastSelected = null;
-            NodeWindows.Focus(_changeButtons.Count > 0 ? _changeButtons[0] : _closeButton);
+            UiKit.Focus(_changeButtons.Count > 0 ? _changeButtons[0] : _closeButton);
         }
 
         public void Close()

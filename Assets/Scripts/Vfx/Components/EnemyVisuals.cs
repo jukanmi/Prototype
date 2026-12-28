@@ -180,8 +180,7 @@ namespace Prototype
         /// 글자 크기는 안 건드린다. 어느 깊이에서나 같게 읽혀야 한다.
         /// </summary>
         public static Vector3 LabelPosition(Vector3 ground, float height, float headOffset)
-            => BeltScroll.ToView(ground, height)
-             + BeltScroll.ScreenUp * headOffset;
+            => BeltScroll.HeadPosition(ground, height, headOffset);
 
         // 캐릭터 위치는 LateUpdate에 확정된다(BeltScrollView). 그 뒤에 읽는다.
         // TimeControl을 보지 않으므로 시간이 멈춘 동안에도 보인다.
