@@ -47,7 +47,7 @@ namespace Prototype
         public FoodDropTable food = new FoodDropTable();
     }
 
-    /// <summary>상점이 파는 것의 값과 재고. 값은 모두 할인 전이다(<see cref="GoldRules.PriceNow"/>).</summary>
+    /// <summary>상점이 파는 것의 값과 재고. 값은 모두 할인 전이다(<see cref="ShopStock.PriceNow"/>).</summary>
     [Serializable]
     public class ShopData
     {

@@ -357,25 +357,24 @@ namespace Prototype
             // 끝나는 방 한가운데 — 마지막으로 서 있던 자리에 떨어지면 벽 · 출구 쪽에 몰려 글이 겹치거나 가린다.
             Vector3 at = new Vector3(finalArea.CenterX, 0f, finalArea.CenterZ);
 
-            bool elite = kind == MapNodeKind.Elite;
-            ScrollData scroll = ScrollDropRules.Roll(reward.scrollChance, ScrollCatalog.All(),
-                                                     UnityEngine.Random.value, UnityEngine.Random.value);
-
             RunProgression run = RunProgression.Current;
-            RelicData relic = reward.relic ? run.RollRelic(kind) : null;
-            bool taken = relic != null && run.AddRelic(relic, RelicCatalog.Get().MaxHeld);
+            RelicCatalog relics = RelicCatalog.Get();
+            int maxRelics = relics != null ? relics.MaxHeld : 0;
 
-            ClearLoot.Drop(at, finalArea, exitLine, reward.gold, reward.skillChoices, elite,
-                           reward.food, scroll, taken ? null : relic);
+            ClearRewardResult result = ClearReward.Resolve(
+                reward, kind, run, ScrollCatalog.All(),
+                run.RollRelic, maxRelics, () => UnityEngine.Random.value);
 
-            if (taken)
+            ClearLoot.Drop(at, finalArea, exitLine, in result);
+
+            if (result.RelicAutoTaken)
             {
                 AudioManager.Play(SfxId.RelicPick);
-                LootPickup.Popup(at, $"유물 — {relic.Label}", UiTheme.Gold);
-                Debug.Log($"[Battle] 클리어 보상 유물 — {relic.Label} ({relic.rarity})");
+                LootPickup.Popup(at, $"유물 — {result.Relic.Label}", UiTheme.Gold);
+                Debug.Log($"[Battle] 클리어 보상 유물 — {result.Relic.Label} ({result.Relic.rarity})");
             }
 
-            return relic;
+            return result.Relic;
         }
 
         private void HandleDefeat()

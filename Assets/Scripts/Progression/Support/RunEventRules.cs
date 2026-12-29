@@ -6,9 +6,24 @@ namespace Prototype
 {
     // ══ RunEventRules ═══════════════════════════════════════════
 
-    /// <summary>이벤트 선택지의 판단. 순수 함수라 씬 없이 검증한다.</summary>
+    /// <summary>이벤트 후보 선택과 선택지 판단. 순수 함수라 씬 없이 검증한다.</summary>
     public static class RunEventRules
     {
+        /// <summary>null을 제외한 후보 중 하나를 고른다. 후보가 없거나 <paramref name="roll"/>이 null이면 null.</summary>
+        public static RunEventData Pick(IReadOnlyList<RunEventData> candidates, Func<float> roll)
+        {
+            if (candidates == null || roll == null) return null;
+
+            var pool = new List<RunEventData>(candidates.Count);
+            for (int i = 0; i < candidates.Count; i++)
+                if (candidates[i] != null) pool.Add(candidates[i]);
+
+            if (pool.Count == 0) return null;
+
+            int index = Mathf.Clamp((int)(roll() * pool.Count), 0, pool.Count - 1);
+            return pool[index];
+        }
+
         /// <summary>
         /// 고를 수 있는가. <b>골드가 모자라면 막는다</b> — 반만 내고 결과를 다 받는 것도,
         /// 결과만 받고 한 푼도 안 내는 것도 둘 다 공짜가 된다.

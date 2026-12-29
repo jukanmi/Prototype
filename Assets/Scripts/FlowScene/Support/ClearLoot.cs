@@ -136,40 +136,36 @@ namespace Prototype
         private const float FlySeconds = 0.45f;
 
         /// <param name="spot">보상이 놓일 한가운데 — 끝나는 방의 한가운데를 준다.</param>
-        /// <param name="gold">금화 하나에 든 골드. 0 이하면 금화를 안 놓는다.</param>
-        /// <param name="skillChoices">상자에 든 스킬 개수. 0이면 상자를 안 놓는다.</param>
-        /// <param name="elite">정예 칸 — 빨간 상자.</param>
-        /// <param name="food">음식 개수 표와 회복량. null이면 음식을 안 놓는다.</param>
-        /// <param name="scroll">떨어진 스크롤. 없으면 null.</param>
-        /// <param name="relic">한도가 차서 못 들어온 유물. 없으면 null.</param>
-        public static void Drop(Vector3 spot, RoomRect room, float exitLine, int gold, int skillChoices, bool elite,
-                                FoodDropTable food, ScrollData scroll, RelicData relic)
+        /// <param name="reward">규칙(<see cref="ClearReward.Resolve"/>)이 정한 클리어 보상.</param>
+        public static void Drop(Vector3 spot, RoomRect room, float exitLine, in ClearRewardResult reward)
         {
             LootArt art = LootArt.Get();
             Vector3 center = ClearLootRules.Center(spot, room, exitLine);
 
-            if (gold > 0) DropGold(ClearLootRules.GoldAt(center), gold, art);
+            if (reward.Gold > 0) DropGold(ClearLootRules.GoldAt(center), reward.Gold, art);
 
-            int foodCount = FoodRules.DropCount(food, Random.value);
-            int count = foodCount + (scroll != null ? 1 : 0) + (relic != null ? 1 : 0);
+            int foodCount = reward.FoodCount;
+            RelicData droppedRelic = reward.DroppedRelic;
+            int count = foodCount + (reward.Scroll != null ? 1 : 0) + (droppedRelic != null ? 1 : 0);
             Vector3[] back = ClearLootRules.FoodRow(center, room, exitLine, count);
 
-            if (foodCount > 0) DropFood(back, foodCount, food.healRatio, art);
-            if (scroll != null) DropScroll(back[foodCount], scroll, art);
-            if (relic != null) DropRelic(back[count - 1], relic, art);
+            if (foodCount > 0) DropFood(back, foodCount, reward.FoodHealRatio, art);
+            if (reward.Scroll != null) DropScroll(back[foodCount], reward.Scroll, art);
+            if (droppedRelic != null) DropRelic(back[count - 1], droppedRelic, art);
 
-            if (skillChoices > 0)
+            if (reward.SkillChoices > 0)
             {
+                int skillChoices = reward.SkillChoices;
                 Vector3 at = ClearLootRules.ChestAt(center);
-                Sprite closed = art != null ? art.ChestOf(elite, false) : null;
+                Sprite closed = art != null ? art.ChestOf(reward.Elite, false) : null;
 
-                LootPickup.Create(elite ? "Loot_EliteChest" : "Loot_Chest", at, closed, Color.white, ChestSize, 0f,
+                LootPickup.Create(reward.Elite ? "Loot_EliteChest" : "Loot_Chest", at, closed, Color.white, ChestSize, 0f,
                                   "상자", ClearLootRules.PickRadius,
                                   box => OpenChest(box, skillChoices, room, exitLine));
             }
 
-            Debug.Log($"[Loot] 보상 — 금화 {gold} · 상자 {(skillChoices > 0 ? (elite ? "정예" : "일반") : "없음")} · 음식 {foodCount} · " +
-                      $"스크롤 {(scroll != null ? scroll.Label : "없음")} · 놓인 유물 {(relic != null ? relic.Label : "없음")} @ {center}");
+            Debug.Log($"[Loot] 보상 — 금화 {reward.Gold} · 상자 {(reward.SkillChoices > 0 ? (reward.Elite ? "정예" : "일반") : "없음")} · 음식 {foodCount} · " +
+                      $"스크롤 {(reward.Scroll != null ? reward.Scroll.Label : "없음")} · 놓인 유물 {(droppedRelic != null ? droppedRelic.Label : "없음")} @ {center}");
         }
 
         // ── 음식 ────────────────────────────────────────

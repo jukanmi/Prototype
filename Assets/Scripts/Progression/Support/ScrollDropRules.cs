@@ -13,7 +13,7 @@ namespace Prototype
         public static ScrollData Roll(float chance, IReadOnlyList<ScrollData> pool,
                                       float chanceRoll, float pickRoll)
         {
-            if (pool.Count == 0 || chanceRoll >= chance) return null;
+            if (pool == null || pool.Count == 0 || chanceRoll >= chance) return null;
 
             return pool[Mathf.Clamp((int)(pickRoll * pool.Count), 0, pool.Count - 1)];
         }

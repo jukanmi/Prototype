@@ -1,37 +1,10 @@
-// 음식 — 체력 회복 수단. 전투 칸 클리어 보상으로 바닥에 떨어지고(ClearLoot), 상점에서도 산다(ShopWindow).
-// 개수 뽑기(FoodRules)는 순수 함수, 회복(PartyHeal)은 모닥불과 같은 길(몸 → 기록 → 몸)을 탄다.
+// 음식 회복 — 씬에 서 있는 파티 전원을 회복한다.
+// 개수 뽑기(FoodRules)는 Progression/Support/FoodRules.cs에 있다.
 
-using System;
 using System.Collections.Generic;
-using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace Prototype
 {
-    // ══ FoodRules ═══════════════════════════════════════════
-
-    /// <summary>떨어질 음식 개수. 순수 함수라 씬 없이 검증한다(<c>FoodRulesTests</c>).</summary>
-    public static class FoodRules
-    {
-        /// <param name="roll">[0, 1) 사이 난수 하나.</param>
-        public static int DropCount(FoodDropTable table, float roll)
-        {
-            if (table == null) return 0;
-
-            int count = Mathf.Max(0, table.guaranteed);
-            if (table.bonuses == null) return count;
-
-            float acc = 0f;
-            foreach (FoodBonus b in table.bonuses)
-            {
-                acc += Mathf.Max(0f, b.chance);
-                if (roll < acc) return count + Mathf.Max(0, b.extra);
-            }
-
-            return count;
-        }
-    }
-
     // ══ PartyHeal ═══════════════════════════════════════════
 
     /// <summary>

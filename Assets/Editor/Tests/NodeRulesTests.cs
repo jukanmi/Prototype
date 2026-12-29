@@ -180,5 +180,32 @@ namespace Prototype.Tests
             Assert.That(RunEventRules.Summary(new RunEventChoice { goldDelta = -20, grantCard = true }),
                         Is.EqualTo("골드 -20 · 카드 1장"));
         }
+
+        [Test]
+        public void Pick_SkipsNulls_AndSelectsByRoll_IncludingBoundaryOne()
+        {
+            var e0 = ScriptableObject.CreateInstance<RunEventData>();
+            var e1 = ScriptableObject.CreateInstance<RunEventData>();
+            spawned.Add(e0);
+            spawned.Add(e1);
+            var candidates = new RunEventData[] { null, e0, null, e1, null };
+
+            Assert.That(RunEventRules.Pick(candidates, () => 0f), Is.SameAs(e0));
+            Assert.That(RunEventRules.Pick(candidates, () => 0.49f), Is.SameAs(e0));
+            Assert.That(RunEventRules.Pick(candidates, () => 0.5f), Is.SameAs(e1));
+            Assert.That(RunEventRules.Pick(candidates, () => 1f), Is.SameAs(e1));
+        }
+
+        [Test]
+        public void Pick_EmptyOrAllNullOrNullRoll_ReturnsNull()
+        {
+            var e0 = ScriptableObject.CreateInstance<RunEventData>();
+            spawned.Add(e0);
+
+            Assert.That(RunEventRules.Pick(null, () => 0f), Is.Null);
+            Assert.That(RunEventRules.Pick(new RunEventData[0], () => 0f), Is.Null);
+            Assert.That(RunEventRules.Pick(new RunEventData[] { null, null }, () => 0f), Is.Null);
+            Assert.That(RunEventRules.Pick(new[] { e0 }, null), Is.Null);
+        }
     }
 }

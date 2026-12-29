@@ -175,7 +175,7 @@ namespace Prototype.Tests
 
             Assert.That(gm.EnterNode(First.Id, SceneNames.RunMap), Is.True);
 
-            Assert.That(gm.Run.Party.HeroHpRatio, Is.EqualTo(0.5f + NodeRules.RestHealRatio(stage.rest)).Within(1e-4f));
+            Assert.That(gm.Run.Party.HeroHpRatio, Is.EqualTo(0.5f + RestRules.HealRatio(stage.rest)).Within(1e-4f));
             Assert.That(gm.Progress.Current, Is.EqualTo(First.Id));
             Assert.That(gm.Progress.HasPending, Is.False);
 

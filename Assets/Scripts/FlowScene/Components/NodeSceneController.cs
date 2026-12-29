@@ -254,14 +254,12 @@ namespace Prototype
             if (!rested)
             {
                 rested = true;
-                List<ScrollData> used = RunProgression.Current.FireScrolls(ScrollTrigger.Rest);
                 PartyBodies.Capture();
-                float heal = NodeRules.RestHealRatio(RestNumbers);
-                RunProgression.Current.Party.ChangeHp(heal, Roster);
+                RestOutcome outcome = RestRules.Apply(RunProgression.Current, RestNumbers, Roster, MetaProgression.Current);
                 PartyBodies.Restore();
 
-                line = "모닥불 앞에서 숨을 고른다.\n" + UiText.Kw($"파티 전원의 체력이 {heal:0%} 회복됐다.");
-                foreach (ScrollData s in used)
+                line = "모닥불 앞에서 숨을 고른다.\n" + UiText.Kw($"파티 전원의 체력이 {outcome.HealRatio:0%} 회복됐다.");
+                foreach (ScrollData s in outcome.UsedScrolls)
                     line += "\n" + UiText.Kw($"{s.Label} — 최대 체력 +{s.Sum(ScrollStat.MaxHealth):0}");
             }
             else
@@ -370,18 +368,9 @@ namespace Prototype
         /// <summary>빈 칸을 뺀 후보 중 하나. 후보가 없으면 null — 대화창이 그 사실을 적는다.</summary>
         private RunEventData PickEvent()
         {
-            var pool = new List<RunEventData>();
-            if (events != null)
-                foreach (RunEventData e in events)
-                    if (e != null) pool.Add(e);
-
-            if (pool.Count == 0)
-            {
-                Debug.LogError($"[Node] {name}: 이벤트 후보가 비어 있다.", this);
-                return null;
-            }
-
-            return pool[UnityEngine.Random.Range(0, pool.Count)];
+            RunEventData picked = RunEventRules.Pick(events, () => UnityEngine.Random.value);
+            if (picked == null) Debug.LogError($"[Node] {name}: 이벤트 후보가 비어 있다.", this);
+            return picked;
         }
 
         // ── 싸움 ────────────────────────────────────────

@@ -62,7 +62,7 @@ namespace Prototype.Tests
                 Assert.That(stage.RewardOf(kind), Is.Not.Null, $"보상표에 {kind} 노드가 없다.");
         }
 
-        /// <summary>일반 전투 한 번으로는 스킬 하나를 못 산다 — <see cref="GoldRules"/> 주석이 약속한 값이다.</summary>
+        /// <summary>일반 전투 한 번으로는 스킬 하나를 못 산다 — <see cref="ShopStock"/> 주석이 약속한 값이다.</summary>
         [Test]
         public void Stage1_OneBattle_CannotBuyASkill()
         {
@@ -77,8 +77,8 @@ namespace Prototype.Tests
             Shop(new ShopData { foodPrice = 70, foodHealRatio = 0.4f, foodStock = 6, removePrice = 90, removeStock = 2 });
 
             // 할인은 이 컴퓨터의 저장 파일에 달려 있어 규칙에게 묻는다.
-            Assert.That(TextOf("Btn_Food"), Does.Contain($"{GoldRules.PriceNow(70)} 골드").And.Contain($"{0.4f:0%}").And.Contain("×6"));
-            Assert.That(TextOf("Btn_Remove"), Does.Contain($"{GoldRules.PriceNow(90)} 골드"));
+            Assert.That(TextOf("Btn_Food"), Does.Contain($"{ShopStock.PriceNow(70)} 골드").And.Contain($"{0.4f:0%}").And.Contain("×6"));
+            Assert.That(TextOf("Btn_Remove"), Does.Contain($"{ShopStock.PriceNow(90)} 골드"));
         }
 
         [Test]

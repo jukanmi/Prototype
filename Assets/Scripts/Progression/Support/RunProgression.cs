@@ -1,4 +1,4 @@
-// 런 진행 — 루트 창구(RunProgression)와 골드 · 노드 계산.
+// 런 진행 — 루트 창구(RunProgression).
 // 세부 상태 조각은 RunSkills.cs · RunWallet.cs · RunRelics.cs · RunScrolls.cs · PartyState.cs에 있다.
 
 using System;
@@ -285,34 +285,5 @@ namespace Prototype
             OnScrollsChanged?.Invoke();
             OnChanged?.Invoke();
         }
-    }
-
-    // ══ GoldRules ═══════════════════════════════════════════
-
-    /// <summary>
-    /// 골드 계산. 얼마를 벌고 쓰는지는 스테이지 에셋에 있다(<see cref="RunStageData"/>).
-    ///
-    /// 값을 고칠 때는 일반 전투 한 번으로 스킬 하나를 못 사게 둔다 — 매 판 하나씩 사지면 상점이 보상 상자의 복사본이 된다.
-    /// </summary>
-    public static class GoldRules
-    {
-        /// <summary>
-        /// 상점 물건 하나의 값. 유산 제단의 상점 할인이 걸린다(<see cref="MetaRules.ShopDiscountPercent"/>).
-        /// </summary>
-        public static int PriceNow(int basePrice)
-            => MetaRules.Discounted(basePrice,
-                                    MetaRules.ShopDiscountPercent(MetaProgression.Current.LevelOf(MetaUpgrade.ShopDiscount)));
-    }
-
-    // ══ NodeRules ═══════════════════════════════════════════
-
-    /// <summary>
-    /// 비전투 노드의 계산. 숫자는 스테이지 에셋에 있다(<see cref="RunStageData"/>).
-    /// </summary>
-    public static class NodeRules
-    {
-        /// <summary>휴식 회복 비율 — 스테이지의 값 + 유산 제단 강화(<see cref="MetaRules.RestHealBonus"/>).</summary>
-        public static float RestHealRatio(RestData rest)
-            => rest.healRatio + MetaRules.RestHealBonus(MetaProgression.Current.LevelOf(MetaUpgrade.RestHeal));
     }
 }

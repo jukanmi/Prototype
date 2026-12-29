@@ -1,5 +1,5 @@
 // 비전투 칸 · 마을의 창 — 공용 조각과 상점 창.
-// 전부 코드로 짓는다. 판단(값 · 살 수 있는가)은 GoldRules · NodeRules에 있고 여기는 그리기만 한다.
+// 전부 코드로 짓는다. 판단(값 · 살 수 있는가)은 ShopStock · RestRules에 있고 여기는 그리기만 한다.
 // 이벤트 · 모닥불은 창이 아니라 화면 아래 대화창(DialogueWindow)에서 이어진다.
 
 using System;
@@ -107,25 +107,18 @@ namespace Prototype
         /// <summary>보고 있는 카드의 확대 배율. 테두리와 함께 "이 카드"를 가리킨다.</summary>
         private const float FocusScale = 1.06f;
 
-        private readonly List<SkillOffer> offers;
+        private readonly ShopStock stock;
         private readonly SkillOfferView[] views;
         private readonly Text[] prices;
-        private readonly bool[] sold;
         private readonly Text gold;
         private readonly Text notice;
         private readonly KeyMenu menu;
 
         private static readonly Vector2 FoodSize = new Vector2(380f, 64f);
 
-        private readonly int skillPrice;
-        private readonly int foodPrice;
-        private readonly float foodHeal;
-        private int foodLeft;
         private readonly Button foodButton;
         private readonly Text foodLabel;
 
-        private readonly int removePrice;
-        private int removeLeft;
         private readonly Button removeButton;
         private readonly Text removeLabel;
         private readonly KeyMenuHost keys;
@@ -137,12 +130,8 @@ namespace Prototype
         public ShopWindow(Transform root, IReadOnlyList<PartyMemberData> roster,
                           ShopData shop, Action onClose)
         {
-            skillPrice = shop.skillPrice;
-            foodPrice = shop.foodPrice;
-            foodHeal = shop.foodHealRatio;
-            foodLeft = shop.foodStock;
-            removePrice = shop.removePrice;
-            removeLeft = shop.removeStock;
+            stock = new ShopStock(shop, NodeWindows.CardPool(roster), () => UnityEngine.Random.value,
+                                  ShopStock.DiscountPercent(MetaProgression.Current));
 
             // 화면을 덮지 않고 대화창 위에 뜬다. 조작 설명은 대화창에 적는다(Controls).
             RectTransform panel = NodeWindows.PanelAboveDialogue(root, "상점", Size);
@@ -154,22 +143,20 @@ namespace Prototype
             notice = UiKit.CreateText(panel, "Notice", "", 22, NodeWindows.WarnColor);
             UiKit.Place(notice, new Vector2(0.5f, 0f), new Vector2(0f, 130f), new Vector2(900f, 36f));
 
-            offers = SkillOfferRules.Build(NodeWindows.CardPool(roster), shop.skillStock, () => UnityEngine.Random.value);
-            views = new SkillOfferView[offers.Count];
-            prices = new Text[offers.Count];
-            sold = new bool[offers.Count];
+            views = new SkillOfferView[stock.Offers.Count];
+            prices = new Text[stock.Offers.Count];
 
             float step = SkillOfferView.Width + Gap;
-            float left = -step * (offers.Count - 1) * 0.5f;
+            float left = -step * (stock.Offers.Count - 1) * 0.5f;
 
-            for (int i = 0; i < offers.Count; i++)
+            for (int i = 0; i < stock.Offers.Count; i++)
             {
                 int captured = i;
 
                 var view = new SkillOfferView();
                 view.Build(panel, i);
                 UiKit.Place(view.Root, new Vector2(0.5f, 0.5f), new Vector2(left + step * i, 50f), view.Root.sizeDelta);
-                view.Show(offers[i]);
+                view.Show(stock.Offers[i]);
                 view.OnPicked += Buy;
                 views[i] = view;
 
@@ -178,33 +165,33 @@ namespace Prototype
                             new Vector2(left + step * i, 50f - SkillOfferView.Height * 0.5f - 36f),
                             new Vector2(SkillOfferView.Width, 36f));
 
-                menu.Add(view.Root, 0, () => CanBuy(captured), () => Buy(captured));
+                menu.Add(view.Root, 0, () => stock.CanBuySkill(captured, Run.Gold), () => Buy(captured));
             }
 
-            if (offers.Count == 0) notice.text = "살 수 있는 카드가 없다.";
+            if (stock.Offers.Count == 0) notice.text = "살 수 있는 카드가 없다.";
 
-            if (foodLeft > 0)
+            if (stock.FoodLeft > 0)
             {
                 foodButton = UiKit.CreateButton(panel, "Btn_Food", "", NodeWindows.ButtonColor, FoodSize, 24);
                 UiKit.Place(foodButton, new Vector2(0.5f, 0f),
                             new Vector2(-(NodeWindows.ExitSize.x + FoodSize.x) * 0.5f - 30f, 60f), FoodSize);
                 foodButton.onClick.AddListener(BuyFood);
                 foodLabel = foodButton.GetComponentInChildren<Text>();
-                menu.Add((RectTransform)foodButton.transform, 1, CanBuyFood, BuyFood);
+                menu.Add((RectTransform)foodButton.transform, 1, () => stock.CanBuyFood(Run.Gold), BuyFood);
             }
 
             Button exit = NodeWindows.BottomButton(panel, "닫기", NodeWindows.ExitColor, onClose);
             menu.Add((RectTransform)exit.transform, 1, null, onClose);
 
             // 같은 줄은 넣은 순서대로 좌우로 움직인다 — [닫기] 오른쪽이라 뒤에 넣는다.
-            if (removeLeft > 0)
+            if (stock.RemoveLeft > 0)
             {
                 removeButton = UiKit.CreateButton(panel, "Btn_Remove", "", NodeWindows.ButtonColor, FoodSize, 24);
                 UiKit.Place(removeButton, new Vector2(0.5f, 0f),
                             new Vector2((NodeWindows.ExitSize.x + FoodSize.x) * 0.5f + 30f, 60f), FoodSize);
                 removeButton.onClick.AddListener(PickRemoval);
                 removeLabel = removeButton.GetComponentInChildren<Text>();
-                menu.Add((RectTransform)removeButton.transform, 1, CanBuyRemoval, PickRemoval);
+                menu.Add((RectTransform)removeButton.transform, 1, () => stock.CanBuyRemoval(Run.Gold), PickRemoval);
             }
 
             menu.Moved += (from, to) =>
@@ -217,9 +204,6 @@ namespace Prototype
             keys = KeyMenuHost.Attach(root.gameObject, menu);
         }
 
-        private bool CanBuy(int index)
-            => index >= 0 && index < offers.Count && !sold[index] && Run.Gold >= GoldRules.PriceNow(skillPrice);
-
         /// <summary>카드만 키운다. [닫기]는 테두리만으로 충분하다.</summary>
         private void Scale(int index, float scale)
         {
@@ -229,54 +213,46 @@ namespace Prototype
 
         private void Buy(int index)
         {
-            if (index < 0 || index >= offers.Count || sold[index]) return;
-
-            int price = GoldRules.PriceNow(skillPrice);
-            if (!Run.TrySpendGold(price))
+            ShopBuyStatus status = stock.TryBuySkill(index, Run, out SkillData acquired);
+            if (status == ShopBuyStatus.Unavailable) return;
+            if (status == ShopBuyStatus.InsufficientGold)
             {
-                notice.text = $"골드가 모자라다 ({Run.Gold} / {price})";
+                notice.text = $"골드가 모자라다 ({Run.Gold} / {stock.SkillPrice})";
                 return;
             }
 
-            SkillData acquired = Run.AcquireSkill(offers[index]);
-            sold[index] = true;
+            string boughtName = stock.Offers[index].data.skillName;
             notice.text = acquired != null ? $"{acquired.skillName} 을(를) 샀다." : "";
 
-            PlayLog.Bought(offers[index].data.skillName, price);
-            Debug.Log($"[Shop] 구매 — {offers[index].data.skillName} {price}골드 (남은 골드 {Run.Gold})");
+            PlayLog.Bought(boughtName, stock.SkillPrice);
+            Debug.Log($"[Shop] 구매 — {boughtName} {stock.SkillPrice}골드 (남은 골드 {Run.Gold})");
             Refresh();
         }
-
-        private bool CanBuyFood() => foodLeft > 0 && Run.Gold >= GoldRules.PriceNow(foodPrice);
 
         /// <summary>음식을 산다 — 바닥에 떨어뜨리지 않고 그 자리에서 파티 전원을 회복한다.</summary>
         private void BuyFood()
         {
-            if (foodLeft <= 0) return;
-
-            int price = GoldRules.PriceNow(foodPrice);
-            if (!Run.TrySpendGold(price))
+            ShopBuyStatus status = stock.TryBuyFood(Run, out float healRatio);
+            if (status == ShopBuyStatus.Unavailable) return;
+            if (status == ShopBuyStatus.InsufficientGold)
             {
-                notice.text = $"골드가 모자라다 ({Run.Gold} / {price})";
+                notice.text = $"골드가 모자라다 ({Run.Gold} / {stock.FoodPrice})";
                 return;
             }
 
-            foodLeft--;
-            PartyHeal.Apply(foodHeal);
+            PartyHeal.Apply(healRatio);
             AudioManager.Play(SfxId.Eat);
-            notice.text = $"음식을 먹었다 — 파티 체력 +{foodHeal:0%}";
+            notice.text = $"음식을 먹었다 — 파티 체력 +{healRatio:0%}";
 
-            PlayLog.Bought("음식", price);
-            Debug.Log($"[Shop] 음식 구매 — {price}골드 · 체력 +{foodHeal:0%} (남은 골드 {Run.Gold} · 남은 음식 {foodLeft})");
+            PlayLog.Bought("음식", stock.FoodPrice);
+            Debug.Log($"[Shop] 음식 구매 — {stock.FoodPrice}골드 · 체력 +{healRatio:0%} (남은 골드 {Run.Gold} · 남은 음식 {stock.FoodLeft})");
             Refresh();
         }
-
-        private bool CanBuyRemoval() => removeLeft > 0 && Run.Gold >= GoldRules.PriceNow(removePrice);
 
         /// <summary>지울 스킬을 고르러 간다. 값은 정해진 뒤에 받는다(<see cref="Remove"/>).</summary>
         private void PickRemoval()
         {
-            if (!CanBuyRemoval()) return;
+            if (!stock.CanBuyRemoval(Run.Gold)) return;
 
             if (!SkillRemoveWindow.Open(Remove))
             {
@@ -290,53 +266,48 @@ namespace Prototype
         private void Remove(string skill)
         {
             keys.enabled = true;
-            if (skill == null) return;
+            if (stock.TryRemoveSkill(skill, Run) != ShopBuyStatus.Ok) return;
 
-            int price = GoldRules.PriceNow(removePrice);
-            if (Run.CountOf(skill) <= 0 || !Run.TrySpendGold(price)) return;
-
-            Run.RemoveSkill(skill);
-            removeLeft--;
             notice.text = $"{skill} 을(를) 삭제했다.";
 
-            PlayLog.Bought("스킬 삭제", price);
-            Debug.Log($"[Shop] 스킬 삭제 — {skill} {price}골드 (남은 골드 {Run.Gold} · 남은 스킬 {Run.SkillCounts.Count}종)");
+            PlayLog.Bought("스킬 삭제", stock.RemovePrice);
+            Debug.Log($"[Shop] 스킬 삭제 — {skill} {stock.RemovePrice}골드 (남은 골드 {Run.Gold} · 남은 스킬 {Run.SkillCounts.Count}종)");
             Refresh();
         }
 
         private void Refresh()
         {
-            gold.text = $"골드 {Run.Gold}";
+            int currentGold = Run.Gold;
+            gold.text = $"골드 {currentGold}";
 
             if (foodButton != null)
             {
-                int price = GoldRules.PriceNow(foodPrice);
-                bool affordable = Run.Gold >= price;
+                bool affordable = currentGold >= stock.FoodPrice;
 
-                foodButton.interactable = foodLeft > 0 && affordable;
-                foodLabel.text = foodLeft > 0
-                    ? $"음식 (체력 +{foodHeal:0%})  {price} 골드  ×{foodLeft}"
+                foodButton.interactable = stock.CanBuyFood(currentGold);
+                foodLabel.text = stock.FoodLeft > 0
+                    ? $"음식 (체력 +{stock.FoodHealRatio:0%})  {stock.FoodPrice} 골드  ×{stock.FoodLeft}"
                     : "음식 품절";
-                foodLabel.color = foodLeft <= 0 ? NodeWindows.SubColor : affordable ? UiTheme.TextMain : NodeWindows.WarnColor;
+                foodLabel.color = stock.FoodLeft <= 0 ? NodeWindows.SubColor : affordable ? UiTheme.TextMain : NodeWindows.WarnColor;
             }
 
             if (removeButton != null)
             {
-                bool can = CanBuyRemoval();
+                bool can = stock.CanBuyRemoval(currentGold);
 
                 removeButton.interactable = can;
-                removeLabel.text = removeLeft > 0 ? $"스킬 삭제  {GoldRules.PriceNow(removePrice)} 골드" : "스킬 삭제 완료";
-                removeLabel.color = removeLeft <= 0 ? NodeWindows.SubColor : can ? UiTheme.TextMain : NodeWindows.WarnColor;
+                removeLabel.text = stock.RemoveLeft > 0 ? $"스킬 삭제  {stock.RemovePrice} 골드" : "스킬 삭제 완료";
+                removeLabel.color = stock.RemoveLeft <= 0 ? NodeWindows.SubColor : can ? UiTheme.TextMain : NodeWindows.WarnColor;
             }
 
-            for (int i = 0; i < offers.Count; i++)
+            for (int i = 0; i < stock.Offers.Count; i++)
             {
-                int price = GoldRules.PriceNow(skillPrice);
-                bool affordable = Run.Gold >= price;
+                bool sold = stock.IsSold(i);
+                bool affordable = currentGold >= stock.SkillPrice;
 
-                views[i].SetInteractable(!sold[i] && affordable);
-                prices[i].text = sold[i] ? "구매함" : $"{price} 골드";
-                prices[i].color = sold[i] ? NodeWindows.SubColor : affordable ? UiTheme.TextMain : NodeWindows.WarnColor;
+                views[i].SetInteractable(stock.CanBuySkill(i, currentGold));
+                prices[i].text = sold ? "구매함" : $"{stock.SkillPrice} 골드";
+                prices[i].color = sold ? NodeWindows.SubColor : affordable ? UiTheme.TextMain : NodeWindows.WarnColor;
             }
 
             // 방금 산 카드는 잠겼다 — 커서가 그 위에 남지 않게 다음 칸으로 옮긴다.
