@@ -27,6 +27,7 @@ namespace Prototype
         public bool InFormation => FormationHeld && !moveToFormation &&
                                    Phase == AssistPhase.Ready;
         public bool HasOrders => current != null || bullets.Count > 0 || automatic.Count > 0;
+        public bool IsBusy => Phase == AssistPhase.Casting || HasOrders;
 
         public void Configure(AssistManager owner)
         {

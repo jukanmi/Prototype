@@ -44,6 +44,8 @@ namespace Prototype
         public CastTicket Cast(CastRequest request, Action<CastTicket> completed = null)
             => Assists.Queue(request, completed);
 
+        public bool IsCasterBusy(Ally ally) => Assists.IsBusy(ally);
+
         public void EndSelection() => Assists.EndSelection();
 
         public IEnumerator Resolve(IReadOnlyList<CastRequest> requests, Action<int> consumed)

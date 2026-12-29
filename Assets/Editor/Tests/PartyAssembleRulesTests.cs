@@ -150,13 +150,14 @@ namespace Prototype.Tests
         // ── 덱 · 직업 ───────────────────────────────────
 
         [Test]
-        public void CardCount_FullParty_MatchesDeckSize()
+        public void CardCount_FullParty_MatchesMaxSkillSlots()
         {
             PartyLoadout l = Loadout(Member(Role.Tanker), Member(Role.Warrior),
                                      Member(Role.Archer), Member(Role.Wizard));
+            int expected = PartyLoadout.MaxMembers * Ally.EquipSlots;
 
-            Assert.That(PartyAssembleRules.CardCount(l), Is.EqualTo(Deck.Size),
-                $"파티 4명 × {Ally.EquipSlots}장이 덱 {Deck.Size}장과 맞지 않는다.");
+            Assert.That(PartyAssembleRules.CardCount(l), Is.EqualTo(expected),
+                $"파티 {PartyLoadout.MaxMembers}명 × {Ally.EquipSlots}개가 {expected}개와 맞지 않는다.");
         }
 
         [Test]

@@ -65,39 +65,6 @@ namespace Prototype.Tests
             Assert.That(BattleRegistry.PickEnemy(Vector3.zero, TargetPick.Farthest), Is.Null);
         }
 
-        /// <summary>
-        /// 훈련장 견본 손패가 기대는 상한. 손패는 4칸이고 그 이상은 들어가지 않는다 —
-        /// 넘치면 실행 큐가 4장을 넘겨 한 싸이클의 정의가 무너진다.
-        /// </summary>
-        [Test]
-        public void Hand_Add_StopsAtFour()
-        {
-            var hand = new Hand();
-            SkillData skill = ScriptableObject.CreateInstance<SkillData>();
-
-            try
-            {
-                for (int i = 0; i < Hand.Size; i++)
-                    Assert.That(hand.Add(new ComboCard(skill)), Is.True, $"{i + 1}번째 카드는 들어가야 한다");
-
-                Assert.That(hand.Add(new ComboCard(skill)), Is.False, "5번째는 거부한다");
-                Assert.That(hand.Count, Is.EqualTo(Hand.Size));
-            }
-            finally
-            {
-                Object.DestroyImmediate(skill);
-            }
-        }
-
-        [Test]
-        public void Hand_Add_RejectsNull()
-        {
-            var hand = new Hand();
-
-            Assert.That(hand.Add(null), Is.False);
-            Assert.That(hand.Count, Is.Zero);
-        }
-
         // ── 헬퍼 ─────────────────────────────────────────
 
         /// <summary>

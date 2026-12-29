@@ -79,7 +79,7 @@ namespace Prototype
                 Prototype.RunProgression.Current.ReseedSkills(StartingSkills(loadout));
         }
 
-        /// <summary>편성의 장착 스킬 전부 — 첫 판이 몸에서 긁는 것(<c>CardSupply.CollectPartyCards</c>)과 같은 순서다.</summary>
+        /// <summary>편성의 장착 스킬 전부 — 첫 판이 몸에서 긁는 것(<c>PartySkillSeeder.CollectPartySkills</c>)과 같은 순서다.</summary>
         private static List<SkillData> StartingSkills(PartyLoadout loadout)
         {
             var skills = new List<SkillData>();

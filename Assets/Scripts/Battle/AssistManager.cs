@@ -17,6 +17,8 @@ namespace Prototype
         public float MoveSpeed => Mathf.Max(0.1f, moveSpeed);
         public float LingerSeconds => Mathf.Max(0f, lingerSeconds);
         public bool BulletMode { get; private set; }
+        public bool IsBusy(Ally ally)
+            => ally != null && controls.TryGetValue(ally, out AssistControl control) && control.IsBusy;
         public bool FormationReady
         {
             get { foreach (var c in formation) if (c != null && !c.InFormation) return false; return true; }

@@ -180,7 +180,7 @@ namespace Prototype
 
             Text hint = UiKit.NewText(p, "Hint", 14, DimText, FontStyle.Normal);
             Row(hint.rectTransform, ref y, 22f, inner);
-            hint.text = "동료는 카드 발동 시 등장해 스킬을 사용합니다";
+            hint.text = "동료는 평타 적중 시 확률로 등장해 스킬을 사용합니다";
             hint.alignment = TextAnchor.MiddleLeft;
 
             y += Gap;
@@ -209,8 +209,8 @@ namespace Prototype
         /// 주인공 선택. <b>둘 이상일 때만 짓는다</b> — 하나뿐이면 고를 것이 없는 라디오 버튼이라
         /// 화면만 차지한다. 주인공 표를 하나 더 만들면 저절로 나타난다.
         ///
-        /// 여기서 갈리는 것은 카드가 아니라 <b>평타와 조작감</b>(대시 쿨 · 선입력 창)이라,
-        /// 덱 장수 요약에는 영향을 주지 않는다.
+        /// 여기서 갈리는 것은 동료 스킬이 아니라 <b>평타와 조작감</b>(대시 쿨 · 선입력 창)이라,
+        /// 시작 스킬 개수 요약에는 영향을 주지 않는다.
         /// </summary>
         private void BuildHeroes(RectTransform panel, ref float y, float inner)
         {
@@ -484,8 +484,8 @@ namespace Prototype
                 bg.color = inParty ? RowPicked : (full ? RowBlocked : RowPlain);
                 mark.text = inParty ? (at + 1).ToString() : "";
 
-                int n = CountCards(m);
-                cards.text = $"{n}장";
+                int n = CountSkills(m);
+                cards.text = $"{n}개";
                 cards.color = NoteColor;
             }
 
@@ -494,10 +494,9 @@ namespace Prototype
 
         private void RefreshSummary()
         {
-            int cards = PartyAssembleRules.CardCount(picked);
+            int skills = PartyAssembleRules.CardCount(picked);
 
-            summary.text = $"{picked.Count}인 파티 · 시작 덱 {cards}장" +
-                           (cards > 0 ? $" · 한 바퀴 {DeckRules.CycleHands(cards)}핸드" : "");
+            summary.text = $"{picked.Count}인 파티 · 시작 스킬 {skills}개";
             summary.color = NoteColor;
 
             warning.text = FirstProblem();
@@ -518,18 +517,18 @@ namespace Prototype
 
             List<Role> dup = PartyAssembleRules.DuplicateRoles(picked);
             if (dup.Count > 0)
-                return $"{RoleNames.Of(dup[0])}가 둘이다 — 덱이 그쪽으로 기운다";
+                return $"{RoleNames.Of(dup[0])}가 둘이다 — 같은 직업 스킬이 겹친다";
 
             // 오류가 아니라 트레이드오프다. 그래서 마지막에, 그리고 "모자라다"가 아니라
             // 무엇이 달라지는지로 적는다.
             if (picked.Count < PartyLoadout.MaxMembers)
                 return $"{PartyLoadout.MaxMembers - picked.Count}자리 비었다 — " +
-                       "덱이 작아 같은 카드가 더 자주 온다";
+                       "동료가 적어 발동할 스킬이 줄어든다";
 
             return "";
         }
 
-        private static int CountCards(PartyMemberData m)
+        private static int CountSkills(PartyMemberData m)
         {
             if (m == null || m.equipped == null) return 0;
 

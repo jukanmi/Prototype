@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -6,7 +5,7 @@ using UnityEngine;
 namespace Prototype
 {
     /// <summary>
-    /// 총공격 큐를 <see cref="CastDirector"/>에 넘기고 카드 소비와 끝을 알린다.
+    /// 총공격 요청 목록을 <see cref="CastDirector"/>에 넘겨 끝날 때까지 실행한다.
     /// 동료를 세우고 스킬을 쓰게 하는 일은 감독이 한다.
     /// </summary>
     public class AssaultRunner : MonoBehaviour
@@ -17,17 +16,13 @@ namespace Prototype
 
         public bool IsRunning => executing;
 
-        public event Action OnExecuteFinished;
-        /// <summary>실행이 끝난 카드. Discard로 옮기는 쪽이 구독한다.</summary>
-        public event Action<ComboCard> OnSlotConsumed;
-
-        public void Execute(Queue<ComboSlot> queue)
+        public void Execute(IReadOnlyList<CastRequest> requests)
         {
-            if (Director == null || queue == null || queue.Count == 0) return;
+            if (Director == null || requests == null || requests.Count == 0) return;
             if (IsRunning) return;
 
             executing = true;
-            running = StartCoroutine(Run(queue));
+            running = StartCoroutine(Run(requests));
         }
 
         public void Abort()
@@ -40,21 +35,11 @@ namespace Prototype
 
         private void OnDisable() => Abort();
 
-        private IEnumerator Run(Queue<ComboSlot> queue)
+        private IEnumerator Run(IReadOnlyList<CastRequest> requests)
         {
-            var cards = new List<ComboCard>();
-            var requests = new List<CastRequest>();
-            while (queue.Count > 0)
-            {
-                ComboSlot slot = queue.Dequeue();
-                cards.Add(slot.card);
-                requests.Add(new CastRequest(slot.caster, slot.Data, slot.target,
-                    slot.damageScale > 0f ? slot.damageScale : 1f, true, slot.targetEntity));
-            }
-            yield return Director.Resolve(requests, i => OnSlotConsumed?.Invoke(cards[i]));
+            yield return Director.Resolve(requests, null);
             running = null;
             executing = false;
-            OnExecuteFinished?.Invoke();
         }
     }
 }

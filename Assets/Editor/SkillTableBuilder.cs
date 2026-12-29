@@ -158,7 +158,8 @@ namespace Prototype.EditorTools
             UnityEditor.SceneManagement.EditorSceneManager.MarkAllScenesDirty();
             UnityEditor.SceneManagement.EditorSceneManager.SaveOpenScenes();
 
-            Debug.Log($"[SkillTableBuilder] 덱 총 {total}장 (목표 {Deck.Size}) — 이번에 추가 {added}장");
+            int targetTotal = PartyLoadout.MaxMembers * Ally.EquipSlots;
+            Debug.Log($"[SkillTableBuilder] 장착 스킬 총 {total}개 (목표 {targetTotal}) — 이번에 추가 {added}개");
         }
 
         // ── 손으로 만든 스킬 검증 ─────────────────────────
@@ -271,8 +272,9 @@ namespace Prototype.EditorTools
                     if (!kv.Value.Contains(need))
                         problems += Warn(null, $"[{kv.Key}] {need} 스킬이 없다. 이 직업만으로는 정석 체인이 안 된다.");
 
-            if (skills.Length != Deck.Size)
-                Debug.Log($"[검증] 스킬 {skills.Length}장 (덱 목표 {Deck.Size}장)");
+            int targetSkills = PartyLoadout.MaxMembers * Ally.EquipSlots;
+            if (skills.Length != targetSkills)
+                Debug.Log($"[검증] 스킬 {skills.Length}개 (목표 {targetSkills}개)");
 
             if (problems == 0)
                 Debug.Log($"<b>[검증] 통과</b> — 스킬 {skills.Length}장, 문제 없음");

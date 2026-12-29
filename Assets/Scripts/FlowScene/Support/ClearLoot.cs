@@ -114,7 +114,7 @@ namespace Prototype
     /// <list type="bullet">
     /// <item><b>금화</b> — 주우면 그 칸의 클리어 골드(<see cref="NodeReward.gold"/>)가 들어온다.</item>
     /// <item><b>상자</b> — 열면 스킬 두루마리가 튀어나온다(<see cref="NodeReward.skillChoices"/>개, <see cref="SkillOfferRules"/>로 뽑는다).
-    /// 하나를 주우면 런 덱과 지금 손패에 들어가고 나머지는 사라진다. 상자는 여는 순간 사라진다.</item>
+    /// 하나를 주우면 보유 스킬에 들어가 다음 평타부터 발동 후보가 되고 나머지는 사라진다. 상자는 여는 순간 사라진다.</item>
     /// <item><b>음식</b> — 개수는 <see cref="FoodRules.DropCount"/>가 뽑는다. 먹으면 사라지고 파티 전원이 회복한다(<see cref="PartyHeal"/>).</item>
     /// <item><b>스크롤</b> — 확률로 하나(<see cref="ScrollDropRules"/>). 주우면 버프칸에 들어가 조건이 되면 저절로 쓰인다.</item>
     /// <item><b>유물</b> — 보유 한도가 찼을 때만 바닥에 놓인다(자리가 있으면 바로 들어온다). 주우면 교체 창(<see cref="RelicSwapWindow"/>)이 뜬다.</item>
@@ -324,10 +324,8 @@ namespace Prototype
         {
             SkillData skill = picked.Skill;
 
-            // 보유 스킬에 넣고, 지금 전투에도 바로 반영한다 — 다음 판까지 기다리면 고른 보람이 없다.
-            SkillData acquired = RunProgression.Current.AcquireSkill(new SkillOffer { data = skill });
-            BulletTimeController bulletTime = Object.FindAnyObjectByType<BulletTimeController>();
-            if (acquired != null && bulletTime != null) bulletTime.GrantCard(new ComboCard(acquired));
+            // 보유 스킬에 넣으면 평타 발동 엔진이 RunProgression을 직접 읽어 다음 평타부터 즉시 발동 후보가 된다.
+            RunProgression.Current.AcquireSkill(new SkillOffer { data = skill });
             AudioManager.Play(SfxId.SkillPick);
 
             LootPickup.Popup(picked.transform.position, $"{skill.skillName} 획득", SkillTextColor);

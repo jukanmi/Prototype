@@ -1,26 +1,20 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Prototype
 {
     /// <summary>
-    /// 지휘 모드의 관제탑. 덱 · 손패 · 실행을 이어 붙인다.
+    /// 전투 지휘 관제탑. 평타 적중 스킬 발동(<see cref="BasicSkillTrigger"/>)과
+    /// 총공격(<see cref="AssaultCoordinator"/>) · 전술 페이즈(<see cref="TacticPhase"/>)를 연결한다.
     ///
-    /// <b>무엇이 어디 있나.</b>
     /// <list type="bullet">
-    /// <item>총공격 게이지와 보상 — <see cref="AssaultGauge"/></item>
-    /// <item>카드 더미(덱 · 손패 · 버린 더미 · 덱 짓기 · 걷어내기) — <see cref="CardSupply"/></item>
-    /// <item>페이즈(RealTime → Resolve) — TacticStates.cs 의 private 중첩 클래스</item>
-    /// <item>여기 — 인스펙터 값 · 씬 배선 · 이벤트 구독, 그리고 셋을 잇는 결정</item>
+    /// <item><b>평타 적중 스킬 발동</b> — <see cref="BasicSkillTrigger"/>가 보유 스킬별 개별 확률(<see cref="ISkillTriggerRule"/>) ·
+    /// 3타 1.5배(<see cref="Entity.ActiveAttackStage"/>) · 시전 중 동료 제외 · 쿨타임 · 서로 다른 동료 동시 발동을 판정한다.</item>
+    /// <item><b>총공격</b> — 게이지가 가득 찼을 때 총공격키(기본 Space)를 눌러야만 나간다(<see cref="TryFireAssault"/>).
+    /// 런의 총공격 슬롯 4칸을 왼쪽부터 차례로 실행한다.</item>
+    /// <item><b>시작 스킬 시드</b> — <see cref="PartySkillSeeder"/>가 파티 장착 스킬을 <see cref="RunProgression"/>에 한 번만 채운다.</item>
     /// </list>
-    ///
-    /// 손패는 <b>항상 4장이 유지된다</b>. 평타 적중 추첨이 여기와 덱에서 카드를 <b>한 장</b> 뽑아 쓴다
-    /// (<see cref="BasicAttackDrawRules"/>) — 동료 하나가 나와 스킬 하나를 쓰는 것이고, 총공격이 아니다.
-    ///
-    /// <b>총공격은 게이지가 차 있을 때 총공격키(기본 Space)를 눌러야만 나간다</b>(<see cref="TryFireAssault"/>).
-    /// 런의 총공격 슬롯 4칸이 왼쪽부터 차례로 발동한다. 게이지가 차거나 적이 나타나는 것만으로는 안 나간다.
-    /// 편성(<see cref="OpenAssaultEditor"/>)은 칸 안에서 싸움이 없을 때만 바꾼다(<see cref="AssaultEditGate"/>).
     ///
     /// <b>Time.timeScale은 쓰지 않는다</b> — 시간 배율은 <see cref="TimeControl"/>만 만진다.
     /// </summary>
@@ -30,26 +24,17 @@ namespace Prototype
         [SerializeField] private Player player;
         [SerializeField] private AssaultRunner executor;
 
-        [Header("덱")]
-        [Tooltip("Start에서 파티 장착 카드로 덱을 짠다. 포스트 배틀 흐름이 붙기 전까지만.")]
-        [SerializeField] private bool buildDeckOnStart = true;
+        [Header("시작 스킬")]
+        [Tooltip("Start에서 파티 장착 스킬로 런 보유 스킬을 초기화한다.")]
+        [FormerlySerializedAs("buildDeckOnStart")]
+        [SerializeField] private bool seedSkillsOnStart = true;
 
-        [Tooltip("이 씬만 단독으로 Play할 때 쓰는 시작 덱 규칙.\n\n" +
+        [Tooltip("이 씬만 단독으로 Play할 때 쓰는 시작 스킬 규칙.\n\n" +
                  "Boot 씬을 거쳐 들어오면 GameManager(런의 주인)의 설정이 이긴다 — " +
-                 "여기 값은 무시된다. 시작 덱은 런 단위 결정이라 스테이지마다 다를 수 없다.\n\n" +
-                 "· Party — 파티 장착 카드 16장. 게임의 실제 시작이다.\n" +
-                 "· Empty — 테스트 모드. 0장으로 시작해 보상 상자로만 카드가 들어온다.")]
+                 "여기 값은 무시된다. 시작 스킬은 런 단위 결정이라 스테이지마다 다를 수 없다.\n\n" +
+                 "· Party — 파티 장착 스킬로 시작. 게임의 실제 시작이다.\n" +
+                 "· Empty — 테스트 모드. 0개로 시작해 보상 상자로만 스킬이 들어온다.")]
         [SerializeField] private SkillStartupMode standaloneStartupMode = SkillStartupMode.Party;
-
-        [Header("견본 콤보 — 훈련장 · 시연용")]
-        [Tooltip("켜면 덱·셔플을 건너뛰고 아래 스킬만 그 순서대로 손패에 채운다.\n\n" +
-                 "콤보 한 싸이클을 매번 똑같이 굴려야 값을 비교할 수 있다. " +
-                 "무작위 드로우로는 같은 체인이 두 번 나오지 않는다.")]
-        [SerializeField] private bool useFixedHand = false;
-
-        [Tooltip("고정 손패에 채울 순서. 정석 체인은 모으기 → 띄우기 → 공격기 → 밀치기다.\n" +
-                 "4장을 넘겨도 되며, 손패 4칸이 비는 대로 이 순서를 순환한다.")]
-        [SerializeField] private List<SkillData> fixedHand = new List<SkillData>();
 
         /// <summary>전술 페이즈 기계. 엔티티와 같은 <see cref="StateMachine"/>, 인스턴스만 따로.</summary>
         private StateMachine tactic;
@@ -57,33 +42,28 @@ namespace Prototype
         private ResolveState resolveState;
 
         private TacticState CurTactic => tactic?.CurState as TacticState;
-        private AssaultGauge budget;
-        private CardSupply cards;
 
-        /// <summary>평타 카드 추첨에 당첨돼 다음 LateUpdate에 발동을 기다리는 중.</summary>
-        private bool pendingBasicSkill;
+        private readonly BasicSkillTrigger skillTrigger = new BasicSkillTrigger();
+        private AssaultCoordinator assault;
 
-        /// <summary>총공격 게이지. 밸런스 에셋을 읽어야 해서 Awake에서 만든다.</summary>
-        private AssaultGauge Budget => budget;
+        /// <summary>평타 적중 콜백에서 기록한 타수 단계. 히트박스 처리가 끝난 LateUpdate에 안전하게 발동 판정한다.</summary>
+        private readonly List<int> pendingBasicHits = new List<int>(4);
 
-        /// <summary>
-        /// 카드 더미. 첫 접근에 만든다 — Awake 없이 손패를 구독하는 경로(에디터 테스트 · UI)가 있다.
-        /// </summary>
-        private CardSupply Cards => cards ?? (cards = new CardSupply(this));
+        /// <summary>총공격 큐를 굳혀 둔 채 ResolveState 진입을 기다리는 중. 진입하면 비운다.</summary>
+        private List<CastRequest> assaultQueue;
 
-        // ── 페이즈 ───────────────────────────────────────
+        /// <summary>총공격이 실행 중이다(Resolve 동안).</summary>
+        private bool assaultCast;
+
+        // ── 페이즈 · UI 창구 ─────────────────────────────
 
         public TacticPhase Phase => CurTactic?.Phase ?? TacticPhase.RealTime;
 
-        // ── UI가 읽는 값 ─────────────────────────────────
-        public Energy Gauge => budget?.Gauge;
+        public Energy Gauge => assault?.Gauge;
 
         /// <summary>게이지가 가득 찼는지. 적이 있는지, 주인공이 살아 있는지는 안 본다.</summary>
-        public bool IsGaugeReady => budget != null && budget.IsReady;
+        public bool IsGaugeReady => assault != null && assault.IsReady;
 
-        public Deck Deck => Cards.Deck;
-        public Hand Hand => Cards.Hand;
-        public Discard Discard => Cards.Discard;
         public CastDirector Director { get; private set; }
 
         public void SetCastDirector(CastDirector director)
@@ -94,7 +74,7 @@ namespace Prototype
 
         public void CancelAssistSequence()
         {
-            pendingBasicSkill = false;
+            pendingBasicHits.Clear();
             assaultQueue = null;
             assaultCast = false;
             executor?.Abort();
@@ -104,8 +84,6 @@ namespace Prototype
         /// <summary>
         /// 파티 명단의 주인을 꽂는다. <see cref="PartyAssembler"/>가 <c>Awake</c>(-200)에서
         /// 부르므로 이 컴포넌트의 <see cref="Awake"/>(0)보다 먼저 도착한다.
-        ///
-        /// 이 참조로 덱을 짓는다 — 비면 손패가 통째로 빈다.
         /// </summary>
         public void SetHero(Player hero)
         {
@@ -114,9 +92,7 @@ namespace Prototype
 
         private void Awake()
         {
-            budget = new AssaultGauge(this);
-
-            Cards.UseFixedHand(useFixedHand ? fixedHand : null);
+            assault = new AssaultCoordinator(this);
 
             if (player == null) player = FindAnyObjectByType<Player>();
             if (executor == null) executor = GetComponentInChildren<AssaultRunner>();
@@ -128,26 +104,14 @@ namespace Prototype
 
         private void Start()
         {
-            // 견본 손패는 덱을 아예 거치지 않는다. 여기서 덱을 지으면
-            // "16장이 아니다" 경고만 뜨고 아무도 그 카드를 뽑지 않는다.
-            // 총공격: 런 보유 스킬(이름:개수)에 파티 장착 카드를 씨 뿌리는 용도로만 쓴다.
-            if (buildDeckOnStart && !Cards.UsesFixedHand)
-                BuildDeck();
-
-            // 덱이 0장인 채로 시작하므로 첫 Refill이 Discard 회수 → 셔플을 자동으로 부른다.
-            RefillHand();
+            if (seedSkillsOnStart)
+                SeedStartingSkills();
 
             BeginTactic();
         }
 
         private void OnEnable()
         {
-            if (executor != null)
-            {
-                executor.OnSlotConsumed += HandleSlotConsumed;
-                executor.OnExecuteFinished += RefillHand;
-            }
-
             CombatEvents.OnParried += HandleParried;
             CombatEvents.OnAnyBasicHitLanded += HandleBasicHitLanded;
             CombatEvents.OnAnyHitLanded += TrackRecentTarget;
@@ -156,104 +120,100 @@ namespace Prototype
         private void OnDisable()
         {
             Director?.Abort();
-            pendingBasicSkill = false;
-            if (executor != null)
-            {
-                executor.OnSlotConsumed -= HandleSlotConsumed;
-                executor.OnExecuteFinished -= RefillHand;
-            }
+            pendingBasicHits.Clear();
+            skillTrigger.ClearCooldowns();
+            assault?.ClearTarget();
 
             CombatEvents.OnParried -= HandleParried;
             CombatEvents.OnAnyBasicHitLanded -= HandleBasicHitLanded;
             CombatEvents.OnAnyHitLanded -= TrackRecentTarget;
-            recentTarget = null;
         }
 
         private void Update()
         {
-            RunProgression run = RunProgression.Current;
-            budget.ChargeScale = Mathf.Max(0f, 1f + run.ScrollTotal(ScrollStat.GaugeCharge));
+            float dt = TimeControl.DeltaTime;
+            skillTrigger.Tick(dt);
 
-            // 게이지는 전투 시간으로 찬다 — TimeControl이 멈추면 같이 멈춘다.
+            RunProgression run = RunProgression.Current;
+            assault.Tick(dt, 1f + run.ScrollTotal(ScrollStat.GaugeCharge));
+
             // 총공격은 여기서 내지 않는다. 키를 눌렀을 때만 나간다(TryFireAssault).
-            budget.Tick(TimeControl.DeltaTime);
             tactic.Tick(TimeControl.UnscaledDeltaTime);
         }
 
-        private void HandleParried(Combat defender, Combat attacker) => budget?.RewardParry(defender);
+        private void LateUpdate()
+        {
+            if (pendingBasicHits.Count == 0) return;
+
+            for (int i = 0; i < pendingBasicHits.Count; i++)
+                TriggerBasicAttackSkills(pendingBasicHits[i]);
+
+            pendingBasicHits.Clear();
+        }
+
+        // ── 평타 적중 스킬 발동 ──────────────────────────
+
+        private void HandleParried(Combat defender, Combat attacker) => assault?.RewardParry(defender);
+
+        private void TrackRecentTarget(Combat attacker, Combat victim) => assault?.TrackHit(attacker, victim);
 
         /// <summary>
-        /// 평타 적중. 게이지 보상을 주고, 추첨에 당첨되면 손패 · 덱의 카드 한 장을 실제 스킬로 실행한다.
+        /// 평타 적중. 게이지 보상을 주고(한 대당 한 번), 타수 단계를 기록해 <see cref="LateUpdate"/>에서 스킬 발동을 판정한다.
         /// </summary>
         private void HandleBasicHitLanded(Combat attacker, Combat victim, int swing)
         {
-            if (budget == null || !budget.RewardBasicHit(attacker, victim, swing)) return;
+            if (assault == null || !assault.RewardBasicHit(attacker, victim, swing)) return;
+            if (Phase != TacticPhase.RealTime || assaultCast || Director == null || TimeControl.Scale <= 0f) return;
 
-            if (Phase != TacticPhase.RealTime || assaultCast || Director == null || pendingBasicSkill || TimeControl.Scale <= 0f) return;
-            if (!HasAutomaticCardCandidate()) return;
+            int hitStage = attacker.Owner != null ? attacker.Owner.ActiveAttackStage : 0;
+            pendingBasicHits.Add(hitStage);
+        }
 
-            float chanceScale = 1f + RunProgression.Current.ScrollTotal(ScrollStat.SkillChance);
-            if (!BasicAttackDrawRules.Procs(UnityEngine.Random.value, chanceScale)) return;
+        /// <summary>기록된 평타 타수 1회에 대해 보유 스킬별 확률 판정과 동시 시전을 수행한다.</summary>
+        public int TriggerBasicAttackSkills(int hitStage)
+        {
+            if (Phase != TacticPhase.RealTime || assaultCast || Director == null || player == null || player.Combat.IsDead)
+                return 0;
 
-            // 적중 콜백 안에서 상태를 바꾸면 진행 중인 평타의 히트박스 처리가 깨질 수 있다.
-            pendingBasicSkill = true;
+            float chanceScale = Mathf.Max(0f, 1f + RunProgression.Current.ScrollTotal(ScrollStat.SkillChance));
+            List<SkillTriggerHit> hits = skillTrigger.Evaluate(
+                RunProgression.Current,
+                ResolveCaster,
+                Director.IsCasterBusy,
+                hitStage,
+                chanceScale,
+                () => UnityEngine.Random.value);
+
+            int fired = 0;
+            for (int i = 0; i < hits.Count; i++)
+            {
+                SkillTriggerHit hit = hits[i];
+                TargetInfo target = hit.Caster.AutoTarget(hit.Skill);
+                CastTicket ticket = Director.Cast(new CastRequest(hit.Caster, hit.Skill, target, hit.DamageScale));
+                if (ticket == null) continue;
+
+                fired++;
+                BattleLog.Log(LogCategory.Combo,
+                    $"평타 적중 스킬 발동 — {hit.Skill.skillName} ({hitStage + 1}타)", this);
+            }
+
+            return fired;
         }
 
         // ── 총공격 ───────────────────────────────────────
 
-        /// <summary>가장 최근에 아군이 때린 적. 총공격은 이 대상만 노린다. 죽거나 사라지면 비운다.</summary>
-        private Entity recentTarget;
-
-        private void TrackRecentTarget(Combat attacker, Combat victim)
-        {
-            if (attacker?.Owner?.Faction != Faction.Ally ||
-                victim?.Owner?.Faction != Faction.Enemy || victim.IsDead) return;
-
-            recentTarget = victim.Owner;
-        }
-
-        /// <summary>쓸 수 있는 최근 대상. 죽었거나 타게팅 불가면 null.</summary>
-        private Entity RecentTargetOrNull()
-        {
-            Entity t = recentTarget;
-            if (t == null || t.Combat == null || t.Combat.IsDead || !t.IsTargetable
-                || !t.gameObject.activeInHierarchy)
-            {
-                recentTarget = null;
-                return null;
-            }
-
-            return t;
-        }
-
-        /// <summary>총공격 큐를 굳혀 둔 채 ResolveState 진입을 기다리는 중. 진입하면 비운다.</summary>
-        private Queue<ComboSlot> assaultQueue;
-
-        /// <summary>총공격이 실행 중이다(Resolve 동안). 소비된 슬롯을 버린 더미로 안 보내는 데 쓴다.</summary>
-        private bool assaultCast;
-
         /// <summary>
         /// 총공격키(기본 Space)를 눌렀다. 낼 수 있으면 런의 총공격 슬롯 4칸을 왼쪽부터 차례로 발동하고,
         /// 못 내면 그 이유를 돌려준다(<see cref="AssaultRules"/>). 못 냈을 때 게이지는 그대로다.
-        ///
-        /// <b>총공격이 나가는 길은 이것 하나다.</b> 예전에는 매 프레임 스스로 검사해서(<c>TryAutoAssault</c>)
-        /// 게이지가 차는 순간 · 다음 방의 적이 나타나는 순간 · 편집창을 닫는 순간에 저절로 나갔다.
         /// </summary>
         public AssaultBlock TryFireAssault()
         {
-            AssaultBlock block = AssaultRules.CheckFire(
-                running: Phase != TacticPhase.RealTime || assaultCast || executor == null || executor.IsRunning,
-                heroDown: player != null && player.Combat.IsDead,
-                gaugeReady: IsGaugeReady,
-                aliveEnemies: BattleRegistry.AliveEnemyCount());
+            bool running = Phase != TacticPhase.RealTime || assaultCast || executor == null || executor.IsRunning;
+            bool heroDown = player != null && player.Combat.IsDead;
 
-            // 슬롯은 나머지가 다 될 때만 지어 본다 — 시전자를 못 찾은 슬롯이 누를 때마다 경고를 남긴다.
-            Queue<ComboSlot> queue = null;
-            if (block == AssaultBlock.None)
-            {
-                queue = BuildAssaultQueue();
-                block = AssaultRules.CheckQueue(queue.Count);
-            }
+            AssaultBlock block = assault.TryPrepareFire(
+                running, heroDown, BattleRegistry.AliveEnemyCount(),
+                RunProgression.Current, ResolveCaster, out List<CastRequest> requests);
 
             if (block != AssaultBlock.None)
             {
@@ -262,52 +222,16 @@ namespace Prototype
                 return block;
             }
 
-            assaultQueue = queue;
+            assaultQueue = requests;
             assaultCast = true;
-            BattleLog.Log(LogCategory.Assault, $"<b>총공격 발동</b> — {queue.Count}슬롯", this);
+            BattleLog.Log(LogCategory.Assault, $"<b>총공격 발동</b> — {requests.Count}슬롯", this);
             ChangePhase(resolveState);
             return AssaultBlock.None;
         }
 
         /// <summary>
-        /// 런의 총공격 슬롯을 실행 큐로. 레벨(<see cref="SkillFusion"/>)은 데미지 배율로 실린다.
-        /// 시전자가 없는 슬롯은 건너뛴다.
-        /// </summary>
-        public Queue<ComboSlot> BuildAssaultQueue()
-        {
-            var q = new Queue<ComboSlot>(RunProgression.AssaultSlotCount);
-            RunProgression run = RunProgression.Current;
-            Entity focus = RecentTargetOrNull();   // 없으면 스킬 자동 조준으로 폴백
-
-            for (int i = 0; i < RunProgression.AssaultSlotCount; i++)
-            {
-                string name = run.AssaultSlots[i];
-                if (name == null) continue;
-
-                SkillData data = run.Resolve(name);
-                Ally caster = data != null ? ResolveCaster(data.role) : null;
-                if (caster == null)
-                {
-                    BattleLog.Warn(LogCategory.Combo, $"총공격 슬롯 {i} 건너뜀 — {name}: 에셋 또는 시전자 없음", this);
-                    continue;
-                }
-
-                q.Enqueue(new ComboSlot
-                {
-                    card = new ComboCard(data),
-                    caster = caster,
-                    target = caster.AutoTarget(data),
-                    damageScale = SkillFusion.DamageMulFromCount(run.CountOf(name)),
-                    targetEntity = focus,
-                });
-            }
-
-            return q;
-        }
-
-        /// <summary>
         /// 총공격 슬롯 편집창을 연다(E키). 총공격이 도는 중이면 무시한다.
-        /// "칸 안 · 싸움 밖"은 편집창이 직접 본다(<see cref="AssaultEditorWindow.CanOpen"/>) — 런 바의 슬롯 버튼도 같은 문을 지난다.
+        /// "노드 안 · 싸움 밖"은 편집창이 직접 본다(<see cref="AssaultEditorWindow.CanOpen"/>).
         /// </summary>
         public void OpenAssaultEditor()
         {
@@ -315,69 +239,13 @@ namespace Prototype
             AssaultEditorWindow.RequestOpen();
         }
 
-        private bool HasAutomaticCardCandidate()
-        {
-            bool CanCast(ComboCard card) => card != null && card.Data != null && ResolveCaster(card.Data.role) != null;
-            for (int i = 0; i < Cards.Hand.Count; i++)
-                if (CanCast(Cards.Hand.GetCard(i))) return true;
-            for (int i = 0; i < Cards.Deck.Count; i++)
-                if (CanCast(Cards.Deck.Cards[i])) return true;
-            return false;
-        }
+        // ── 페이즈 · 파티 조회 · 시작 스킬 ───────────────
 
-        private void LateUpdate()
-        {
-            if (!pendingBasicSkill) return;
-            pendingBasicSkill = false;
-            TryExecuteBasicAttackSkill(UnityEngine.Random.value);
-        }
-
-        /// <summary>현재 손패와 덱에서 한 장을 소비하고, 기존 시전자 등장 · 스킬 실행 경로로 보낸다.</summary>
-        public bool TryExecuteBasicAttackSkill(float roll)
-        {
-            if (Phase != TacticPhase.RealTime || Director == null || player == null || player.Combat.IsDead) return false;
-
-            bool CanCast(ComboCard c) => ResolveCaster(c.Data.role) != null;
-            ComboCard card = BasicAttackDrawRules.TakeCard(Cards.Hand, Cards.Deck, roll, CanCast);
-            if (card == null) return false;
-
-            Ally caster = ResolveCaster(card.Data.role);
-            var slot = new ComboSlot
-            {
-                card = card,
-                caster = caster,
-                target = caster.AutoTarget(card.Data),
-            };
-            CastTicket ticket = Director.Cast(new CastRequest(caster, card.Data, slot.target), _ =>
-            {
-                HandleSlotConsumed(card);
-                if (Phase == TacticPhase.RealTime && isActiveAndEnabled) RefillHand();
-            });
-            if (ticket == null)
-            {
-                HandleSlotConsumed(card);
-                RefillHand();
-                return false;
-            }
-            BattleLog.Log(LogCategory.Combo,
-                $"평타 적중 스킬 발동 — {card.Data.skillName}", this);
-            return true;
-        }
-
-        // ── 페이즈 ───────────────────────────────────────
-
-        /// <summary>전술 페이즈 전이. 막는 페이즈가 없으므로 무조건 전이다.</summary>
         private void ChangePhase(TacticState next) => tactic.ForceChangeState(next);
 
-        /// <summary>Start에서 한 번. 실시간 전투로 시작한다.</summary>
         private void BeginTactic() => ChangePhase(realTimeState);
 
-        // ── 손패 ─────────────────────────────────────────
-
-        /// <summary>덱에서 뽑아 손패를 4장까지 채운다. 덱이 비면 Discard가 섞여 되돌아온다.</summary>
-        private void RefillHand() => Cards.Refill();
-
-        /// <summary>카드의 직업에 맞는 동료를 찾는다. 스킬은 직업 전용이다.</summary>
+        /// <summary>스킬의 직업에 맞는 동료를 찾는다. 스킬은 직업 전용이다.</summary>
         public Ally ResolveCaster(Role role)
         {
             if (player == null) return null;
@@ -389,38 +257,12 @@ namespace Prototype
             return null;
         }
 
-        /// <summary>
-        /// 실행이 끝난 카드. 콤보가 전부 끝난 뒤의 보충은 <c>OnExecuteFinished</c>가 한다 —
-        /// 실행 도중에 채우면 아직 Discard로 안 간 카드가 다시 뽑힐 수 있다.
-        /// </summary>
-        private void HandleSlotConsumed(ComboCard card)
-        {
-            // 총공격 카드는 그 자리에서 만든 것이라 버린 더미로 돌릴 곳이 없다.
-            if (assaultCast) return;
-
-            Cards.Recycle(card);
-        }
-
-        // ── 덱 짓기 · 보상 ───────────────────────────────
-
-        /// <summary>
-        /// 지금 적용되는 시작 덱 규칙.
-        ///
-        /// <b>Boot 씬의 <c>GameManager</c>가 이긴다.</b> 시작 덱은 런 단위 결정이라
-        /// 스테이지마다 다를 수 없고, 스테이지 씬 아홉 개에 같은 스위치를 하나씩 켜 두면
-        /// 한 곳만 어긋나도 "2스테이지부터 갑자기 덱이 달라지는" 식으로만 드러난다.
-        ///
-        /// 인스펙터 값은 <c>GameManager</c>가 없을 때 — 스테이지 씬 단독 실행에서만 쓰인다.
-        /// </summary>
         private SkillStartupMode StartupMode
             => RunHost.Current != null
                 ? RunHost.Current.SkillStartupMode
                 : standaloneStartupMode;
 
-        /// <summary>
-        /// 지금 카드를 시전할 수 있는 직업들. <see cref="ResolveCaster"/>와 같은 규칙이다
-        /// (동료가 있는 직업).
-        /// </summary>
+        /// <summary>지금 스킬을 시전할 수 있는 직업들(<see cref="ResolveCaster"/>와 같은 규칙).</summary>
         public List<Role> AvailableRoles()
         {
             var roles = new List<Role>(Ally.EquipSlots);
@@ -435,54 +277,15 @@ namespace Prototype
             return roles;
         }
 
-        /// <summary>
-        /// 보상 상자가 뽑을 수 있는 스킬 전부.
-        ///
-        /// <b>덱이 아니라 파티가 기준이다.</b> 지금 든 카드에서 모집단을 긁으면
-        /// 0장으로 시작하는 테스트 모드에서 뽑을 것이 하나도 없어 상자가 빈다.
-        /// "가진 동료가 쓸 수 있는 카드 전부"가 언제나 후보다.
-        ///
-        /// 직업으로 거르는 이유는 시전자가 없는 카드가 손패 맨 앞을 막기 때문이다 —
-        /// 마법사가 없는데 마법사 카드를 주면 그 카드는 영영 안 나간다.
-        /// </summary>
+        /// <summary>보상 상자가 뽑을 수 있는 스킬 전부(파티 직업 기준).</summary>
         public List<SkillData> AvailableSkillPool()
         {
-            int ignored = 0;
-            List<ComboCard> partyCards = player != null ? CardSupply.CollectPartyCards(player, ref ignored) : null;
-            List<SkillData> partySkills = null;
-            if (partyCards != null)
-            {
-                partySkills = new List<SkillData>(partyCards.Count);
-                for (int i = 0; i < partyCards.Count; i++)
-                    if (partyCards[i] != null && partyCards[i].Data != null) partySkills.Add(partyCards[i].Data);
-            }
-
+            List<SkillData> partySkills = player != null ? PartySkillSeeder.CollectPartySkills(player, out _) : null;
             return SkillCatalog.Pool(AvailableRoles(), partySkills);
         }
 
-        /// <summary>포스트 배틀에서만 호출. 전투 중 덱 수정은 막는다(<see cref="CardSupply.Build"/>).</summary>
-        public void BuildDeck() => Cards.Build(player, StartupMode);
-
-        /// <summary>
-        /// 보상으로 받은 카드를 지금 판에 들인다.
-        ///
-        /// <b>곧바로 손패에 꽂는다.</b> 버린 더미에 넣으면 덱 열여섯 장을 다 돌 때까지 —
-        /// 사실상 다음 스테이지까지 — 손에 들어오지 않아서, 방금 고른 보상이 아무 일도
-        /// 일으키지 않은 것처럼 보인다. 보상은 고른 그 자리에서 손에 잡혀야 한다.
-        /// </summary>
-        /// <param name="card">받은 카드.</param>
-        public void GrantCard(ComboCard card)
-        {
-            if (card == null || card.Data == null) return;
-
-            Cards.Grant(card);
-
-            // 손패가 비어 있을 수 있다. 남은 칸은 평소대로 덱에서 채운다.
-            RefillHand();
-
-            BattleLog.Log(LogCategory.Deck,
-                $"카드 획득 — {card.Data.skillName} " +
-                $"→ 손패 | 덱 {Deck.Count} · 손패 {Hand.Count} · Discard {Discard.Count}", this);
-        }
+        /// <summary>파티 장착 스킬을 런 보유 스킬에 시드한다(런 시작 시 한 번만 적용).</summary>
+        public void SeedStartingSkills()
+            => PartySkillSeeder.SeedIfNeeded(player, StartupMode, RunProgression.Current, this);
     }
 }

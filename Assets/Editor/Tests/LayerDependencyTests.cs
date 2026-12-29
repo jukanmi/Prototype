@@ -34,7 +34,7 @@ namespace Prototype.Tests
             { "Stage", 4f },
             { "Party", 4.5f },
             { "Progression", 5f },
-            { "Battle", 6f }, { "Deck", 6f },
+            { "Battle", 6f },
             { "FlowScene", 9f },
             { "Vfx", 10f },
         };
