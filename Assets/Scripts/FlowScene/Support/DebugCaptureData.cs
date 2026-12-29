@@ -95,6 +95,7 @@ namespace Prototype
             Section(sb, "런", RunState);
             Section(sb, "파티", s => Bodies(s, BattleRegistry.Allies));
             Section(sb, "적", s => Bodies(s, BattleRegistry.Enemies));
+            if (CombatDebug.IsTracking) Section(sb, "전투 디버그", CombatDebug.WriteReport);
             return sb.ToString();
         }
 

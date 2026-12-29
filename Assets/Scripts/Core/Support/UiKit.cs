@@ -106,6 +106,8 @@ namespace Prototype
         /// <summary>플레이 기록 창. 테스트 진행자가 어느 화면에서든 연다 — 게임 창 전부보다 위.</summary>
         public const int PlaytestWindow = 950;
 
+        public const int DebugPanel = 955;
+
         /// <summary>디버그 저장 알림 한 줄. 기록 창을 띄운 채 저장해도 보여야 한다.</summary>
         public const int DebugNotice = 960;
 

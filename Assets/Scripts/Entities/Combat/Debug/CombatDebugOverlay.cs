@@ -5,11 +5,8 @@ namespace Prototype
 {
     internal sealed class CombatDebugOverlay
     {
-        private const float Margin = 12f;
-        private const float Padding = 10f;
         private const float RowHeight = 19f;
         private const int CircleSegments = 12;
-        private static readonly Color Panel = new Color(0.035f, 0.055f, 0.08f, 0.92f);
         private static readonly Color Accent = new Color(0.33f, 1f, 0.78f);
         private static readonly Color AllyHurtbox = new Color(0.37f, 0.75f, 1f);
         private static readonly Color EnemyHurtbox = new Color(1f, 0.58f, 0.32f);
@@ -17,8 +14,6 @@ namespace Prototype
         private readonly Vector3[] corners = new Vector3[8];
         private readonly Plane[] frustum = new Plane[6];
         private readonly List<Collider> bodyColliders = new List<Collider>();
-        private GUIStyle label;
-        private GUIStyle heading;
         private GUIStyle hurtboxLabel;
 
         internal static string HitboxDimensions(Collider collider)
@@ -38,93 +33,31 @@ namespace Prototype
 
         private static string FormatSize(Vector3 size) => $"{size.x:0.##} x {size.y:0.##} x {size.z:0.##}";
 
-        internal void Draw(ICollection<CombatDebug.ActionTiming> timings, Dictionary<Collider, Attack> hitboxes,
-                           HashSet<Combat> bodies, Queue<string> history)
+        internal int Draw(Dictionary<Collider, Attack> hitboxes, HashSet<Combat> bodies, bool showHitboxes, bool showHurtboxes)
         {
-            InitStyles();
+            Camera camera = Camera.main;
+            if (camera == null) return 0;
+
+            hurtboxLabel ??= new GUIStyle(GUI.skin.label)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                clipping = TextClipping.Clip,
+                fontStyle = FontStyle.Bold
+            };
             int previousDepth = GUI.depth;
             GUI.depth = -100;
 
-            Camera camera = Camera.main;
-            int hurtboxCount = 0;
-            if (camera != null)
-            {
-                hurtboxCount = DrawHurtboxes(camera, bodies);
+            int hurtboxCount = DrawHurtboxes(camera, bodies, showHurtboxes);
+            if (showHitboxes)
                 foreach (Collider collider in hitboxes.Keys)
                     if (IsLive(collider)) DrawBox(camera, collider, Accent);
-            }
-
-            int timingRows = Mathf.Min(timings.Count, 4);
-            int hitboxRows = Mathf.Min(hitboxes.Count, 3);
-            int rowsAvailable = Mathf.Max(0, (int)((Screen.height * 0.5f - Padding * 2f) / RowHeight));
-            int historyRows = Mathf.Clamp(rowsAvailable - timingRows - hitboxRows - 1, 0, history.Count);
-            Rect panel = PanelRect(640f, 1 + timingRows + hitboxRows + historyRows);
-            Fill(panel, Panel);
-
-            Rect row = new Rect(panel.x + Padding, panel.y + Padding, panel.width - Padding * 2f, RowHeight);
-            string status = timings.Count == 0 && hitboxes.Count == 0 && hurtboxCount == 0 && history.Count == 0
-                ? "Combat debug ON  |  Waiting for combat"
-                : $"Combat debug ON  |  Actions {timings.Count}  /  Hitboxes {hitboxes.Count}  /  Hurtboxes {hurtboxCount}";
-            DrawRow(ref row, status, heading);
-
-            foreach (CombatDebug.ActionTiming action in timings)
-            {
-                if (timingRows-- <= 0) break;
-                DrawRow(ref row, $"{action.Phase}  {action.Title}  |  {action.Durations}", label);
-            }
-
-            foreach (var pair in hitboxes)
-            {
-                if (!IsLive(pair.Key)) continue;
-                if (hitboxRows-- <= 0) break;
-                DrawRow(ref row, $"{CombatDebug.HitboxName(pair.Value)}  |  {HitboxDimensions(pair.Key)}", label);
-            }
-
-            int skip = history.Count - historyRows;
-            foreach (string entry in history)
-                if (skip-- <= 0) DrawRow(ref row, entry, label);
 
             GUI.depth = previousDepth;
+            return hurtboxCount;
         }
 
-        internal void DrawOffNotice()
-        {
-            InitStyles();
-            int previousDepth = GUI.depth;
-            GUI.depth = -100;
-            Rect panel = PanelRect(180f, 1);
-            Fill(panel, Panel);
-            GUI.Label(new Rect(panel.x + Padding, panel.y + Padding, panel.width - 2f * Padding, RowHeight),
-                      "Combat debug OFF", heading);
-            GUI.depth = previousDepth;
-        }
-
-        private static bool IsLive(Collider collider)
+        internal static bool IsLive(Collider collider)
             => collider != null && collider.enabled && collider.gameObject.activeInHierarchy;
-
-        private static Rect PanelRect(float width, int rows)
-        {
-            width = Mathf.Min(width, Screen.width - Margin * 2f);
-            float height = Padding * 2f + rows * RowHeight;
-            return new Rect(Screen.width - width - Margin, Screen.height - height - Margin, width, height);
-        }
-
-        private void InitStyles()
-        {
-            if (label != null) return;
-
-            label = new GUIStyle(GUI.skin.label) { fontSize = 13, clipping = TextClipping.Clip, richText = false };
-            label.normal.textColor = new Color(0.88f, 0.92f, 0.97f);
-            heading = new GUIStyle(label) { fontStyle = FontStyle.Bold };
-            heading.normal.textColor = Accent;
-            hurtboxLabel = new GUIStyle(heading) { alignment = TextAnchor.MiddleCenter };
-        }
-
-        private static void DrawRow(ref Rect row, string text, GUIStyle style)
-        {
-            GUI.Label(row, text, style);
-            row.y += RowHeight;
-        }
 
         private static void Fill(Rect rect, Color color)
         {
@@ -134,7 +67,7 @@ namespace Prototype
             GUI.color = previous;
         }
 
-        private int DrawHurtboxes(Camera camera, HashSet<Combat> bodies)
+        private int DrawHurtboxes(Camera camera, HashSet<Combat> bodies, bool draw)
         {
             GeometryUtility.CalculateFrustumPlanes(camera, frustum);
             int count = 0;
@@ -154,6 +87,7 @@ namespace Prototype
                     if (!GeometryUtility.TestPlanesAABB(frustum, bounds)) continue;
 
                     count++;
+                    if (!draw) continue;
                     string dimensions;
                     if (collider is CapsuleCollider capsule)
                     {

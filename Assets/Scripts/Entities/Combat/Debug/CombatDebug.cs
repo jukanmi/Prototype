@@ -1,16 +1,13 @@
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
-using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.Controls;
-using UnityEngine.InputSystem.LowLevel;
 
 namespace Prototype
 {
     [AddComponentMenu("")]
     internal sealed class CombatDebug : MonoBehaviour
     {
-        private const string ToggleCode = "vmfhxhxkdlq";
-        private const int HistorySize = 12;
+        private const int HistorySize = 32;
         private static CombatDebug instance;
 
         private readonly Dictionary<object, ActionTiming> timings = new Dictionary<object, ActionTiming>();
@@ -20,55 +17,80 @@ namespace Prototype
         private readonly Queue<string> history = new Queue<string>(HistorySize);
         private readonly CombatDebugOverlay overlay = new CombatDebugOverlay();
         private readonly List<object> inactiveActions = new List<object>();
-        private int matchedKeys;
-        private float offNoticeUntil;
         private bool visible;
+        private int hurtboxCount;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        private static void Create()
-        {
-            var host = new GameObject("Combat Debug");
-            DontDestroyOnLoad(host);
-            instance = host.AddComponent<CombatDebug>();
-            instance.visible = Application.isEditor;
-        }
+        internal bool Visible => visible;
+        internal bool ShowHitboxes { get; set; } = true;
+        internal bool ShowHurtboxes { get; set; } = true;
 
-        private void OnEnable() => InputSystem.onEvent += OnInputEvent;
-        private void OnDisable() => InputSystem.onEvent -= OnInputEvent;
+        private void Awake() => instance = this;
 
         private void OnDestroy()
         {
             if (instance == this) instance = null;
         }
 
-        private void OnApplicationFocus(bool focused)
+        internal void TogglePanel()
         {
-            if (!focused) matchedKeys = 0;
+            visible = !visible;
+            if (!visible) animators.Clear();
         }
 
-        private void OnInputEvent(InputEventPtr inputEvent, InputDevice device)
+        private void OnGUI()
         {
-            if (!(device is Keyboard) || (!inputEvent.IsA<StateEvent>() && !inputEvent.IsA<DeltaStateEvent>()))
-                return;
+            if (visible && Event.current.type == EventType.Repaint)
+                hurtboxCount = overlay.Draw(hitboxes, bodies, ShowHitboxes, ShowHurtboxes);
+        }
 
-            // 물리 키를 읽어 한/영 입력 모드와 게임의 액션 맵에 관계없이 동작한다.
-            foreach (InputControl control in inputEvent.EnumerateChangedControls(device, 0.5f))
+        internal string PanelText()
+        {
+            var text = new StringBuilder();
+            text.AppendLine($"Actions {timings.Count}  /  Hitboxes {hitboxes.Count}  /  Hurtboxes {hurtboxCount}");
+            int detailRows = AppendActions(text, 4) + AppendHitboxes(text, 3);
+
+            int skip = history.Count - Mathf.Min(8, 12 - detailRows);
+            foreach (string entry in history)
+                if (skip-- <= 0) text.AppendLine(entry);
+            return text.ToString();
+        }
+
+        internal static bool IsTracking => instance != null;
+
+        internal static void WriteReport(StringBuilder report)
+        {
+            if (instance == null) return;
+
+            report.AppendLine($"Frame {Time.frameCount} · BattleLog {BattleLog.Mask}");
+            instance.AppendActions(report, instance.timings.Count);
+            instance.AppendHitboxes(report, instance.hitboxes.Count);
+
+            foreach (string entry in instance.history) report.AppendLine(entry);
+        }
+
+        private int AppendActions(StringBuilder text, int limit)
+        {
+            int count = 0;
+            foreach (ActionTiming action in timings.Values)
             {
-                if (!(control is KeyControl key)) continue;
-
-                int letter = (int)key.keyCode - (int)Key.A;
-                char typed = letter >= 0 && letter <= 'z' - 'a' ? (char)('a' + letter) : '\0';
-                matchedKeys = typed == ToggleCode[matchedKeys] ? matchedKeys + 1 : typed == ToggleCode[0] ? 1 : 0;
-                if (matchedKeys != ToggleCode.Length) continue;
-
-                matchedKeys = 0;
-                visible = !visible;
-                if (visible) continue;
-
-                animators.Clear();
-                history.Clear();
-                offNoticeUntil = Time.unscaledTime + 1.5f;
+                if (count == limit) break;
+                text.AppendLine($"{action.Phase}  {action.Title}  |  {action.Durations}");
+                count++;
             }
+            return count;
+        }
+
+        private int AppendHitboxes(StringBuilder text, int limit)
+        {
+            int count = 0;
+            foreach (var pair in hitboxes)
+            {
+                if (count == limit) break;
+                if (!CombatDebugOverlay.IsLive(pair.Key) || pair.Value == null) continue;
+                text.AppendLine($"Hitbox  {HitboxName(pair.Value)}  |  {CombatDebugOverlay.HitboxDimensions(pair.Key)}");
+                count++;
+            }
+            return count;
         }
 
         internal static void BeginAction(object source, Entity owner, string label, float windup, float recovery, int stage = -1)
@@ -77,7 +99,7 @@ namespace Prototype
 
             var timing = new ActionTiming(owner, label, windup, recovery, stage);
             instance.timings[source] = timing;
-            if (instance.visible) instance.Record($"Start  {timing.Title}  {timing.Durations}");
+            instance.Record($"Start  {timing.Title}  {timing.Durations}");
         }
 
         internal static void ActivateAction(object source) => ChangePhase(source, ActionPhase.Active);
@@ -90,7 +112,7 @@ namespace Prototype
 
             timing.Phase = phase;
             instance.timings[source] = timing;
-            if (instance.visible) instance.Record($"{phase}  {timing.Title}");
+            instance.Record($"{phase}  {timing.Title}");
         }
 
         internal static void EndAction(object source)
@@ -98,16 +120,15 @@ namespace Prototype
             if (instance == null || !instance.timings.TryGetValue(source, out var timing)) return;
 
             instance.timings.Remove(source);
-            if (instance.visible) instance.Record($"End  {timing.Title}  {timing.Durations}");
+            instance.Record($"End  {timing.Title}  {timing.Durations}");
         }
 
         internal static void OpenHitbox(Attack attack, Collider collider)
         {
-            if (instance == null || !collider.gameObject.activeInHierarchy) return;
+            if (instance == null || !CombatDebugOverlay.IsLive(collider)) return;
 
             instance.hitboxes[collider] = attack;
-            if (instance.visible)
-                instance.Record($"Hitbox ON  {HitboxName(attack)}  {CombatDebugOverlay.HitboxDimensions(collider)}");
+            instance.Record($"Hitbox ON  {HitboxName(attack)}  {CombatDebugOverlay.HitboxDimensions(collider)}");
         }
 
         internal static void CloseHitbox(Collider collider)
@@ -116,7 +137,7 @@ namespace Prototype
                 return;
 
             instance.hitboxes.Remove(collider);
-            if (instance.visible) instance.Record($"Hitbox OFF  {HitboxName(attack)}");
+            if (attack != null) instance.Record($"Hitbox OFF  {HitboxName(attack)}");
         }
 
         internal static string HitboxName(Attack attack) => attack.Attacker != null
@@ -174,14 +195,6 @@ namespace Prototype
             }
             foreach (object source in inactiveActions) EndAction(source);
             inactiveActions.Clear();
-        }
-
-        private void OnGUI()
-        {
-            if (Event.current.type != EventType.Repaint) return;
-
-            if (visible) overlay.Draw(timings.Values, hitboxes, bodies, history);
-            else if (Time.unscaledTime < offNoticeUntil) overlay.DrawOffNotice();
         }
 
         internal enum ActionPhase { Windup, Active, Recovery }
