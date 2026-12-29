@@ -7,8 +7,8 @@ namespace Prototype
         /// <summary>지금 굴러가는 런.</summary>
         RunProgression Run { get; }
 
-        /// <summary>전투 시작 시 덱을 어떻게 채우는가.</summary>
-        DeckStartupMode DeckStartupMode { get; }
+        /// <summary>전투 시작 시 보유 스킬을 어떻게 채우는가.</summary>
+        SkillStartupMode SkillStartupMode { get; }
 
         /// <summary>파티 선택 화면에서 고른 조합. 안 골랐으면 null.</summary>
         PartyLoadout Loadout { get; }
@@ -20,21 +20,21 @@ namespace Prototype
         public static IRunHost Current { get; set; }
     }
 
-    // ══ DeckStartupMode ═══════════════════════════════════════════
+    // ══ SkillStartupMode ═══════════════════════════════════════════
 
     /// <summary>
-    /// 전투를 <b>어떤 덱으로 시작하는가</b>. 런의 첫 전투 씬에서 한 번만 정해진다
-    /// (<see cref="RunProgression.Seeded"/>), 그 뒤로는 런 덱이 그대로 이어진다.
+    /// 전투를 <b>어떤 시작 스킬로 시작하는가</b>. 런의 첫 전투 씬에서 한 번만 정해진다
+    /// (<see cref="RunProgression.SkillsSeeded"/>), 그 뒤로는 런 보유 스킬이 그대로 이어진다.
     ///
     /// <see cref="Empty"/>는 <b>디버그용</b>이다.
     /// </summary>
-    public enum DeckStartupMode
+    public enum SkillStartupMode
     {
-        /// <summary>파티 4명의 장착 카드 16장. 게임의 실제 시작이다.</summary>
+        /// <summary>파티 4명의 장착 스킬. 게임의 실제 시작이다.</summary>
         Party,
 
         /// <summary>
-        /// <b>테스트 모드</b> — 0장으로 시작한다. 손패가 비므로 카드는 오직 보상 상자로만 들어온다.
+        /// <b>테스트 모드</b> — 0개로 시작한다. 스킬은 오직 보상 상자로만 들어온다.
         /// 성장 곡선과 보상만 떼어 볼 때 쓴다.
         /// </summary>
         Empty,

@@ -303,9 +303,9 @@ namespace Prototype
         /// <param name="removed">지우기로 한 스킬. 없으면 null.</param>
         private void ApplyChoice(RunEventChoice choice, string removed, string speaker, Npc face)
         {
-            ComboCard card = null;
+            SkillData granted = null;
             if (!choice.fight && !RunEventRules.Apply(in choice, RunProgression.Current, Roster, NodeWindows.CardPool(Roster),
-                                                     () => UnityEngine.Random.value, out card))
+                                                     () => UnityEngine.Random.value, out granted))
             {
                 // 고를 수 없는 줄은 잠겨 있어 여기 올 일이 없다 — 오면 골드가 그 사이 바뀐 것이다.
                 Debug.LogWarning($"[Event] 고를 수 없는 선택지 — {choice.label}", this);
@@ -317,7 +317,7 @@ namespace Prototype
 
             string summary = choice.fight ? $"이기면 {RunEventRules.Summary(in choice)}" : RunEventRules.Summary(in choice);
             if (removed != null) summary += $"\n{removed} 스킬이 사라졌다.";
-            if (card != null) summary += $"\n{card.Data.skillName} 카드를 얻었다.";
+            if (granted != null) summary += $"\n{granted.skillName} 카드를 얻었다.";
 
             string story = string.IsNullOrWhiteSpace(choice.outcome) ? "" : choice.outcome + "\n";
             eventResult = new[] { story + UiText.Kw(summary) };
@@ -427,7 +427,7 @@ namespace Prototype
 
             PartyBodies.Capture();
             RunEventRules.Apply(in reward, RunProgression.Current, Roster, NodeWindows.CardPool(Roster),
-                                () => UnityEngine.Random.value, out ComboCard card);
+                                () => UnityEngine.Random.value, out SkillData granted);
             PartyBodies.Restore();
 
             // 지울 스킬이 없으면 안 열리고, 취소하면 삭제 없이 끝난다.
@@ -437,8 +437,8 @@ namespace Prototype
                     if (RunProgression.Current.RemoveSkill(skill)) Debug.Log($"[Node] 싸움 보상 스킬 삭제 — {skill}", this);
                 });
 
-            string cardName = card != null ? $" · {card.Data.skillName}" : "";
-            resultUI?.ShowExitArrow($"{RunEventRules.Summary(in reward)}{cardName} · 지도로", "승리");
+            string skillName = granted != null ? $" · {granted.skillName}" : "";
+            resultUI?.ShowExitArrow($"{RunEventRules.Summary(in reward)}{skillName} · 지도로", "승리");
 
             Debug.Log($"[Node] 싸움 승리 — {RunEventRules.Summary(in reward)} (골드 {RunProgression.Current.Gold})", this);
         }

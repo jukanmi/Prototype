@@ -132,12 +132,12 @@ namespace Prototype.Tests
             var choice = new RunEventChoice { goldDelta = -30, hpDelta = 0.5f, grantCard = true };
 
             bool ok = RunEventRules.Apply(in choice, run, null, new[] { Skill(Role.Warrior) }, () => 0f,
-                                          out ComboCard card);
+                                          out SkillData granted);
 
             Assert.That(ok, Is.False);
-            Assert.That(card, Is.Null);
+            Assert.That(granted, Is.Null);
             Assert.That(run.Gold, Is.EqualTo(10));
-            Assert.That(run.Cards, Is.Empty);
+            Assert.That(run.OwnedSkills, Is.Empty);
             Assert.That(run.Party.HasSnapshot, Is.False);
         }
 
@@ -149,27 +149,26 @@ namespace Prototype.Tests
             SkillData skill = Skill(Role.Warrior);
             var choice = new RunEventChoice { goldDelta = -30, hpDelta = -0.1f, grantCard = true };
 
-            bool ok = RunEventRules.Apply(in choice, run, null, new[] { skill }, () => 0f, out ComboCard card);
+            bool ok = RunEventRules.Apply(in choice, run, null, new[] { skill }, () => 0f, out SkillData granted);
 
             Assert.That(ok, Is.True);
             Assert.That(run.Gold, Is.EqualTo(50));
             Assert.That(run.Party.HeroHpRatio, Is.EqualTo(0.9f).Within(1e-4f));
-            Assert.That(card, Is.Not.Null);
-            Assert.That(card.Data, Is.SameAs(skill));
+            Assert.That(granted, Is.SameAs(skill));
             Assert.That(run.CountOf(skill.skillName), Is.EqualTo(1), "뽑은 스킬이 보유 목록에 들어온다");
         }
 
-        /// <summary>표 배선이 빠져 뽑을 카드가 없어도 골드 · 체력은 적용된다.</summary>
+        /// <summary>표 배선이 빠져 뽑을 스킬이 없어도 골드 · 체력은 적용된다.</summary>
         [Test]
         public void Apply_EmptyPool_StillAppliesTheRest()
         {
             var run = new RunProgression();
             var choice = new RunEventChoice { goldDelta = 25, grantCard = true };
 
-            bool ok = RunEventRules.Apply(in choice, run, null, new SkillData[0], () => 0f, out ComboCard card);
+            bool ok = RunEventRules.Apply(in choice, run, null, new SkillData[0], () => 0f, out SkillData granted);
 
             Assert.That(ok, Is.True);
-            Assert.That(card, Is.Null);
+            Assert.That(granted, Is.Null);
             Assert.That(run.Gold, Is.EqualTo(25));
         }
 

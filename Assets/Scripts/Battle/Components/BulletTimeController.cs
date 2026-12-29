@@ -39,7 +39,7 @@ namespace Prototype
                  "여기 값은 무시된다. 시작 덱은 런 단위 결정이라 스테이지마다 다를 수 없다.\n\n" +
                  "· Party — 파티 장착 카드 16장. 게임의 실제 시작이다.\n" +
                  "· Empty — 테스트 모드. 0장으로 시작해 보상 상자로만 카드가 들어온다.")]
-        [SerializeField] private DeckStartupMode standaloneStartupMode = DeckStartupMode.Party;
+        [SerializeField] private SkillStartupMode standaloneStartupMode = SkillStartupMode.Party;
 
         [Header("견본 콤보 — 훈련장 · 시연용")]
         [Tooltip("켜면 덱·셔플을 건너뛰고 아래 스킬만 그 순서대로 손패에 채운다.\n\n" +
@@ -412,9 +412,9 @@ namespace Prototype
         ///
         /// 인스펙터 값은 <c>GameManager</c>가 없을 때 — 스테이지 씬 단독 실행에서만 쓰인다.
         /// </summary>
-        private DeckStartupMode StartupMode
+        private SkillStartupMode StartupMode
             => RunHost.Current != null
-                ? RunHost.Current.DeckStartupMode
+                ? RunHost.Current.SkillStartupMode
                 : standaloneStartupMode;
 
         /// <summary>
@@ -449,8 +449,15 @@ namespace Prototype
         {
             int ignored = 0;
             List<ComboCard> partyCards = player != null ? CardSupply.CollectPartyCards(player, ref ignored) : null;
+            List<SkillData> partySkills = null;
+            if (partyCards != null)
+            {
+                partySkills = new List<SkillData>(partyCards.Count);
+                for (int i = 0; i < partyCards.Count; i++)
+                    if (partyCards[i] != null && partyCards[i].Data != null) partySkills.Add(partyCards[i].Data);
+            }
 
-            return SkillCatalog.Pool(AvailableRoles(), partyCards);
+            return SkillCatalog.Pool(AvailableRoles(), partySkills);
         }
 
         /// <summary>포스트 배틀에서만 호출. 전투 중 덱 수정은 막는다(<see cref="CardSupply.Build"/>).</summary>

@@ -15,7 +15,7 @@ namespace Prototype.Tests
         private sealed class Host : IRunHost
         {
             public RunProgression Run { get; } = new RunProgression();
-            public DeckStartupMode DeckStartupMode => DeckStartupMode.Party;
+            public SkillStartupMode SkillStartupMode => SkillStartupMode.Party;
             public PartyLoadout Loadout => null;
         }
 

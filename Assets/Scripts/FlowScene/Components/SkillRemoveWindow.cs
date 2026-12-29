@@ -67,7 +67,7 @@ namespace Prototype
         public static bool Open(Action<string> onDone)
         {
             RunProgression run = RunProgression.Current;
-            if (IsOpen || !run.HasDeck) return false;
+            if (IsOpen || !run.HasSkills) return false;
 
             var go = new GameObject(nameof(SkillRemoveWindow), typeof(RectTransform));
             instance = go.AddComponent<SkillRemoveWindow>();

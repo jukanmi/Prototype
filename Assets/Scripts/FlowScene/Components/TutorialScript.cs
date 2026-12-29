@@ -267,7 +267,7 @@ namespace Prototype
         };
 
         /// <summary>
-        /// 처치 보상 스킬. 시작 덱이 비어 있는 런(<see cref="DeckStartupMode.Empty"/>)이라
+        /// 처치 보상 스킬. 시작 스킬이 비어 있는 런(<see cref="SkillStartupMode.Empty"/>)이라
         /// 여기서 주지 않으면 다음 씬의 총공격이 빈 슬롯으로 막힌다.
         /// </summary>
         private void GrantSkills()

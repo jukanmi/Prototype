@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Prototype
 {
@@ -29,16 +30,17 @@ namespace Prototype
         [Tooltip("0이면 [시작]마다 새 시드. 숫자를 넣으면 매번 같은 지도가 나온다 — 로그에 찍힌 시드로 재현할 때 쓴다.")]
         [SerializeField] private int debugSeed;
 
-        [Header("디버그 — 시작 덱")]
-        [Tooltip("런의 첫 전투에서 시작 덱을 어떻게 정할지. 두 번째 전투부터는 런 덱이 이어진다.\n\n" +
-                 "· Party — 파티 장착 카드 16장. 게임의 실제 시작이다.\n" +
-                 "· Empty — 테스트 모드. 0장으로 시작해 보상 상자로만 카드가 들어온다.\n\n" +
+        [Header("디버그 — 시작 스킬")]
+        [Tooltip("런의 첫 전투에서 시작 스킬을 어떻게 정할지. 두 번째 전투부터는 런 보유 스킬이 이어진다.\n\n" +
+                 "· Party — 파티 장착 스킬. 게임의 실제 시작이다.\n" +
+                 "· Empty — 테스트 모드. 0개로 시작해 보상 상자로만 스킬이 들어온다.\n\n" +
                  "런 단위 설정이라 여기가 스테이지 씬의 BulletTimeController 설정을 이긴다 — " +
-                 "스테이지마다 시작 덱 규칙이 다르면 말이 안 되기 때문이다.")]
-        [SerializeField] private DeckStartupMode deckStartupMode = DeckStartupMode.Party;
+                 "스테이지마다 시작 스킬 규칙이 다르면 말이 안 되기 때문이다.")]
+        [FormerlySerializedAs("deckStartupMode")]
+        [SerializeField] private SkillStartupMode skillStartupMode = SkillStartupMode.Party;
 
-        /// <summary>이 런의 시작 덱 규칙. 전투 씬이 물어본다.</summary>
-        public DeckStartupMode DeckStartupMode => deckStartupMode;
+        /// <summary>이 런의 시작 스킬 규칙. 전투 씬이 물어본다.</summary>
+        public SkillStartupMode SkillStartupMode => skillStartupMode;
 
         [Header("파티")]
         [Tooltip("메인화면에서 아무것도 고르지 않았을 때 쓸 파티 조합.\n\n" +
@@ -57,9 +59,9 @@ namespace Prototype
         /// <summary>
         /// 파티를 고른다. 메인화면의 파티 선택이 <see cref="StartNewRun"/> <b>전에</b> 부른다.
         ///
-        /// <b>런 도중에는 부르지 않는다.</b> 덱은 첫 스테이지에서 파티 카드로 한 번 씨를 뿌린 뒤
-        /// <see cref="Prototype.RunProgression.Seeded"/>가 서서 런 덱이 이긴다 —
-        /// 도중에 파티만 갈아치우면 시전자가 없는 카드가 덱 · 손패에 남아 아무도 못 쓴다.
+        /// <b>런 도중에는 부르지 않는다.</b> 시작 스킬은 첫 스테이지에서 파티 스킬로 한 번 씨를 뿌린 뒤
+        /// <see cref="Prototype.RunProgression.SkillsSeeded"/>가 서서 런 보유 스킬이 이긴다 —
+        /// 도중에 파티만 갈아치우면 시전자가 없는 스킬이 남아 아무도 못 쓴다.
         /// </summary>
         public void SelectLoadout(PartyLoadout loadout)
         {
@@ -71,22 +73,26 @@ namespace Prototype
 
             Loadout = loadout;
 
-            // 마을은 첫 판처럼 시작 덱을 이미 뿌렸다(전투 지휘가 마을에도 있다). 편성이 바뀌면 그 덱도 바꾼다 —
-            // 안 바꾸면 뺀 동료의 스킬이 보유 스킬 · 총공격 칸에 남고, 런이 시작돼도 다시 안 뿌린다(Seeded).
-            if (deckStartupMode == DeckStartupMode.Party)
-                Prototype.RunProgression.Current.ReseedDeck(StartingCards(loadout));
+            // 마을은 첫 판처럼 시작 스킬을 이미 뿌렸다(전투 지휘가 마을에도 있다). 편성이 바뀌면 보유 스킬도 바꾼다 —
+            // 안 바꾸면 뺀 동료의 스킬이 보유 스킬 · 총공격 칸에 남고, 런이 시작돼도 다시 안 뿌린다(SkillsSeeded).
+            if (skillStartupMode == SkillStartupMode.Party)
+                Prototype.RunProgression.Current.ReseedSkills(StartingSkills(loadout));
         }
 
-        /// <summary>편성의 장착 카드 전부 — 첫 판이 몸에서 긁는 것(<c>CardSupply.CollectPartyCards</c>)과 같은 순서다.</summary>
-        private static List<ComboCard> StartingCards(PartyLoadout loadout)
+        /// <summary>편성의 장착 스킬 전부 — 첫 판이 몸에서 긁는 것(<c>CardSupply.CollectPartyCards</c>)과 같은 순서다.</summary>
+        private static List<SkillData> StartingSkills(PartyLoadout loadout)
         {
-            var cards = new List<ComboCard>();
-            if (loadout == null) return cards;
+            var skills = new List<SkillData>();
+            if (loadout == null) return skills;
 
             foreach (PartyMemberData member in loadout.Members)
-                if (member != null) cards.AddRange(member.CloneCards());
+            {
+                if (member == null || member.equipped == null) continue;
+                foreach (ComboCard c in member.equipped)
+                    if (c != null && c.Data != null) skills.Add(c.Data);
+            }
 
-            return cards;
+            return skills;
         }
 
         // ── 런 데이터 ────────────────────────────────────

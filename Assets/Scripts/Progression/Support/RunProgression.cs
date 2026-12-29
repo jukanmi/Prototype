@@ -109,22 +109,13 @@ namespace Prototype
         // ── 스킬 · 총공격 (Skills 위임) ──────────────────
 
         /// <summary>
-        /// 보유 스킬의 종류별 카드 하나씩(읽기용 파생 뷰). 개수는 <see cref="CountOf"/>.
+        /// 보유 스킬의 종류별 에셋 목록(읽기용 파생 뷰). 개수는 <see cref="CountOf"/>.
         /// 저장소가 아니다 — 부를 때마다 새로 만든다.
         /// </summary>
-        public IReadOnlyList<ComboCard> Cards
-        {
-            get
-            {
-                IReadOnlyList<SkillData> owned = Skills.Owned;
-                var list = new List<ComboCard>(owned.Count);
-                for (int i = 0; i < owned.Count; i++) list.Add(new ComboCard(owned[i]));
-                return list;
-            }
-        }
+        public IReadOnlyList<SkillData> OwnedSkills => Skills.Owned;
 
         /// <summary>보유 스킬이 하나라도 있는가.</summary>
-        public bool HasDeck => Skills.HasAny;
+        public bool HasSkills => Skills.HasAny;
 
         /// <summary>보유 스킬 이름 → 개수.</summary>
         public IReadOnlyDictionary<string, int> SkillCounts => Skills.Counts;
@@ -133,7 +124,7 @@ namespace Prototype
         public IReadOnlyList<string> AssaultSlots => Skills.AssaultSlots;
 
         /// <summary>시작 스킬이 이미 정해졌는가.</summary>
-        public bool Seeded => Skills.IsSeeded;
+        public bool SkillsSeeded => Skills.IsSeeded;
 
         public int CountOf(string skillName) => Skills.CountOf(skillName);
 
@@ -153,26 +144,11 @@ namespace Prototype
 
         public bool IsInAssaultSlot(string skillName) => Skills.IsInAssaultSlot(skillName);
 
-        public bool SeedDeck(IEnumerable<ComboCard> source) => Skills.Seed(Unwrap(source));
+        public bool SeedSkills(IEnumerable<SkillData> source) => Skills.Seed(source);
 
-        public void ReseedDeck(IEnumerable<ComboCard> source) => Skills.Reseed(Unwrap(source));
+        public void ReseedSkills(IEnumerable<SkillData> source) => Skills.Reseed(source);
 
-        public ComboCard Grant(in SkillOffer pick)
-        {
-            SkillData acquired = Skills.Acquire(in pick);
-            return acquired != null ? new ComboCard(acquired) : null;
-        }
-
-        private static IEnumerable<SkillData> Unwrap(IEnumerable<ComboCard> source)
-        {
-            if (source == null) return null;
-
-            var list = new List<SkillData>();
-            foreach (ComboCard c in source)
-                if (c != null && c.Data != null) list.Add(c.Data);
-
-            return list;
-        }
+        public SkillData AcquireSkill(in SkillOffer pick) => Skills.Acquire(in pick);
 
         // ── 골드 (Wallet 위임) ───────────────────────────
 

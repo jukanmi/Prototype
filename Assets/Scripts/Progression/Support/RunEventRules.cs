@@ -20,7 +20,7 @@ namespace Prototype
         /// 스킬을 지우는 선택지인데 지울 스킬이 없는가. 싸움은 이긴 뒤에 지우므로 미리 막지 않는다.
         /// </summary>
         public static bool LacksSkillToRemove(in RunEventChoice choice, RunProgression run)
-            => choice.removeSkill && !choice.fight && !run.HasDeck;
+            => choice.removeSkill && !choice.fight && !run.HasSkills;
 
         /// <summary>
         /// 선택지를 적용한다. 고를 수 없으면 <b>아무것도 안 바꾸고</b> 거짓이다.
@@ -33,7 +33,7 @@ namespace Prototype
         public static bool Apply(in RunEventChoice choice, RunProgression run,
                                  IReadOnlyList<PartyMemberData> roster,
                                  IReadOnlyList<SkillData> pool, Func<float> roll,
-                                 out ComboCard granted)
+                                 out SkillData granted)
         {
             granted = null;
             if (run == null || !CanChoose(in choice, run.Gold)) return false;
@@ -49,7 +49,7 @@ namespace Prototype
             if (choice.grantCard && roll != null)
             {
                 List<SkillOffer> offers = SkillOfferRules.Build(pool, 1, roll);
-                if (offers.Count > 0) granted = run.Grant(offers[0]);
+                if (offers.Count > 0) granted = run.AcquireSkill(offers[0]);
             }
 
             return true;

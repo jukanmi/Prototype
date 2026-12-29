@@ -44,7 +44,7 @@ namespace Prototype
         /// 뽑아 줘 봐야 손패 맨 앞을 막는 짐이 된다. 비어 있으면(파티 배선 전 · 테스트 코드)
         /// <b>거르지 않는다</b>. 조용히 0장을 돌려주면 보상 상자가 이유 없이 빈다.
         /// </summary>
-        public static List<SkillData> Pool(IReadOnlyList<Role> roles, IReadOnlyList<ComboCard> fallback)
+        public static List<SkillData> Pool(IReadOnlyList<Role> roles, IReadOnlyList<SkillData> fallback)
         {
             var pool = new List<SkillData>();
 
@@ -53,7 +53,7 @@ namespace Prototype
 
             if (pool.Count == 0 && fallback != null)
                 for (int i = 0; i < fallback.Count; i++)
-                    Add(pool, fallback[i] != null ? fallback[i].Data : null, roles);
+                    Add(pool, fallback[i], roles);
 
             return pool;
         }

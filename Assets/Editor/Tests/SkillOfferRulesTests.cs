@@ -132,12 +132,12 @@ namespace Prototype.Tests
             Assert.That(SkillCatalog.Pool(new List<Role>(), null).Count, Is.EqualTo(2));
         }
 
-        /// <summary>표가 비어 있으면 지금 든 카드에서 뽑는다. 그때도 직업으로 거른다.</summary>
+        /// <summary>표가 비어 있으면 지금 보유한 스킬에서 뽑는다. 그때도 직업으로 거른다.</summary>
         [Test]
-        public void Pool_WithEmptyCatalog_FallsBackToOwnedCards()
+        public void Pool_WithEmptyCatalog_FallsBackToOwnedSkills()
         {
             UseCatalog();
-            var owned = new List<ComboCard> { Card(tank), Card(wizard) };
+            var owned = new List<SkillData> { tank, wizard };
 
             Assert.That(SkillCatalog.Pool(new List<Role> { Role.Tanker }, owned), Is.EqualTo(new[] { tank }));
         }
@@ -151,8 +151,6 @@ namespace Prototype.Tests
         private static System.Func<float> Rolls(float value) => () => value;
 
         private List<SkillData> Pool() => new List<SkillData> { tank, warrior, archer, wizard };
-
-        private static ComboCard Card(SkillData data) => new ComboCard(data);
 
         /// <summary>
         /// 진짜 <see cref="SkillCatalog"/> 에셋 대신 이 스킬만 든 표를 쓴다.

@@ -321,22 +321,22 @@ namespace Prototype
             BulletTimeController bulletTime = Object.FindAnyObjectByType<BulletTimeController>();
             return bulletTime != null
                 ? bulletTime.AvailableSkillPool()
-                : SkillCatalog.Pool(null, RunProgression.Current.Cards);
+                : SkillCatalog.Pool(null, RunProgression.Current.OwnedSkills);
         }
 
         private static void PickSkill(LootPickup picked, List<LootPickup> group)
         {
             SkillData skill = picked.Skill;
 
-            // 런 덱에 넣고, 들어간 <b>그 카드</b>를 지금 손패에 바로 꽂는다 — 다음 판까지 기다리면 고른 보람이 없다.
-            ComboCard granted = RunProgression.Current.Grant(new SkillOffer { data = skill });
+            // 보유 스킬에 넣고, 지금 전투에도 바로 반영한다 — 다음 판까지 기다리면 고른 보람이 없다.
+            SkillData acquired = RunProgression.Current.AcquireSkill(new SkillOffer { data = skill });
             BulletTimeController bulletTime = Object.FindAnyObjectByType<BulletTimeController>();
-            if (granted != null && bulletTime != null) bulletTime.GrantCard(granted);
+            if (acquired != null && bulletTime != null) bulletTime.GrantCard(new ComboCard(acquired));
             AudioManager.Play(SfxId.SkillPick);
 
             LootPickup.Popup(picked.transform.position, $"{skill.skillName} 획득", SkillTextColor);
             BattleLog.Log(LogCategory.State,
-                $"스킬 선택 — {skill.skillName} | 런 덱 {RunProgression.Current.Cards.Count}종", picked);
+                $"스킬 선택 — {skill.skillName} | 보유 스킬 {RunProgression.Current.OwnedSkills.Count}종", picked);
 
             foreach (LootPickup other in group)
                 if (other != null) Object.Destroy(other.gameObject);

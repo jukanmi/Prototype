@@ -72,7 +72,7 @@ namespace Prototype
         {
             RunProgression run = RunProgression.Current;
             List<Role> roles = roster != null ? PartyAssembleRules.RolesOf(roster) : null;
-            return SkillCatalog.Pool(roles, run.Cards);
+            return SkillCatalog.Pool(roles, run.OwnedSkills);
         }
     }
 
@@ -238,9 +238,9 @@ namespace Prototype
                 return;
             }
 
-            ComboCard card = Run.Grant(offers[index]);
+            SkillData acquired = Run.AcquireSkill(offers[index]);
             sold[index] = true;
-            notice.text = card != null ? $"{card.Data.skillName} 을(를) 샀다." : "";
+            notice.text = acquired != null ? $"{acquired.skillName} 을(를) 샀다." : "";
 
             PlayLog.Bought(offers[index].data.skillName, price);
             Debug.Log($"[Shop] 구매 — {offers[index].data.skillName} {price}골드 (남은 골드 {Run.Gold})");

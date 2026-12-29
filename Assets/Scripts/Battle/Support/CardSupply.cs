@@ -110,27 +110,34 @@ namespace Prototype
         /// <summary>
         /// 카드는 <b>Discard에 적재</b>하고 덱은 0장으로 둔다 — 첫 드로우가 회수 · 셔플을 겸한다.
         ///
-        /// <b>런 덱이 있으면 그것이 이긴다.</b> 파티 장착 카드는 런의 첫 씨앗일 뿐이고,
-        /// 그 뒤로는 보상으로 얻은 카드까지 든 <see cref="RunProgression.Cards"/>가 진짜 덱이다.
-        /// 여기서 매번 파티로 새로 짜면 스테이지를 넘어가는 순간 얻은 카드가 전부 사라진다.
+        /// <b>런 보유 스킬이 있으면 그것이 이긴다.</b> 파티 장착 스킬은 런의 첫 씨앗일 뿐이고,
+        /// 그 뒤로는 보상으로 얻은 스킬까지 든 <see cref="RunProgression.OwnedSkills"/>가 진짜 보유 목록이다.
+        /// 여기서 매번 파티로 새로 짜면 스테이지를 넘어가는 순간 얻은 스킬이 전부 사라진다.
         /// </summary>
-        public void Build(Player player, DeckStartupMode mode)
+        public void Build(Player player, SkillStartupMode mode)
         {
             if (player == null) return;
 
             int empty = 0;
             List<ComboCard> partyCards = CollectPartyCards(player, ref empty);
 
-            // 첫 씬에서 한 번만 씨를 뿌리고, 그 뒤로는 런 덱을 그대로 읽는다.
-            // 테스트 모드는 그 씨앗을 <b>비운다</b> — 0장으로 시작해 보상 상자로만 카드가 들어온다.
+            // 첫 씬에서 한 번만 씨를 뿌리고, 그 뒤로는 런 보유 스킬을 그대로 읽는다.
+            // 테스트 모드는 그 씨앗을 <b>비운다</b> — 0개로 시작해 보상 상자로만 스킬이 들어온다.
             RunProgression run = RunProgression.Current;
-            run.SeedDeck(mode == DeckStartupMode.Empty ? null : partyCards);
+            List<SkillData> partySkills = null;
+            if (mode != SkillStartupMode.Empty)
+            {
+                partySkills = new List<SkillData>(partyCards.Count);
+                for (int i = 0; i < partyCards.Count; i++)
+                    if (partyCards[i] != null && partyCards[i].Data != null) partySkills.Add(partyCards[i].Data);
+            }
+            run.SeedSkills(partySkills);
 
-            // 장수가 아니라 Seeded로 가른다. 테스트 모드의 0장 덱을 "아직 안 짰다"로 읽으면
-            // 파티 카드 16장이 도로 부어진다.
-            // 런 보유 스킬은 이름:개수라, 개수만큼 카드를 펼쳐야 평타 자동 시전이 중복을 반영한다.
+            // 개수가 아니라 SkillsSeeded로 가른다. 테스트 모드의 0개 시작을 "아직 안 짰다"로 읽으면
+            // 파티 스킬이 도로 부어진다.
+            // 런 보유 스킬은 이름:개수라, 개수만큼 펼쳐야 평타 자동 시전이 중복을 반영한다.
             List<ComboCard> cards = partyCards;
-            if (run.Seeded)
+            if (run.SkillsSeeded)
             {
                 cards = new List<ComboCard>();
                 foreach (var kv in run.SkillCounts)
