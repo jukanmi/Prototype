@@ -1,17 +1,16 @@
 // 런 진행 — 루트 창구(RunProgression)와 골드 · 노드 계산.
-// 세부 상태 조각은 RunWallet.cs · RunRelics.cs · RunScrolls.cs · PartyState.cs에 있다.
+// 세부 상태 조각은 RunSkills.cs · RunWallet.cs · RunRelics.cs · RunScrolls.cs · PartyState.cs에 있다.
 
-using System.Collections.Generic;
 using System;
-using UnityEngine;
+using System.Collections.Generic;
 
 namespace Prototype
 {
     // ══ RunProgression ═══════════════════════════════════════════
 
     /// <summary>
-    /// 런 하나가 들고 가는 상태의 루트 창구 — 골드(<see cref="Wallet"/>) · 유물(<see cref="Relics"/>) ·
-    /// 스크롤(<see cref="Scrolls"/>) · 파티 상태(<see cref="Party"/>) · 보유 스킬.
+    /// 런 하나가 들고 가는 상태의 루트 창구 — 보유 스킬(<see cref="Skills"/>) · 골드(<see cref="Wallet"/>) ·
+    /// 유물(<see cref="Relics"/>) · 스크롤(<see cref="Scrolls"/>) · 파티 상태(<see cref="Party"/>).
     ///
     /// <see cref="UnityEngine.MonoBehaviour"/>가 아니다. 씬 오브젝트를 절대 참조하지 않는
     /// <c>GameManager</c>가 소유하므로, 스테이지 씬이 언로드돼도 여기 든 상태는 살아남는다.
@@ -20,17 +19,8 @@ namespace Prototype
     /// </summary>
     public class RunProgression
     {
-        /// <summary>보유 스킬. <b>스킬이름:개수</b>로만 저장한다(합성 레벨은 <see cref="SkillFusion"/>이 개수에서 뽑는다).</summary>
-        private readonly Dictionary<string, int> skillCounts = new Dictionary<string, int>();
-
-        /// <summary>이름 → 에셋. 저장 대상이 아니라 이번 세션에 본 에셋을 이름으로 되찾는 조회용이다.</summary>
-        private readonly Dictionary<string, SkillData> skillLookup = new Dictionary<string, SkillData>();
-
-        /// <summary>총공격 슬롯(스킬 이름). 빈 칸은 null. 뒤 칸이 앞으로 당겨지지 않는다.</summary>
-        private readonly string[] assaultSlots = new string[AssaultSlotCount];
-
         /// <summary>총공격 슬롯 수.</summary>
-        public const int AssaultSlotCount = 4;
+        public const int AssaultSlotCount = RunSkills.AssaultSlotCount;
 
         /// <summary>
         /// Boot 씬을 거치지 않고 스테이지 씬만 단독으로 켰을 때 쓰는 런.
@@ -57,10 +47,13 @@ namespace Prototype
         }
 
         /// <summary>Domain Reload가 꺼져 있으면 static이 플레이 세션을 넘어 살아남는다.</summary>
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => standalone = null;
 
         private bool suppressEvents;
+
+        /// <summary>보유 스킬과 총공격 4슬롯.</summary>
+        public RunSkills Skills { get; }
 
         /// <summary>골드 지갑.</summary>
         public RunWallet Wallet { get; }
@@ -79,10 +72,12 @@ namespace Prototype
 
         public RunProgression()
         {
+            Skills = new RunSkills();
             Wallet = new RunWallet();
             Relics = new RunRelics();
             Scrolls = new RunScrolls(Wallet.Add);
 
+            Skills.OnChanged += ForwardChanged;
             Wallet.OnChanged += ForwardChanged;
             Relics.OnChanged += ForwardRelicsChanged;
             Scrolls.OnChanged += ForwardScrollsChanged;
@@ -108,11 +103,10 @@ namespace Prototype
             OnChanged?.Invoke();
         }
 
-        /// <summary>
-        /// 런 골드. 전투 칸을 깨면 떨어지는 금화를 주워 들어오고(<see cref="NodeReward.gold"/>)
-        /// 상점 · 이벤트 칸에서 나간다. 적을 잡을 때는 안 들어온다.
-        /// </summary>
-        public int Gold => Wallet.Gold;
+        /// <summary>골드 · 스킬 · 유물 · 스크롤 · 부활 중 무엇이든 바뀌면 발화. UI가 이걸 보고 다시 그린다.</summary>
+        public event Action OnChanged;
+
+        // ── 스킬 · 총공격 (Skills 위임) ──────────────────
 
         /// <summary>
         /// 보유 스킬의 종류별 카드 하나씩(읽기용 파생 뷰). 개수는 <see cref="CountOf"/>.
@@ -122,178 +116,74 @@ namespace Prototype
         {
             get
             {
-                var list = new List<ComboCard>(skillCounts.Count);
-                foreach (KeyValuePair<string, int> kv in skillCounts)
-                {
-                    SkillData d = Resolve(kv.Key);
-                    if (d != null) list.Add(new ComboCard(d));
-                }
-
+                IReadOnlyList<SkillData> owned = Skills.Owned;
+                var list = new List<ComboCard>(owned.Count);
+                for (int i = 0; i < owned.Count; i++) list.Add(new ComboCard(owned[i]));
                 return list;
             }
         }
 
-        /// <summary>덱에 카드가 한 장이라도 있는가.</summary>
-        public bool HasDeck => skillCounts.Count > 0;
+        /// <summary>보유 스킬이 하나라도 있는가.</summary>
+        public bool HasDeck => Skills.HasAny;
 
         /// <summary>보유 스킬 이름 → 개수.</summary>
-        public IReadOnlyDictionary<string, int> SkillCounts => skillCounts;
+        public IReadOnlyDictionary<string, int> SkillCounts => Skills.Counts;
 
         /// <summary>총공격 슬롯. 길이 <see cref="AssaultSlotCount"/> 고정, 빈 칸은 null.</summary>
-        public IReadOnlyList<string> AssaultSlots => assaultSlots;
+        public IReadOnlyList<string> AssaultSlots => Skills.AssaultSlots;
 
-        public int CountOf(string skillName)
-            => skillName != null && skillCounts.TryGetValue(skillName, out int n) ? n : 0;
+        /// <summary>시작 스킬이 이미 정해졌는가.</summary>
+        public bool Seeded => Skills.IsSeeded;
 
-        /// <summary>이름으로 에셋을 찾는다. 이번 세션에 본 적 없으면 <see cref="SkillCatalog"/>에서 찾는다.</summary>
-        public SkillData Resolve(string skillName)
+        public int CountOf(string skillName) => Skills.CountOf(skillName);
+
+        public SkillData Resolve(string skillName) => Skills.Resolve(skillName);
+
+        public void AddSkill(SkillData data, int count = 1) => Skills.Add(data, count);
+
+        public bool RemoveSkill(string skillName) => Skills.Remove(skillName);
+
+        public bool SetAssaultSlot(int index, string skillName) => Skills.SetAssaultSlot(index, skillName);
+
+        public int PushAssaultSlot(string skillName) => Skills.PushAssaultSlot(skillName);
+
+        public void SwapAssaultSlots(int a, int b) => Skills.SwapAssaultSlots(a, b);
+
+        public void FillEmptyAssaultSlots() => Skills.FillEmptyAssaultSlots();
+
+        public bool IsInAssaultSlot(string skillName) => Skills.IsInAssaultSlot(skillName);
+
+        public bool SeedDeck(IEnumerable<ComboCard> source) => Skills.Seed(Unwrap(source));
+
+        public void ReseedDeck(IEnumerable<ComboCard> source) => Skills.Reseed(Unwrap(source));
+
+        public ComboCard Grant(in SkillOffer pick)
         {
-            if (string.IsNullOrEmpty(skillName)) return null;
-            if (skillLookup.TryGetValue(skillName, out SkillData d) && d != null) return d;
-
-            SkillCatalog catalog = SkillCatalog.Get();
-            if (catalog != null)
-                foreach (SkillData s in catalog.Skills)
-                    if (s != null && s.skillName == skillName)
-                    {
-                        skillLookup[skillName] = s;
-                        return s;
-                    }
-
-            return null;
+            SkillData acquired = Skills.Acquire(in pick);
+            return acquired != null ? new ComboCard(acquired) : null;
         }
 
-        /// <summary>스킬을 <paramref name="count"/>개 더한다(음수면 뺀다). 0 이하가 되면 지운다.</summary>
-        public void AddSkill(SkillData data, int count = 1)
+        private static IEnumerable<SkillData> Unwrap(IEnumerable<ComboCard> source)
         {
-            if (data == null || string.IsNullOrEmpty(data.skillName) || count == 0) return;
+            if (source == null) return null;
 
-            skillLookup[data.skillName] = data;
-            int next = CountOf(data.skillName) + count;
+            var list = new List<SkillData>();
+            foreach (ComboCard c in source)
+                if (c != null && c.Data != null) list.Add(c.Data);
 
-            if (next > 0) skillCounts[data.skillName] = next;
-            else
-            {
-                skillCounts.Remove(data.skillName);
-                ClearSlotsOf(data.skillName);
-            }
-
-            OnChanged?.Invoke();
+            return list;
         }
-
-        /// <summary>
-        /// 스킬 하나를 <b>개수째 전부</b> 지우고 총공격 편성에서도 뺀다(UC16). 다른 스킬과 뒤 칸은 그대로다.
-        /// 안 가진 스킬이면 거짓이고 아무 일도 없다.
-        /// </summary>
-        public bool RemoveSkill(string skillName)
-        {
-            if (skillName == null || !skillCounts.Remove(skillName)) return false;
-
-            ClearSlotsOf(skillName);
-            OnChanged?.Invoke();
-            return true;
-        }
-
-        /// <summary>한 칸을 채운다(null이면 비운다). 빈 칸을 비워도 뒤 칸은 안 당긴다.</summary>
-        public bool SetAssaultSlot(int index, string skillName)
-        {
-            if (index < 0 || index >= AssaultSlotCount) return false;
-            if (skillName != null && CountOf(skillName) <= 0) return false;
-
-            // 한 스킬(합성된 한 장)은 한 슬롯에만 들어간다. 다른 칸에 있던 건 이쪽으로 옮겨 온다.
-            if (skillName != null) ClearSlotsOf(skillName);
-
-            assaultSlots[index] = skillName;
-            OnChanged?.Invoke();
-            return true;
-        }
-
-        /// <summary>가장 앞 빈 칸에 넣는다(push_back). 가득 찼으면 -1.</summary>
-        public int PushAssaultSlot(string skillName)
-        {
-            if (CountOf(skillName) <= 0 || IsInAssaultSlot(skillName)) return -1;
-
-            for (int i = 0; i < AssaultSlotCount; i++)
-                if (assaultSlots[i] == null)
-                {
-                    assaultSlots[i] = skillName;
-                    OnChanged?.Invoke();
-                    return i;
-                }
-
-            return -1;
-        }
-
-        /// <summary>두 칸을 맞바꾼다(빈 칸 포함).</summary>
-        public void SwapAssaultSlots(int a, int b)
-        {
-            if (a < 0 || b < 0 || a >= AssaultSlotCount || b >= AssaultSlotCount || a == b) return;
-
-            (assaultSlots[a], assaultSlots[b]) = (assaultSlots[b], assaultSlots[a]);
-            OnChanged?.Invoke();
-        }
-
-        /// <summary>
-        /// 빈 총공격 칸을 슬롯에 없는 보유 스킬로 앞에서부터 채운다. 전투에 들어갈 때 부른다 —
-        /// 편집창을 안 열었거나 비워 둔 채 들어가도 총공격이 나간다. 순서는 편집창 목록과 같다(역할 → 이름).
-        /// </summary>
-        public void FillEmptyAssaultSlots()
-        {
-            var names = new List<string>();
-            foreach (string name in skillCounts.Keys)
-                if (!IsInAssaultSlot(name)) names.Add(name);
-
-            names.Sort((a, b) =>
-            {
-                SkillData da = Resolve(a), db = Resolve(b);
-                int ra = da != null ? (int)da.role : 99;
-                int rb = db != null ? (int)db.role : 99;
-                return ra != rb ? ra.CompareTo(rb) : string.CompareOrdinal(a, b);
-            });
-
-            foreach (string name in names)
-                if (PushAssaultSlot(name) < 0) break;   // 가득 찼다
-        }
-
-        public bool IsInAssaultSlot(string skillName)
-        {
-            if (skillName == null) return false;
-            for (int i = 0; i < AssaultSlotCount; i++)
-                if (assaultSlots[i] == skillName) return true;
-
-            return false;
-        }
-
-        private void ClearSlotsOf(string skillName)
-        {
-            for (int i = 0; i < AssaultSlotCount; i++)
-                if (assaultSlots[i] == skillName) assaultSlots[i] = null;
-        }
-
-        private void ClearSkills()
-        {
-            skillCounts.Clear();
-            for (int i = 0; i < AssaultSlotCount; i++) assaultSlots[i] = null;
-        }
-
-        /// <summary>
-        /// 시작 덱이 이미 정해졌는가. <b><see cref="HasDeck"/>과 다르다</b> —
-        /// 테스트 모드는 0장으로 시작하므로, 장수로 판단하면 씬이 바뀔 때마다
-        /// "아직 안 짰다"로 보고 파티 카드 16장을 도로 부어 버린다.
-        /// </summary>
-        public bool Seeded { get; private set; }
-
-        /// <summary>골드 · 덱 중 무엇이든 바뀌면 발화. UI가 이걸 보고 다시 그린다.</summary>
-        public event Action OnChanged;
 
         // ── 골드 (Wallet 위임) ───────────────────────────
 
+        /// <summary>
+        /// 런 골드. 전투 칸을 깨면 떨어지는 금화를 주워 들어오고(<see cref="NodeReward.gold"/>)
+        /// 상점 · 이벤트 칸에서 나간다. 적을 잡을 때는 안 들어온다.
+        /// </summary>
+        public int Gold => Wallet.Gold;
+
         public void AddGold(int amount) => Wallet.Add(amount);
 
-        /// <summary>
-        /// 가진 만큼만 쓴다. 모자라면 한 푼도 안 빠지고 거짓이다 —
-        /// 음수 골드를 허용하면 "사지도 못한 카드 값이 빚으로 남는" 상태가 생긴다.
-        /// </summary>
         public bool TrySpendGold(int amount) => Wallet.TrySpend(amount);
 
         // ── 유물 (Relics 위임) ───────────────────────────
@@ -301,18 +191,10 @@ namespace Prototype
         /// <summary>보유 유물이 바뀌면 발화. 서 있는 몸이 스탯을 다시 계산한다(<c>PartyAssembler</c>).</summary>
         public event Action OnRelicsChanged;
 
-        /// <summary>유물을 얻는다. 이미 있거나(겹치지 않는 유물) 한도가 찼으면 거짓이고 아무 일도 없다.</summary>
-        /// <param name="maxHeld">보유 한도(<see cref="RelicCatalog.MaxHeld"/>). 0이면 제한 없음.</param>
         public bool AddRelic(RelicData relic, int maxHeld = 0) => Relics.Add(relic, maxHeld);
 
-        /// <summary>
-        /// 표(<see cref="RelicCatalog"/>)에서 하나 뽑는다. <b>아직 얻지는 않는다</b> — 한도가 차 있어도 나오고,
-        /// 그때는 받는 쪽이 교체 창을 연다. 나올 유물이 없으면 null.
-        /// </summary>
-        /// <param name="kind">깬 칸. 보스는 보스 등급만, 나머지는 일반 등급만 나온다(<see cref="RelicCatalog.WeightOf"/>).</param>
         public RelicData RollRelic(MapNodeKind kind) => Relics.Roll(kind);
 
-        /// <summary><paramref name="index"/>번째 유물을 버리고 그 자리에 새 유물을 넣는다. 못 바꾸면 거짓이고 아무 일도 없다.</summary>
         public bool ReplaceRelic(int index, RelicData relic) => Relics.Replace(index, relic);
 
         // ── 스크롤 (Scrolls 위임 · 교차 조율) ────────────
@@ -331,12 +213,6 @@ namespace Prototype
 
         public void AddScroll(ScrollData scroll) => Scrolls.Add(scroll);
 
-        /// <summary>
-        /// 이 조건의 스크롤을 <b>종류마다 하나씩</b> 쓰고, 쓴 것을 돌려준다. 이미 효과가 도는 종류는 아낀다.
-        /// 골드 · 최대 체력은 여기서 들어가고, 회복 · 부활은 몸을 아는 쪽이 돌려받은 목록으로 한다.
-        /// </summary>
-        /// <param name="limit">최대 몇 종류까지. 부활처럼 하나면 되는 조건이 1을 준다.</param>
-        /// <param name="when">더 따질 조건. 비우면 전부.</param>
         public List<ScrollData> FireScrolls(ScrollTrigger trigger, int limit = int.MaxValue, Predicate<ScrollData> when = null)
             => Scrolls.Fire(trigger, limit, when);
 
@@ -351,13 +227,10 @@ namespace Prototype
             return Scrolls.BeginBattle(pool, free, roll);
         }
 
-        /// <summary>도는 효과를 전부 끝낸다. 칸을 끝낼 때 <c>GameManager</c>가 부른다.</summary>
         public void EndBattle() => Scrolls.EndBattle();
 
-        /// <summary>효과 시간이 흐른다.</summary>
         public void TickScrolls(float dt) => Scrolls.Tick(dt);
 
-        /// <summary>도는 스크롤이 그 효과에 거는 합. 없으면 0.</summary>
         public float ScrollTotal(ScrollStat stat) => Scrolls.Total(stat);
 
         /// <summary>칸에 들어간다. 스크롤과 남은 부활을 적어 둔다. 여기서 지고 재시작하면 <see cref="RestoreScrolls"/>가 이때로 되돌린다.</summary>
@@ -374,74 +247,7 @@ namespace Prototype
             Scrolls.Restore();
         }
 
-        // ── 런 덱 ───────────────────────────────────────
-
-        /// <summary>
-        /// 시작 덱의 씨를 뿌린다. <b>런에 한 번뿐이다</b> — 두 번째 스테이지에서 다시 뿌리면
-        /// 보상으로 얻은 카드가 지워진다. <paramref name="source"/>가 비어 있어도
-        /// "정해졌다"는 사실은 남는다(테스트 모드의 0장 덱).
-        /// </summary>
-        public bool SeedDeck(IEnumerable<ComboCard> source)
-        {
-            if (Seeded) return false;
-
-            Seeded = true;
-
-            if (source != null)
-                foreach (ComboCard c in source)
-                {
-                    if (c == null || c.Data == null) continue;
-                    AddSkill(c.Data);
-
-                    // 시작 스킬은 처음부터 총공격에 들어가 있다 — 편집창을 안 열어도 첫 싸움에서 총공격이 나간다.
-                    // 같은 스킬은 한 칸, 넘치면 앞에서부터 네 칸(PushAssaultSlot).
-                    PushAssaultSlot(c.Data.skillName);
-                }
-
-            OnChanged?.Invoke();
-            return skillCounts.Count > 0;
-        }
-
-        /// <summary>
-        /// 런을 떠나기 전(마을)에 편성이 바뀌었다 — 시작 덱을 지금 편성으로 다시 뿌린다. 씨를 아직 안 뿌렸으면 아무것도 안 한다.
-        ///
-        /// 남은 동료의 스킬은 총공격 칸을 그대로 지킨다(마을에서 순서를 바꿨을 수 있다). 빠진 동료의 스킬은 칸째 지우고,
-        /// 새로 온 동료의 스킬은 앞쪽 빈 칸에 넣는다 — 처음 뿌릴 때(<see cref="SeedDeck"/>)와 같은 규칙이다.
-        /// </summary>
-        public void ReseedDeck(IEnumerable<ComboCard> source)
-        {
-            if (!Seeded) return;
-
-            skillCounts.Clear();
-
-            var names = new List<string>();
-            if (source != null)
-                foreach (ComboCard c in source)
-                {
-                    if (c == null || c.Data == null) continue;
-                    AddSkill(c.Data);
-                    names.Add(c.Data.skillName);
-                }
-
-            for (int i = 0; i < AssaultSlotCount; i++)
-                if (assaultSlots[i] != null && CountOf(assaultSlots[i]) <= 0) assaultSlots[i] = null;
-
-            foreach (string name in names) PushAssaultSlot(name);
-
-            OnChanged?.Invoke();
-        }
-
-        /// <summary>
-        /// 고른 카드를 런 덱에 넣는다.
-        /// 실제로 들어간 카드를 돌려준다 — 부르는 쪽이 <b>같은 인스턴스</b>를 손패에도 꽂는다.
-        /// </summary>
-        public ComboCard Grant(in SkillOffer pick)
-        {
-            if (pick.IsEmpty) return null;
-
-            AddSkill(pick.data);
-            return new ComboCard(pick.data);
-        }
+        // ── 제단 부활 · 본 컷신 ──────────────────────────
 
         private int revivesAtEntry;
 
@@ -484,8 +290,7 @@ namespace Prototype
             {
                 seenCutscenes.Clear();
                 Wallet.Clear();
-                Seeded = false;
-                ClearSkills();
+                Skills.Clear();
 
                 // 빠뜨리기 쉬운 자리다 — 안 비우면 새 런이 지난 런의 깎인 체력을 물고 시작한다.
                 Party.Clear();
