@@ -49,7 +49,7 @@ namespace Prototype.Tests
             "Battle/Components/UI/StageResultUI.cs → NodeWindows",
             "Battle/Support/SkillLogModel.cs → CombatStateVisuals",
             "Entities/Components/EntityAnimator.cs → SkillData",
-            "Entities/Support/CombatEvents.cs → SkillData",
+            "Entities/Combat/Support/CombatEvents.cs → SkillData",
             "Progression/Support/CardOffer.cs → SkillCutinUI",
         };
 
