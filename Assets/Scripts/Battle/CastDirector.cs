@@ -24,7 +24,7 @@ namespace Prototype
         [SerializeField, Min(0f)] private float impactGapSeconds = 0.2f;
         [SerializeField, Min(0f)] private float maxReactionWaitSeconds = 1f;
         private AssistManager assists;
-        private BulletTimeController bulletTime;
+        private CombatCoordinator coordinator;
         private int generation;
         private Action<int> consumeSlot;
         private readonly HashSet<int> consumedSlots = new HashSet<int>();
@@ -35,9 +35,9 @@ namespace Prototype
         public bool IsResolving { get; private set; }
         public AssistManager Assists => assists != null ? assists : assists = GetComponent<AssistManager>();
 
-        public void Configure(Player hero, BulletTimeController controller)
+        public void Configure(Player hero, CombatCoordinator controller)
         {
-            bulletTime = controller;
+            coordinator = controller;
             Assists.Initialize(hero);
         }
 
@@ -164,7 +164,7 @@ namespace Prototype
             consumeSlot = null;
             slotCount = 0;
             TimeControl.Reset();
-            bulletTime?.CancelAssistSequence();
+            coordinator?.CancelAssistSequence();
             aborting = false;
         }
 

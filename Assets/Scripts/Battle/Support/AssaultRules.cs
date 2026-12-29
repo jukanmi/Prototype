@@ -28,7 +28,7 @@ namespace Prototype
     /// <summary>
     /// 총공격의 두 규칙 — <b>언제 나가는가</b>와 <b>언제 편성을 바꾸는가</b>. 순수 함수라 씬 없이 테스트한다.
     ///
-    /// <b>나가는 건 총공격키를 눌렀을 때뿐이다.</b> 이 규칙을 부르는 길은 <see cref="BulletTimeController.TryFireAssault"/>
+    /// <b>나가는 건 총공격키를 눌렀을 때뿐이다.</b> 이 규칙을 부르는 길은 <see cref="CombatCoordinator.TryFireAssault"/>
     /// 하나고, 그걸 부르는 건 총공격키(<see cref="AssaultInput"/>)뿐이다. 예전에는 컨트롤러가 매 프레임 이 검사를 스스로 돌려서
     /// 게이지가 차는 순간 · 다음 방의 적이 나타나는 순간 · 편집창을 닫는 순간에 저절로 나갔다 — 고친 버그다.
     ///

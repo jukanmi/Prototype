@@ -131,10 +131,10 @@ namespace Prototype
             player = FindAnyObjectByType<Player>();
             progress = FindAnyObjectByType<StageProgressSource>();
 
-            // 게이지는 BulletTimeController.Awake 에서 생긴다 — Start 면 이미 있다.
+            // 게이지는 CombatCoordinator.Awake 에서 생긴다 — Start 면 이미 있다.
             if (fillGauge)
             {
-                Energy gauge = FindAnyObjectByType<BulletTimeController>()?.Gauge;
+                Energy gauge = FindAnyObjectByType<CombatCoordinator>()?.Gauge;
                 if (gauge != null) gauge.Recover(gauge.MaxValue);
                 else Debug.LogWarning("[Tutorial] 게이지를 못 찾아 채우지 못했다.", this);
             }

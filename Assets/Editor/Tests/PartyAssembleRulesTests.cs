@@ -175,7 +175,7 @@ namespace Prototype.Tests
         // ── Pick — Boot ↔ 단독 실행 ─────────────────────
 
         /// <summary>
-        /// 런의 주인이 이긴다. <c>BulletTimeController.StartupMode</c>와 같은 규칙이라
+        /// 런의 주인이 이긴다. <c>CombatCoordinator.StartupMode</c>와 같은 규칙이라
         /// 두 결정이 서로 다른 방향으로 갈리지 않는다.
         /// </summary>
         [Test]

@@ -106,11 +106,11 @@ namespace Prototype
 
         // ── 갱신 ─────────────────────────────────────────
 
-        public void Refresh(BulletTimeController bt, float dt)
+        public void Refresh(CombatCoordinator coordinator, float dt)
         {
-            if (_root == null || bt == null) return;
+            if (_root == null || coordinator == null) return;
 
-            float ratio = bt.Gauge != null ? bt.Gauge.Ratio : 0f;
+            float ratio = coordinator.Gauge != null ? coordinator.Gauge.Ratio : 0f;
             _shown = Chase(_shown, ratio, dt);
 
             // 다 찼는데 막대 끝이 미세하게 비어 보이면 준비된 줄 모른다. 근처면 붙여 준다.
@@ -118,12 +118,12 @@ namespace Prototype
 
             _fill.Fill = _shown;
 
-            if (bt.Phase == TacticPhase.Resolve)
+            if (coordinator.Phase == TacticPhase.Resolve)
             {
                 _fill.color = ActiveColor;
                 _label.text = "총공격 진행 중";
             }
-            else if (bt.IsGaugeReady)
+            else if (coordinator.IsGaugeReady)
             {
                 _fill.color = Color.Lerp(ReadyLowColor, ReadyHighColor, Pulse(Time.unscaledTime));
                 _label.text = ReadyLabel(InputHints.Key(InputActionNames.Gameplay.Map, InputActionNames.Gameplay.Assault));

@@ -18,7 +18,7 @@ namespace Prototype
     ///
     /// <b>Time.timeScale은 쓰지 않는다</b> — 시간 배율은 <see cref="TimeControl"/>만 만진다.
     /// </summary>
-    public partial class BulletTimeController : MonoBehaviour
+    public partial class CombatCoordinator : MonoBehaviour
     {
         [Header("참조")]
         [SerializeField] private Player player;

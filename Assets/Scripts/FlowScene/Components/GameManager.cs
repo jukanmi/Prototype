@@ -34,7 +34,7 @@ namespace Prototype
         [Tooltip("런의 첫 전투에서 시작 스킬을 어떻게 정할지. 두 번째 전투부터는 런 보유 스킬이 이어진다.\n\n" +
                  "· Party — 파티 장착 스킬. 게임의 실제 시작이다.\n" +
                  "· Empty — 테스트 모드. 0개로 시작해 보상 상자로만 스킬이 들어온다.\n\n" +
-                 "런 단위 설정이라 여기가 스테이지 씬의 BulletTimeController 설정을 이긴다 — " +
+                 "런 단위 설정이라 여기가 스테이지 씬의 CombatCoordinator 설정을 이긴다 — " +
                  "스테이지마다 시작 스킬 규칙이 다르면 말이 안 되기 때문이다.")]
         [FormerlySerializedAs("deckStartupMode")]
         [SerializeField] private SkillStartupMode skillStartupMode = SkillStartupMode.Party;

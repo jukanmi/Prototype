@@ -39,7 +39,7 @@ namespace Prototype.EditorTools
         /// </summary>
         public static string AllyPath => Locate<Ally>("Ally");
 
-        public static string CombatManagerPath => Locate<BulletTimeController>("CombatManager");
+        public static string CombatManagerPath => Locate<CombatCoordinator>("CombatManager");
 
         /// <summary>
         /// 전투 호스트. <b>있는 자리에 그대로 다시 굽기 위해</b> 찾는다 —

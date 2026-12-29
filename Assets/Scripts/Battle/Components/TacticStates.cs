@@ -9,7 +9,7 @@ namespace Prototype
     /// <code>
     /// RealTime ─총공격키 (게이지 가득 · 적 있음 · 슬롯 있음)→ Resolve ─실행 끝→ RealTime
     /// </code>
-    /// 화살표는 키를 눌렀을 때만 건너간다(<see cref="BulletTimeController.TryFireAssault"/>). 저절로 건너가는 길은 없다.
+    /// 화살표는 키를 눌렀을 때만 건너간다(<see cref="CombatCoordinator.TryFireAssault"/>). 저절로 건너가는 길은 없다.
     /// </summary>
     public enum TacticPhase
     {
@@ -21,14 +21,14 @@ namespace Prototype
 
     // ══ 전술 층 ═══════════════════════════════════════════
 
-    public partial class BulletTimeController
+    public partial class CombatCoordinator
     {
         /// <summary>전술 페이즈 하나.</summary>
         private abstract class TacticState : IState
         {
-            protected readonly BulletTimeController Ctx;
+            protected readonly CombatCoordinator Ctx;
 
-            protected TacticState(BulletTimeController ctx) { Ctx = ctx; }
+            protected TacticState(CombatCoordinator ctx) { Ctx = ctx; }
 
             public abstract TacticPhase Phase { get; }
 
@@ -43,7 +43,7 @@ namespace Prototype
         /// <summary>실시간 전투. 플레이어 직접 조작 · 게이지 충전 · 평타 적중 스킬 발동 구간.</summary>
         private sealed class RealTimeState : TacticState
         {
-            public RealTimeState(BulletTimeController ctx) : base(ctx) { }
+            public RealTimeState(CombatCoordinator ctx) : base(ctx) { }
 
             public override TacticPhase Phase => TacticPhase.RealTime;
 
@@ -57,7 +57,7 @@ namespace Prototype
         /// <summary>총공격 큐를 실행한다. 실행기가 멈추면 실시간으로 돌아간다.</summary>
         private sealed class ResolveState : TacticState
         {
-            public ResolveState(BulletTimeController ctx) : base(ctx) { }
+            public ResolveState(CombatCoordinator ctx) : base(ctx) { }
 
             public override TacticPhase Phase => TacticPhase.Resolve;
 

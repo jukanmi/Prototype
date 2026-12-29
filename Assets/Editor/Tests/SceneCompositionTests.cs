@@ -81,7 +81,7 @@ namespace Prototype.Tests
         }
 
         /// <summary>
-        /// 덱이 두 벌 돌면 두 <see cref="BulletTimeController"/>가 같은
+        /// 전투 관제탑이 둘 돌면 두 <see cref="CombatCoordinator"/>가 같은
         /// <see cref="RunProgression"/>에 씨를 뿌리고 서로를 덮는다.
         /// </summary>
         [Test]
@@ -91,13 +91,13 @@ namespace Prototype.Tests
             {
                 Open(path);
 
-                BulletTimeController[] found = Object.FindObjectsByType<BulletTimeController>(
+                CombatCoordinator[] found = Object.FindObjectsByType<CombatCoordinator>(
                     FindObjectsInactive.Include, FindObjectsSortMode.None);
 
                 Assert.That(found.Length, Is.EqualTo(1),
-                    $"{path} 의 BulletTimeController 가 {found.Length}개다 — 정확히 1개여야 한다.");
+                    $"{path} 의 CombatCoordinator 가 {found.Length}개다 — 정확히 1개여야 한다.");
                 Assert.That(InsideHost(found[0]), Is.True,
-                    $"{path} 의 BulletTimeController 가 BattleInput 밖에 있다 — " +
+                    $"{path} 의 CombatCoordinator 가 BattleInput 밖에 있다 — " +
                     "씬의 CombatManager 인스턴스를 제거할 것.");
             }
         }

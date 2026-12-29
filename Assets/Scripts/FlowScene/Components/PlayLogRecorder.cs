@@ -42,7 +42,7 @@ namespace Prototype
         private float clock;
 
         private RunProgression run;
-        private BulletTimeController tactic;
+        private CombatCoordinator tactic;
         private float nextTacticLookup;
         private bool inAssault;
 
@@ -137,7 +137,7 @@ namespace Prototype
             if (tactic == null && Time.unscaledTime >= nextTacticLookup)
             {
                 nextTacticLookup = Time.unscaledTime + 1f;
-                tactic = FindAnyObjectByType<BulletTimeController>();
+                tactic = FindAnyObjectByType<CombatCoordinator>();
             }
 
             bool assault = InAssault;

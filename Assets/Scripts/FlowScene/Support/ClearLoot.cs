@@ -314,9 +314,9 @@ namespace Prototype
         /// </summary>
         private static List<SkillData> SkillPool()
         {
-            BulletTimeController bulletTime = Object.FindAnyObjectByType<BulletTimeController>();
-            return bulletTime != null
-                ? bulletTime.AvailableSkillPool()
+            CombatCoordinator coordinator = Object.FindAnyObjectByType<CombatCoordinator>();
+            return coordinator != null
+                ? coordinator.AvailableSkillPool()
                 : SkillCatalog.Pool(null, RunProgression.Current.OwnedSkills);
         }
 

@@ -8,7 +8,7 @@ namespace Prototype.Tests
     /// <summary>
     /// 총공격 게이지 보상 — 평타 적중과 대시 패링(저스트 회피).
     ///
-    /// 신호를 게이지에 잇는 <see cref="BulletTimeController"/>는 Awake · OnEnable이 돌아야 살아나므로
+    /// 신호를 게이지에 잇는 <see cref="CombatCoordinator"/>는 Awake · OnEnable이 돌아야 살아나므로
     /// 여기서는 그 조각만 본다: 평타 번호가 찍히는가, 적중 신호가 제대로 울리는가,
     /// 진영 필터가 맞는가, 한 대당 한 번으로 세는가, 게이지가 에셋의 값만큼 차는가.
     /// </summary>

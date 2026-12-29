@@ -7,9 +7,9 @@ namespace Prototype
     /// 화면 <b>좌측 하단</b>, 주인공 초상화 옆 · 체력바 바로 밑의 총공격 게이지. 자리는 <see cref="HudLayout"/>이 정한다.
     /// 막대는 <see cref="AssaultGaugeBar"/>가 코드로 짓고,
     /// 여기서는 그 막대를 프리팹의 캔버스에 앉혀 매 프레임 먹인다.
-    /// <see cref="BulletTimeController"/>가 붙은 GameObject에 둔다.
+    /// <see cref="CombatCoordinator"/>가 붙은 GameObject에 둔다.
     /// </summary>
-    [RequireComponent(typeof(BulletTimeController))]
+    [RequireComponent(typeof(CombatCoordinator))]
     public class AssaultGaugeHUD : MonoBehaviour
     {
         /// <summary>
@@ -22,10 +22,10 @@ namespace Prototype
         [Tooltip("막대를 그릴 캔버스.")]
         [SerializeField] private RectTransform _canvas;
 
-        private BulletTimeController _bulletTime;
+        private CombatCoordinator _coordinator;
         private readonly AssaultGaugeBar _gauge = new AssaultGaugeBar();
 
-        private void Awake() => _bulletTime = GetComponent<BulletTimeController>();
+        private void Awake() => _coordinator = GetComponent<CombatCoordinator>();
 
         private void Start()
         {
@@ -83,6 +83,6 @@ namespace Prototype
         }
 
         // UI는 비배율 시간으로 돈다 — TimeControl.Scale과 무관하게 막대는 움직여야 한다.
-        private void Update() => _gauge.Refresh(_bulletTime, TimeControl.UnscaledDeltaTime);
+        private void Update() => _gauge.Refresh(_coordinator, TimeControl.UnscaledDeltaTime);
     }
 }

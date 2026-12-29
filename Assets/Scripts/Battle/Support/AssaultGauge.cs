@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace Prototype
 {
     /// <summary>
-    /// 총공격 게이지와, 게이지를 채워 주는 보상 규칙. <see cref="BulletTimeController"/>가 소유한다.
+    /// 총공격 게이지와, 게이지를 채워 주는 보상 규칙. <see cref="AssaultCoordinator"/>가 소유한다.
     /// 총공격을 <b>낼지</b>는 게이지가 가득 찼는지만 여기서 보고,
     /// 나머지(콤보가 도는 중인가 · 주인공이 살아 있나)는 컨트롤러가 본다. 값은 <see cref="AssaultGaugeBalance"/>가 든다.
     /// </summary>

@@ -583,7 +583,7 @@ namespace Prototype
         /// </summary>
         private static void OnReturnedToLobby()
         {
-            // BulletTimeController 가 Scale = 0 인 채로 파괴됐을 수 있다.
+            // CombatCoordinator 가 Scale = 0 인 채로 파괴됐을 수 있다.
             // Domain Reload 가 꺼져 있으면 static 이 그대로 살아남아 다음 런이 멈춘 채 시작한다.
             TimeControl.Reset();
 

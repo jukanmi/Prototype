@@ -29,7 +29,7 @@ namespace Prototype.Tests
         /// 컴포넌트의 직렬화 필드가 비어 있지 않은지 본다.
         ///
         /// 루트와 자식을 모두 뒤진다 — UI마다 붙는 자리가 다르다.
-        /// 이웃(<c>BulletTimeController</c>)을 <c>GetComponent</c>로 잡는 것은 루트에,
+        /// 이웃(<c>CombatCoordinator</c>)을 <c>GetComponent</c>로 잡는 것은 루트에,
         /// 테스트가 서브트리만 떠 오는 것(<see cref="EnemyHealthHUD"/>)은 캔버스에 붙는다.
         /// </summary>
         private static void AssertWired<T>(params string[] fields) where T : Component
