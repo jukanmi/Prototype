@@ -186,7 +186,7 @@ namespace Prototype
         /// <summary>지금 몇 타째인가(0-base). 애니메이터가 클립을 고를 때 읽는다.</summary>
         public int Stage => stage;
 
-        /// <summary>true면 단계 시작 순간에 친다(선딜 없음). false면 선딜이 끝나는 순간에 친다.</summary>
+        /// <summary>공중 평타처럼 설정된 선딜을 생략하고 단계 시작 순간에 치는지.</summary>
         protected abstract bool FiresOnStageStart { get; }
 
         /// <summary>선딜 동안 예고(!)를 켜는지.</summary>
@@ -205,7 +205,8 @@ namespace Prototype
         {
             timer = 0f;
             stage = 0;
-            Entity.SetActiveAttackStage(0, Entity.GetBasicStageTiming(0).total);
+            BasicAttackTiming t = Entity.GetBasicStageTiming(stage);
+            Entity.SetActiveAttackStage(stage, t.total);
 
             OnStageStart();
             stageAdvance = AdvanceFor(0);
@@ -214,7 +215,7 @@ namespace Prototype
             // 여기 들어오게 만들고 곧바로 2타 예약까지 해서, 한 번 눌렀는데 두 대가 나간다.
             Entity.ClearAttackBuffer();
 
-            if (FiresOnStageStart) Fire();
+            if (ShouldFireAtStageStart(in t)) Fire();
         }
 
         public override void Tick(float dt)
@@ -240,7 +241,7 @@ namespace Prototype
             // 그 뒤는 피할 수 없는 구간이라 신호를 주면 거짓말이 된다.
             if (Telegraphs) Entity.SetTelegraph(timer < t.windup);
 
-            if (!FiresOnStageStart && windupCrossed) Fire();
+            if (windupCrossed && !ShouldFireAtStageStart(in t)) Fire();
 
             // 미는 타(달리기 공격 · 방향키를 쥔 연타)는 판정이 닫힐 때까지 앞으로 나간다. Dash는 속도를 매 프레임 덮어쓰므로 계속 밀어 준다.
             float advance = stageAdvance;
@@ -304,11 +305,15 @@ namespace Prototype
             stageAdvance = AdvanceFor(stage);
             Entity.Animator?.PlayBasicAttackStage(stage, t.total);
 
-            if (FiresOnStageStart) Fire();
+            if (ShouldFireAtStageStart(in t)) Fire();
 
             BattleLog.Log(LogCategory.Combat,
                 $"{Entity.name} {Label} {stage + 1}/{Entity.BasicComboStageCount}타", Entity);
         }
+
+        // 단계가 비어 있으면 타이밍이 전부 0이므로 판정 구간이 있는 경우에만 즉시 친다.
+        private bool ShouldFireAtStageStart(in BasicAttackTiming t)
+            => FiresOnStageStart || (t.windup == 0f && t.activeEnd > 0f);
 
         /// <summary>이 단계의 타격을 낸다 — 원거리는 투사체, 근접은 히트박스를 연다.</summary>
         private void Fire()
