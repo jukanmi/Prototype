@@ -62,10 +62,10 @@ namespace Prototype
         }
 
         /// <summary>
-        /// 이 파티가 쓸 수 있는 카드 전부. 편성에 없는 직업은 빠진다.
+        /// 이 파티가 쓸 수 있는 스킬 전부. 편성에 없는 직업은 빠진다.
         /// 단독 실행이면 편성을 몰라 거르지 않는다.
         /// </summary>
-        public static List<SkillData> CardPool(IReadOnlyList<PartyMemberData> roster)
+        public static List<SkillData> AvailableSkills(IReadOnlyList<PartyMemberData> roster)
         {
             RunProgression run = RunProgression.Current;
             List<Role> roles = roster != null ? PartyAssembleRules.RolesOf(roster) : null;

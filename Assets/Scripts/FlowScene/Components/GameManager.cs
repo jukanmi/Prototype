@@ -119,8 +119,8 @@ namespace Prototype
         }
 
         /// <summary>
-        /// 런 덱 · 골드 · 파티 상태. 씬 오브젝트가 아니라 여기가 들고 있어야
-        /// 스테이지를 넘어가도 보상으로 얻은 카드가 살아남는다.
+        /// 런 보유 스킬 · 골드 · 파티 상태. 씬 오브젝트가 아니라 여기가 들고 있어야
+        /// 스테이지를 넘어가도 보상으로 얻은 스킬이 살아남는다.
         /// </summary>
         public RunProgression Run { get; } = new RunProgression();
 

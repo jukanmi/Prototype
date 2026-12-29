@@ -1,5 +1,5 @@
-// 카드 제안 — 후보를 뽑는 규칙(SkillOfferRules)과 한 장을 그리는 뷰(SkillOfferView).
-// 고른 카드는 RunProgression.Grant가 넣는다.
+// 스킬 제안 — 후보를 뽑는 규칙(SkillOfferRules)과 한 칸을 그리는 뷰(SkillOfferView).
+// 고른 스킬은 RunProgression.AcquireSkill이 넣는다.
 
 using System.Collections.Generic;
 using System;
@@ -10,7 +10,7 @@ namespace Prototype
 {
     // ══ SkillOfferRules ═══════════════════════════════════════════
 
-    /// <summary>카드 선택지 한 칸.</summary>
+    /// <summary>스킬 선택지 한 칸.</summary>
     public struct SkillOffer
     {
         public SkillData data;
@@ -19,7 +19,7 @@ namespace Prototype
     }
 
     /// <summary>
-    /// 카드 선택지를 짜는 규칙. 순수 함수다.
+    /// 스킬 선택지를 짜는 규칙. 순수 함수다.
     /// <b>난수를 주입받는다.</b> 실사용은 <c>() =&gt; UnityEngine.Random.value</c>를 넘긴다.
     /// </summary>
     public static class SkillOfferRules
@@ -71,10 +71,10 @@ namespace Prototype
     // ══ SkillOfferView ═══════════════════════════════════════════
 
     /// <summary>
-    /// 카드 선택지 <b>한 장</b>의 그림. <c>AssaultGaugeBar</c>와 같은 꼴로,
+    /// 스킬 선택지 <b>한 칸</b>의 그림. <c>AssaultGaugeBar</c>와 같은 꼴로,
     /// MonoBehaviour가 아니라 <see cref="Build"/>로 지어지고 참조만 들고 있는 위젯이다.
     ///
-    /// 카드 한 장의 규격 그림:
+    /// 스킬 패널 한 칸의 규격 그림:
     /// <code>
     /// ┌──────────────┐ ← 종류 띠(직업 색)
     /// │    아트      │
@@ -90,17 +90,17 @@ namespace Prototype
         public const float Width = 260f;
         public const float Height = 360f;
 
-        /// <summary>테두리가 카드 밖으로 삐져나오는 두께.</summary>
+        /// <summary>테두리가 패널 밖으로 삐져나오는 두께.</summary>
         private const float FrameInset = 6f;
 
-        /// <summary>아트가 카드 안에서 물러나는 여백.</summary>
+        /// <summary>아트가 패널 안에서 물러나는 여백.</summary>
         private const float ArtInset = 12f;
 
         /// <summary>종류 띠 두께.</summary>
         public const float RoleBandHeight = 8f;
 
         private static readonly Color FrameColor = UiTheme.Ink;
-        private static readonly Color CardColor = UiTheme.Raised;
+        private static readonly Color BodyColor = UiTheme.Raised;
         private static readonly Color NameColor = UiTheme.Gold;
         private static readonly Color SubColor = UiTheme.TextSub;
         private static readonly Color DescColor = UiTheme.TextMain;
@@ -129,14 +129,14 @@ namespace Prototype
         {
             index = slot;
 
-            // 테두리 판이 곧 카드의 루트다. 카드 본체는 이 안에 FrameInset만큼 물려 들어간다.
+            // 테두리 판이 곧 패널의 루트다. 본체는 이 안에 FrameInset만큼 물려 들어간다.
             frame = UiKit.CreateImage(parent, $"Offer_{slot}", FrameColor).GetComponent<Image>();
             frame.raycastTarget = false;
 
             Root = (RectTransform)frame.transform;
             Root.sizeDelta = new Vector2(Width + FrameInset * 2f, Height + FrameInset * 2f);
 
-            GameObject bodyGo = UiKit.CreateImage(Root, "Body", CardColor);
+            GameObject bodyGo = UiKit.CreateImage(Root, "Body", BodyColor);
             var body = (RectTransform)bodyGo.transform;
             body.anchorMin = Vector2.zero;
             body.anchorMax = Vector2.one;
@@ -156,7 +156,7 @@ namespace Prototype
             BuildLabels(body);
         }
 
-        /// <summary>맨 위 종류 띠 — 직업 색. 레퍼런스 카드의 종류 리본 자리.</summary>
+        /// <summary>맨 위 종류 띠 — 직업 색.</summary>
         private void BuildRoleBand(RectTransform body)
         {
             roleBand = UiKit.NewImage(body, "RoleBand", UiTheme.TextOff);
@@ -168,7 +168,7 @@ namespace Prototype
             rect.anchoredPosition = Vector2.zero;
         }
 
-        /// <summary>아트는 카드 위쪽 절반을 채운다. 아이콘이 없는 스킬은 그냥 비워 둔다.</summary>
+        /// <summary>아트는 패널 위쪽 절반을 채운다. 아이콘이 없는 스킬은 그냥 비워 둔다.</summary>
         private void BuildArt(RectTransform body)
         {
             GameObject go = UiKit.CreateImage(body, "Art", Color.white);
@@ -208,7 +208,7 @@ namespace Prototype
             art.sprite = data != null ? data.icon : null;
             art.enabled = art.sprite != null;
 
-            nameLabel.text = data != null ? data.skillName : "(빈 카드)";
+            nameLabel.text = data != null ? data.skillName : "(빈 스킬)";
             subLabel.text = data != null ? $"{data.role} · {data.attackType}" : "";
             descLabel.text = data != null ? UiText.Format(data.description) : "";
             roleBand.color = data != null ? UiTheme.RoleColor(data.role) : UiTheme.TextOff;

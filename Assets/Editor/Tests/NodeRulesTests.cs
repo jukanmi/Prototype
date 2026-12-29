@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace Prototype.Tests
@@ -129,7 +130,7 @@ namespace Prototype.Tests
         {
             var run = new RunProgression();
             run.AddGold(10);
-            var choice = new RunEventChoice { goldDelta = -30, hpDelta = 0.5f, grantCard = true };
+            var choice = new RunEventChoice { goldDelta = -30, hpDelta = 0.5f, grantSkill = true };
 
             bool ok = RunEventRules.Apply(in choice, run, null, new[] { Skill(Role.Warrior) }, () => 0f,
                                           out SkillData granted);
@@ -147,7 +148,7 @@ namespace Prototype.Tests
             var run = new RunProgression();
             run.AddGold(80);
             SkillData skill = Skill(Role.Warrior);
-            var choice = new RunEventChoice { goldDelta = -30, hpDelta = -0.1f, grantCard = true };
+            var choice = new RunEventChoice { goldDelta = -30, hpDelta = -0.1f, grantSkill = true };
 
             bool ok = RunEventRules.Apply(in choice, run, null, new[] { skill }, () => 0f, out SkillData granted);
 
@@ -163,7 +164,7 @@ namespace Prototype.Tests
         public void Apply_EmptyPool_StillAppliesTheRest()
         {
             var run = new RunProgression();
-            var choice = new RunEventChoice { goldDelta = 25, grantCard = true };
+            var choice = new RunEventChoice { goldDelta = 25, grantSkill = true };
 
             bool ok = RunEventRules.Apply(in choice, run, null, new SkillData[0], () => 0f, out SkillData granted);
 
@@ -177,8 +178,24 @@ namespace Prototype.Tests
         {
             Assert.That(RunEventRules.Summary(new RunEventChoice()), Is.EqualTo("아무 일도 없었다"));
             Assert.That(RunEventRules.Summary(new RunEventChoice { goldDelta = 40 }), Is.EqualTo("골드 +40"));
-            Assert.That(RunEventRules.Summary(new RunEventChoice { goldDelta = -20, grantCard = true }),
-                        Is.EqualTo("골드 -20 · 카드 1장"));
+            Assert.That(RunEventRules.Summary(new RunEventChoice { goldDelta = -20, grantSkill = true }),
+                        Is.EqualTo("골드 -20 · 스킬 1개"));
+        }
+
+        [Test]
+        public void EventAssets_PreserveGrantSkill_FromLegacyGrantCardField()
+        {
+            var merchant = AssetDatabase.LoadAssetAtPath<RunEventData>("Assets/Data/Events/Event_Merchant.asset");
+            var spring = AssetDatabase.LoadAssetAtPath<RunEventData>("Assets/Data/Events/Event_Spring.asset");
+
+            Assert.That(merchant, Is.Not.Null);
+            Assert.That(merchant.choices[0].grantSkill, Is.True, "Event_Merchant의 첫 선택지 grantCard: 1이 보존돼야 한다");
+            Assert.That(merchant.choices[1].grantSkill, Is.False);
+
+            Assert.That(spring, Is.Not.Null);
+            Assert.That(spring.choices[0].grantSkill, Is.False);
+            Assert.That(spring.choices[1].grantSkill, Is.True, "Event_Spring의 둘째 선택지 grantCard: 1이 보존돼야 한다");
+            Assert.That(spring.choices[2].grantSkill, Is.False);
         }
 
         [Test]

@@ -40,9 +40,9 @@ namespace Prototype
         /// <summary>
         /// 선택지를 적용한다. 고를 수 없으면 <b>아무것도 안 바꾸고</b> 거짓이다.
         ///
-        /// 카드는 <paramref name="pool"/>에서 한 장을 뽑는다.
+        /// 스킬은 <paramref name="pool"/>에서 하나를 뽑는다.
         /// 스킬 삭제(<see cref="RunEventChoice.removeSkill"/>)는 여기서 안 한다 — 어느 것을 지울지 플레이어가 창에서 고른다.
-        /// 모집단이 비어 있으면 카드만 빠지고 나머지는 적용된다 — 표 배선이 빠진 것이지
+        /// 모집단이 비어 있으면 스킬만 빠지고 나머지는 적용된다 — 표 배선이 빠진 것이지
         /// 플레이어가 고른 것을 되돌릴 이유는 아니다.
         /// </summary>
         public static bool Apply(in RunEventChoice choice, RunProgression run,
@@ -61,7 +61,7 @@ namespace Prototype
             if (choice.scrolls != null)
                 foreach (ScrollData s in choice.scrolls) run.AddScroll(s);
 
-            if (choice.grantCard && roll != null)
+            if (choice.grantSkill && roll != null)
             {
                 List<SkillOffer> offers = SkillOfferRules.Build(pool, 1, roll);
                 if (offers.Count > 0) granted = run.AcquireSkill(offers[0]);
@@ -77,7 +77,7 @@ namespace Prototype
 
             if (choice.goldDelta != 0) parts.Add($"골드 {choice.goldDelta:+#;-#}");
             if (!Mathf.Approximately(choice.hpDelta, 0f)) parts.Add($"체력 {choice.hpDelta:+0%;-0%}");
-            if (choice.grantCard) parts.Add("카드 1장");
+            if (choice.grantSkill) parts.Add("스킬 1개");
 
             if (choice.removeSkill) parts.Add("스킬 1개 삭제");
 

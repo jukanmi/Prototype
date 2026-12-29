@@ -57,7 +57,7 @@ namespace Prototype
             TimeControl.Reset();
 
             PartyBodies.Capture();
-            RunEventRules.Apply(in reward, RunProgression.Current, roster, NodeWindows.CardPool(roster),
+            RunEventRules.Apply(in reward, RunProgression.Current, roster, NodeWindows.AvailableSkills(roster),
                                 () => Random.value, out SkillData granted);
             PartyBodies.Restore();
 

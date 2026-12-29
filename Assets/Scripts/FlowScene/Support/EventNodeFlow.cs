@@ -98,7 +98,7 @@ namespace Prototype
                                  string speaker, Npc face, Object context)
         {
             SkillData granted = null;
-            if (!choice.fight && !RunEventRules.Apply(in choice, RunProgression.Current, roster, NodeWindows.CardPool(roster),
+            if (!choice.fight && !RunEventRules.Apply(in choice, RunProgression.Current, roster, NodeWindows.AvailableSkills(roster),
                                                      () => Random.value, out granted))
             {
                 // 고를 수 없는 줄은 잠겨 있어 여기 올 일이 없다 — 오면 골드가 그 사이 바뀐 것이다.
@@ -111,7 +111,7 @@ namespace Prototype
 
             string summary = choice.fight ? $"이기면 {RunEventRules.Summary(in choice)}" : RunEventRules.Summary(in choice);
             if (removed != null) summary += $"\n{removed} 스킬이 사라졌다.";
-            if (granted != null) summary += $"\n{granted.skillName} 카드를 얻었다.";
+            if (granted != null) summary += $"\n{granted.skillName} 스킬을 얻었다.";
 
             string story = string.IsNullOrWhiteSpace(choice.outcome) ? "" : choice.outcome + "\n";
             eventResult = new[] { story + UiText.Kw(summary) };

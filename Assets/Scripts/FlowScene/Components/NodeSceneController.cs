@@ -8,7 +8,7 @@ namespace Prototype
     /// <summary>비전투 칸의 종류. 씬 하나에 하나를 고른다.</summary>
     public enum NodeSceneKind
     {
-        /// <summary>카드 상점. 상인 NPC가 <see cref="NodeSceneController.OpenShop"/>을 부르면 창을 연다.</summary>
+        /// <summary>스킬 상점. 상인 NPC가 <see cref="NodeSceneController.OpenShop"/>을 부르면 창을 연다.</summary>
         Shop = 1,
 
         /// <summary>
@@ -131,7 +131,7 @@ namespace Prototype
 
         // ── 상호작용 지점이 부르는 것 (Interactable.onInteract) ──
 
-        /// <summary>카드 상점 창. 처음 열 때 한 번 뽑고, 닫았다 다시 열어도 같은 물건이다.</summary>
+        /// <summary>스킬 상점 창. 처음 열 때 한 번 뽑고, 닫았다 다시 열어도 같은 물건이다.</summary>
         public void OpenShop()
         {
             if (leaving || fightFlow.IsDefeated || fightFlow.IsFighting) return;

@@ -6,14 +6,14 @@ using UnityEngine.UI;
 namespace Prototype
 {
     /// <summary>
-    /// 카드를 골드로 사는 창. 들어올 때 한 번 뽑고, 산 칸은 "구매함"으로 잠긴다.
+    /// 스킬을 골드로 사는 창. 들어올 때 한 번 뽑고, 산 칸은 "구매함"으로 잠긴다.
     /// 진열 · 할인 가격 · 구매 판단은 <see cref="ShopStock"/>에 있고, 이 클래스는 그리기와 입력 · 효과음만 맡는다.
     ///
-    /// 카드 선택 그림(<see cref="SkillOfferView"/>)을 그대로 쓴다 — 같은 카드가
+    /// 스킬 선택 그림(<see cref="SkillOfferView"/>)을 그대로 쓴다 — 같은 스킬이
     /// 두 화면에서 다르게 생기면 같은 물건으로 안 읽힌다.
     ///
-    /// 키보드로 고른다(<see cref="KeyMenu"/>) — 좌우로 카드, 아래로 [닫기], F · Enter로 산다.
-    /// 보고 있는 카드는 금색 테두리가 깜빡이고 조금 커진다. 마우스 클릭도 그대로 된다.
+    /// 키보드로 고른다(<see cref="KeyMenu"/>) — 좌우로 스킬, 아래로 [닫기], F · Enter로 산다.
+    /// 보고 있는 스킬은 금색 테두리가 깜빡이고 조금 커진다. 마우스 클릭도 그대로 된다.
     ///
     /// 아래 줄 [닫기] 왼쪽에 <b>음식</b>이 있다 — 사면 바닥에 떨어지지 않고 그 자리에서 파티 전원이 회복한다(<see cref="PartyHeal"/>).
     /// [닫기] 오른쪽은 <b>스킬 삭제</b>(UC16) — 창(<see cref="SkillRemoveWindow"/>)에서 골라 확인한 뒤에 골드가 빠진다. 취소하면 공짜다.
@@ -33,7 +33,7 @@ namespace Prototype
             return $"{InputHints.MenuMove}  고르기     [{key}]  사기     {InputHints.Cancel}  닫기";
         }
 
-        /// <summary>보고 있는 카드의 확대 배율. 테두리와 함께 "이 카드"를 가리킨다.</summary>
+        /// <summary>보고 있는 스킬 칸의 확대 배율. 테두리와 함께 "이 스킬"을 가리킨다.</summary>
         private const float FocusScale = 1.06f;
 
         private readonly ShopStock stock;
@@ -59,7 +59,7 @@ namespace Prototype
         public ShopWindow(Transform root, IReadOnlyList<PartyMemberData> roster,
                           ShopData shop, Action onClose)
         {
-            stock = new ShopStock(shop, NodeWindows.CardPool(roster), () => UnityEngine.Random.value,
+            stock = new ShopStock(shop, NodeWindows.AvailableSkills(roster), () => UnityEngine.Random.value,
                                   ShopStock.DiscountPercent(MetaProgression.Current));
 
             // 화면을 덮지 않고 대화창 위에 뜬다. 조작 설명은 대화창에 적는다(Controls).
@@ -97,7 +97,7 @@ namespace Prototype
                 menu.Add(view.Root, 0, () => stock.CanBuySkill(captured, Run.Gold), () => Buy(captured));
             }
 
-            if (stock.Offers.Count == 0) notice.text = "살 수 있는 카드가 없다.";
+            if (stock.Offers.Count == 0) notice.text = "살 수 있는 스킬이 없다.";
 
             if (stock.FoodLeft > 0)
             {
@@ -133,7 +133,7 @@ namespace Prototype
             keys = KeyMenuHost.Attach(root.gameObject, menu);
         }
 
-        /// <summary>카드만 키운다. [닫기]는 테두리만으로 충분하다.</summary>
+        /// <summary>스킬 칸만 키운다. [닫기]는 테두리만으로 충분하다.</summary>
         private void Scale(int index, float scale)
         {
             if (index < 0 || index >= views.Length) return;
@@ -239,7 +239,7 @@ namespace Prototype
                 prices[i].color = sold ? NodeWindows.SubColor : affordable ? UiTheme.TextMain : NodeWindows.WarnColor;
             }
 
-            // 방금 산 카드는 잠겼다 — 커서가 그 위에 남지 않게 다음 칸으로 옮긴다.
+            // 방금 산 스킬 칸은 잠겼다 — 커서가 그 위에 남지 않게 다음 칸으로 옮긴다.
             menu.Refresh();
         }
     }

@@ -310,7 +310,7 @@ namespace Prototype
 
         /// <summary>
         /// 뽑을 스킬 — <b>파티</b>가 정한다(시전할 동료가 없는 스킬은 빠진다).
-        /// 지금 든 카드에서 긁으면 0장으로 시작하는 테스트 모드에서 뽑을 것이 없다.
+        /// 지금 보유 스킬에서 긁으면 0개로 시작하는 테스트 모드에서 뽑을 것이 없다.
         /// </summary>
         private static List<SkillData> SkillPool()
         {
