@@ -522,9 +522,19 @@ namespace Prototype
         {
             UiTooltip tip = target.GetComponent<UiTooltip>();
             if (tip == null) tip = target.AddComponent<UiTooltip>();
-            tip.Title = title;
-            tip.Body = body;
+            tip.SetContent(title, body);
             return tip;
+        }
+
+        /// <summary>내용을 바꾸고, 이 대상의 툴팁이 열려 있으면 즉시 갱신한다.</summary>
+        public void SetContent(string title, string body)
+        {
+            if (Title == title && Body == body) return;
+            Title = title;
+            Body = body;
+
+            if (shownAnchor == transform && view != null && view.activeSelf)
+                Show(shownAnchor, title, body);
         }
 
         public void OnPointerEnter(PointerEventData e) => hoverAt = Time.unscaledTime;
@@ -553,6 +563,7 @@ namespace Prototype
         private static GameObject view;
         private static Text titleText, bodyText;
         private static RectTransform panel;
+        private static RectTransform shownAnchor;
 
         public static void Show(RectTransform anchor, string title, string body)
         {
@@ -579,11 +590,13 @@ namespace Prototype
             RectTransformUtility.ScreenPointToLocalPointInRectangle(cr, screen, cam, out Vector2 local);
             panel.anchoredPosition = local;
 
+            shownAnchor = anchor;
             view.SetActive(true);
         }
 
         public static void Hide()
         {
+            shownAnchor = null;
             if (view != null) view.SetActive(false);
         }
 

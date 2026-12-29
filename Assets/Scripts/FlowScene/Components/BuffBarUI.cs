@@ -123,8 +123,7 @@ namespace Prototype
             cell.count.text = held > 1 || (on && held > 0) ? held.ToString() : "";
             cell.rim.effectColor = on ? UiTheme.Buff : UiTheme.Rim.WithAlpha(0.35f);
 
-            cell.tip.Title = scroll.Label;
-            cell.tip.Body = ScrollText.Tooltip(scroll);
+            cell.tip.SetContent(scroll.Label, ScrollText.Tooltip(scroll));
         }
 
         private static void ShowMore(Cell cell, List<ScrollData> rest)
@@ -134,8 +133,7 @@ namespace Prototype
             cell.letter.color = UiTheme.TextSub;
             cell.count.text = "";
             cell.rim.effectColor = UiTheme.Rim.WithAlpha(0.35f);
-            cell.tip.Title = "그 밖의 스크롤";
-            cell.tip.Body = string.Join("\n", rest.Select(s => s.Label));
+            cell.tip.SetContent("그 밖의 스크롤", string.Join("\n", rest.Select(s => s.Label)));
         }
 
         // ── "발동!" ──────────────────────────────────────
