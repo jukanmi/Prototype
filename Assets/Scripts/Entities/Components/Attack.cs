@@ -59,6 +59,13 @@ namespace Prototype
             WarnIfDuplicated();
         }
 
+        private void OnEnable()
+        {
+            if (IsActive) CombatDebug.OpenHitbox(this, box);
+        }
+
+        private void OnDisable() => CombatDebug.CloseHitbox(box);
+
         /// <summary>
         /// 한 오브젝트에 Attack이 둘 이상이면 <b>같은 콜라이더를 공유</b>한다.
         /// 그러면 켠 적 없는 쪽까지 <c>OnTriggerEnter</c>를 받아, 비어 있는 hitData(데미지 0)로
@@ -107,6 +114,7 @@ namespace Prototype
 
             Resize(size);
             box.enabled = true;
+            CombatDebug.OpenHitbox(this, box);
 
             // 이미 겹쳐 있는 대상은 OnTriggerEnter를 다시 받지 못한다 — 새로 "진입"한 게 아니기 때문이다.
             // 껐다 켜는 것도 소용없다(사이에 물리 스텝이 없다). 그래서 켠 직후 직접 훑는다.
@@ -143,6 +151,7 @@ namespace Prototype
         {
             RestoreSize();
             box.enabled = false;
+            CombatDebug.CloseHitbox(box);
             alreadyHit.Clear();
         }
 

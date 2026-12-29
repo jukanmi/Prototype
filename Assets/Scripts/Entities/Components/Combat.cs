@@ -237,7 +237,10 @@ namespace Prototype
             if (health == null) health = new Energy(EnergyType.Health, maxHealth);
             _ = GuardM;
             _ = Defense;
+            CombatDebug.TrackBody(this);
         }
+
+        private void OnDestroy() => CombatDebug.UntrackBody(this);
 
         private void OnEnable()
         {

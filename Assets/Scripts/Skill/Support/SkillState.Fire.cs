@@ -11,6 +11,7 @@ namespace Prototype
         {
             if (nextHitIndex >= data.hitDataList.Count) return;
 
+            if (nextHitIndex == 0) CombatDebug.ActivateAction(this);
             HitData hit = data.hitDataList[nextHitIndex];
 
             // 카드가 실어 보낸 배율(황금 카드)을 곱한다.
@@ -78,6 +79,7 @@ namespace Prototype
 
             nextHitIndex++;
             nextHitTime = data.HitTime(nextHitIndex);
+            if (last) CombatDebug.RecoverAction(this);
         }
 
         /// <summary>

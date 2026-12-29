@@ -210,6 +210,7 @@ namespace Prototype
 
             OnStageStart();
             stageAdvance = AdvanceFor(0);
+            TrackStage(in t);
 
             // 이 상태로 들어온 그 입력을 버린다. 안 버리면 같은 한 번의 입력이
             // 여기 들어오게 만들고 곧바로 2타 예약까지 해서, 한 번 눌렀는데 두 대가 나간다.
@@ -251,6 +252,9 @@ namespace Prototype
                 else if (prev < t.activeEnd) Physics.Move(Vector3.zero, 0f);
             }
 
+            bool activeEnded = prev < t.activeEnd && timer >= t.activeEnd;
+            if (activeEnded) CombatDebug.RecoverAction(this);
+
             // 원거리 평타는 한 발 쏘고 끝. 켜고 끌 히트박스가 없고 연타 대상도 아니다 —
             // 쏘는 손맛은 캔슬이 아니라 사거리에서 온다.
             if (Entity.BasicIsRanged)
@@ -260,7 +264,7 @@ namespace Prototype
                 return;
             }
 
-            if (prev < t.activeEnd && timer >= t.activeEnd)
+            if (activeEnded)
                 Entity.BasicAttack?.End();
 
             // 판정은 전부 순수 규칙에 맡긴다 — 우선순위를 여기 흩어 두면
@@ -294,6 +298,7 @@ namespace Prototype
         private void GoToStage(int next)
         {
             Entity.BasicAttack?.End();
+            CombatDebug.EndAction(this);
 
             stage = next;
             timer = 0f;
@@ -303,6 +308,7 @@ namespace Prototype
 
             OnStageStart();
             stageAdvance = AdvanceFor(stage);
+            TrackStage(in t);
             Entity.Animator?.PlayBasicAttackStage(stage, t.total);
 
             if (ShouldFireAtStageStart(in t)) Fire();
@@ -315,9 +321,16 @@ namespace Prototype
         private bool ShouldFireAtStageStart(in BasicAttackTiming t)
             => FiresOnStageStart || (t.windup == 0f && t.activeEnd > 0f);
 
+        private void TrackStage(in BasicAttackTiming timing)
+        {
+            CombatDebug.BeginAction(this, Entity, Label, FiresOnStageStart ? 0f : timing.windup,
+                                    timing.total - timing.activeEnd, stage);
+        }
+
         /// <summary>이 단계의 타격을 낸다 — 원거리는 투사체, 근접은 히트박스를 연다.</summary>
         private void Fire()
         {
+            CombatDebug.ActivateAction(this);
             if (Entity.BasicIsRanged) Entity.FireBasicProjectile();
             else Entity.BasicAttack?.Begin(Entity.BuildBasicHit(stage), default, Entity.GetBasicStageHitbox(stage));
         }
@@ -327,6 +340,7 @@ namespace Prototype
             // 선딜 도중 경직으로 끊기면 예고가 켜진 채로 굳는다.
             if (Telegraphs) Entity.SetTelegraph(false);
             Entity.BasicAttack?.End();
+            CombatDebug.EndAction(this);
             Entity.RunAttack = false;
             Entity.ActionPace = 1f;
 
