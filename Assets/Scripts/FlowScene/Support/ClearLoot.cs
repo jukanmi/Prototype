@@ -174,6 +174,14 @@ namespace Prototype
 
         // ── 음식 ────────────────────────────────────────
 
+        /// <summary>부서진 파괴물 자리에 음식 하나(<see cref="BattleSceneController"/>가 확률을 굴린다). 싸우는 중에도 먹을 수 있다.</summary>
+        public static void DropFoodAt(Vector3 at, float healRatio)
+        {
+            at.y = 0f;
+            DropFood(new[] { at }, 1, healRatio, LootArt.Get());
+            Debug.Log($"[Loot] 파괴물 — 음식 @ {at}");
+        }
+
         private static void DropFood(Vector3[] seats, int count, float healRatio, LootArt art)
         {
             Sprite sprite = art != null ? (art.food != null ? art.food : art.coin) : null;

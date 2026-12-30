@@ -28,6 +28,9 @@ namespace Prototype
         [Tooltip("전투 칸 클리어 보상으로 떨어지는 음식 — 확정 개수 · 추가 확률과 개수 · 하나당 회복량.")]
         [SerializeField] private FoodDropTable foodDrop = new FoodDropTable();
 
+        [Tooltip("파괴물 하나를 부쉈을 때 음식이 나올 확률. 회복량은 위 표의 것을 쓴다. 0이면 안 나온다.")]
+        [SerializeField, Range(0f, 1f)] private float breakableFoodChance = 0.25f;
+
         [Tooltip("전투 칸 클리어 보상으로 스크롤 1개가 떨어질 확률 — 일반 전투 · 정예. 임시값.")]
         [SerializeField] private ScrollDropTable scrollDrop = new ScrollDropTable();
 
@@ -109,9 +112,23 @@ namespace Prototype
         /// <summary>이 칸이 런의 마지막이다 — 이기면 다음 칸이 없다.</summary>
         private bool RunEndsHere => flowEnabled && !IsTutorial && GameManager.Instance != null && !GameManager.Instance.HasNextNode;
 
-        private void OnEnable() => AssaultEditGate.Register(this);
+        private void OnEnable()
+        {
+            AssaultEditGate.Register(this);
+            BreakableProp.Broken += HandlePropBroken;
+        }
 
-        private void OnDisable() => AssaultEditGate.Unregister(this);
+        private void OnDisable()
+        {
+            AssaultEditGate.Unregister(this);
+            BreakableProp.Broken -= HandlePropBroken;
+        }
+
+        private void HandlePropBroken(BreakableProp prop)
+        {
+            if (UnityEngine.Random.value < breakableFoodChance)
+                ClearLoot.DropFoodAt(prop.transform.position, foodDrop.healRatio);
+        }
 
         private void Start()
         {
