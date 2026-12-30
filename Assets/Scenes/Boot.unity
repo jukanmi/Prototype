@@ -813,6 +813,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1905109373}
   - component: {fileID: 1905109372}
+  - component: {fileID: 1905109374}
   m_Layer: 0
   m_Name: AudioManager
   m_TagString: Untagged
@@ -834,17 +835,160 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Prototype.AudioManager
   bgmSource: {fileID: 1793275999}
   sfxSource: {fileID: 967098721}
-  menuBgm: {fileID: 8300000, guid: 65845dd52fae34443a943097f74fd331, type: 3}
-  battleBgm: {fileID: 8300000, guid: bb73edc45b64e604bbc0b3ef3dcb0f7d, type: 3}
+  menuBgm: {fileID: 8300000, guid: a303584f8bf046758c5c303ec90cc5c7, type: 3}
+  battleBgm: {fileID: 8300000, guid: 3b34b357fe3c4c7ca5556f6ac4a0f171, type: 3}
   masterVolume: 1
   bgmVolume: 1
   sfxVolume: 1
   hitSfx:
-  - {fileID: 8300000, guid: c61e7afc47545b24f856fdc6e37987a9, type: 3}
-  - {fileID: 8300000, guid: 6126c29cc9dc14f44b39316d7a5ff90f, type: 3}
-  - {fileID: 8300000, guid: c7e57cf394396f24bbe475aa52bee26e, type: 3}
+  - {fileID: 8300000, guid: 80dac09f740c4ec38d22776e08523b3a, type: 3}
+  - {fileID: 8300000, guid: 71bd229dd8834a24872abf04a59c7b53, type: 3}
+  - {fileID: 8300000, guid: 1af1d887edc44686a897c3f2b6d00b59, type: 3}
+  - {fileID: 8300000, guid: 8f8807b3b03c4caeb9827a2f07abd8a6, type: 3}
+  arrowHitSfx:
+  - {fileID: 8300000, guid: 9c3d38eea550478b8fb53070db281a0c, type: 3}
+  - {fileID: 8300000, guid: ba071683183144efa3cce8a11b025118, type: 3}
+  - {fileID: 8300000, guid: a2474de3b7244a4c959cb0dd21465c32, type: 3}
+  magicHitSfx:
+  - {fileID: 8300000, guid: b9b663241ec3409399fc9bb9746411a7, type: 3}
+  - {fileID: 8300000, guid: 248e2c71ba1a471382a16d30a27698f9, type: 3}
+  - {fileID: 8300000, guid: 9a9a7b0bb5ac4daaaa30772df3131f9a, type: 3}
   hitPitchRange: {x: 0.94, y: 1.06}
   hitSfxInterval: 0.04
+--- !u!114 &1905109374
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1905109371}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ce14d0d4ac002f40b23af6fe206aa28, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.SfxPlayer
+  entries:
+  - id: 0
+    clips:
+    - {fileID: 8300000, guid: a90efe4f0d2abc4478a02b2fcba8308e, type: 3}
+    - {fileID: 8300000, guid: c44062c5294efda46a7a391c4780d20a, type: 3}
+    volume: 0.45
+    minInterval: 0.05
+  - id: 1
+    clips:
+    - {fileID: 8300000, guid: 2cef52e2c4816e7419e1080cc404a20f, type: 3}
+    volume: 0.5
+    minInterval: 0.05
+  - id: 2
+    clips:
+    - {fileID: 8300000, guid: 60180ab73c4e8a847b6c3fdfb9f9aaad, type: 3}
+    volume: 0.7
+    minInterval: 0.12
+  - id: 3
+    clips:
+    - {fileID: 8300000, guid: d22e5b794f028e7409acaa9b98a82575, type: 3}
+    volume: 0.8
+    minInterval: 0.05
+  - id: 4
+    clips:
+    - {fileID: 8300000, guid: 251885c4aed984c4da97f065a149abbf, type: 3}
+    volume: 0.9
+    minInterval: 0.1
+  - id: 5
+    clips:
+    - {fileID: 8300000, guid: 06efdcb403891eb46b9b7839bc28b52f, type: 3}
+    volume: 0.6
+    minInterval: 0.08
+  - id: 6
+    clips:
+    - {fileID: 8300000, guid: 77a4570747fadee4cb8aa25e784eea00, type: 3}
+    volume: 0.55
+    minInterval: 0.1
+  - id: 7
+    clips:
+    - {fileID: 8300000, guid: a85c15b44b78a5b4aa36298cab87a362, type: 3}
+    volume: 0.4
+    minInterval: 0.15
+  - id: 8
+    clips:
+    - {fileID: 8300000, guid: 276cd7e665c4e5549a3b17ecfb70851a, type: 3}
+    volume: 0.55
+    minInterval: 0.1
+  - id: 9
+    clips:
+    - {fileID: 8300000, guid: 5928936094414ed45aef27900cc17bf1, type: 3}
+    volume: 0.75
+    minInterval: 0.08
+  - id: 10
+    clips:
+    - {fileID: 8300000, guid: 9a09b0b862447474fa2ef54e9a72e0ca, type: 3}
+    volume: 0.6
+    minInterval: 0.05
+  - id: 11
+    clips:
+    - {fileID: 8300000, guid: ec11665ef6e268a4883457566fbc5552, type: 3}
+    volume: 0.6
+    minInterval: 0.05
+  - id: 12
+    clips:
+    - {fileID: 8300000, guid: 37eff83b76c87c441b05098fbc9b6c8e, type: 3}
+    volume: 0.7
+    minInterval: 0.1
+  - id: 13
+    clips:
+    - {fileID: 8300000, guid: 8888fbe43c7a3e9438fff9170f692efb, type: 3}
+    volume: 0.6
+    minInterval: 0.05
+  - id: 14
+    clips:
+    - {fileID: 8300000, guid: 458f738096c010f459ff34042590dfb9, type: 3}
+    volume: 0.8
+    minInterval: 0.03
+  - id: 15
+    clips:
+    - {fileID: 8300000, guid: e69824d2ff1a36948813d258ca6ef446, type: 3}
+    volume: 0.9
+    minInterval: 0.25
+  - id: 16
+    clips:
+    - {fileID: 8300000, guid: 2d7fafdcc820c9645bedb94234dce91f, type: 3}
+    volume: 0.7
+    minInterval: 0.5
+  - id: 17
+    clips:
+    - {fileID: 8300000, guid: 3176a6c877eec3d48a33bf25668417fe, type: 3}
+    volume: 0.7
+    minInterval: 0.5
+  - id: 18
+    clips:
+    - {fileID: 8300000, guid: 203bef02d9a74af3a5858547966f7131, type: 3}
+    - {fileID: 8300000, guid: 0b15ff6689544bd4902100814cb24542, type: 3}
+    volume: 0.6
+    minInterval: 0.06
+  - id: 19
+    clips:
+    - {fileID: 8300000, guid: 5f50941336db4f1ea0d72be1b7666b23, type: 3}
+    - {fileID: 8300000, guid: 4beca9853de34ee1a0556a533425c08b, type: 3}
+    volume: 0.6
+    minInterval: 0.08
+  - id: 20
+    clips:
+    - {fileID: 8300000, guid: a176cac281584b729fa862f91921941e, type: 3}
+    volume: 0.6
+    minInterval: 0.1
+  - id: 21
+    clips:
+    - {fileID: 8300000, guid: ac7357462bae4ffbbc47642acf3e822a, type: 3}
+    - {fileID: 8300000, guid: 33665d58c4724ea3b1c0456544cd9968, type: 3}
+    - {fileID: 8300000, guid: 581e29443158412c8d97bce976641eb4, type: 3}
+    volume: 0.8
+    minInterval: 0.1
+  - id: 22
+    clips:
+    - {fileID: 8300000, guid: f16dfd038d254852a63d006e615e9fb4, type: 3}
+    - {fileID: 8300000, guid: b2c82e9cefeb4de99a824da47a4284f9, type: 3}
+    volume: 0.7
+    minInterval: 0.12
 --- !u!4 &1905109373
 Transform:
   m_ObjectHideFlags: 0

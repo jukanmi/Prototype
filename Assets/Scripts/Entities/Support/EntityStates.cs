@@ -63,6 +63,7 @@ namespace Prototype
                     Entity.Consume();
                     Physics.Dash(Entity.MoveDirection, Entity.Stats.GetValue(StatType.DashSpeed, 18f));
                     BattleVfxSink.Current?.Dash(Entity);
+                    if (Entity.Faction == Faction.Ally) Sfx.Play(SfxId.Dash);
                     // 패링은 유저가 직접 민 대시에만 열린다. AI 대시까지 무적을 주면 난이도가 통째로 흔들린다.
                     // 쿨도 여기서 돈다 — 명령을 낼 때 태우면 몸이 못 받은 프레임에 쿨만 날아간다.
                     if (Entity.IsPiloted)
@@ -347,6 +348,8 @@ namespace Prototype
         /// <summary>이 단계의 타격을 낸다 — 원거리는 투사체, 근접은 히트박스를 연다.</summary>
         private void Fire()
         {
+            if (Entity.Faction == Faction.Ally) Sfx.Play(SfxId.Swing);
+
             if (Entity.BasicIsRanged) Entity.FireBasicProjectile();
             else Entity.BasicAttack?.Begin(Entity.BuildBasicHit(stage), default, Entity.GetBasicStageHitbox(stage));
         }

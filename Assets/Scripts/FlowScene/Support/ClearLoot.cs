@@ -189,6 +189,7 @@ namespace Prototype
 
         private static void EatFood(LootPickup food, float healRatio)
         {
+            Sfx.Play(SfxId.Food);
             PartyHeal.Apply(healRatio);
             LootPickup.Popup(food.transform.position, $"체력 +{healRatio:0%}", FoodTextColor);
 
@@ -209,6 +210,7 @@ namespace Prototype
 
         private static void PickScroll(LootPickup picked, ScrollData scroll)
         {
+            Sfx.Play(SfxId.Pickup);
             RunProgression.Current.AddScroll(scroll);
             PlayLog.ScrollGained(scroll.Label);
             LootPickup.Popup(picked.transform.position, $"{scroll.Label} 획득 — {ScrollText.Trigger(scroll)}에 발동", UiTheme.Buff);
@@ -231,6 +233,7 @@ namespace Prototype
         {
             if (result == RelicSwapResult.Later || picked == null) return;
 
+            if (result == RelicSwapResult.Replaced) Sfx.Play(SfxId.Pickup);
             if (result == RelicSwapResult.Replaced)
                 LootPickup.Popup(picked.transform.position, $"유물 — {relic.Label}", UiTheme.Gold);
 
@@ -255,6 +258,7 @@ namespace Prototype
 
         private static void PickGold(LootPickup coin, int gold)
         {
+            Sfx.Play(SfxId.Gold);
             RunProgression.Current.AddGold(gold);
             LootPickup.Popup(coin.transform.position, $"+{gold} 골드", GoldTextColor);
 
@@ -266,6 +270,8 @@ namespace Prototype
 
         private static void OpenChest(LootPickup box, RoomRect room, float exitLine)
         {
+            Sfx.Play(SfxId.ChestOpen);
+
             // Destroy는 프레임 끝에 일어나 아래에서 box 자리를 읽어도 된다.
             Object.Destroy(box.gameObject);
 
@@ -320,6 +326,7 @@ namespace Prototype
         private static void PickSkill(LootPickup picked, List<LootPickup> group)
         {
             SkillData skill = picked.Skill;
+            Sfx.Play(SfxId.Pickup);
 
             // 런 덱에 넣고, 들어간 <b>그 카드</b>를 지금 손패에 바로 꽂는다 — 다음 판까지 기다리면 고른 보람이 없다.
             ComboCard granted = RunProgression.Current.Grant(new CardOffer { data = skill });

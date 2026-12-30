@@ -28,6 +28,10 @@ namespace Prototype
         [Header("타격음")]
         [Tooltip("적중할 때마다 이 중 하나가 무작위로 난다. 직전에 난 것은 다시 고르지 않는다.")]
         [SerializeField] private AudioClip[] hitSfx;
+        [Tooltip("궁수가 맞힐 때. 비우면 위의 것이 난다.")]
+        [SerializeField] private AudioClip[] arrowHitSfx;
+        [Tooltip("마법사가 맞힐 때. 비우면 위의 것이 난다.")]
+        [SerializeField] private AudioClip[] magicHitSfx;
         [Tooltip("재생마다 음정을 흔든다. 같은 파일이라도 연타가 기계음처럼 들리지 않는다.")]
         [SerializeField] private Vector2 hitPitchRange = new Vector2(0.94f, 1.06f);
         [Tooltip("장판처럼 여러 명이 한 프레임에 맞아도 이 간격 안에서는 한 번만 난다.")]
@@ -109,18 +113,30 @@ namespace Prototype
 
         // ── 타격음 ───────────────────────────────────────
 
-        private void HandleAnyHitLanded(Combat attacker, Combat victim) => PlayHitSfx();
+        private void HandleAnyHitLanded(Combat attacker, Combat victim) => PlayHitSfx(HitClipsOf(attacker));
+
+        private AudioClip[] HitClipsOf(Combat attacker)
+        {
+            AudioClip[] own = !(attacker != null && attacker.Owner is Ally ally) ? null
+                : ally.Role == Role.Archer ? arrowHitSfx
+                : ally.Role == Role.Wizard ? magicHitSfx
+                : null;
+
+            return own != null && own.Length > 0 ? own : hitSfx;
+        }
 
         /// <summary>적중 한 번. 클립이 비어 있으면 조용히 넘어간다.</summary>
-        public void PlayHitSfx()
+        public void PlayHitSfx() => PlayHitSfx(hitSfx);
+
+        private void PlayHitSfx(AudioClip[] clips)
         {
-            if (sfxSource == null || hitSfx == null || hitSfx.Length == 0) return;
+            if (sfxSource == null || clips == null || clips.Length == 0) return;
 
             // 다단 히트와 장판은 한 프레임에 수십 번 들어온다. 그대로 겹치면 위상이 쌓여
             // 소리가 찢어지므로 최소 간격을 둔다. 시간 정지 연출 중에도 나야 해서 unscaled.
             if (Time.unscaledTime - lastHitTime < hitSfxInterval) return;
 
-            AudioClip clip = PickHitClip();
+            AudioClip clip = PickHitClip(clips);
             if (clip == null) return;
 
             lastHitTime = Time.unscaledTime;
@@ -132,12 +148,12 @@ namespace Prototype
         /// 직전 것을 뺀 나머지에서 균등하게 뽑는다.
         /// 뽑고 나서 다시 굴리는 방식은 최악의 경우 무한 루프라 인덱스를 밀어 처리한다.
         /// </summary>
-        private AudioClip PickHitClip()
+        private AudioClip PickHitClip(AudioClip[] clips)
         {
-            int count = hitSfx.Length;
+            int count = clips.Length;
 
             int index;
-            if (count == 1 || lastHitIndex < 0)
+            if (count == 1 || lastHitIndex < 0 || lastHitIndex >= count)
             {
                 index = Random.Range(0, count);
             }
@@ -148,7 +164,7 @@ namespace Prototype
             }
 
             lastHitIndex = index;
-            return hitSfx[index];
+            return clips[index];
         }
     }
 }

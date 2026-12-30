@@ -423,7 +423,7 @@ namespace Prototype
             // 몸이 아직 씬에 있을 때 찍는다. 전환이 시작되면 물어볼 곳이 없다.
             CapturePartyState();
 
-            if (!GameManager.Instance.CompleteNodeAndReturnToMap(SceneName, OnReturnedToMap)) return;
+            if (!GameManager.Instance.CompleteNodeAndReturnToMap(SceneName)) return;
 
             isExiting = true;   // 전환이 끝날 때까지 이 씬의 판정을 멈춘다
             CleanupStage();
@@ -559,8 +559,8 @@ namespace Prototype
         }
 
         /// <summary>
-        /// 지도 씬이 올라온 뒤 도는 콜백. 이 시점에 this 는 이미 파괴돼 있다.
-        /// 지도는 메뉴 곡이다 — 전투 곡이 계속 돌면 "아직 싸우는 중"으로 들린다.
+        /// 런을 처음부터 다시 열어 지도 씬이 올라온 뒤 도는 콜백. 이 시점에 this 는 이미 파괴돼 있다.
+        /// 칸을 깨고 지도로 갈 때는 부르지 않는다 — 전투 곡이 끊기지 않고 다음 칸을 고를 때까지 이어진다.
         /// </summary>
         private static void OnReturnedToMap()
         {
