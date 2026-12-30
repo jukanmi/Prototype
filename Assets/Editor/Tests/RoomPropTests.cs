@@ -151,6 +151,24 @@ namespace Prototype.Tests
             }
         }
 
+        // ── 비치는 기둥 ─────────────────────────────────
+
+        [Test]
+        public void SeeThrough_OpensOnlyBehindTheProp()
+        {
+            Assert.That(SeeThroughRules.IsBehind(1f, 0f), Is.True);
+            Assert.That(SeeThroughRules.IsBehind(-1f, 0f), Is.False, "앞에 섰는데 기둥이 뚫린다");
+        }
+
+        [Test]
+        public void SeeThrough_FadesInAndOut()
+        {
+            Assert.That(SeeThroughRules.Step(0f, true, 0.05f, 0.2f), Is.EqualTo(0.25f).Within(0.0001f));
+            Assert.That(SeeThroughRules.Step(1f, false, 0.05f, 0.2f), Is.EqualTo(0.75f).Within(0.0001f));
+            Assert.That(SeeThroughRules.Step(0.9f, true, 1f, 0.2f), Is.EqualTo(1f));
+            Assert.That(SeeThroughRules.Step(0f, true, 0f, 0f), Is.EqualTo(1f), "0초면 바로 열린다");
+        }
+
         // ── 방 크기 ─────────────────────────────────────
 
         /// <summary>배선하지 않아도 따라가고, 앵커 밑에 둔 것은 두 번 옮기지 않는다.</summary>
