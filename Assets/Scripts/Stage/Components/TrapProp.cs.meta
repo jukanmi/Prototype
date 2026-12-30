@@ -1,2 +1,15 @@
 fileFormatVersion: 2
 guid: 8bcdbd1af21d08a4d8fb64c2823c483c
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - plateSprite: {fileID: 21300000, guid: 9d86d5b5867e49f48aa784079f3fbaf1, type: 3}
+  - glowSprite: {fileID: 21300000, guid: 8a8f74d784c545fd883e3adc867412c1, type: 3}
+  - spikeTipSprite: {fileID: 21300000, guid: ac1aac8d9624451dbaea7ffb739490f6, type: 3}
+  - spikeUpSprite: {fileID: 21300000, guid: 874af467593442159965d95fb52ed1d7, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
