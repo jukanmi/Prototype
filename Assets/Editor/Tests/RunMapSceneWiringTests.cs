@@ -156,13 +156,13 @@ namespace Prototype.Tests
             EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
 
             RunMapScreen[] screens = Object.FindObjectsByType<RunMapScreen>(
-                FindObjectsInactive.Include, FindObjectsSortMode.None);
+                FindObjectsInactive.Include);
 
             Assert.That(screens.Length, Is.EqualTo(1));
             Assert.That(screens[0].PreviewRecipe, Is.Not.Null, "미리보기 레시피가 비어 있다.");
             Assert.That(screens[0].PreviewRecipe.Issues(), Is.Empty);
 
-            Assert.That(Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None).Length, Is.EqualTo(1),
+            Assert.That(Object.FindObjectsByType<AudioListener>().Length, Is.EqualTo(1),
                         "Boot 씬에는 리스너가 없다 — 없으면 지도 화면에서 소리가 끊긴다.");
         }
     }

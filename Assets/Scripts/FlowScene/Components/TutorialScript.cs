@@ -352,7 +352,7 @@ namespace Prototype
             bool trigger = false;
             float limit = projectileDistance * projectileDistance;
 
-            foreach (Projectile p in FindObjectsByType<Projectile>(FindObjectsSortMode.None))
+            foreach (Projectile p in FindObjectsByType<Projectile>())
             {
                 Attack hit = p.GetComponent<Attack>();
                 Entity owner = hit != null && hit.Attacker != null ? hit.Attacker.Owner : null;

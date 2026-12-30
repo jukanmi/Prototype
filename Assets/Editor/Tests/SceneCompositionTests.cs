@@ -67,14 +67,12 @@ namespace Prototype.Tests
             {
                 Open(path);
 
-                foreach (Player p in Object.FindObjectsByType<Player>(
-                             FindObjectsInactive.Include, FindObjectsSortMode.None))
+                foreach (Player p in Object.FindObjectsByType<Player>(FindObjectsInactive.Include))
                     Assert.That(InsideHost(p), Is.True,
                         $"{path} 에 씬 소유 Player '{p.name}' 가 남아 있다 — " +
                         "'Prototype ▸ 파티 - 2단계: 씬 마이그레이션'을 돌릴 것.");
 
-                foreach (Ally a in Object.FindObjectsByType<Ally>(
-                             FindObjectsInactive.Include, FindObjectsSortMode.None))
+                foreach (Ally a in Object.FindObjectsByType<Ally>(FindObjectsInactive.Include))
                     Assert.That(InsideHost(a), Is.True,
                         $"{path} 에 씬 소유 Ally '{a.name}' 가 남아 있다 — " +
                         "동료가 다섯 명이 되고 덱이 20장이 된다.");
@@ -93,7 +91,7 @@ namespace Prototype.Tests
                 Open(path);
 
                 CombatCoordinator[] found = Object.FindObjectsByType<CombatCoordinator>(
-                    FindObjectsInactive.Include, FindObjectsSortMode.None);
+                    FindObjectsInactive.Include);
 
                 Assert.That(found.Length, Is.EqualTo(1),
                     $"{path} 의 CombatCoordinator 가 {found.Length}개다 — 정확히 1개여야 한다.");
@@ -113,7 +111,7 @@ namespace Prototype.Tests
                 Open(path);
 
                 PartyAssembler[] hosts = Object.FindObjectsByType<PartyAssembler>(
-                    FindObjectsInactive.Include, FindObjectsSortMode.None);
+                    FindObjectsInactive.Include);
 
                 Assert.That(hosts.Length, Is.EqualTo(1),
                     $"{path} 의 BattleInput 이 {hosts.Length}개다.");
@@ -215,7 +213,7 @@ namespace Prototype.Tests
                 Open(path);
 
                 foreach (CameraFollow follow in Object.FindObjectsByType<CameraFollow>(
-                             FindObjectsInactive.Include, FindObjectsSortMode.None))
+                             FindObjectsInactive.Include))
                 {
                     if (!follow.enabled) continue;   // 고정 구도 — 정상이다
 
@@ -247,7 +245,7 @@ namespace Prototype.Tests
                 Open(path);
 
                 PartySpawnPoint[] points = Object.FindObjectsByType<PartySpawnPoint>(
-                    FindObjectsInactive.Include, FindObjectsSortMode.None);
+                    FindObjectsInactive.Include);
 
                 Assert.That(points.Length, Is.EqualTo(1),
                     $"{path} 의 PartySpawnPoint 가 {points.Length}개다 — 정확히 1개여야 한다.");
