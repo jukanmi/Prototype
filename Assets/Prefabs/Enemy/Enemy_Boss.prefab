@@ -498,7 +498,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Prototype.EnemyControl
   brain: {fileID: 11400000, guid: 754b37333a85d5f4cbc13d2243982a4a, type: 2}
-  attackInterval: 1.4
+  attackInterval: 2
   retargetInterval: 0.5
   specialInterval: 4
   parameters:
@@ -978,9 +978,9 @@ MonoBehaviour:
   stages:
   - label: "1\uD0C0"
     clip: {fileID: 0}
-    windup: 0.18
-    activeEnd: 0.36
-    total: 0.55
+    windup: 0.5
+    activeEnd: 0.68
+    total: 0.95
     cancelStart: 0
     damageMultiplier: 1
     overrideReaction: 0

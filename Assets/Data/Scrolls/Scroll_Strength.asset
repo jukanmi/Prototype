@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Prototype.ScrollData
   scrollName: "\ud798 \uc2a4\ud06c\ub864"
   icon: {fileID: 0}
-  description: "\uc804\ud22c\uac00 \ub05d\ub0a0 \ub54c\uae4c\uc9c0 \ud3c9\ud0c0 \ud53c\ud574\uac00 20% \uc624\ub978\ub2e4."
+  description: "\uC804\uD22C\uAC00 \uB05D\uB0A0 \uB54C\uAE4C\uC9C0 \uACF5\uACA9\uB825\uC774 20% \uC624\uB978\uB2E4."
   trigger: 0
   triggerValue: 0
   duration: 0

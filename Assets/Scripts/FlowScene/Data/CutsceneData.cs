@@ -8,7 +8,7 @@ namespace Prototype
     public enum CutsceneMoment
     {
         [InspectorName("런 시작 (지도가 처음 뜰 때)")] RunStart = 0,
-        [InspectorName("칸 입장 (전투 · 상점 · 이벤트)")] NodeEnter = 1,
+        [InspectorName("노드 입장 (전투 · 상점 · 이벤트)")] NodeEnter = 1,
         [InspectorName("전투 승리 (보상 전)")] NodeClear = 2,
     }
 
@@ -47,7 +47,7 @@ namespace Prototype
         [Tooltip("몇 층에서. 0이면 모든 층. 런 시작에는 안 쓴다.")]
         [Min(0)] public int floor;
 
-        [Tooltip("켜면 아래 종류의 칸에서만 나온다. 런 시작에는 안 쓴다.")]
+        [Tooltip("켜면 아래 종류의 노드에서만 나온다. 런 시작에는 안 쓴다.")]
         public bool onlyKind;
         public MapNodeKind kind = MapNodeKind.Boss;
 
@@ -63,7 +63,7 @@ namespace Prototype
         [ContextMenu("지금 보기 (플레이 중에만)")]
         private void Preview()
         {
-            if (Application.isPlaying) CutsceneUI.Show(new[] { this }, null);
+            if (Application.isPlaying) CutsceneScreen.Show(new[] { this }, null);
             else Debug.LogWarning("[Cutscene] 플레이 중에만 볼 수 있다.");
         }
     }
@@ -118,7 +118,7 @@ namespace Prototype
         /// <param name="onDone">다 보거나 건너뛴 뒤. 낼 것이 없으면 바로 부른다.</param>
         public static void Play(CutsceneMoment moment, MapNode node = null, Action onDone = null)
         {
-            if (CutsceneUI.IsOpen || (moment != CutsceneMoment.RunStart && node == null))
+            if (CutsceneScreen.IsOpen || (moment != CutsceneMoment.RunStart && node == null))
             {
                 onDone?.Invoke();
                 return;
@@ -137,7 +137,7 @@ namespace Prototype
                 return;
             }
 
-            CutsceneUI.Show(picked, () =>
+            CutsceneScreen.Show(picked, () =>
             {
                 foreach (CutsceneData c in picked)
                 {

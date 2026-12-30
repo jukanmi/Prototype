@@ -149,11 +149,6 @@ namespace Prototype
         [Tooltip("조합으로 스킬 개성을 만든다. switch 분기 대신 이 리스트를 쓴다.")]
         [SerializeReference] public List<ISkillEffect> effects = new List<ISkillEffect>();
 
-        [Header("코스트")]
-        [Tooltip("둘 다 구현해 두고 실험 후 하나로 정한다(결정 로그 ⑤).")]
-        public float cooldown = 5f;
-        public float manaCost = 20f;
-
         [Header("연출")]
         [Tooltip("시전자 본체 모션. 이펙트가 아니다 — Skill 슬롯 클립을 갈아끼운다.")]
         public AnimationClip animation;
@@ -170,9 +165,6 @@ namespace Prototype
         /// 에셋이 IState를 필드로 들고 있으면 동시 사용 시 상태가 꼬인다.
         /// </summary>
         public virtual IState CreateState(in SkillContext ctx) => new SkillState(this, in ctx);
-
-        /// <summary>이 스킬이 시동기(띄우기) 인지. 드로우 확률 보정에 쓴다.</summary>
-        public bool IsStarterType => attackType == AttackType.Launcher;
 
         /// <summary>
         /// <paramref name="index"/>번째 타가 나가는 시각(시전 시작 기준).

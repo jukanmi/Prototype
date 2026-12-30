@@ -323,6 +323,32 @@ namespace Prototype.Tests
             Assert.That(seen, Is.GreaterThan(0), "패턴을 하나도 못 읽었다");
         }
 
+        /// <summary>평타 선딜도 같은 0.4초 규칙을 따른다. 패턴만 검사하던 동안 보스 평타가 0.18초로 남아 있었다.</summary>
+        [Test]
+        public void Enemies_BasicAttackWarnsAtLeastFourTenths()
+        {
+            const float minWindup = 0.4f;
+            int seen = 0;
+
+            foreach (string guid in AssetDatabase.FindAssets("t:EnemyData", new[] { "Assets/Data/Enemy" }))
+            {
+                var data = AssetDatabase.LoadAssetAtPath<EnemyData>(AssetDatabase.GUIDToAssetPath(guid));
+                if (data.brain == null || !data.brain.Attacks || data.prefab == null) continue;   // 허수아비는 안 때린다
+
+                var profile = data.prefab.GetComponentInChildren<BasicAttackProfile>(true);
+                if (profile == null) continue;
+
+                for (int i = 0; i < profile.StageCount; i++)
+                {
+                    seen++;
+                    Assert.That(profile.TimingFor(i).windup, Is.GreaterThanOrEqualTo(minWindup - 0.0001f),
+                                $"{data.name} 평타 {i + 1}타");
+                }
+            }
+
+            Assert.That(seen, Is.GreaterThan(0), "평타를 하나도 못 읽었다");
+        }
+
         /// <summary>
         /// 둘레 판정은 제자리 패턴만 쓴다. 전진하면 구가 쓸고 간 자리 전체가 위험 구역인데
         /// 표시는 원 하나만 그리므로 "표시 밖인데 맞았다"가 된다.

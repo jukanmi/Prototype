@@ -150,13 +150,14 @@ namespace Prototype.Tests
         // ── 덱 · 직업 ───────────────────────────────────
 
         [Test]
-        public void CardCount_FullParty_MatchesDeckSize()
+        public void CardCount_FullParty_MatchesMaxSkillSlots()
         {
             PartyLoadout l = Loadout(Member(Role.Tanker), Member(Role.Warrior),
                                      Member(Role.Archer), Member(Role.Wizard));
+            int expected = PartyLoadout.MaxMembers * Ally.EquipSlots;
 
-            Assert.That(PartyAssembleRules.CardCount(l), Is.EqualTo(Deck.Size),
-                $"파티 4명 × {Ally.EquipSlots}장이 덱 {Deck.Size}장과 맞지 않는다.");
+            Assert.That(PartyAssembleRules.CardCount(l), Is.EqualTo(expected),
+                $"파티 {PartyLoadout.MaxMembers}명 × {Ally.EquipSlots}개가 {expected}개와 맞지 않는다.");
         }
 
         [Test]
@@ -174,7 +175,7 @@ namespace Prototype.Tests
         // ── Pick — Boot ↔ 단독 실행 ─────────────────────
 
         /// <summary>
-        /// 런의 주인이 이긴다. <c>BulletTimeController.StartupMode</c>와 같은 규칙이라
+        /// 런의 주인이 이긴다. <c>CombatCoordinator.StartupMode</c>와 같은 규칙이라
         /// 두 결정이 서로 다른 방향으로 갈리지 않는다.
         /// </summary>
         [Test]

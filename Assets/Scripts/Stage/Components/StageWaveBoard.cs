@@ -189,8 +189,7 @@ namespace Prototype
         public int SpawnPointCount => spawnPoints != null ? spawnPoints.Length : 0;
 
         /// <summary>
-        /// 표를 한 번에 꽂는다. 씬 빌더와 테스트가 부른다.
-        /// <see cref="EnemySpawnService.Configure"/>와 같은 이유로 <c>SerializedObject</c>를 안 쓴다 —
+        /// 표를 한 번에 꽂는다. 테스트가 부른다. <c>SerializedObject</c>를 안 쓰는 이유 —
         /// 그쪽은 스크립트가 방금 바뀐 직후에 값이 안 남는 일이 있고, 증상이 "그 칸만 비어 있다"라
         /// 원인을 짚기가 대단히 어렵다.
         /// </summary>

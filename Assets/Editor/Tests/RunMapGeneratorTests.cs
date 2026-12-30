@@ -17,6 +17,7 @@ namespace Prototype.Tests
         private const string DebugRecipePath = "Assets/Data/Map/RunMap_Debug.asset";
 
         private const int SeedSweep = 1000;
+        private const float ExtraEdges = 0.4f;
 
         private static NodeCandidate N(string scene, MapNodeKind kind, int weight = 1)
             => NodeCandidate.Of(scene, kind, weight);
@@ -42,7 +43,7 @@ namespace Prototype.Tests
 
         private static RunMap Generate(IReadOnlyList<FloorRule> floors, int seed)
         {
-            bool ok = RunMapGenerator.TryGenerate(floors, seed, out RunMap map, out List<RunMapIssue> issues);
+            bool ok = RunMapGenerator.TryGenerate(floors, ExtraEdges, seed, out RunMap map, out List<RunMapIssue> issues);
             Assert.That(ok, Is.True, $"시드 {seed}: " + string.Join(" / ", issues.Select(i => i.Describe())));
             return map;
         }
@@ -249,7 +250,7 @@ namespace Prototype.Tests
                 FloorRule.Of(1, 1, N("Z", MapNodeKind.Boss)),
             };
 
-            bool ok = RunMapGenerator.TryGenerate(floors, 0, out RunMap map, out List<RunMapIssue> issues);
+            bool ok = RunMapGenerator.TryGenerate(floors, ExtraEdges, 0, out RunMap map, out List<RunMapIssue> issues);
 
             Assert.That(ok, Is.False);
             Assert.That(map, Is.Null);
@@ -259,11 +260,36 @@ namespace Prototype.Tests
         [Test]
         public void InvalidRecipe_RefusesWithRecipeIssues()
         {
-            bool ok = RunMapGenerator.TryGenerate(new FloorRule[0], 0, out RunMap map, out List<RunMapIssue> issues);
+            bool ok = RunMapGenerator.TryGenerate(new FloorRule[0], ExtraEdges, 0, out RunMap map, out List<RunMapIssue> issues);
 
             Assert.That(ok, Is.False);
             Assert.That(map, Is.Null);
             Assert.That(Has(issues, RunMapProblem.NoFloors), Is.True);
+        }
+
+        /// <summary>갈림길 확률은 레시피가 정한다. 두 칸씩인 층이라 0이면 갈림길이 없고 1이면 생긴다.</summary>
+        [TestCase(0f, false)]
+        [TestCase(1f, true)]
+        public void Recipe_DecidesTheExtraEdges(float chance, bool forks)
+        {
+            var recipe = UnityEngine.ScriptableObject.CreateInstance<RunMapRecipe>();
+            recipe.extraEdgeChance = chance;
+            recipe.floors = new[]
+            {
+                FloorRule.Of(2, 2, N("A", MapNodeKind.Battle)),
+                FloorRule.Of(2, 2, N("B", MapNodeKind.Battle)),
+                FloorRule.Of(1, 1, N("Z", MapNodeKind.Boss)),
+            };
+
+            bool any = false;
+            for (int seed = 0; seed < 20; seed++)
+            {
+                Assert.That(recipe.TryGenerate(seed, out RunMap map, out _), Is.True);
+                any |= map.NodesOn(0).Any(n => n.Next.Count > 1);
+            }
+            UnityEngine.Object.DestroyImmediate(recipe);
+
+            Assert.That(any, Is.EqualTo(forks));
         }
 
         // ── 방 크기 ─────────────────────────────────────
@@ -490,7 +516,7 @@ namespace Prototype.Tests
         /// 레시피 값이 바뀌면 이 테스트도 같이 바꾼다. 조용히 바뀌는 것만 막는다.
         /// </summary>
         [Test]
-        public void MainRecipe_StartsAtStage01_EndsAtStage05Boss()
+        public void MainRecipe_StartsAtStage01_EndsAtStageBoss()
         {
             var recipe = AssetDatabase.LoadAssetAtPath<RunMapRecipe>(MainRecipePath);
             Assert.That(recipe, Is.Not.Null);
@@ -503,7 +529,7 @@ namespace Prototype.Tests
 
                 MapNode boss = map.NodesOn(map.LastFloor).Single();
                 Assert.That(boss.Kind, Is.EqualTo(MapNodeKind.Boss));
-                Assert.That(boss.Scene, Is.EqualTo(SceneNames.Stage05));
+                Assert.That(boss.Scene, Is.EqualTo(SceneNames.StageBoss));
             }
         }
     }

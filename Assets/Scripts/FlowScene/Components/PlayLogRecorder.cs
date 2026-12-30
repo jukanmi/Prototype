@@ -38,11 +38,11 @@ namespace Prototype
 
         private readonly List<Watch> watches = new List<Watch>();
 
-        /// <summary>전투 시계. 컷인으로 멈춘 동안은 안 간다 — 전조 길이가 부풀지 않게.</summary>
+        /// <summary>전투 시계. 시간이 멈춘 동안은 안 간다 — 전조 길이가 부풀지 않게.</summary>
         private float clock;
 
         private RunProgression run;
-        private BulletTimeController tactic;
+        private CombatCoordinator tactic;
         private float nextTacticLookup;
         private bool inAssault;
 
@@ -113,7 +113,7 @@ namespace Prototype
 
             TickEditor(s, dt);
             if (PlayLog.ShopOpen) s.shopSeconds += dt;
-            if (RelicSwapUI.IsOpen) s.relicSwapSeconds += dt;
+            if (RelicSwapWindow.IsOpen) s.relicSwapSeconds += dt;
 
             if (Time.timeScale <= 0f) return;   // 일시정지 · 기록 창
 
@@ -137,7 +137,7 @@ namespace Prototype
             if (tactic == null && Time.unscaledTime >= nextTacticLookup)
             {
                 nextTacticLookup = Time.unscaledTime + 1f;
-                tactic = FindAnyObjectByType<BulletTimeController>();
+                tactic = FindAnyObjectByType<CombatCoordinator>();
             }
 
             bool assault = InAssault;
@@ -152,7 +152,7 @@ namespace Prototype
 
         private void TickEditor(PlayStats s, float dt)
         {
-            bool open = AssaultEditorUI.IsOpen;
+            bool open = AssaultEditorWindow.IsOpen;
             if (open) s.assaultEditSeconds += dt;
             if (open == editorOpen) return;
 

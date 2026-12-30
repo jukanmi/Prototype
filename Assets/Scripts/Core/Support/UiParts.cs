@@ -17,7 +17,7 @@ namespace Prototype
     }
 
     /// <summary>
-    /// 규격 부품 — <c>docs/UI_Unification_Plan.md</c> 4항. 모든 부품은 <see cref="UiTheme"/>만 읽는다.
+    /// 규격 부품. 모든 부품은 <see cref="UiTheme"/>만 읽는다.
     /// 9-slice 판 스프라이트가 생기기 전까지 판은 단색 <see cref="Image"/> + <see cref="Outline"/> 테두리로 짓는다.
     /// </summary>
     public static partial class UiKit

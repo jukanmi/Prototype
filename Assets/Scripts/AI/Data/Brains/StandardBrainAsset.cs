@@ -5,7 +5,7 @@ namespace Prototype
     /// <summary>
     /// 보통 적의 판단. 근접 · 원거리 · 돌진이 <b>이 하나</b>를 쓰고, 차이는 적 데이터의 수치가 만든다.
     /// <list type="bullet">
-    /// <item><c>preferredMinRange</c> &gt; 0 — 너무 붙으면 물러난다(원거리).</item>
+    /// <item><c>preferredMinRange</c> &gt; 0 — 너무 붙으면 물러난다(원거리 · 사냥개).</item>
     /// <item><c>specialRange</c> &gt; 0 — 그 거리 안이면 특수 행동을 쓴다(돌진).</item>
     /// <item>둘 다 0 — 붙어서 평타만 친다(근접).</item>
     /// </list>
@@ -25,7 +25,8 @@ namespace Prototype
     {
         // 평타 차례를 특수가 대신 쓴다(변형 적). 줄 맞추기보다 먼저 본다 —
         // 곡사 폭탄처럼 대상 자리를 노리는 특수는 Z 줄이 안 맞아도 던질 수 있다.
-        if (ctx.p.specialOnAttackTurn && ctx.specialReady)
+        // 특수 자리가 없으면 서서 기다리지 않고 이번 차례는 평타를 친다. 특수는 다음 차례로 넘어간다.
+        if (ctx.p.specialOnAttackTurn && ctx.specialReady && !ctx.specialSlotTaken)
             return EnemyIntent.Special(0, dir);
 
         if (ctx.IsRanged && !ctx.LinedUp)
@@ -33,6 +34,10 @@ namespace Prototype
 
         return EnemyIntent.Attack(dir);
     }
+
+    // 돌진만 하는 적은 물러나기보다 돌진이 먼저다. 순서가 바뀌면 붙어서 쫓아오는 플레이어에게 영영 못 덤빈다.
+    if (ctx.p.noBasicAttack && ctx.specialReady && ctx.distance <= ctx.p.specialRange)
+        return EnemyIntent.Special(0, dir);
 
     if (ctx.p.preferredMinRange > 0f && ctx.distance < ctx.p.preferredMinRange)
     {

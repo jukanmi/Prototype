@@ -81,25 +81,5 @@ namespace Prototype.Tests
             }
             Assert.That(sawBorder && sawTrack, Is.True, "체력바 테두리(BarBack) · 홈(Track)을 못 찾았다 — 프리팹 계층이 바뀌었다.");
         }
-
-        [Test]
-        public void RunBar_AssaultHint_SitsBottomRight_AndRebuildsOnKeyChange()
-        {
-            var owner = new GameObject("Owner", typeof(RectTransform));
-            instance = owner;
-            RunBarUI bar = RunBarUI.Create(owner.transform, RunBarUI.Mode.Battle);
-
-            bar.SetAssaultHint("E");
-            RectTransform first = bar.AssaultHint;
-            Assert.That(first, Is.Not.Null);
-            Assert.That(first.anchorMin, Is.EqualTo(new Vector2(1f, 0f)), "행동 안내는 오른아래다.");
-            Assert.That(first.Find("Keycap/Key").GetComponent<Text>().text, Is.EqualTo("E"));
-
-            bar.SetAssaultHint("E");
-            Assert.That(bar.AssaultHint, Is.SameAs(first), "같은 키인데 다시 지었다.");
-
-            bar.SetAssaultHint("Q");
-            Assert.That(bar.AssaultHint.Find("Keycap/Key").GetComponent<Text>().text, Is.EqualTo("Q"));
-        }
     }
 }

@@ -49,11 +49,26 @@ namespace Prototype
 
         private InputAction cancelAction;
         private InputAction submitAction;
+        private InputAction pauseAction;
 
         private NavigateLatch uiNavigate;
 
         /// <summary>리바인드·프리셋이 만지는 자산. 항상 PlayerInput이 들고 있는 그 인스턴스다.</summary>
         public InputActionAsset Actions => playerInput != null ? playerInput.actions : null;
+
+        // ── 디바이스 ────────────────────────────────────────
+
+        /// <summary>앞 씬에서 게임패드를 쓰고 있었나. <see cref="Start"/>가 스킴을 이어 준다.</summary>
+        private bool resumeGamepad;
+
+        private bool schemeReady;
+
+        /// <summary>
+        /// 지금 게임패드로 조작 중인가. PlayerInput이 마지막으로 눌린 디바이스를 보고 스킴을 바꾼다.
+        /// 다른 씬에서도 읽으려면 <see cref="ActiveInput.UsingGamepad"/>를 쓴다.
+        /// </summary>
+        public bool UsingGamepad
+            => schemeReady ? playerInput.currentControlScheme == ActiveInput.GamepadScheme : resumeGamepad;
 
         // ── Gameplay ────────────────────────────────────────
 
@@ -97,7 +112,7 @@ namespace Prototype
 
         // ── 메뉴 (창 안의 칸 고르기) ─────────────────────────
 
-        /// <summary>메뉴에서 지금 칸을 고른다 — Enter 또는 상호작용 키(F).</summary>
+        /// <summary>메뉴에서 지금 칸을 고른다 — Enter(게임패드 A) 또는 상호작용 키(F · 게임패드 Y).</summary>
         public bool MenuConfirmPressed => UiSubmitPressed || InteractKeyPressed;
 
         /// <summary>
@@ -172,8 +187,11 @@ namespace Prototype
         /// <summary>Enter · 게임패드 남쪽 — 모달에서 지금 칸을 고른다.</summary>
         public bool UiSubmitPressed => submitAction.WasPressedThisFrame();
 
-        /// <summary>ESC — 창 닫기 · 뒤로.</summary>
+        /// <summary>ESC · 게임패드 B — 창 닫기 · 뒤로.</summary>
         public bool CancelPressed => cancelAction.WasPressedThisFrame();
+
+        /// <summary>ESC · 게임패드 Start — 일시정지 열기. 전투 중 B는 대시라 <see cref="CancelPressed"/>로 열지 않는다.</summary>
+        public bool PausePressed => pauseAction.WasPressedThisFrame();
 
         /// <summary>
         /// 모달이 막 열렸다. 이미 눌려 있던 방향키는 첫 스텝으로 치지 않는다.
@@ -228,6 +246,7 @@ namespace Prototype
             }
 
             ResolveActions();
+            resumeGamepad = ActiveInput.Remembered;
 
             // 저장해 둔 키를 얹는다. 맵을 켜기 전에 해야 첫 프레임부터 바뀐 키가 먹는다.
             RebindManager.Load(playerInput.actions);
@@ -237,6 +256,20 @@ namespace Prototype
 
             Instance = this;
         }
+
+        /// <summary>
+        /// 앞 씬에서 쓰던 게임패드를 이어 쥔다. PlayerInput은 씬마다 키보드로 시작하므로,
+        /// 안 이으면 첫 입력 전까지 안내가 키보드 키로 나온다.
+        /// </summary>
+        private void Start()
+        {
+            if (resumeGamepad && Gamepad.current != null && playerInput.user.valid)
+                playerInput.SwitchCurrentControlScheme(ActiveInput.GamepadScheme, Gamepad.current);
+
+            schemeReady = true;
+        }
+
+        private void Update() => ActiveInput.Remembered = UsingGamepad;
 
         private void OnEnable()
         {
@@ -288,6 +321,8 @@ namespace Prototype
 
             cancelAction = uiMap.FindAction(InputActionNames.UI.Cancel, throwIfNotFound: true);
             submitAction = uiMap.FindAction(InputActionNames.UI.Submit, throwIfNotFound: true);
+
+            pauseAction = uiMap.FindAction(InputActionNames.UI.Pause, throwIfNotFound: true);
 
             uiNavigate = new NavigateLatch(
                 uiMap.FindAction(InputActionNames.UI.Navigate, throwIfNotFound: true));

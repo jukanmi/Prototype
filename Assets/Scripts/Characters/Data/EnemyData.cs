@@ -11,7 +11,7 @@ namespace Prototype
 
         [Header("수치 원본 (변형 적)")]
         [Tooltip("넣으면 <b>수치</b>(체력 · 공격력 · 이동 · 사거리 · 쿨 · 투사체 속도/사거리)를 이 데이터에서 가져온다.\n\n" +
-                 "같은 자리에 확률로 대신 나오는 변형 적(단도 고블린 · 폭탄 고블린)이 쓴다. 숫자를 복사해 두면 " +
+                 "같은 자리에 확률로 대신 나오는 변형 적(단도 고블린)이 쓴다. 숫자를 복사해 두면 " +
                  "원본 밸런스를 고칠 때 변형만 옛 값으로 남는다 — 그래서 복사하지 않고 가리킨다.\n\n" +
                  "<b>공격 방식</b>(브레인 · 특수 행동 · 투사체 프리팹 · 프리팹)은 이 데이터 자신의 값을 쓴다.")]
         public EnemyData statSource;
@@ -32,8 +32,11 @@ namespace Prototype
         [Tooltip("타겟이 이보다 멀면 추격을 포기한다. 0이면 무제한.")]
         public float leashRange = 0f;
 
-        [Tooltip("원거리 전용. 이보다 가까우면 물러난다. 0이면 물러나지 않는다.")]
+        [Tooltip("원거리 · 돌진 전용. 이보다 가까우면 물러난다. 0이면 물러나지 않는다.")]
         public float preferredMinRange = 0f;
+
+        [Tooltip("물러날 때의 이동 배율. 평소 걷는 속도에 곱한다.")]
+        public float retreatSpeedScale = 0.85f;
 
         [Tooltip("근접 전용. 공격권이 없을 때 타겟과 이 거리를 유지하며 주변을 돈다. 0이면 패트롤하지 않는다.")]
         public float patrolRange = 1.5f;
@@ -101,6 +104,7 @@ namespace Prototype
             to.retargetInterval = from.retargetInterval;
             to.leashRange = from.leashRange;
             to.preferredMinRange = from.preferredMinRange;
+            to.retreatSpeedScale = from.retreatSpeedScale;
             to.patrolRange = from.patrolRange;
             to.projectileSpeed = from.projectileSpeed;
             to.projectileRange = from.projectileRange;

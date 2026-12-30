@@ -68,9 +68,6 @@ namespace Prototype
                 ? EncounterTrigger.AfterPrevious
                 : trigger;
 
-        /// <summary>앞 조우가 끝나기를 기다리는가.</summary>
-        public bool WaitsForPrevious => Trigger == EncounterTrigger.AfterPrevious;
-
         /// <summary>음수로 저작된 틈은 0으로 본다.</summary>
         public float GapSeconds => Mathf.Max(0f, gapSeconds);
     }

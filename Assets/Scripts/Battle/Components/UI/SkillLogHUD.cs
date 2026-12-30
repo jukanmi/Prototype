@@ -244,7 +244,7 @@ namespace Prototype
 
             // 그림이 없으면 직업 색 띠에 이름 첫 글자 — 누구 차례인지는 알아야 한다.
             Role role = e.Caster != null ? e.Caster.Role : Role.Wizard;
-            r.face.color = face != null ? Color.white : SkillCutinUI.RoleColor(role).WithAlpha(0.55f);
+            r.face.color = face != null ? Color.white : UiTheme.RoleColor(role).WithAlpha(0.55f);
             r.initial.gameObject.SetActive(face == null);
             string who = e.Caster == null ? string.Empty
                 : e.Caster.Data != null && !string.IsNullOrEmpty(e.Caster.Data.displayName) ? e.Caster.Data.displayName

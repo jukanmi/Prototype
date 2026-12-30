@@ -91,3 +91,4 @@ MonoBehaviour:
     roomPercentMin: 0
     roomPercentMax: 0
     maxWaves: 0
+  extraEdgeChance: 0.4

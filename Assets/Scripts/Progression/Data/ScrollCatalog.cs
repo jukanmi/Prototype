@@ -6,8 +6,8 @@ using UnityEngine;
 namespace Prototype
 {
     /// <summary>
-    /// 무작위로 나올 수 있는 스크롤 전부. <see cref="RelicCatalog"/>와 같은 방식으로 이름으로 읽는다.
-    /// 비어 있으면 무작위 스크롤이 안 나온다.
+    /// 무작위로 나올 수 있는 스크롤 전부와, 스크롤이 쓰일 때의 공통 숫자.
+    /// <see cref="RelicCatalog"/>와 같은 방식으로 이름으로 읽는다. 비어 있으면 무작위 스크롤이 안 나온다.
     /// </summary>
     [CreateAssetMenu(fileName = "ScrollCatalog", menuName = "Prototype/Scroll Catalog")]
     public class ScrollCatalog : ScriptableObject
@@ -18,12 +18,21 @@ namespace Prototype
         [Tooltip("나올 수 있는 스크롤 전부.")]
         [SerializeField] private List<ScrollData> scrolls = new List<ScrollData>();
 
-        public IReadOnlyList<ScrollData> Scrolls => scrolls;
+        [Tooltip("체력이 낮을 때 쓰이는 스크롤을 연달아 쓰지 않게 두는 간격(초).")]
+        [Min(0f)] [SerializeField] private float lowHealthCooldown = 2f;
+
+        [Tooltip("가시로 피해를 되돌린 뒤 적이 굳는 시간(초). 밀리는 게 보일 만큼만 준다.")]
+        [Min(0f)] [SerializeField] private float thornsStun = 0.2f;
+
+        public float LowHealthCooldown => lowHealthCooldown;
+        public float ThornsStun => thornsStun;
+
+        public static ScrollCatalog Current => Resources.Load<ScrollCatalog>(ResourcePath);
 
         /// <summary>표에 든 스크롤. 표가 없으면 빈 목록.</summary>
         public static IReadOnlyList<ScrollData> All()
         {
-            var catalog = Resources.Load<ScrollCatalog>(ResourcePath);
+            ScrollCatalog catalog = Current;
             return catalog != null ? catalog.scrolls : (IReadOnlyList<ScrollData>)Array.Empty<ScrollData>();
         }
 

@@ -332,12 +332,12 @@ namespace Prototype
             // 웨이브마다 허용치가 다르다. 지난 웨이브의 임대가 남아 있으면 정원이 어긋나므로 비운다.
             EnemyAttackTokens.ClearAll();
             EngagementSlots.ClearAll();
-            EnemyAttackTokens.Pool.SetCapacity(wave.AttackTokens);
+            EnemyAttackTokens.SetCapacity(wave.AttackTokens, wave.SpecialTokens);
 
             QueueSpawns(in encounter);
 
             Debug.Log($"[StageDirector] 웨이브 {CurrentWaveNumber}/{WaveCount} — {wave.label} " +
-                      $"(적 {pending.Count}기, 동시 공격 {wave.AttackTokens}기)");
+                      $"(적 {pending.Count}기, 동시 공격 {wave.AttackTokens}기 · 그중 특수 {wave.SpecialTokens}기)");
 
             // 대기 0초짜리는 이번 프레임에 바로 나와야 한다. 안 그러면 웨이브 시작이 한 프레임 빈다.
             OpenGates();

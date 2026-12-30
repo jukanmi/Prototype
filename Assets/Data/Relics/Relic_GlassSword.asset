@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Prototype.RelicData
   relicName: "\uC720\uB9AC \uAC80"
   icon: {fileID: 0}
-  description: "\uD30C\uD2F0 \uC804\uC6D0\uC758 \uD3C9\uD0C0 \uB370\uBBF8\uC9C0 +40%, \uCD5C\uB300 \uCCB4\uB825 -20%."
+  description: "\uD30C\uD2F0 \uC804\uC6D0\uC758 \uACF5\uACA9\uB825 +40%, \uCD5C\uB300 \uCCB4\uB825 -20%."
   rarity: 2
   stackable: 0
   bonuses:

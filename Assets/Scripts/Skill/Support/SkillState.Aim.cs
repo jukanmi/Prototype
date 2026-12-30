@@ -70,7 +70,8 @@ namespace Prototype
 
                 // 고정되는 건 <b>자리</b>뿐이다. 방향은 지금 보는 쪽을 그대로 쓴다 —
                 // 파고들 때 Face(dir)로 이미 진행 방향에 서고, 시전 중에는 아무도 몸을 돌리지 않는다.
-                Vector3 baseOrigin = hit.fixedOrigin ? castOrigin : phys.GroundPosition;
+                // 물러나는 타는 때린 자리에 남긴다 — 몸을 따라가면 표시가 뒤로 밀린다.
+                Vector3 baseOrigin = hit.fixedOrigin || hit.stepDistance < 0f ? castOrigin : phys.GroundPosition;
 
                 range = AttackRangePreview.FromBox(baseOrigin, phys.Facing,
                                                    new Vector3(0f, 0f, size.z * 0.5f), size, 0f, progress);

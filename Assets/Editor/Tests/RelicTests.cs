@@ -92,7 +92,7 @@ namespace Prototype.Tests
         [TestCase(MapNodeKind.Event, false)]
         [TestCase(MapNodeKind.Boss, true)]
         public void OnlyEliteAndBoss_GrantARelic(MapNodeKind kind, bool grants)
-            => Assert.That(ClearRewardRules.GrantsRelic(kind), Is.EqualTo(grants));
+            => Assert.That(RunStageDataTests.Stage1.RewardOf(kind)?.relic ?? false, Is.EqualTo(grants));
 
         [Test]
         public void BossNode_RollsOnlyBossRelics()
@@ -132,7 +132,7 @@ namespace Prototype.Tests
             Ally ally = NewAlly();
             float atk = ally.Stats.GetValue(StatType.AttackPower);
             float speed = ally.Stats.GetValue(StatType.MoveSpeed);
-            var body = new RelicBody(ally);
+            var body = new BodyBonuses(ally);
 
             RelicData power = Relic("힘", stackable: true, bonuses: Bonus(RelicStat.AttackPower, 0.1f));
             var held = new[] { power, power };
@@ -141,10 +141,12 @@ namespace Prototype.Tests
             body.Apply(held);
 
             Assert.That(ally.Stats.GetValue(StatType.AttackPower), Is.EqualTo(atk * 1.2f).Within(0.001f), "10% + 10%");
+            Assert.That(ally.SkillDamageScale, Is.EqualTo(1.2f).Within(0.001f), "스킬도 같은 비율");
             Assert.That(ally.Stats.GetValue(StatType.MoveSpeed), Is.EqualTo(speed).Within(0.001f));
 
             body.Apply(new RelicData[0]);
             Assert.That(ally.Stats.GetValue(StatType.AttackPower), Is.EqualTo(atk).Within(0.001f), "없어지면 돌아온다");
+            Assert.That(ally.SkillDamageScale, Is.EqualTo(1f).Within(0.001f));
         }
 
         [Test]
@@ -155,7 +157,7 @@ namespace Prototype.Tests
             float max = health.MaxValue;
             health.SetRatio(0.5f);
 
-            new RelicBody(ally).Apply(new[] { Relic("활력", bonuses: Bonus(RelicStat.MaxHealth, 0.2f)) });
+            new BodyBonuses(ally).Apply(new[] { Relic("활력", bonuses: Bonus(RelicStat.MaxHealth, 0.2f)) });
 
             Assert.That(health.MaxValue, Is.EqualTo(max * 1.2f).Within(0.001f));
             Assert.That(health.Ratio, Is.EqualTo(0.5f).Within(0.001f));

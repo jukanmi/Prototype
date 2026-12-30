@@ -16,7 +16,7 @@ namespace Prototype.Tests
         [TearDown]
         public void TearDown()
         {
-            if (SkillRemoveUI.Current != null) Object.DestroyImmediate(SkillRemoveUI.Current.gameObject);
+            if (SkillRemoveWindow.Current != null) Object.DestroyImmediate(SkillRemoveWindow.Current.gameObject);
             PlayerInputController.SetSuspended(false);
             Run.Reset();
 
@@ -57,8 +57,8 @@ namespace Prototype.Tests
         [Test]
         public void Window_DoesNotOpen_WithoutSkills()
         {
-            Assert.That(SkillRemoveUI.Open(_ => Assert.Fail("안 열린 창이 답했다")), Is.False);
-            Assert.That(SkillRemoveUI.IsOpen, Is.False);
+            Assert.That(SkillRemoveWindow.Open(_ => Assert.Fail("안 열린 창이 답했다")), Is.False);
+            Assert.That(SkillRemoveWindow.IsOpen, Is.False);
         }
 
         [Test]
@@ -68,8 +68,8 @@ namespace Prototype.Tests
             Run.AddSkill(Skill("나"));
 
             var results = new List<string>();
-            Assert.That(SkillRemoveUI.Open(results.Add), Is.True);
-            SkillRemoveUI ui = SkillRemoveUI.Current;
+            Assert.That(SkillRemoveWindow.Open(results.Add), Is.True);
+            SkillRemoveWindow ui = SkillRemoveWindow.Current;
             Assert.That(ui.Names, Is.EquivalentTo(new[] { "가", "나" }));
 
             ui.Accept();
@@ -91,8 +91,8 @@ namespace Prototype.Tests
             Run.AddSkill(Skill("가"));
 
             var results = new List<string>();
-            SkillRemoveUI.Open(results.Add);
-            SkillRemoveUI.Current.Back();
+            SkillRemoveWindow.Open(results.Add);
+            SkillRemoveWindow.Current.Back();
 
             Assert.That(results, Is.EqualTo(new string[] { null }));
         }

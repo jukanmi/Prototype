@@ -32,8 +32,7 @@ namespace Prototype
         /// 그쪽은 기존 테스트가 부르고 있어 시그니처를 그대로 두었고, 여기가 그것을 위임받는다.
         /// </summary>
         public static Vector3 Position(Vector3 ground, float height, float headOffset, float bob = 0f)
-            => BeltScroll.ToView(ground, height)
-             + BeltScroll.ScreenUp * (headOffset + bob);
+            => BeltScroll.HeadPosition(ground, height, headOffset + bob);
 
         public static WorldMarker Create(Transform parent)
         {

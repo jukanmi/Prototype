@@ -49,18 +49,6 @@ namespace Prototype
         /// <summary>배선이 빈 채로 돌 때 경고를 한 번만 낸다. 매 프레임 찍으면 콘솔이 잠긴다.</summary>
         private bool warned;
 
-        /// <summary>지금 세고 있는 값. 테스트와 다른 HUD가 같은 수치를 읽는다.</summary>
-        public ComboMeter Meter => meter;
-
-        /// <summary>패널이 화면에 켜져 있는지(<see cref="RecentHitEnemyHUD.IsVisible"/>과 같은 선례).</summary>
-        public bool IsVisible => panel != null && panel.activeSelf;
-
-        /// <summary>지금 그려지고 있는 타수. 테스트가 UI까지 갔는지 확인할 때 읽는다.</summary>
-        public string HitsText => hitsLabel != null ? hitsLabel.text : string.Empty;
-
-        /// <summary>지금 그려지고 있는 누적 피해.</summary>
-        public string DamageText => damageLabel != null ? damageLabel.text : string.Empty;
-
         private void Awake()
         {
             // 프리팹에 박힌 글자에도 글꼴 · 외곽선 규격을 입힌다(UiTheme).
@@ -98,13 +86,6 @@ namespace Prototype
             if (victim?.Owner?.Faction != Faction.Enemy) return;
 
             meter.AddHit(amount);
-            Redraw();
-        }
-
-        /// <summary>바깥에서 통째로 지운다. 스테이지 종료 · 재시작이 부를 자리.</summary>
-        public void ResetCombo()
-        {
-            meter.Reset();
             Redraw();
         }
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -7,7 +8,7 @@ namespace Prototype.Tests
 {
     /// <summary>
     /// 스킬 로그 화면(<see cref="SkillLogHUD"/>). <c>CombatManager</c>의 <c>SkillLogCanvas</c>만 떠 와서 돌린다 —
-    /// <see cref="RecentHitEnemyHUDTests"/>와 같은 이유(통째로 띄우면 이웃의 Awake까지 돈다).
+    /// <see cref="EnemyHealthHUDTests"/>와 같다.
     /// </summary>
     public class SkillLogHUDTests
     {
@@ -33,16 +34,25 @@ namespace Prototype.Tests
 
             hud = go.GetComponent<SkillLogHUD>();
             Assert.That(hud, Is.Not.Null, $"{CanvasName} 에 SkillLogHUD 가 없다.");
+
+            // 에디트 모드는 OnEnable을 안 부른다. 직접 불러 전투 이벤트를 듣게 한다.
+            Call("OnEnable");
         }
 
         [TearDown]
         public void TearDown()
         {
+            // OnDisable도 안 부른다. static 이벤트라 직접 끊지 않으면 지운 화면이 다음 테스트까지 따라간다.
+            if (hud != null) Call("OnDisable");
+
             for (int i = spawned.Count - 1; i >= 0; i--)
                 if (spawned[i] != null) Object.DestroyImmediate(spawned[i]);
             spawned.Clear();
             hud = null;
         }
+
+        private void Call(string method)
+            => typeof(SkillLogHUD).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(hud, null);
 
         private T Spawn<T>(string name) where T : Entity
         {

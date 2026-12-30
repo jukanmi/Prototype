@@ -59,6 +59,14 @@ namespace Prototype.Tests
         }
 
         [Test]
+        public void Enumerate_SkipsGamepadBindings()
+        {
+            foreach ((InputAction action, int index) in InputRebindRules.Enumerate(actions))
+                Assert.That(InputBindingUtility.IsGamepad(action.bindings[index]), Is.False,
+                    $"{action.name} 의 게임패드 바인딩이 목록에 있다.");
+        }
+
+        [Test]
         public void Enumerate_SkipsCompositeHeads()
         {
             // 컴포지트 머리는 "2DVector"라는 타입 이름일 뿐이라 키를 넣을 자리가 아니다.

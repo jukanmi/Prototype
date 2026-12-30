@@ -40,6 +40,9 @@ namespace Prototype.Tests
             return action;
         }
 
+        private static IEnumerable<string> KeyboardPaths(InputAction action)
+            => action.bindings.Where(b => !InputBindingUtility.IsGamepad(b)).Select(b => b.path);
+
         // ── 맵 · 액션이 전부 있는가 ─────────────────────────
 
         [Test]
@@ -80,7 +83,7 @@ namespace Prototype.Tests
             InputAction editor = Action(InputActionNames.Gameplay.Map, InputActionNames.Gameplay.BulletTime);
 
             Assert.That(assault.type, Is.EqualTo(InputActionType.Button));
-            Assert.That(assault.bindings.Select(b => b.path), Is.EquivalentTo(new[] { "<Keyboard>/space" }));
+            Assert.That(KeyboardPaths(assault), Is.EquivalentTo(new[] { "<Keyboard>/space" }));
             Assert.That(assault.bindings.Select(b => b.path).Intersect(editor.bindings.Select(b => b.path)), Is.Empty);
         }
 
@@ -124,16 +127,15 @@ namespace Prototype.Tests
             // The original bullet-time action handles both entry and execution.
             InputAction action = Action(InputActionNames.Gameplay.Map, InputActionNames.Gameplay.BulletTime);
 
-            Assert.That(action.bindings.Select(b => b.path),
-                Is.EquivalentTo(new[] { "<Keyboard>/e" }));
+            Assert.That(KeyboardPaths(action), Is.EquivalentTo(new[] { "<Keyboard>/e" }));
         }
 
         [Test]
         public void ExecuteAction_IsAbsent_BulletTimeRetainsItsOriginalBinding()
         {
             Assert.That(Map(InputActionNames.Gameplay.Map).FindAction("Execute", false), Is.Null);
-            Assert.That(Action(InputActionNames.Gameplay.Map, InputActionNames.Gameplay.BulletTime)
-                .bindings.Select(b => b.path), Is.EquivalentTo(new[] { "<Keyboard>/e" }));
+            Assert.That(KeyboardPaths(Action(InputActionNames.Gameplay.Map, InputActionNames.Gameplay.BulletTime)),
+                Is.EquivalentTo(new[] { "<Keyboard>/e" }));
         }
 
         [Test]
@@ -191,6 +193,41 @@ namespace Prototype.Tests
                 {
                     "<Keyboard>/w", "<Keyboard>/s", "<Keyboard>/a", "<Keyboard>/d",
                 }));
+        }
+
+        // ── 게임패드 ────────────────────────────────────────
+
+        [TestCase(InputActionNames.Gameplay.Move, "<Gamepad>/leftStick")]
+        [TestCase(InputActionNames.Gameplay.Move, "<Gamepad>/dpad")]
+        [TestCase(InputActionNames.Gameplay.Attack, "<Gamepad>/buttonWest")]
+        [TestCase(InputActionNames.Gameplay.Jump, "<Gamepad>/buttonSouth")]
+        [TestCase(InputActionNames.Gameplay.Dash, "<Gamepad>/buttonEast")]
+        [TestCase(InputActionNames.Gameplay.Interact, "<Gamepad>/buttonNorth")]
+        [TestCase(InputActionNames.Gameplay.Assault, "<Gamepad>/rightShoulder")]
+        [TestCase(InputActionNames.Gameplay.BulletTime, "<Gamepad>/leftShoulder")]
+        public void GamepadBinding_IsInTheGamepadScheme(string actionName, string path)
+        {
+            // 그룹이 비거나 틀리면 PlayerInput이 스킴을 바꿀 때 이 버튼만 조용히 죽는다.
+            InputBinding binding = Action(InputActionNames.Gameplay.Map, actionName).bindings.Single(b => b.path == path);
+            Assert.That(binding.groups, Is.EqualTo(ActiveInput.GamepadScheme));
+            Assert.That(asset.FindControlScheme(ActiveInput.GamepadScheme), Is.Not.Null);
+        }
+
+        [Test]
+        public void GameplayGamepadButtons_AreAllDifferent()
+        {
+            Assert.That(Map(InputActionNames.Gameplay.Map).bindings.Where(InputBindingUtility.IsGamepad).Select(b => b.path),
+                Is.Unique);
+        }
+
+        [Test]
+        public void Pause_IsNotOnAGameplayGamepadButton()
+        {
+            // B(취소)는 전투에서 대시다. 일시정지가 전투 버튼과 겹치면 누를 때마다 창이 뜬다.
+            var pause = Action(InputActionNames.UI.Map, InputActionNames.UI.Pause).bindings.Select(b => b.path).ToList();
+
+            Assert.That(pause, Is.EquivalentTo(new[] { "<Keyboard>/escape", "<Gamepad>/start" }));
+            Assert.That(Map(InputActionNames.Gameplay.Map).bindings.Select(b => b.path).Intersect(pause), Is.Empty);
         }
 
         // ── UI 맵이 게임플레이를 침범하지 않는가 ────────────

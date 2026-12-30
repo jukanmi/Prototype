@@ -161,7 +161,7 @@ namespace Prototype
             text.alignment = TextAlignment.Center;
             text.characterSize = 0.08f;
             text.fontSize = 48;
-            text.color = new Color(1f, 0.86f, 0.45f);
+            text.color = UiTheme.Gold;
             return text;
         }
 
@@ -176,7 +176,7 @@ namespace Prototype
 
         private void OnDrawGizmos()
         {
-            Gizmos.color = new Color(1f, 0.86f, 0.45f, 0.6f);
+            Gizmos.color = UiTheme.Gold.WithAlpha(0.6f);
             Gizmos.DrawWireSphere(transform.position, radius);
         }
     }

@@ -43,7 +43,7 @@ namespace Prototype
         [SerializeField] private int previewSeed;
 
         [Header("입력")]
-        [Tooltip("칸 고르기에 쓸 상호작용 키(Gameplay/Interact)를 읽는 액션 자산. 이 씬에는 PlayerInput이 없어 직접 받는다.")]
+        [Tooltip("노드 고르기에 쓸 상호작용 키(Gameplay/Interact)를 읽는 액션 자산. 이 씬에는 PlayerInput이 없어 직접 받는다.")]
         [SerializeField] private InputActionAsset actions;
 
         private InputAction interact;
@@ -52,7 +52,6 @@ namespace Prototype
         private static readonly Color FocusColor = UiTheme.Focus;
         private static readonly Color HeaderColor = UiTheme.Gold;
         private static readonly Color InfoColor = UiTheme.TextMain;
-        private static readonly Color FloorLabelColor = UiTheme.TextSub;
 
         private const float EdgeThickness = 6f;
         private const float FocusPad = 8f;
@@ -73,7 +72,6 @@ namespace Prototype
         private GameObject lastSelected;
         private Button cornerButton;
 
-        public RunMapProgress Progress => progress;
         public RunMapRecipe PreviewRecipe => previewRecipe;
 
         private void Start()
@@ -83,7 +81,7 @@ namespace Prototype
             SetUpInteractKey();
 
             // 런 바 — 골드 · 층 · 덱은 이 띠가 보인다. 지도 머리글은 미리보기 표시만 남는다.
-            RunBarUI.Create(this, RunBarUI.Mode.Overlay);
+            RunBarHUD.Create(this, RunBarHUD.Mode.Overlay);
 
             GameManager gm = GameManager.Instance;
 
@@ -100,7 +98,7 @@ namespace Prototype
             }
 
             if (gm != null)
-                Debug.LogWarning("[RunMap] GameManager 는 있는데 런이 없다 — 미리보기로 띄운다. 칸을 골라도 전투로 안 간다.");
+                Debug.LogWarning("[RunMap] GameManager 는 있는데 런이 없다 — 미리보기로 띄운다. 노드를 골라도 전투로 안 간다.");
 
             StartPreview(previewSeed != 0 ? previewSeed : Environment.TickCount);
         }
@@ -190,9 +188,9 @@ namespace Prototype
             UiKit.Stretch(backdrop.rectTransform);
             frame = backdrop.rectTransform;
 
-            // 런 바(RunBarUI.Height) 밑으로 내린다.
+            // 런 바(RunBarHUD.Height) 밑으로 내린다.
             header = UiKit.NewText(frame, "Header", UiTheme.Size.Heading, HeaderColor, FontStyle.Bold);
-            UiKit.Place(header, new Vector2(0.5f, 1f), new Vector2(0f, -(RunBarUI.Height + 36f)), new Vector2(1200f, 44f));
+            UiKit.Place(header, new Vector2(0.5f, 1f), new Vector2(0f, -(RunBarHUD.Height + 36f)), new Vector2(1200f, 44f));
 
             info = UiKit.NewText(frame, "Info", UiTheme.Size.Heading, InfoColor, FontStyle.Normal);
             UiKit.Place(info, new Vector2(0.5f, 0f), new Vector2(0f, 70f), new Vector2(1500f, 44f));
@@ -206,7 +204,7 @@ namespace Prototype
         {
             if (actions == null)
             {
-                Debug.LogWarning("[RunMap] 입력 액션 자산이 비어 있다 — 상호작용 키로 칸을 못 고른다(Enter · 클릭은 된다).", this);
+                Debug.LogWarning("[RunMap] 입력 액션 자산이 비어 있다 — 상호작용 키로 노드를 못 고른다(Enter · 클릭은 된다).", this);
                 return;
             }
 
@@ -256,7 +254,7 @@ namespace Prototype
             DrawHeader(map);
             DrawCornerButton();
 
-            SetInfo(selectables.Count > 0 ? $"칸을 고른다 — 방향키 · {InteractKeyName()} 또는 클릭" : "");
+            SetInfo(selectables.Count > 0 ? $"칸을 고른다 — {(ActiveInput.UsingGamepad ? InputHints.MenuMove : "방향키")} · {InteractKeyName()} 또는 클릭" : "");
             if (selectables.Count > 0) Select(selectables[0].gameObject);
         }
 
@@ -381,7 +379,7 @@ namespace Prototype
             var size = new Vector2(220f, UiTheme.ButtonHeight.Medium);
             Button b = UiKit.NewButton(mapRoot, "Btn_Corner", label, ButtonKind.Ghost, size);
             // 런 바 밑, 화면 왼쪽 여백에 맞춘다.
-            UiKit.Place(b, new Vector2(0f, 1f), new Vector2(UiTheme.Space.Edge + size.x / 2f, -(RunBarUI.Height + 44f)), size);
+            UiKit.Place(b, new Vector2(0f, 1f), new Vector2(UiTheme.Space.Edge + size.x / 2f, -(RunBarHUD.Height + 44f)), size);
             cornerButton = b;
             if (selectables.Count > 0)
             {
@@ -405,7 +403,7 @@ namespace Prototype
         {
             if (progress == null || !progress.CanSelect(node.Id)) return;
 
-            Debug.Log($"[RunMap] 칸 선택 — {node}");
+            Debug.Log($"[RunMap] 노드 선택 — {node}");
             onPick?.Invoke(node);
         }
 

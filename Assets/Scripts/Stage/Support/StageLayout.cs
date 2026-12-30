@@ -64,21 +64,6 @@ namespace Prototype
 
             return x < sections[0].minX ? 0 : sections.Count - 1;
         }
-
-        /// <summary>
-        /// 아레나 진입 트리거 라인. 아레나의 <b>왼쪽 경계</b>다 —
-        /// 플레이어가 이 선을 넘는 순간 락이 걸린다.
-        /// </summary>
-        public static float EntryLineOf(in StageSection arena) => arena.minX;
-
-        /// <summary>
-        /// 통로를 몇 장의 배경으로 덮어야 하는가. 배경 한 장이 통로보다 짧으면 바닥이 끊겨 보인다.
-        /// </summary>
-        public static int TileCount(float sectionWidth, float tileWidth)
-        {
-            if (tileWidth <= 0.0001f) return 0;
-            return Mathf.Max(1, Mathf.CeilToInt(sectionWidth / tileWidth));
-        }
     }
 
     // ══ CameraFrameRules ═══════════════════════════════════════════
@@ -111,12 +96,6 @@ namespace Prototype
 
             return Mathf.Clamp(desiredX, min, max);
         }
-
-        /// <summary>
-        /// 구간이 화면보다 좁아 카메라가 결국 고정되는가. 표시·디버그용 질문이다.
-        /// </summary>
-        public static bool IsLocked(float sectionMin, float sectionMax, float halfWidth)
-            => sectionMin + halfWidth >= sectionMax - halfWidth;
 
         /// <summary>
         /// 데드존. 목표가 화면 중앙 밴드를 <b>벗어날 때만</b> 카메라를 민다.

@@ -58,8 +58,8 @@ namespace Prototype
         /// <summary>그림 발끝이 상자 뒤로 숨는 깊이 — 상자 위에 선 것처럼 보인다.</summary>
         private const float PortraitTuck = 10f;
 
-        private static readonly Color ChoiceColor = new Color(0.17f, 0.19f, 0.24f, 1f);
-        private static readonly Color DisabledColor = new Color(0.45f, 0.47f, 0.50f);
+        private static readonly Color ChoiceColor = UiTheme.ButtonNormal;
+        private static readonly Color DisabledColor = UiTheme.TextOff;
 
         private static DialogueWindow current;
 
@@ -269,7 +269,7 @@ namespace Prototype
                 Style(to, true);
             };
 
-            hint.text = $"방향키 · WASD  고르기     [{InteractKey}]  선택     ESC  닫기";
+            hint.text = $"{InputHints.MenuMove}  고르기     [{InteractKey}]  선택     {InputHints.Cancel}  닫기";
 
             PlayerInputController.SetSuspended(true);
             menu.Open();
@@ -294,7 +294,7 @@ namespace Prototype
         {
             body.text = lines[index];
             hint.text = index < lines.Length - 1 ? $"[{InteractKey}] 다음 ▶" : $"[{InteractKey}] 닫기";
-            NodeWindows.Focus(box);
+            UiKit.Focus(box);
         }
 
         /// <summary>다음 장. 마지막 장이었으면 닫고 <see cref="onFinished"/>를 부른다.</summary>
@@ -361,7 +361,7 @@ namespace Prototype
 
             // 빈 곳을 클릭하면 선택이 풀려 Enter가 안 먹는다. 되잡는다.
             if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject != box.gameObject)
-                NodeWindows.Focus(box);
+                UiKit.Focus(box);
         }
 
         /// <summary>

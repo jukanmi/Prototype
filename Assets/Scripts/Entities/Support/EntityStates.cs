@@ -54,15 +54,26 @@ namespace Prototype
 
                 case Command.Jump:
                     Entity.Consume();
+                    if (!Entity.CanJump) return false;
+                    Entity.ClearMoveBuffers();
                     Entity.StateMachine.TryChangeState(Entity.JumpState);
                     return true;
 
                 case Command.Dash:
                     Entity.Consume();
-                    Physics.Dash(Entity.MoveDirection, Entity.Stats.GetValue(StatType.DashSpeed, 18f));
+                    float dashSpeed = Entity.Stats.GetValue(StatType.DashSpeed, 18f);
+                    Physics.Dash(Entity.MoveDirection, dashSpeed);
+                    // Physics.Dash에 두지 않는다. 평타 전진과 적 돌진이 매 프레임 불러 콘솔이 넘친다.
+                    BattleLog.Log(LogCategory.Physics, $"{Entity.name} 대쉬 dir={Physics.Facing} speed={dashSpeed:0.#}", Entity);
                     BattleVfxSink.Current?.Dash(Entity);
                     // 패링은 유저가 직접 민 대시에만 열린다. AI 대시까지 무적을 주면 난이도가 통째로 흔들린다.
-                    if (Entity.IsPiloted) Combat.BeginParryWindow();
+                    // 쿨도 여기서 돈다 — 명령을 낼 때 태우면 몸이 못 받은 프레임에 쿨만 날아간다.
+                    if (Entity.IsPiloted)
+                    {
+                        Entity.StartDashCooldown();
+                        Entity.ClearMoveBuffers();
+                        Combat.BeginParryWindow();
+                    }
                     return true;
 
                 case Command.Move:
@@ -119,7 +130,7 @@ namespace Prototype
         }
 
         /// <summary>달리기 속도 배율. 튜닝 필요하면 StatType으로 올린다.</summary>
-        private const float RunMultiplier = 1.6f;
+        public const float RunMultiplier = 1.6f;
 
         public override void Exit()
         {
@@ -128,13 +139,27 @@ namespace Prototype
         }
     }
 
-    /// <summary>점프. 목표 높이 · 도달 시간으로 중력을 역산한다.</summary>
+    /// <summary>점프. 목표 높이 · 도달 시간으로 중력을 역산한다. 달리다 뛰면 달리기 속도가 공중까지 이어진다.</summary>
     public class JumpState : EntityState
     {
+        /// <summary>그냥 뛰었을 때의 공중 이동 속도. 걷기 대비.</summary>
+        private const float AirMultiplier = 0.7f;
+
+        private bool running;
+
         public JumpState(Entity entity) : base(entity) { }
+
+        /// <summary>지금 공중에서 움직이는 속도.</summary>
+        public float AirSpeed
+            => Entity.Stats.GetValue(StatType.MoveSpeed, 6f) * (running ? MoveState.RunMultiplier : AirMultiplier);
 
         public override void Enter()
         {
+            // IsRunning이 아니라 WantsRun을 본다 — IsRunning은 MoveState.Exit이 이미 지웠고,
+            // 착지하자마자 다시 뛰는 점프(선입력)는 MoveState를 거치지 않는다.
+            running = Entity.WantsRun;
+            Steer();
+
             Physics.Jump(
                 Entity.Stats.GetValue(StatType.JumpHeight, 2.5f),
                 Entity.Stats.GetValue(StatType.JumpTime, 0.35f));
@@ -142,9 +167,14 @@ namespace Prototype
 
         public override void Tick(float dt)
         {
-            // 공중에서도 이동은 허용한다.
-            if (Entity.MoveDirection.sqrMagnitude > 0.0001f)
-                Physics.Move(Entity.MoveDirection, Entity.Stats.GetValue(StatType.MoveSpeed, 6f) * 0.7f);
+            // 방향을 놓거나 반대로 틀면 달리기가 끝난다. 공중에서 다시 붙지는 않는다.
+            if (running && !Entity.WantsRun)
+            {
+                running = false;
+                // 키를 놓아도 마지막 속도로 미끄러지므로, 달리기 속도가 착지까지 남지 않게 한 번 낮춰 준다.
+                Physics.Move(Physics.Facing, AirSpeed);
+            }
+            Steer();
 
             if (Entity.Command == Command.Attack)
             {
@@ -155,6 +185,13 @@ namespace Prototype
 
             if (Physics.PhysicsState == PhysicsState.Ground)
                 Entity.StateMachine.TryChangeState(Entity.IdleState);
+        }
+
+        /// <summary>공중에서도 이동은 허용한다.</summary>
+        private void Steer()
+        {
+            if (Entity.MoveDirection.sqrMagnitude > 0.0001f)
+                Physics.Move(Entity.MoveDirection, AirSpeed);
         }
     }
 
@@ -363,7 +400,7 @@ namespace Prototype
         protected override string Label => "평타";
 
         /// <summary>
-        /// 대시는 평타를 캔슬한다. 쿨은 명령을 낸 쪽(PlayerPilot)이 이미 태웠으므로 여기서 안 받으면 쿨만 날아간다.
+        /// 대시는 평타를 캔슬한다.
         /// Idle로 빠져(Exit이 히트박스 · 예고를 닫는다) 그 자리에서 공통 대시를 낸다.
         /// </summary>
         public override void Tick(float dt)

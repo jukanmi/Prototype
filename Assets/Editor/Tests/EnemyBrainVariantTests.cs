@@ -188,6 +188,88 @@ namespace Prototype.Tests
             Assert.That(intent.kind, Is.EqualTo(EnemyActionKind.None));
         }
 
+        // ── 돌진만 하는 적(사냥개) ───────────────────────
+
+        private static readonly EnemyBrainParams HoundParams = new EnemyBrainParams
+        {
+            attackRange = 0.8f,
+            preferredMinRange = 4f,
+            specialRange = 7f,
+            leashRange = 18f,
+            noBasicAttack = true,
+        };
+
+        /// <summary>쫓아온 플레이어나 벽 때문에 거리를 못 벌려도 공격은 나가야 한다.</summary>
+        [TestCase(0.5f)]
+        [TestCase(2f)]
+        [TestCase(4.5f)]
+        public void Hound_ChargeReady_ChargesAtAnyDistance(float distance)
+        {
+            EnemyBrainContext ctx = Ctx(distance, HoundParams, attackReady: false);
+
+            Assert.That(ProwlRules.ShouldProwl(in ctx), Is.False);
+            Assert.That(charger.Decide(ctx).kind, Is.EqualTo(EnemyActionKind.Special));
+        }
+
+        [TestCase(1f)]
+        [TestCase(4.5f)]
+        [TestCase(6.5f)]
+        public void Hound_OnCooldown_Prowls(float distance)
+        {
+            EnemyBrainContext ctx = Ctx(distance, HoundParams, attackReady: false, specialReady: false);
+
+            Assert.That(ProwlRules.ShouldProwl(in ctx), Is.True);
+        }
+
+        [Test]
+        public void Hound_WaitingForSlot_ProwlsInsteadOfStanding()
+        {
+            EnemyBrainContext ctx = Ctx(5f, HoundParams, attackReady: false);
+            ctx.specialSlotTaken = true;
+
+            Assert.That(ProwlRules.ShouldProwl(in ctx), Is.True);
+        }
+
+        [Test]
+        public void Hound_FarAway_Chases()
+        {
+            EnemyBrainContext ctx = Ctx(9f, HoundParams, attackReady: false, specialReady: false);
+
+            Assert.That(ProwlRules.ShouldProwl(in ctx), Is.False);
+            Assert.That(charger.Decide(ctx).moveDirection.x, Is.GreaterThan(0f));
+        }
+
+        [Test]
+        public void RangedAndOrdinaryCharger_NeverProwl()
+        {
+            EnemyBrainContext rangedCtx = Ctx(3f, RangedParams, specialReady: false);
+            EnemyBrainContext chargerCtx = Ctx(3f, ChargerParams, specialReady: false);
+
+            Assert.That(ProwlRules.ShouldProwl(in rangedCtx), Is.False);
+            Assert.That(ProwlRules.ShouldProwl(in chargerCtx), Is.False);
+        }
+
+        [TestCase(-1f, 1f)]
+        [TestCase(1f, 1f)]
+        [TestCase(-1f, -1f)]
+        [TestCase(1f, -1f)]
+        public void ProwlGoal_StaysOnOwnSide_InsideBand(float xSide, float zSide)
+        {
+            Vector3 goal = ProwlRules.Goal(new Vector3(xSide, 0f, 0f), Vector3.zero, 4f, zSide, wallBehind: false);
+
+            Assert.That(Mathf.Sign(goal.x), Is.EqualTo(xSide), "대상을 가로질러 반대편으로 가면 안 된다");
+            Assert.That(goal.magnitude, Is.InRange(4f, 4f + ProwlRules.Band));
+        }
+
+        [Test]
+        public void ProwlGoal_WallBehind_MovesOnlyInDepth()
+        {
+            Vector3 goal = ProwlRules.Goal(new Vector3(2f, 0f, 0f), Vector3.zero, 4f, 1f, wallBehind: true);
+
+            Assert.That(goal.x, Is.EqualTo(2f));
+            Assert.That(goal.z, Is.GreaterThan(0f));
+        }
+
         /// <summary>돌진 명령은 Command로 새지 않아야 한다 — 상태머신이 평타로 오인한다.</summary>
         [Test]
         public void Charger_ChargeIntent_DoesNotLeakAttackCommand()

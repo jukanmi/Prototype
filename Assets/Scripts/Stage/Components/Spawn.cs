@@ -42,9 +42,6 @@ namespace Prototype
         private bool crossed;
         private bool armed;
 
-        /// <summary>진입 연출이 아직 도는 중인가. 라운드 클리어 판정이 이 값을 센다.</summary>
-        public bool IsEntering => armed;
-
         /// <summary>
         /// 소환 직후 <see cref="EnemySpawnService"/>가 부른다.
         /// <see cref="EnemyControl.BeginSpawnEntry"/>보다 <b>먼저</b> 불러야 한다 —
@@ -196,7 +193,7 @@ namespace Prototype
         private static readonly Color MarkColor = new Color(1f, 0.25f, 0.2f, 0.85f);
 
         /// <summary>배경(뒷벽 -10001, 바닥 -10000)보다는 앞, 캐릭터(-300 언저리)보다는 뒤.</summary>
-        private const int SortingOrder = -5000;
+        internal const int SortingOrder = -5000;
 
         private SpriteRenderer mark;
         private float life;
@@ -253,7 +250,7 @@ namespace Prototype
         /// </summary>
         private static Sprite cached;
 
-        private static Sprite SolidSprite()
+        internal static Sprite SolidSprite()
         {
             if (cached != null) return cached;
 

@@ -37,9 +37,6 @@ namespace Prototype
 
         public float MaxX => Mathf.Max(minX, maxX);
 
-        /// <summary>카메라 락이 읽는 구간.</summary>
-        public StageSection Section => StageSection.Of(SectionKind.Arena, MinX, MaxX);
-
         /// <summary>플레이어가 이 선을 넘으면 조우가 열린다.</summary>
         public float TriggerLine => MinX;
 

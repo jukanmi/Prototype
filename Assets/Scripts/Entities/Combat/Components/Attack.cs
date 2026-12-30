@@ -21,6 +21,7 @@ namespace Prototype
         [SerializeField] private bool impactVfx = true;
 
         private readonly HashSet<Combat> alreadyHit = new HashSet<Combat>();
+        private readonly HashSet<IHittable> alreadyHitProps = new HashSet<IHittable>();
         private Collider box;
 
         // 스킬이 자기 시전 범위로 히트박스를 갈아 끼울 수 있다(HitData.castRangeScale).
@@ -45,6 +46,12 @@ namespace Prototype
         /// <summary>실제로 적중했을 때. 투사체가 관통 횟수를 세는 데 쓴다.</summary>
         public event System.Action<Combat> OnHit;
 
+        /// <summary>
+        /// 몸이 아닌 것(파괴물)에 맞았을 때. <see cref="OnHit"/>과 나눈다 — 그쪽은 돌진 · 보스 패턴을 끝내는 신호라
+        /// 상자에 스쳤다고 울리면 돌진이 상자 앞에서 끊긴다.
+        /// </summary>
+        public event System.Action<IHittable> OnPropHit;
+
         private void Awake()
         {
             box = GetComponent<Collider>();
@@ -53,7 +60,7 @@ namespace Prototype
             box.enabled = false;
             sweepMask = BuildSweepMask(gameObject.layer);
 
-            defaultSize = box is BoxCollider b ? b.size : Vector3.zero;
+            defaultSize = ReadSize();
             defaultLocalPos = transform.localPosition;
 
             WarnIfDuplicated();
@@ -111,6 +118,7 @@ namespace Prototype
             hitData = data;
             style = vfx;
             alreadyHit.Clear();
+            alreadyHitProps.Clear();
 
             Resize(size);
             box.enabled = true;
@@ -125,14 +133,36 @@ namespace Prototype
             // 그 위에 선을 덧그리면 두 개가 겹쳐 보였다. 연출은 적중 순간에만 낸다.
         }
 
-        /// <summary>이번 타격만 쓰는 크기로 바꾼다. BoxCollider가 아니면 조용히 넘어간다.</summary>
+        /// <summary>지금 판정 크기. 상자와 <b>세운 캡슐</b>(평타)만 안다 — 다른 모양은 zero라 크기를 못 바꾼다.</summary>
+        private Vector3 ReadSize()
+        {
+            switch (box)
+            {
+                case BoxCollider b: return b.size;
+                case CapsuleCollider c when c.direction == 1: return new Vector3(c.radius * 2f, c.height, c.radius * 2f);
+                default: return Vector3.zero;
+            }
+        }
+
+        private void WriteSize(Vector3 size)
+        {
+            if (box is BoxCollider b) b.size = size;
+            else if (box is CapsuleCollider c)
+            {
+                c.radius = size.z * 0.5f;
+                c.height = size.y;
+            }
+        }
+
+        /// <summary>이번 타격만 쓰는 크기로 바꾼다. 크기를 모르는 모양이면 조용히 넘어간다.</summary>
         private void Resize(Vector3 size)
         {
             if (size.x <= 0f || size.y <= 0f || size.z <= 0f) return;
-            if (!(box is BoxCollider b)) return;
+            if (defaultSize == Vector3.zero) return;
 
-            b.size = size;
-            b.center = Vector3.zero;
+            WriteSize(size);
+            if (box is BoxCollider b) b.center = Vector3.zero;
+            else if (box is CapsuleCollider c) c.center = Vector3.zero;
             transform.localPosition = new Vector3(defaultLocalPos.x, defaultLocalPos.y, size.z * 0.5f);
             resized = true;
         }
@@ -142,7 +172,7 @@ namespace Prototype
         {
             if (!resized) return;
 
-            if (box is BoxCollider b) b.size = defaultSize;
+            WriteSize(defaultSize);
             transform.localPosition = defaultLocalPos;
             resized = false;
         }
@@ -153,6 +183,7 @@ namespace Prototype
             box.enabled = false;
             CombatDebug.CloseHitbox(box);
             alreadyHit.Clear();
+            alreadyHitProps.Clear();
         }
 
         /// <summary>
@@ -211,7 +242,13 @@ namespace Prototype
             if (attacker == null || other == null) return;
 
             Combat victim = other.GetComponentInParent<Combat>();
-            if (victim == null || victim == attacker) return;
+            if (victim == null)
+            {
+                TryHitProp(other);
+                return;
+            }
+
+            if (victim == attacker) return;
 
             // 같은 진영은 때리지 않는다.
             if (victim.Owner != null && attacker.Owner != null &&
@@ -233,6 +270,27 @@ namespace Prototype
             if (impactVfx) EmitImpact(victim);
 
             OnHit?.Invoke(victim);
+        }
+
+        /// <summary>몸이 아닌데 맞을 수 있는 것(파괴물). 한 번 켜는 동안 1회라는 규약은 몸과 같다.</summary>
+        private void TryHitProp(Collider other)
+        {
+            IHittable prop = other.GetComponentInParent<IHittable>();
+            if (prop == null || !alreadyHitProps.Add(prop)) return;
+
+            // 맞고 부서지면 콜라이더가 꺼져 자리를 못 읽는다. 먼저 재 둔다.
+            Vector3 ground = other.bounds.center;
+            ground.y = 0f;
+
+            if (!EffectUtil.StrikeProp(attacker, prop, in hitData)) return;
+
+            if (impactVfx)
+            {
+                Vector3 away = ground - new Vector3(transform.position.x, 0f, transform.position.z);
+                BattleVfxSink.Current?.Impact(ground, ImpactHeight, away, ImpactRadius, in style);
+            }
+
+            OnPropHit?.Invoke(prop);
         }
 
         /// <summary>맞은 쪽 몸통 높이에서 터뜨린다. 발밑에서 터지면 타격이 아니라 착지로 읽힌다.</summary>

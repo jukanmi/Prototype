@@ -112,64 +112,60 @@ namespace Prototype
     /// 전투 칸을 깨면 <see cref="BattleSceneController"/>가 부른다 — 금화와 상자를 바닥에 놓는다.
     ///
     /// <list type="bullet">
-    /// <item><b>금화</b> — 주우면 그 칸의 클리어 골드(<see cref="GoldRules.StageClearReward"/>)가 들어온다.</item>
-    /// <item><b>상자</b> — 열면 스킬 두루마리 셋이 튀어나온다(<see cref="CardOfferRules"/>로 뽑는다).
-    /// 하나를 주우면 런 덱과 지금 손패에 들어가고 나머지 둘은 사라진다. 상자는 여는 순간 사라진다.</item>
+    /// <item><b>금화</b> — 주우면 그 칸의 클리어 골드(<see cref="NodeReward.gold"/>)가 들어온다.</item>
+    /// <item><b>상자</b> — 열면 스킬 두루마리가 튀어나온다(<see cref="NodeReward.skillChoices"/>개, <see cref="SkillOfferRules"/>로 뽑는다).
+    /// 하나를 주우면 보유 스킬에 들어가 다음 평타부터 발동 후보가 되고 나머지는 사라진다. 상자는 여는 순간 사라진다.</item>
     /// <item><b>음식</b> — 개수는 <see cref="FoodRules.DropCount"/>가 뽑는다. 먹으면 사라지고 파티 전원이 회복한다(<see cref="PartyHeal"/>).</item>
     /// <item><b>스크롤</b> — 확률로 하나(<see cref="ScrollDropRules"/>). 주우면 버프칸에 들어가 조건이 되면 저절로 쓰인다.</item>
-    /// <item><b>유물</b> — 보유 한도가 찼을 때만 바닥에 놓인다(자리가 있으면 바로 들어온다). 주우면 교체 창(<see cref="RelicSwapUI"/>)이 뜬다.</item>
+    /// <item><b>유물</b> — 보유 한도가 찼을 때만 바닥에 놓인다(자리가 있으면 바로 들어온다). 주우면 교체 창(<see cref="RelicSwapWindow"/>)이 뜬다.</item>
     /// </list>
     ///
     /// 줍지 않고 출구로 가도 된다 — 그 보상은 버린 것이다.
     /// </summary>
     public static class ClearLoot
     {
-        private static readonly Color GoldTextColor = new Color(1f, 0.86f, 0.35f);
-        private static readonly Color SkillTextColor = new Color(0.75f, 0.92f, 1f);
+        private static readonly Color GoldTextColor = UiTheme.Gold;
+        private static readonly Color SkillTextColor = UiTheme.SkillGain;
 
         private const float CoinSize = 0.55f;
         private const float ChestSize = 1.15f;
-        private static readonly Color FoodTextColor = new Color(0.55f, 1f, 0.55f);
+        private static readonly Color FoodTextColor = UiTheme.Buff;
 
         private const float ScrollSize = 0.8f;
         private const float FoodSize = 0.6f;
         private const float FlySeconds = 0.45f;
 
         /// <param name="spot">보상이 놓일 한가운데 — 끝나는 방의 한가운데를 준다.</param>
-        /// <param name="gold">금화 하나에 든 골드. 0 이하면 금화를 안 놓는다.</param>
-        /// <param name="chest">상자를 놓는가(일반 전투 · 정예).</param>
-        /// <param name="elite">정예 칸 — 빨간 상자.</param>
-        /// <param name="food">음식 개수 표와 회복량. null이면 음식을 안 놓는다.</param>
-        /// <param name="scroll">떨어진 스크롤. 없으면 null.</param>
-        /// <param name="relic">한도가 차서 못 들어온 유물. 없으면 null.</param>
-        public static void Drop(Vector3 spot, RoomRect room, float exitLine, int gold, bool chest, bool elite,
-                                FoodDropTable food, ScrollData scroll, RelicData relic)
+        /// <param name="reward">규칙(<see cref="ClearReward.Resolve"/>)이 정한 클리어 보상.</param>
+        public static void Drop(Vector3 spot, RoomRect room, float exitLine, in ClearRewardResult reward)
         {
             LootArt art = LootArt.Get();
             Vector3 center = ClearLootRules.Center(spot, room, exitLine);
 
-            if (gold > 0) DropGold(ClearLootRules.GoldAt(center), gold, art);
+            if (reward.Gold > 0) DropGold(ClearLootRules.GoldAt(center), reward.Gold, art);
 
-            int foodCount = FoodRules.DropCount(food, Random.value);
-            int count = foodCount + (scroll != null ? 1 : 0) + (relic != null ? 1 : 0);
+            int foodCount = reward.FoodCount;
+            RelicData droppedRelic = reward.DroppedRelic;
+            int count = foodCount + (reward.Scroll != null ? 1 : 0) + (droppedRelic != null ? 1 : 0);
             Vector3[] back = ClearLootRules.FoodRow(center, room, exitLine, count);
 
-            if (foodCount > 0) DropFood(back, foodCount, food.healRatio, art);
-            if (scroll != null) DropScroll(back[foodCount], scroll, art);
-            if (relic != null) DropRelic(back[count - 1], relic, art);
+            if (foodCount > 0) DropFood(back, foodCount, reward.FoodHealRatio, art);
+            if (reward.Scroll != null) DropScroll(back[foodCount], reward.Scroll, art);
+            if (droppedRelic != null) DropRelic(back[count - 1], droppedRelic, art);
 
-            if (chest)
+            if (reward.SkillChoices > 0)
             {
+                int skillChoices = reward.SkillChoices;
                 Vector3 at = ClearLootRules.ChestAt(center);
-                Sprite closed = art != null ? art.ChestOf(elite, false) : null;
+                Sprite closed = art != null ? art.ChestOf(reward.Elite, false) : null;
 
-                LootPickup.Create(elite ? "Loot_EliteChest" : "Loot_Chest", at, closed, Color.white, ChestSize, 0f,
+                LootPickup.Create(reward.Elite ? "Loot_EliteChest" : "Loot_Chest", at, closed, Color.white, ChestSize, 0f,
                                   "상자", ClearLootRules.PickRadius,
-                                  box => OpenChest(box, room, exitLine));
+                                  box => OpenChest(box, skillChoices, room, exitLine));
             }
 
-            Debug.Log($"[Loot] 보상 — 금화 {gold} · 상자 {(chest ? (elite ? "정예" : "일반") : "없음")} · 음식 {foodCount} · " +
-                      $"스크롤 {(scroll != null ? scroll.Label : "없음")} · 놓인 유물 {(relic != null ? relic.Label : "없음")} @ {center}");
+            Debug.Log($"[Loot] 보상 — 금화 {reward.Gold} · 상자 {(reward.SkillChoices > 0 ? (reward.Elite ? "정예" : "일반") : "없음")} · 음식 {foodCount} · " +
+                      $"스크롤 {(reward.Scroll != null ? reward.Scroll.Label : "없음")} · 놓인 유물 {(droppedRelic != null ? droppedRelic.Label : "없음")} @ {center}");
         }
 
         // ── 음식 ────────────────────────────────────────
@@ -178,8 +174,7 @@ namespace Prototype
         {
             Sprite sprite = art != null ? (art.food != null ? art.food : art.coin) : null;
             // 그림이 있으면 제 색 그대로, 없으면 원 그림을 음식 색으로 칠한다.
-            Color color = art != null && art.food != null ? Color.white
-                        : art != null ? art.foodColor : new Color(0.95f, 0.55f, 0.35f);
+            Color color = art != null && art.food == null ? art.foodColor : Color.white;
 
             for (int i = 0; i < count; i++)
                 LootPickup.Create($"Loot_Food_{i}", seats[i], sprite, color, FoodSize, 0.2f,
@@ -225,7 +220,7 @@ namespace Prototype
             LootPickup.Create("Loot_Relic", at, own ? relic.icon : art != null ? art.coin : null,
                               own ? Color.white : RelicText.RarityColor(relic.rarity), ScrollSize, 0.35f,
                               $"유물 — {relic.Label}", ClearLootRules.FoodRadius,
-                              picked => RelicSwapUI.Open(relic, result => RelicDecided(picked, relic, result)));
+                              picked => RelicSwapWindow.Open(relic, result => RelicDecided(picked, relic, result)));
         }
 
         /// <summary>교체 창이 닫혔다. 결정을 미뤘으면 바닥에 그대로 남아 다시 주울 수 있다.</summary>
@@ -246,8 +241,8 @@ namespace Prototype
         private static void DropGold(Vector3 at, int gold, LootArt art)
         {
             Sprite round = art != null ? art.coin : null;
-            Color rim = art != null ? art.coinColor : new Color(1f, 0.85f, 0.35f);
-            Color face = art != null ? art.coinFaceColor : new Color(0.93f, 0.66f, 0.18f);
+            Color rim = art != null ? art.coinColor : Color.white;   // 에셋이 없으면 그림도 없어 색이 보이지 않는다
+            Color face = art != null ? art.coinFaceColor : Color.white;
 
             LootPickup coin = LootPickup.Create("Loot_Gold", at, round, rim, CoinSize, 0.25f,
                                                 $"금화 {gold}", ClearLootRules.PickRadius,
@@ -270,14 +265,14 @@ namespace Prototype
 
         // ── 상자 ────────────────────────────────────────
 
-        private static void OpenChest(LootPickup box, RoomRect room, float exitLine)
+        private static void OpenChest(LootPickup box, int skillChoices, RoomRect room, float exitLine)
         {
             // Destroy는 프레임 끝에 일어나 아래에서 box 자리를 읽어도 된다.
             Object.Destroy(box.gameObject);
 
             LootArt art = LootArt.Get();
 
-            List<CardOffer> offers = CardOfferRules.Build(SkillPool(), () => Random.value);
+            List<SkillOffer> offers = SkillOfferRules.Build(SkillPool(), skillChoices, () => Random.value);
             if (offers.Count == 0)
             {
                 // 표 배선이 빠졌다. 조용히 빈 상자가 되면 원인을 못 찾는다.
@@ -296,7 +291,7 @@ namespace Prototype
             for (int i = 0; i < offers.Count; i++)
             {
                 SkillData skill = offers[i].data;
-                Color glow = SkillCutinUI.RoleColor(skill.role);
+                Color glow = UiTheme.RoleColor(skill.role);
                 glow.a = 0.55f;
 
                 LootPickup scroll = LootPickup.Create($"Loot_Skill_{i}", seats[i],
@@ -315,29 +310,27 @@ namespace Prototype
 
         /// <summary>
         /// 뽑을 스킬 — <b>파티</b>가 정한다(시전할 동료가 없는 스킬은 빠진다).
-        /// 지금 든 카드에서 긁으면 0장으로 시작하는 테스트 모드에서 뽑을 것이 없다.
+        /// 지금 보유 스킬에서 긁으면 0개로 시작하는 테스트 모드에서 뽑을 것이 없다.
         /// </summary>
         private static List<SkillData> SkillPool()
         {
-            BulletTimeController bulletTime = Object.FindAnyObjectByType<BulletTimeController>();
-            return bulletTime != null
-                ? bulletTime.AvailableSkillPool()
-                : SkillCatalog.Pool(null, RunProgression.Current.Cards);
+            CombatCoordinator coordinator = Object.FindAnyObjectByType<CombatCoordinator>();
+            return coordinator != null
+                ? coordinator.AvailableSkillPool()
+                : SkillCatalog.Pool(null, RunProgression.Current.OwnedSkills);
         }
 
         private static void PickSkill(LootPickup picked, List<LootPickup> group)
         {
             SkillData skill = picked.Skill;
 
-            // 런 덱에 넣고, 들어간 <b>그 카드</b>를 지금 손패에 바로 꽂는다 — 다음 판까지 기다리면 고른 보람이 없다.
-            ComboCard granted = RunProgression.Current.Grant(new CardOffer { data = skill });
-            BulletTimeController bulletTime = Object.FindAnyObjectByType<BulletTimeController>();
-            if (granted != null && bulletTime != null) bulletTime.GrantCard(granted);
+            // 보유 스킬에 넣으면 평타 발동 엔진이 RunProgression을 직접 읽어 다음 평타부터 즉시 발동 후보가 된다.
+            RunProgression.Current.AcquireSkill(new SkillOffer { data = skill });
             AudioManager.Play(SfxId.SkillPick);
 
             LootPickup.Popup(picked.transform.position, $"{skill.skillName} 획득", SkillTextColor);
             BattleLog.Log(LogCategory.State,
-                $"스킬 선택 — {skill.skillName} | 런 덱 {RunProgression.Current.Cards.Count}종", picked);
+                $"스킬 선택 — {skill.skillName} | 보유 스킬 {RunProgression.Current.OwnedSkills.Count}종", picked);
 
             foreach (LootPickup other in group)
                 if (other != null) Object.Destroy(other.gameObject);

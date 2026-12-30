@@ -16,6 +16,7 @@ namespace Prototype
 
         private static readonly Collider[] Buffer = new Collider[64];
         private static readonly HashSet<Combat> Seen = new HashSet<Combat>();
+        private static readonly Collider[] PropBuffer = new Collider[64];
 
         /// <summary>
         /// 기준점 반경을 한 번에 때린다. <b>스킬 타격의 유일한 광역 경로</b> —
@@ -26,21 +27,21 @@ namespace Prototype
         /// </summary>
         /// <param name="skip">이미 다른 경로로 맞은 대상. 투사체 직격이 여기 들어온다.</param>
         public static int AreaStrike(Vector3 center, float radius, Combat attacker,
-                                     in HitData hit, in SkillVfx style, Combat skip = null)
+                                     in HitData hit, in SkillVfx style, IHittable skip = null)
         {
             if (attacker == null || radius <= 0f) return 0;
 
             // in 파라미터는 람다에 캡처할 수 없으므로 미리 꺼내 둔다.
             HitData blast = hit.WithOrigin(center);
             SkillVfx vfx = style;
-            Combat skipped = skip;
+            IHittable skipped = skip;
             Vector3 flat = new Vector3(center.x, 0f, center.z);
 
             int hits = 0;
 
             OverlapCombats(center, radius, attacker, c =>
             {
-                if (c == skipped) return;
+                if (ReferenceEquals(c, skipped)) return;
 
                 // 흘린 대상은 세지도, 파편을 튀기지도 않는다.
                 // 이 hits는 "헛침" 경고의 근거라 무적을 세어 넣으면 헛친 장판이 적중으로 보고된다.
@@ -56,6 +57,8 @@ namespace Prototype
                 BattleVfxSink.Current?.Impact(ground, c.Physics.Height + ImpactHeight,
                                               ground - flat, ImpactRadius, in vfx);
             });
+
+            StrikeProps(center, radius, attacker, in blast, in vfx, skip);
 
             return hits;
         }
@@ -101,6 +104,12 @@ namespace Prototype
 
                 BattleVfxSink.Current?.Impact(ground, c.Physics.Height + ImpactHeight,
                                               flatFacing, ImpactRadius, in vfx);
+            });
+
+            StrikeProps(center, maxR, attacker, in swing, in vfx, null, p =>
+            {
+                Vector3 local = invRot * (p - center);
+                return Mathf.Abs(local.x) <= half.x && Mathf.Abs(local.z) <= half.z;
             });
 
             return hits;
@@ -150,7 +159,66 @@ namespace Prototype
                                               ground - flatOrigin, ImpactRadius, in vfx);
             });
 
+            StrikeProps(origin, radius, attacker, in swing, in vfx, null, p =>
+            {
+                Vector3 to = p - origin;
+                to.y = 0f;
+                return to.sqrMagnitude <= 0.0001f || Vector3.Angle(flatFacing, to) <= half;
+            });
+
             return hits;
+        }
+
+        // ── 몸이 아닌 것 (파괴물) ─────────────────────────
+
+        /// <summary>
+        /// 파괴물 하나를 때린다. <see cref="Combat.Attack"/>을 안 거친다 —
+        /// 거기에는 흡혈 · 게이지 · 적중 알림이 달려 있어 상자를 때려도 전부 차오른다.
+        /// </summary>
+        public static bool StrikeProp(Combat attacker, IHittable prop, in HitData source)
+        {
+            if (prop == null || attacker == null || attacker.IsDead) return false;
+
+            HitData hit = source;
+            hit.damageData.damage *= attacker.OutgoingDamageScale;
+            return prop.Hit(in hit, attacker);
+        }
+
+        /// <summary>
+        /// 광역 안의 파괴물을 때린다. 맞은 수는 돌려주지 않는다 — 광역이 세는 적중은 "적을 맞혔나"라
+        /// 상자를 섞으면 헛친 스킬이 적중으로 보고된다.
+        /// </summary>
+        /// <param name="inside">반경 말고 더 볼 모양(상자 · 부채꼴). 인자는 파괴물에서 중심에 가장 가까운 점이다.</param>
+        private static void StrikeProps(Vector3 center, float radius, Combat attacker, in HitData hit,
+                                        in SkillVfx style, IHittable skip, Func<Vector3, bool> inside = null)
+        {
+            int count = UnityEngine.Physics.OverlapSphereNonAlloc(center, radius, PropBuffer,
+                UnityEngine.Physics.AllLayers, QueryTriggerInteraction.Ignore);
+
+            // 먼저 다 모으고 때린다. 부서지면서 또 다른 광역을 부르면 공유 버퍼가 덮인다.
+            List<(IHittable prop, Vector3 point)> found = null;
+
+            for (int i = 0; i < count; i++)
+            {
+                Collider other = PropBuffer[i];
+                IHittable prop = other != null ? other.GetComponentInParent<IHittable>() : null;
+                if (prop == null || prop is Combat || ReferenceEquals(prop, skip)) continue;
+                if (inside != null && !inside(other.bounds.ClosestPoint(center))) continue;
+                if (found != null && found.Exists(f => ReferenceEquals(f.prop, prop))) continue;
+
+                (found ?? (found = new List<(IHittable, Vector3)>())).Add((prop, other.bounds.center));
+            }
+
+            if (found == null) return;
+
+            foreach ((IHittable prop, Vector3 point) in found)
+            {
+                if (!StrikeProp(attacker, prop, in hit)) continue;
+
+                Vector3 ground = new Vector3(point.x, 0f, point.z);
+                BattleVfxSink.Current?.Impact(ground, ImpactHeight,
+                                              ground - new Vector3(center.x, 0f, center.z), ImpactRadius, in style);
+            }
         }
 
         /// <summary>

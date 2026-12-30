@@ -30,7 +30,6 @@ namespace Prototype.Tests
 
             Assert.That(encounter.trigger, Is.EqualTo(EncounterTrigger.CrossLine), "저작값은 남아야 한다");
             Assert.That(encounter.Trigger, Is.EqualTo(EncounterTrigger.AfterPrevious));
-            Assert.That(encounter.WaitsForPrevious, Is.True);
         }
 
         /// <summary>자리가 있으면 진입선 조건이 그대로 선다. 아레나가 이 경로로 돈다.</summary>
@@ -49,7 +48,6 @@ namespace Prototype.Tests
 
                 Assert.That(encounter.HasSite, Is.True);
                 Assert.That(encounter.Trigger, Is.EqualTo(EncounterTrigger.CrossLine));
-                Assert.That(encounter.WaitsForPrevious, Is.False);
             }
             finally
             {

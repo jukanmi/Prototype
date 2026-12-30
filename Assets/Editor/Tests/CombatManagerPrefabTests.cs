@@ -29,8 +29,8 @@ namespace Prototype.Tests
         /// 컴포넌트의 직렬화 필드가 비어 있지 않은지 본다.
         ///
         /// 루트와 자식을 모두 뒤진다 — UI마다 붙는 자리가 다르다.
-        /// 이웃(<c>BulletTimeController</c>)을 <c>GetComponent</c>로 잡는 것은 루트에,
-        /// 테스트가 서브트리만 떠 오는 것(<see cref="RecentHitEnemyHUD"/>)은 캔버스에 붙는다.
+        /// 이웃(<c>CombatCoordinator</c>)을 <c>GetComponent</c>로 잡는 것은 루트에,
+        /// 테스트가 서브트리만 떠 오는 것(<see cref="EnemyHealthHUD"/>)은 캔버스에 붙는다.
         /// </summary>
         private static void AssertWired<T>(params string[] fields) where T : Component
         {
@@ -55,19 +55,14 @@ namespace Prototype.Tests
             => AssertWired<ComboDamageHUD>("panel", "group", "hitsLabel", "damageLabel", "detailLabel");
 
         [Test]
-        public void RebindUI_IsWired()
-            => AssertWired<RebindUI>(
+        public void RebindWindow_IsWired()
+            => AssertWired<RebindWindow>(
                 "_openButton", "_panelRoot", "_content", "_statusText",
                 "_listeningRoot", "_footerRow", "_resetButton", "_closeButton");
 
         [Test]
-        public void SkillCutinUI_IsWired()
-            => AssertWired<SkillCutinUI>(
-                "panel", "portraitRect", "portraitImage", "nameLabel", "labelRect", "skillLabel");
-
-        [Test]
-        public void RecentHitEnemyHUD_IsWired()
-            => AssertWired<RecentHitEnemyHUD>("panel", "nameLabel", "healthFill", "healthTrail");
+        public void EnemyHealthHUD_IsWired()
+            => AssertWired<EnemyHealthHUD>("panel", "nameLabel", "healthFill", "healthTrail");
 
         /// <summary>
         /// 적 막대 원본은 꺼진 채로 둔다. 켜 두면 아무 적도 안 가리키는 막대가
@@ -76,15 +71,15 @@ namespace Prototype.Tests
         [Test]
         public void RecentHitEnemyTemplate_StartsHidden()
         {
-            var hud = Prefab().GetComponentInChildren<RecentHitEnemyHUD>(true);
+            var hud = Prefab().GetComponentInChildren<EnemyHealthHUD>(true);
             var panel = (GameObject)new SerializedObject(hud).FindProperty("panel").objectReferenceValue;
 
             Assert.That(panel.activeSelf, Is.False, "적 체력 막대 원본이 켜진 채로 저장됐다.");
         }
 
         [Test]
-        public void BulletTimeGaugeUI_IsWired()
-            => AssertWired<BulletTimeGaugeUI>("_canvas");
+        public void AssaultGaugeHUD_IsWired()
+            => AssertWired<AssaultGaugeHUD>("_canvas");
 
         /// <summary>
         /// 켜고 끄는 대상은 <b>꺼진 채로</b> 저장돼야 한다. 켜 두면 전투 시작과 동시에
@@ -106,7 +101,6 @@ namespace Prototype.Tests
         /// 아래층의 클릭을 통째로 가로챈다. 증상이 UI가 아니라 조작에서 나온다.
         /// </summary>
         [TestCase("ComboDamageCanvas")]
-        [TestCase("SkillCutinCanvas")]
         [TestCase("RecentHitEnemyCanvas")]
         [TestCase("SkillLogCanvas")]
         public void PassiveHuds_HaveNoRaycaster(string child)
@@ -125,7 +119,6 @@ namespace Prototype.Tests
         [TestCase("GaugeCanvas", UiLayer.Gauge)]
         [TestCase("RecentHitEnemyCanvas", UiLayer.RecentHitEnemy)]
         [TestCase("ComboDamageCanvas", UiLayer.ComboDamage)]
-        [TestCase("SkillCutinCanvas", UiLayer.SkillCutin)]
         [TestCase("RebindCanvas", UiLayer.Rebind)]
         [TestCase("SkillLogCanvas", UiLayer.SkillLog)]
         public void CanvasOrder_MatchesUiLayer(string child, int expected)

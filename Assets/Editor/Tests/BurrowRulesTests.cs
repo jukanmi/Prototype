@@ -17,18 +17,6 @@ namespace Prototype.Tests
         // ── 솟는 높이 ───────────────────────────────────
 
         /// <summary>
-        /// 몸을 꺼내는 지점이 출발과 도착 <b>사이</b>에 있어야 한다.
-        /// 0이면 처음부터 보여 땅속이 아니고, 깊이와 같으면 다 올라와서야 튀어나온다.
-        /// </summary>
-        [Test]
-        public void RevealHappensPartwayUp()
-        {
-            Assert.That(BurrowRules.RiseBeforeReveal, Is.GreaterThan(0f), "처음부터 보인다");
-            Assert.That(BurrowRules.RiseBeforeReveal, Is.LessThan(BurrowRules.Depth),
-                        "다 올라와서야 튀어나온다");
-        }
-
-        /// <summary>
         /// 꺼내는 지점은 <b>지면 아래</b>다. 지면 위로 잡으면 몸이 다 올라와도 그 선에 못 닿아
         /// 영영 안 나타난다 — 화면에 없는 적이 살아 있어서 웨이브가 안 끝난다.
         /// </summary>
@@ -58,8 +46,6 @@ namespace Prototype.Tests
 
             Assert.That(BurrowRules.TelegraphAt(appearAt),
                         Is.EqualTo(appearAt - ArenaSpawnPlanner.TelegraphLead).Within(0.0001f));
-            Assert.That(BurrowRules.TelegraphSeconds(appearAt),
-                        Is.EqualTo(ArenaSpawnPlanner.TelegraphLead).Within(0.0001f));
         }
 
         /// <summary>
@@ -70,11 +56,9 @@ namespace Prototype.Tests
         public void TelegraphNeverStartsBeforeTheWave()
         {
             Assert.That(BurrowRules.TelegraphAt(0f), Is.EqualTo(0f));
-            Assert.That(BurrowRules.TelegraphSeconds(0f), Is.EqualTo(0f));
 
             float early = ArenaSpawnPlanner.TelegraphLead * 0.5f;
             Assert.That(BurrowRules.TelegraphAt(early), Is.EqualTo(0f));
-            Assert.That(BurrowRules.TelegraphSeconds(early), Is.EqualTo(early).Within(0.0001f));
         }
 
         /// <summary>음수로 저작된 시각도 0으로 본다.</summary>
@@ -82,7 +66,6 @@ namespace Prototype.Tests
         public void NegativeAppearTime_FoldsToZero()
         {
             Assert.That(BurrowRules.TelegraphAt(-5f), Is.EqualTo(0f));
-            Assert.That(BurrowRules.TelegraphSeconds(-5f), Is.EqualTo(0f));
         }
 
         /// <summary>예고를 낼 시간이 있는지는 저작 검증이 읽는다.</summary>

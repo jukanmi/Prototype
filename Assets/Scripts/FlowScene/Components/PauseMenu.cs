@@ -9,7 +9,7 @@ namespace Prototype
     /// 전투 씬과 마을이 <see cref="Create"/>로 하나씩 짓고, 나가기 버튼의 이름과 할 일만 다르다
     /// (전투는 [마을로], 마을은 [타이틀로]).
     ///
-    /// <b>정지는 <c>Time.timeScale = 0</c>이다.</b> 전투의 시간 정지(컷인 등)는 UI 애니메이션이 살아 있어야 해서
+    /// <b>정지는 <c>Time.timeScale = 0</c>이다.</b> 전투의 시간 정지(튜토리얼 대사 등)는 UI 애니메이션이 살아 있어야 해서
     /// <see cref="TimeControl"/>만 쓰지만, 일시정지는 화면 전체가 멈추는 게 맞다.
     /// UI 클릭 · 입력은 timeScale 과 상관없이 돈다.
     ///
@@ -49,7 +49,7 @@ namespace Prototype
         private Slider master, bgm, sfx;
         private Button rebindButton, shakeButton, restartButton;
         private Button first;
-        private RebindUI rebind;
+        private RebindWindow rebind;
         private Button hint;
 
         /// <summary>[처음부터] 확인 창. 이 창의 바탕막 위에 한 겹 더 뜬다.</summary>
@@ -71,7 +71,7 @@ namespace Prototype
         /// 짓는다. 창은 처음 열 때 그린다. 씬과 함께 언로드되도록 <paramref name="owner"/>의 자식이 된다.
         /// </summary>
         /// <param name="showHint">
-        /// 우측 상단에 [ESC 일시정지] 버튼을 띄울지. <b>지금은 아무 씬도 안 켠다</b> — 전투는 런 바(<see cref="RunBarUI"/>)의
+        /// 우측 상단에 [ESC 일시정지] 버튼을 띄울지. <b>지금은 아무 씬도 안 켠다</b> — 전투는 런 바(<see cref="RunBarHUD"/>)의
         /// [ESC] 설정이 이 자리를 흡수했고, 마을은 그 자리에 재화가 있다. 런 바 없는 씬을 위해 남겨 둔다.
         /// </param>
         /// <param name="onRestart">
@@ -123,7 +123,9 @@ namespace Prototype
         private void Update()
         {
             PlayerInputController input = PlayerInputController.Instance;
-            bool cancel = input != null && input.CancelPressed && !GameplayModal.CancelConsumedThisFrame;
+            bool free = input != null && !GameplayModal.CancelConsumedThisFrame;
+            bool pause = free && input.PausePressed;
+            bool cancel = free && input.CancelPressed;
 
             if (isOpen)
             {
@@ -131,7 +133,7 @@ namespace Prototype
                 if (rebind != null && rebind.IsOpen) return;
                 PlayerInputController.SetSuspended(true);
 
-                if (cancel)
+                if (cancel || pause)
                 {
                     GameplayModal.ConsumeCancel();
                     // 확인 창이 떠 있으면 ESC는 "취소"다 — 일시정지 창으로 한 겹만 물러난다.
@@ -145,7 +147,7 @@ namespace Prototype
             bool blocked = suspended || wasSuspended || GameplayModal.IsOpen;
             wasSuspended = suspended;
 
-            if (!blocked && cancel)
+            if (!blocked && pause)
             {
                 GameplayModal.ConsumeCancel();
                 Open();
@@ -165,13 +167,13 @@ namespace Prototype
             PlayerInputController.SetSuspended(true);
 
             // 조작키 창은 씬 배선(BattleInput 프리팹)이다. 열 때마다 찾는다 — 없는 씬이면 버튼을 숨긴다.
-            rebind = FindAnyObjectByType<RebindUI>();
+            rebind = FindAnyObjectByType<RebindWindow>();
             rebindButton.gameObject.SetActive(rebind != null);
 
             Sync();
             root.SetActive(true);
             SetHintVisible(false);
-            NodeWindows.Focus(first);
+            UiKit.Focus(first);
         }
 
         public void Close()
@@ -206,14 +208,14 @@ namespace Prototype
         {
             if (confirm == null) return;
             confirm.SetActive(true);
-            NodeWindows.Focus(confirmCancel);   // 기본 포커스는 물러나는 쪽 — Enter 연타로 런이 날아가지 않게
+            UiKit.Focus(confirmCancel);   // 기본 포커스는 물러나는 쪽 — Enter 연타로 런이 날아가지 않게
         }
 
         private void HideConfirm()
         {
             if (confirm == null) return;
             confirm.SetActive(false);
-            NodeWindows.Focus(restartButton);
+            UiKit.Focus(restartButton);
         }
 
         private void ConfirmRestart()
@@ -278,7 +280,9 @@ namespace Prototype
             if (PlayLog.Session != null)
             {
                 Text code = UiKit.NewText(m.Backdrop.transform, "PlayCode", UiTheme.Size.Body, UiTheme.TextSub, FontStyle.Normal);
-                code.text = $"플레이 코드 {UiText.Kw(PlayLog.Session.code)}   ·   {DebugKeys.PlayLogLabel} 플레이 기록   ·   {DebugKeys.CaptureLabel} 화면 · 로그 저장";
+                code.text = $"플레이 코드 {UiText.Kw(PlayLog.Session.code)}";
+                if (DebugKeys.Enabled)
+                    code.text += $"   ·   {DebugKeys.PlayLogLabel} 플레이 기록   ·   {DebugKeys.CaptureLabel} 화면 · 로그 저장";
                 UiKit.Place(code, new Vector2(0.5f, 0.5f), new Vector2(0f, -PanelSize.y * 0.5f - 36f), new Vector2(PanelSize.x, 40f));
             }
 
@@ -329,7 +333,7 @@ namespace Prototype
         {
             var canvasGo = new GameObject("PauseHintCanvas", typeof(RectTransform));
             canvasGo.transform.SetParent(transform, false);
-            // 이벤트 시스템은 여기서 만들지 않는다 — 전투 씬은 BulletTimeGaugeUI.Start 가 보장하고,
+            // 이벤트 시스템은 여기서 만들지 않는다 — 전투 씬은 AssaultGaugeHUD.Start 가 보장하고,
             // 여기서 만들면 에디트모드 테스트가 씬에 이벤트 시스템을 흘리고 간다.
             UiKit.BuildCanvas(canvasGo, UiLayer.PauseHint, match: 1f, raycaster: true);
 
@@ -353,7 +357,7 @@ namespace Prototype
             UiKit.Place(keycap, new Vector2(0f, 0.5f), new Vector2(9f, 0f), new Vector2(56f, 30f));
 
             Text key = UiKit.NewText(keycap.transform, "Key", 17, KeycapText, FontStyle.Bold);
-            key.text = "ESC";
+            key.text = InputHints.Pause;
             UiKit.Stretch(key.rectTransform);
         }
 

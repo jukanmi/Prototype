@@ -131,10 +131,10 @@ namespace Prototype
             player = FindAnyObjectByType<Player>();
             progress = FindAnyObjectByType<StageProgressSource>();
 
-            // 게이지는 BulletTimeController.Awake 에서 생긴다 — Start 면 이미 있다.
+            // 게이지는 CombatCoordinator.Awake 에서 생긴다 — Start 면 이미 있다.
             if (fillGauge)
             {
-                Energy gauge = FindAnyObjectByType<BulletTimeController>()?.Gauge;
+                Energy gauge = FindAnyObjectByType<CombatCoordinator>()?.Gauge;
                 if (gauge != null) gauge.Recover(gauge.MaxValue);
                 else Debug.LogWarning("[Tutorial] 게이지를 못 찾아 채우지 못했다.", this);
             }
@@ -239,7 +239,7 @@ namespace Prototype
 
             if (line.Contains("{Move}"))
             {
-                string move = string.Join("/",
+                string move = ActiveInput.UsingGamepad ? InputHints.MenuMove : string.Join("/",
                     InputHints.Key(map, InputActionNames.Gameplay.Move, "up"),
                     InputHints.Key(map, InputActionNames.Gameplay.Move, "left"),
                     InputHints.Key(map, InputActionNames.Gameplay.Move, "down"),
@@ -267,7 +267,7 @@ namespace Prototype
         };
 
         /// <summary>
-        /// 처치 보상 스킬. 시작 덱이 비어 있는 런(<see cref="DeckStartupMode.Empty"/>)이라
+        /// 처치 보상 스킬. 시작 스킬이 비어 있는 런(<see cref="SkillStartupMode.Empty"/>)이라
         /// 여기서 주지 않으면 다음 씬의 총공격이 빈 슬롯으로 막힌다.
         /// </summary>
         private void GrantSkills()

@@ -58,8 +58,6 @@ MonoBehaviour:
     guardDamage: 18
     snapZ: 0
   effects: []
-  cooldown: 5
-  manaCost: 20
   animation: {fileID: 7400000, guid: beb4e910fbfd19b4eb5736606b0d4d2a, type: 2}
   vfx:
     custom: 0

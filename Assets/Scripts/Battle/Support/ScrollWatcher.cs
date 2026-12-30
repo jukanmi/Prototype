@@ -9,14 +9,8 @@ namespace Prototype
     /// </summary>
     public sealed class ScrollWatcher
     {
-        /// <summary>회복 스크롤을 연달아 쓰지 않게 두는 간격(초).</summary>
-        public const float LowHealthCooldown = 2f;
-
         private readonly HashSet<Enemy> seen = new HashSet<Enemy>();
         private float lowHealthTimer;
-
-        /// <summary>가시로 되돌린 뒤 적이 굳는 시간(초). 밀리는 게 보일 만큼만.</summary>
-        public const float ThornsStun = 0.2f;
 
         private readonly List<(Combat attacker, Combat victim, float damage)> thorns =
             new List<(Combat, Combat, float)>();
@@ -64,7 +58,7 @@ namespace Prototype
                     nextState = CombatState.LightHit,
                     mode = KnockbackMode.AwayFromCaster,
                     pushDistance = push,
-                    hitStunDuration = ThornsStun,
+                    hitStunDuration = ScrollCatalog.Current.ThornsStun,
                 };
                 attacker.Hit(in hit, victim);
             }
@@ -89,7 +83,7 @@ namespace Prototype
         private static void SlowEnemies(RunProgression run, IReadOnlyList<Entity> enemies)
         {
             float walk = Mathf.Max(0f, 1f + run.ScrollTotal(ScrollStat.EnemyMoveSpeed));
-            float windup = Mathf.Max(RelicBody.MinPace, 1f + run.ScrollTotal(ScrollStat.EnemyWindupSpeed));
+            float windup = Mathf.Max(BodyBonuses.MinPace, 1f + run.ScrollTotal(ScrollStat.EnemyWindupSpeed));
 
             for (int i = 0; i < enemies.Count; i++)
             {
@@ -108,7 +102,7 @@ namespace Prototype
             List<ScrollData> fired = run.FireScrolls(ScrollTrigger.LowHealth, 1, s => ratio <= s.triggerValue);
             if (fired.Count == 0) return;
 
-            lowHealthTimer = LowHealthCooldown;
+            lowHealthTimer = ScrollCatalog.Current.LowHealthCooldown;
             hero.Health.Recover(hero.Health.MaxValue * fired[0].Sum(ScrollStat.Heal));
         }
 

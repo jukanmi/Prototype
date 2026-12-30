@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace Prototype.Tests
@@ -35,80 +36,6 @@ namespace Prototype.Tests
             s.skillName = role + "_테스트";
             spawned.Add(s);
             return s;
-        }
-
-        // ── 골드 수치 ───────────────────────────────────
-
-        private const MapNodeKind Battle = MapNodeKind.Battle;
-        private const MapNodeKind Elite = MapNodeKind.Elite;
-
-        [Test]
-        public void StageClearReward_GrowsTenPerFloor()
-        {
-            Assert.That(GoldRules.StageClearReward(1, Battle), Is.EqualTo(40));
-            Assert.That(GoldRules.StageClearReward(2, Battle), Is.EqualTo(50));
-            Assert.That(GoldRules.StageClearReward(5, Battle), Is.EqualTo(80));
-        }
-
-        [Test]
-        public void StageClearReward_BelowOne_IsFloorOne()
-        {
-            Assert.That(GoldRules.StageClearReward(0, Battle), Is.EqualTo(GoldRules.StageClearReward(1, Battle)));
-            Assert.That(GoldRules.StageClearReward(-3, Battle), Is.EqualTo(GoldRules.StageClearReward(1, Battle)));
-        }
-
-        /// <summary>1층 보상만으로는 카드 한 장을 못 산다 — 규칙 주석이 약속한 값이다.</summary>
-        [Test]
-        public void FirstClearReward_CannotBuyACard()
-        {
-            Assert.That(GoldRules.StageClearReward(1, Battle), Is.LessThan(GoldRules.CardPrice));
-        }
-
-        // ── 정예 배율 ───────────────────────────────────
-
-        [Test]
-        public void EliteReward_IsOneAndAHalfTimes()
-        {
-            Assert.That(GoldRules.StageClearReward(2, Elite), Is.EqualTo(75));
-            Assert.That(GoldRules.StageClearReward(3, Elite), Is.EqualTo(90));
-            Assert.That(GoldRules.StageClearReward(4, Elite), Is.EqualTo(105));
-        }
-
-        /// <summary>정예만 배율이 붙는다. 보스 · 비전투 칸은 일반과 같다.</summary>
-        [TestCase(MapNodeKind.Battle)]
-        [TestCase(MapNodeKind.Boss)]
-        [TestCase(MapNodeKind.Rest)]
-        [TestCase(MapNodeKind.Shop)]
-        [TestCase(MapNodeKind.Event)]
-        public void NonEliteKinds_HaveNoBonus(MapNodeKind kind)
-        {
-            Assert.That(GoldRules.ClearRewardPercent(kind), Is.EqualTo(100));
-            Assert.That(GoldRules.StageClearReward(3, kind), Is.EqualTo(60));
-        }
-
-        /// <summary>
-        /// 정예의 대가가 의미가 있는가 — 같은 층 일반 전투보다 카드 반 장 값 이상을 더 줘야 "골라 볼 만한 칸"이다.
-        /// 배율을 낮추면 이 테스트가 먼저 말해 준다.
-        /// </summary>
-        [Test]
-        public void EliteBonus_IsWorthAtLeastHalfACard()
-        {
-            for (int floor = 2; floor <= 4; floor++)
-            {
-                int bonus = GoldRules.StageClearReward(floor, Elite) - GoldRules.StageClearReward(floor, Battle);
-                Assert.That(bonus, Is.GreaterThanOrEqualTo(GoldRules.CardPrice / 2), $"{floor}층");
-            }
-        }
-
-        /// <summary>기본 보상이 10 단위라 150%가 소수 없이 떨어진다. 배율을 바꿔 잘림이 생기면 여기서 드러난다.</summary>
-        [Test]
-        public void EliteReward_HasNoTruncation()
-        {
-            for (int floor = 1; floor <= 9; floor++)
-            {
-                int baseReward = GoldRules.StageClearReward(floor, Battle);
-                Assert.That(baseReward * GoldRules.EliteClearRewardPercent % 100, Is.EqualTo(0), $"{floor}층");
-            }
         }
 
         // ── 런 골드 ─────────────────────────────────────
@@ -155,30 +82,6 @@ namespace Prototype.Tests
             Assert.That(run.Gold, Is.EqualTo(0));
         }
 
-        // ── 상점이 거르는 직업 ──────────────────────────
-
-        [Test]
-        public void AvailableRoles_SkipsDeadAndDuplicates()
-        {
-            PartyMemberData tank = Member("Tan", Role.Tanker);
-            PartyMemberData war1 = Member("War1", Role.Warrior);
-            PartyMemberData war2 = Member("War2", Role.Warrior);
-            PartyMemberData wiz = Member("Wiz", Role.Wizard);
-
-            var state = new PartyState();
-            state.Record(wiz, 0f, dead: true);
-
-            List<Role> roles = NodeRules.AvailableRoles(new[] { tank, null, war1, war2, wiz }, state);
-
-            Assert.That(roles, Is.EquivalentTo(new[] { Role.Tanker, Role.Warrior }));
-        }
-
-        [Test]
-        public void AvailableRoles_NullRoster_IsEmpty()
-        {
-            Assert.That(NodeRules.AvailableRoles(null, new PartyState()), Is.Empty);
-        }
-
         // ── 몸 없는 체력 증감 ───────────────────────────
 
         [Test]
@@ -195,32 +98,18 @@ namespace Prototype.Tests
         }
 
         [Test]
-        public void ChangeHp_CapsAtFull_AndNeverKills()
+        public void ChangeHp_CapsAtFull_AndNeverDropsToZero()
         {
             PartyMemberData war = Member("War", Role.Warrior);
             var state = new PartyState();
-            state.Record(war, 0.9f, dead: false);
+            state.Record(war, 0.9f);
 
             state.ChangeHp(0.3f, new[] { war });
             Assert.That(state.HpRatioOf(war), Is.EqualTo(1f));
 
             state.ChangeHp(-5f, new[] { war });
-            Assert.That(state.IsDead(war), Is.False);
             Assert.That(state.HpRatioOf(war), Is.GreaterThan(0f));
             Assert.That(state.HeroHpRatio, Is.GreaterThan(0f));
-        }
-
-        [Test]
-        public void ChangeHp_DoesNotReviveTheDead()
-        {
-            PartyMemberData wiz = Member("Wiz", Role.Wizard);
-            var state = new PartyState();
-            state.Record(wiz, 0f, dead: true);
-
-            state.ChangeHp(NodeRules.RestHealRatio, new[] { wiz });
-
-            Assert.That(state.IsDead(wiz), Is.True);
-            Assert.That(state.HpRatioOf(wiz), Is.EqualTo(0f));
         }
 
         // ── 이벤트 선택지 ───────────────────────────────
@@ -241,15 +130,15 @@ namespace Prototype.Tests
         {
             var run = new RunProgression();
             run.AddGold(10);
-            var choice = new RunEventChoice { goldDelta = -30, hpDelta = 0.5f, grantCard = true };
+            var choice = new RunEventChoice { goldDelta = -30, hpDelta = 0.5f, grantSkill = true };
 
             bool ok = RunEventRules.Apply(in choice, run, null, new[] { Skill(Role.Warrior) }, () => 0f,
-                                          out ComboCard card);
+                                          out SkillData granted);
 
             Assert.That(ok, Is.False);
-            Assert.That(card, Is.Null);
+            Assert.That(granted, Is.Null);
             Assert.That(run.Gold, Is.EqualTo(10));
-            Assert.That(run.Cards, Is.Empty);
+            Assert.That(run.OwnedSkills, Is.Empty);
             Assert.That(run.Party.HasSnapshot, Is.False);
         }
 
@@ -259,29 +148,28 @@ namespace Prototype.Tests
             var run = new RunProgression();
             run.AddGold(80);
             SkillData skill = Skill(Role.Warrior);
-            var choice = new RunEventChoice { goldDelta = -30, hpDelta = -0.1f, grantCard = true };
+            var choice = new RunEventChoice { goldDelta = -30, hpDelta = -0.1f, grantSkill = true };
 
-            bool ok = RunEventRules.Apply(in choice, run, null, new[] { skill }, () => 0f, out ComboCard card);
+            bool ok = RunEventRules.Apply(in choice, run, null, new[] { skill }, () => 0f, out SkillData granted);
 
             Assert.That(ok, Is.True);
             Assert.That(run.Gold, Is.EqualTo(50));
             Assert.That(run.Party.HeroHpRatio, Is.EqualTo(0.9f).Within(1e-4f));
-            Assert.That(card, Is.Not.Null);
-            Assert.That(card.Data, Is.SameAs(skill));
-            Assert.That(run.Cards, Has.Member(card));
+            Assert.That(granted, Is.SameAs(skill));
+            Assert.That(run.CountOf(skill.skillName), Is.EqualTo(1), "뽑은 스킬이 보유 목록에 들어온다");
         }
 
-        /// <summary>표 배선이 빠져 뽑을 카드가 없어도 골드 · 체력은 적용된다.</summary>
+        /// <summary>표 배선이 빠져 뽑을 스킬이 없어도 골드 · 체력은 적용된다.</summary>
         [Test]
         public void Apply_EmptyPool_StillAppliesTheRest()
         {
             var run = new RunProgression();
-            var choice = new RunEventChoice { goldDelta = 25, grantCard = true };
+            var choice = new RunEventChoice { goldDelta = 25, grantSkill = true };
 
-            bool ok = RunEventRules.Apply(in choice, run, null, new SkillData[0], () => 0f, out ComboCard card);
+            bool ok = RunEventRules.Apply(in choice, run, null, new SkillData[0], () => 0f, out SkillData granted);
 
             Assert.That(ok, Is.True);
-            Assert.That(card, Is.Null);
+            Assert.That(granted, Is.Null);
             Assert.That(run.Gold, Is.EqualTo(25));
         }
 
@@ -290,8 +178,51 @@ namespace Prototype.Tests
         {
             Assert.That(RunEventRules.Summary(new RunEventChoice()), Is.EqualTo("아무 일도 없었다"));
             Assert.That(RunEventRules.Summary(new RunEventChoice { goldDelta = 40 }), Is.EqualTo("골드 +40"));
-            Assert.That(RunEventRules.Summary(new RunEventChoice { goldDelta = -20, grantCard = true }),
-                        Is.EqualTo("골드 -20 · 카드 1장"));
+            Assert.That(RunEventRules.Summary(new RunEventChoice { goldDelta = -20, grantSkill = true }),
+                        Is.EqualTo("골드 -20 · 스킬 1개"));
+        }
+
+        [Test]
+        public void EventAssets_PreserveGrantSkill_FromLegacyGrantCardField()
+        {
+            var merchant = AssetDatabase.LoadAssetAtPath<RunEventData>("Assets/Data/Events/Event_Merchant.asset");
+            var spring = AssetDatabase.LoadAssetAtPath<RunEventData>("Assets/Data/Events/Event_Spring.asset");
+
+            Assert.That(merchant, Is.Not.Null);
+            Assert.That(merchant.choices[0].grantSkill, Is.True, "Event_Merchant의 첫 선택지 grantCard: 1이 보존돼야 한다");
+            Assert.That(merchant.choices[1].grantSkill, Is.False);
+
+            Assert.That(spring, Is.Not.Null);
+            Assert.That(spring.choices[0].grantSkill, Is.False);
+            Assert.That(spring.choices[1].grantSkill, Is.True, "Event_Spring의 둘째 선택지 grantCard: 1이 보존돼야 한다");
+            Assert.That(spring.choices[2].grantSkill, Is.False);
+        }
+
+        [Test]
+        public void Pick_SkipsNulls_AndSelectsByRoll_IncludingBoundaryOne()
+        {
+            var e0 = ScriptableObject.CreateInstance<RunEventData>();
+            var e1 = ScriptableObject.CreateInstance<RunEventData>();
+            spawned.Add(e0);
+            spawned.Add(e1);
+            var candidates = new RunEventData[] { null, e0, null, e1, null };
+
+            Assert.That(RunEventRules.Pick(candidates, () => 0f), Is.SameAs(e0));
+            Assert.That(RunEventRules.Pick(candidates, () => 0.49f), Is.SameAs(e0));
+            Assert.That(RunEventRules.Pick(candidates, () => 0.5f), Is.SameAs(e1));
+            Assert.That(RunEventRules.Pick(candidates, () => 1f), Is.SameAs(e1));
+        }
+
+        [Test]
+        public void Pick_EmptyOrAllNullOrNullRoll_ReturnsNull()
+        {
+            var e0 = ScriptableObject.CreateInstance<RunEventData>();
+            spawned.Add(e0);
+
+            Assert.That(RunEventRules.Pick(null, () => 0f), Is.Null);
+            Assert.That(RunEventRules.Pick(new RunEventData[0], () => 0f), Is.Null);
+            Assert.That(RunEventRules.Pick(new RunEventData[] { null, null }, () => 0f), Is.Null);
+            Assert.That(RunEventRules.Pick(new[] { e0 }, null), Is.Null);
         }
     }
 }

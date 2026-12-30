@@ -47,10 +47,6 @@ namespace Prototype
         public static bool IsArenaStage(int stageNumber)
             => stageNumber == ArenaStageNumber || stageNumber == BossStageNumber;
 
-        /// <summary>이 번호가 웨이브로 도는 방인가.</summary>
-        public static bool IsWaveStage(int stageNumber)
-            => stageNumber >= 1 && stageNumber <= StageCount && !IsArenaStage(stageNumber);
-
         /// <summary>전사만 나오는 앞 스테이지의 동시 공격 허용치.</summary>
         public const int EarlyTokens = 2;
 

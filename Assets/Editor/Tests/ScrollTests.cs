@@ -17,6 +17,7 @@ namespace Prototype.Tests
         {
             foreach (Object o in spawned) Object.DestroyImmediate(o);
             spawned.Clear();
+            BalanceStub.Clear();
         }
 
         // ── 기다림 · 발동 ───────────────────────────────
@@ -136,7 +137,7 @@ namespace Prototype.Tests
             ScrollData[] pool =
             {
                 Scroll(ScrollTrigger.BattleStart, ScrollStat.MoveSpeed, 0.3f),
-                Scroll(ScrollTrigger.Death, ScrollStat.Revive, 0.3f),
+                Scroll(ScrollTrigger.Death, ScrollStat.Heal, 0.3f),
                 Scroll(ScrollTrigger.BattleStart, ScrollStat.GaugeCharge, 1f),
                 Scroll(ScrollTrigger.BattleStart, ScrollStat.SkillChance, 1f),
             };
@@ -180,7 +181,7 @@ namespace Prototype.Tests
             body.Stats.Set(StatType.DashCooldown, 0.6f);
             body.Stats.Set(StatType.MoveSpeed, 6f);
             float max = body.Combat.Health.MaxValue;
-            var relics = new RelicBody(body);
+            var relics = new BodyBonuses(body);
             var run = new RunProgression();
             run.AddScroll(Asset("DashRun"));
             Battle(run);
@@ -250,7 +251,7 @@ namespace Prototype.Tests
         public void Swiftness_SpeedsUpAttacks_UntilTheBattleEnds()
         {
             Entity body = NewBody<Ally>();
-            var relics = new RelicBody(body);
+            var relics = new BodyBonuses(body);
             var run = new RunProgression();
             run.AddScroll(Asset("Swiftness"));
             Battle(run);
@@ -268,17 +269,19 @@ namespace Prototype.Tests
         {
             Entity body = NewBody<Ally>();
             float atk = body.Stats.GetValue(StatType.AttackPower);
-            var relics = new RelicBody(body);
+            var relics = new BodyBonuses(body);
             var run = new RunProgression();
             run.AddScroll(Asset("Strength"));
             Battle(run);
 
             relics.Apply(run.Relics, run);
             Assert.That(body.Stats.GetValue(StatType.AttackPower), Is.EqualTo(atk * 1.2f).Within(0.001f));
+            Assert.That(body.SkillDamageScale, Is.EqualTo(1.2f).Within(0.001f), "스킬도 같은 비율");
 
             run.EndBattle();
             relics.Apply(run.Relics, run);
             Assert.That(body.Stats.GetValue(StatType.AttackPower), Is.EqualTo(atk).Within(0.001f));
+            Assert.That(body.SkillDamageScale, Is.EqualTo(1f).Within(0.001f));
         }
 
         [Test]
@@ -307,6 +310,48 @@ namespace Prototype.Tests
             watcher.Tick(run, hero, none, 0.1f);
             Assert.That(enemy.Health.CurValue, Is.EqualTo(full - 5f).Within(0.001f));
             Assert.That(enemy.CombatState, Is.EqualTo(CombatState.LightHit));
+        }
+
+        /// <summary>회복 스크롤 간격과 가시 경직은 표(<see cref="ScrollCatalog"/>)의 값을 쓴다.</summary>
+        [Test]
+        public void Watcher_UsesTheNumbersInTheCatalog()
+        {
+            var table = new SerializedObject(ScrollCatalog.Current);
+            float cooldown = ScrollCatalog.Current.LowHealthCooldown, stun = ScrollCatalog.Current.ThornsStun;
+            Set(5f, 0.6f);
+            try
+            {
+                Combat enemy = NewBody<Enemy>().Combat, hero = NewBody<Ally>().Combat;
+                var run = new RunProgression();
+                run.AddScroll(Asset("Thorns"));
+                run.AddScroll(Asset("Recovery"));
+                run.AddScroll(Asset("Recovery"));
+                Battle(run);
+                var watcher = new ScrollWatcher();
+                var none = new Entity[0];
+
+                watcher.OnDamage(run, enemy, hero, 1f);
+                hero.Health.SetRatio(0.1f);
+                watcher.Tick(run, hero, none, 0.1f);
+                enemy.Tick(0.5f);
+                Assert.That(enemy.CombatState, Is.EqualTo(CombatState.LightHit), "0.6초 동안 굳는다");
+                enemy.Tick(0.2f);
+                Assert.That(enemy.CombatState, Is.EqualTo(CombatState.Neutral));
+
+                hero.Health.SetRatio(0.1f);
+                watcher.Tick(run, hero, none, 4.9f);
+                Assert.That(run.Scrolls.Count, Is.EqualTo(1), "5초 안에는 또 안 쓴다");
+                watcher.Tick(run, hero, none, 0.2f);
+                Assert.That(run.Scrolls, Is.Empty);
+            }
+            finally { Set(cooldown, stun); }
+
+            void Set(float seconds, float stunSeconds)
+            {
+                table.FindProperty("lowHealthCooldown").floatValue = seconds;
+                table.FindProperty("thornsStun").floatValue = stunSeconds;
+                table.ApplyModifiedPropertiesWithoutUndo();
+            }
         }
 
         [Test]
@@ -338,8 +383,9 @@ namespace Prototype.Tests
         public void BasicAttack_TakesTheScaledTime(float attackSpeed, float windupSpeed)
         {
             Entity body = NewBody<Enemy>();
+            body.gameObject.AddComponent<BasicAttackProfile>();   // 평타 시간은 이 컴포넌트가 든다
             BasicAttackTiming t = body.GetBasicStageTiming(0);
-            Assume.That(t.windup, Is.GreaterThan(0f));
+            Assert.That(t.windup, Is.GreaterThan(0f), "선행 조건: 선딜이 있어야 전조 감속을 잴 수 있다");
             body.AttackSpeedScale = attackSpeed;
             body.WindupSpeedScale = windupSpeed;
 
@@ -387,7 +433,8 @@ namespace Prototype.Tests
         [Test]
         public void ChargeScale_DoublesGaugeRegen()
         {
-            var gauge = new TacticGauge(new TacticGauge.Config(100f, 5f, 1f, 0f, 0f, 0f, 0f)) { ChargeScale = 2f };
+            BalanceStub.Use<AssaultGaugeBalance>(("max", 100f), ("regen", 5f));
+            var gauge = new AssaultGauge { ChargeScale = 2f };
             gauge.Spend();
 
             gauge.Tick(1f);
@@ -407,7 +454,7 @@ namespace Prototype.Tests
 
             try
             {
-                BuffBarUI bar = RunBarUI.Create(owner.transform, RunBarUI.Mode.Battle).Buffs;
+                BuffBarHUD bar = RunBarHUD.Create(owner.transform, RunBarHUD.Mode.Battle).Buffs;
                 bar.Refresh();
                 Assert.That(bar.VisibleCount, Is.Zero);
 
@@ -444,7 +491,8 @@ namespace Prototype.Tests
                 var scroll = AssetDatabase.LoadAssetAtPath<ScrollData>(path);
                 Assert.That(scroll.scrollName, Is.Not.Empty, $"{path}: 이름이 없다");
                 Assert.That(scroll.description, Is.Not.Empty, $"{path}: 설명이 없다");
-                Assert.That(scroll.effects, Is.Not.Empty, $"{path}: 효과가 없다");
+                if (scroll.trigger != ScrollTrigger.Death)   // 부활의 숫자는 ReviveBalance에 있다
+                    Assert.That(scroll.effects, Is.Not.Empty, $"{path}: 효과가 없다");
                 Assert.That(ScrollCatalog.All().Contains(scroll), Is.True, $"{path}: ScrollCatalog에 안 넣었다");
             }
         }

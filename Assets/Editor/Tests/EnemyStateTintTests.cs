@@ -8,7 +8,7 @@ namespace Prototype.Tests
     /// <summary>
     /// 상태는 실제 타격 경로(<c>Combat.Attack</c>)로 만든다.
     /// <c>Combat.SetCombatState</c>가 private이라 밖에서 상태를 직접 세울 수 없다 —
-    /// RecentHitEnemyHUDTests와 같은 방식이다.
+    /// EnemyHealthHUDTests와 같은 방식이다.
     /// </summary>
     public class EnemyStateTintTests
     {
@@ -144,7 +144,7 @@ namespace Prototype.Tests
         }
 
         /// <summary>
-        /// 변종 프리팹(Enemy_Ranged · 옛 Enemy_Charger) 형태 — 루트에 몸이 붙어 있다.
+        /// 옛 변종 프리팹(Enemy_Charger) 형태 — 루트에 몸이 붙어 있다.
         /// 렌더러를 <b>Enemy보다 먼저</b> 붙여야 한다. Enemy.Awake가 즉시 돌면서
         /// EnemyStateTint를 붙이고, 그 Awake가 그 자리에서 색을 읽기 때문이다.
         /// </summary>

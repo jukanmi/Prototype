@@ -87,7 +87,7 @@ namespace Prototype.Tests
         [Test]
         public void RunBar_UsesIcons()
         {
-            RunBarUI bar = RunBarUI.Create(root.transform, RunBarUI.Mode.Overlay);
+            RunBarHUD bar = RunBarHUD.Create(root.transform, RunBarHUD.Mode.Overlay);
 
             Assert.That(bar.Gold.transform.parent.Find("Icon").GetComponent<Image>().sprite, Is.SameAs(UiTheme.Art.IconGold));
             Assert.That(bar.Hp.transform.parent.Find("Icon").GetComponent<Image>().sprite, Is.SameAs(UiTheme.Art.IconHp));

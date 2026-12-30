@@ -84,6 +84,12 @@ namespace Prototype.Tests
 
             asset.attackTokens = 99;
             Assert.That(asset.AttackTokens, Is.EqualTo(6));
+
+            asset.attackTokens = 2;
+            asset.specialTokens = 0;
+            Assert.That(asset.SpecialTokens, Is.EqualTo(1), "특수 행동을 아무도 못 쓰는 웨이브가 됐다");
+            asset.specialTokens = 5;
+            Assert.That(asset.SpecialTokens, Is.EqualTo(2), "특수 상한이 전체 상한을 넘었다");
         }
 
         /// <summary>보드가 훑을 목록이다. 중복이 섞이면 같은 경고가 여러 번 뜬다.</summary>

@@ -21,14 +21,13 @@ namespace Prototype.Tests
             foreach (ScrollData s in pool) Object.DestroyImmediate(s);
         }
 
-        [TestCase(false, 0.29f, true)]
-        [TestCase(false, 0.30f, false)]
-        [TestCase(true, 0.69f, true)]
-        [TestCase(true, 0.70f, false)]
-        public void Chance_DependsOnElite(bool elite, float roll, bool drops)
+        [TestCase(0.3f, 0.29f, true)]
+        [TestCase(0.3f, 0.30f, false)]
+        [TestCase(0.7f, 0.69f, true)]
+        [TestCase(0.7f, 0.70f, false)]
+        public void Drops_OnlyUnderTheChance(float chance, float roll, bool drops)
         {
-            var table = new ScrollDropTable { chance = 0.3f, eliteChance = 0.7f };
-            Assert.That(ScrollDropRules.Roll(table, elite, pool, roll, 0f) != null, Is.EqualTo(drops));
+            Assert.That(ScrollDropRules.Roll(chance, pool, roll, 0f) != null, Is.EqualTo(drops));
         }
 
         [TestCase(0f, 0)]
@@ -37,15 +36,14 @@ namespace Prototype.Tests
         [TestCase(1f, 2)]   // Random.value는 1도 낸다
         public void Pick_IsEven_AndStaysInRange(float roll, int index)
         {
-            var table = new ScrollDropTable { chance = 1f };
-            Assert.That(ScrollDropRules.Roll(table, false, pool, 0f, roll), Is.SameAs(pool[index]));
+            Assert.That(ScrollDropRules.Roll(1f, pool, 0f, roll), Is.SameAs(pool[index]));
         }
 
         [Test]
-        public void EmptyPoolOrNoTable_DropsNothing()
+        public void EmptyPoolOrNoChance_DropsNothing()
         {
-            Assert.That(ScrollDropRules.Roll(new ScrollDropTable { chance = 1f }, false, new ScrollData[0], 0f, 0f), Is.Null);
-            Assert.That(ScrollDropRules.Roll(null, false, pool, 0f, 0f), Is.Null);
+            Assert.That(ScrollDropRules.Roll(1f, new ScrollData[0], 0f, 0f), Is.Null);
+            Assert.That(ScrollDropRules.Roll(0f, pool, 0f, 0f), Is.Null);
         }
 
         /// <summary>음식 셋 · 스크롤 · 유물이 한꺼번에 떨어져도 좁은 방 밖이나 출구선 너머에 안 놓인다.</summary>

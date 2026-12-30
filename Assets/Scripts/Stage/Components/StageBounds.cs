@@ -42,8 +42,6 @@ namespace Prototype
         public float UnitMin { get; private set; }
         public float UnitMax { get; private set; }
 
-        public bool IsBlending => blend.IsBlending;
-
         private void Awake()
         {
             if (Instance != null && Instance != this) { Destroy(this); return; }

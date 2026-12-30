@@ -54,6 +54,12 @@ namespace Prototype
         /// <summary>공격권을 쥐고 덮치러 가는 데 쓴 시간. 휘두르기 시작하면 의미가 없다.</summary>
         private float approachTime;
 
+        /// <summary>
+        /// 이번 공격권으로 이미 휘둘렀는가. 덮치러 가는 적과 공격을 마치고 다시 쫓는 적은
+        /// 둘 다 "공격권을 쥐고 걷는 중"이라, 이게 없으면 끝낸 적이 자리를 계속 붙든다.
+        /// </summary>
+        private bool hasSwung;
+
         /// <summary>덮치는 데 이보다 오래 걸리면 포기하고 반납한다. 길 막힘으로 자리를 붙들지 않게.</summary>
         private const float ApproachTimeout = 3f;
 
@@ -71,7 +77,11 @@ namespace Prototype
         private const float PatrolArriveSqr = 0.0625f; // 0.25m 이내 정지
         private const float PatrolSpeedScale = 0.6f;
         private const float ApproachSpeedScale = 1.25f;
-        private const float KiteSpeedScale = 0.85f;
+        private const float DefaultRetreatSpeedScale = 0.85f;
+
+        /// <summary>물러날 때 배율. 데이터를 안 꽂은 프리팹은 0이라 기본값으로 떨어진다.</summary>
+        private float RetreatSpeedScale
+            => parameters.retreatSpeedScale > 0f ? parameters.retreatSpeedScale : DefaultRetreatSpeedScale;
 
         private AttackTokenCategory heldCategory;
 
@@ -85,9 +95,6 @@ namespace Prototype
 
         /// <summary>폴백 브레인. 프리팹 배선 검사용 읽기 전용 창구.</summary>
         public EnemyBrainAsset Brain => brain;
-
-        /// <summary>지금 특수 행동을 실행 중인지. 디버그 HUD가 읽는다.</summary>
-        public bool IsRunningSpecial => special != null && special.IsRunning;
 
         /// <summary>
         /// 특수 행동 실행기. 읽기 전용 창구다 —
@@ -184,6 +191,7 @@ namespace Prototype
             parameters.attackRange = data.attackRange;
             parameters.leashRange = data.leashRange;
             parameters.preferredMinRange = data.preferredMinRange;
+            parameters.retreatSpeedScale = data.retreatSpeedScale;
             parameters.specialRange = data.specialRange;
             parameters.patrolRange = data.patrolRange;
             parameters.specialOnAttackTurn = data.specialOnAttackTurn;
@@ -267,6 +275,14 @@ namespace Prototype
 
             EnemyBrainContext ctx = BuildContext(dt);
 
+            // 돌진만 하는 적은 돌진 사이에 거리를 벌리고 어슬렁거린다. 자리를 기다릴 때도 서 있지 않는다.
+            if (brain.Patrols && ProwlRules.ShouldProwl(in ctx))
+            {
+                if (Owner != null) Owner.SetTelegraph(false);
+                Prowl(in ctx, dt);
+                return;
+            }
+
             EnemyIntent intent = brain.Decide(ctx);
 
             // 근접 패트롤. 공격권이 없으면 링 위를 돌다가, 공격할 차례(쿨 완료 + 토큰 획득)가 오면 덮친다.
@@ -281,7 +297,8 @@ namespace Prototype
             }
 
             // 덮치는 중(공격권을 쥐고 아직 안 휘두름). 안 봐 주면 grace 로 곧장 반납되고 쿨타임까지 붙는다.
-            if (holdsToken && intent.kind == EnemyActionKind.Move && !IsSwinging)
+            // 이미 휘두른 적은 여기 안 걸린다 — grace 가 끝나는 대로 자리를 내준다.
+            if (IsApproaching && intent.kind == EnemyActionKind.Move)
             {
                 approachTime += dt;
 
@@ -292,7 +309,7 @@ namespace Prototype
                 }
 
                 tokenGrace = TokenGrace;
-                EnemyAttackTokens.For(heldCategory).TryAcquire(this, EnemyAttackTokens.Now, tokenLease);
+                EnemyAttackTokens.TryAcquire(heldCategory, this, EnemyAttackTokens.Now, tokenLease);
             }
 
             // 다구리 방지. 공격권을 못 얻은 적은 사거리 안에서 기다린다 —
@@ -313,13 +330,16 @@ namespace Prototype
 
             if (Owner != null && intent.kind == EnemyActionKind.Move)
             {
-                if (holdsToken && !IsSwinging)
+                if (IsApproaching)
                     Owner.MoveSpeedScale = ApproachSpeedScale;
                 else if (ctx.p.preferredMinRange > 0f && ctx.distance < ctx.p.preferredMinRange)
-                    Owner.MoveSpeedScale = KiteSpeedScale;
+                    Owner.MoveSpeedScale = RetreatSpeedScale;
             }
 
-            Drive(intent.command, intent.moveDirection);
+            if (intent.kind == EnemyActionKind.Move)
+                DriveToward(MoveGoal(in ctx, intent.moveDirection));
+            else
+                Drive(intent.command, intent.moveDirection);
 
             // 쿨 소모는 여기서 판단한다. 브레인이 별도 플래그를 돌려주면 항상 이 조건과 같은 값이 되어 중복이다.
             if (intent.command == Command.Attack)
@@ -386,7 +406,7 @@ namespace Prototype
 
             if (dir.sqrMagnitude > 0.0001f)
             {
-                Drive(Command.Move, dir);
+                DriveToward(entry.Target);
             }
 
             return true;
@@ -401,6 +421,9 @@ namespace Prototype
         /// <summary>지금 몸이 실제로 뭔가를 휘두르고 있는가. 임대를 갱신할지 판단한다.</summary>
         private bool IsSwinging
             => (Owner != null && Owner.IsBusy) || (special != null && special.IsRunning);
+
+        /// <summary>공격권을 쥐고 덮치러 가는 중인가. 휘두르고 난 뒤의 추격은 아니다.</summary>
+        private bool IsApproaching => AttackTokenRules.IsApproaching(holdsToken, hasSwung, IsSwinging);
 
         private AttackTokenCategory ResolveCategory(EnemyActionKind kind)
         {
@@ -419,7 +442,7 @@ namespace Prototype
             if (holdsToken && heldCategory != category)
                 ReleaseAttackToken();
 
-            if (!EnemyAttackTokens.For(category).TryAcquire(this, EnemyAttackTokens.Now, lease))
+            if (!EnemyAttackTokens.TryAcquire(category, this, EnemyAttackTokens.Now, lease))
                 return false;
 
             holdsToken = true;
@@ -427,7 +450,31 @@ namespace Prototype
             tokenLease = lease;
             tokenGrace = TokenGrace;
             approachTime = 0f;
+            hasSwung = false;
             return true;
+        }
+
+        // ── 길 돌아가기 ──────────────────────────────────
+
+        /// <summary>브레인이 대상 쪽이 아닌 곳(후퇴 · 줄 맞추기)을 고르면 이만큼 앞을 목표로 본다.</summary>
+        private const float FreeMoveLookahead = 1.5f;
+
+        private float bodyRadius;
+
+        private float BodyRadius => bodyRadius > 0f ? bodyRadius : bodyRadius = WalkBlockers.BodyRadiusOf(this);
+
+        /// <summary>브레인은 방향만 준다. 돌아가려면 어디까지 가려는지를 알아야 한다.</summary>
+        private Vector3 MoveGoal(in EnemyBrainContext ctx, Vector3 direction)
+        {
+            bool chasing = ctx.target != null && Vector3.Dot(direction, ctx.toTarget) > 0.99f * ctx.distance;
+            return chasing ? ctx.target.transform.position : transform.position + direction * FreeMoveLookahead;
+        }
+
+        /// <summary>목표까지 걷는다. 장애물 · 파괴물이 가로막으면 모서리를 돌아간다.</summary>
+        private void DriveToward(Vector3 goal)
+        {
+            Vector3 dir = WalkBlockers.Direction(transform.position, goal, BodyRadius);
+            if (dir.sqrMagnitude > 0.0001f) Drive(Command.Move, dir);
         }
 
         // ── 패트롤 ───────────────────────────────────────
@@ -492,11 +539,60 @@ namespace Prototype
                 }
 
                 if (Owner != null) Owner.MoveSpeedScale = PatrolSpeedScale;
-                Drive(Command.Move, toSlot.normalized);
+                DriveToward(slot);
                 return;
             }
 
             // 슬롯 6개가 모두 찼을 때의 기존 좌우 배회 폴백
+            UpdatePatrolSide(dt, wallMask);
+
+            float sideX = transform.position.x >= ctx.target.transform.position.x ? 1f : -1f;
+            Vector3 fallbackSlot = ctx.target.transform.position + new Vector3(sideX * PatrolRing(in ctx), 0f, patrolSide * PatrolZSpread);
+
+            Vector3 move = fallbackSlot - transform.position;
+            move.y = 0f;
+            if (move.sqrMagnitude < PatrolArriveSqr) return;
+
+            if (Owner != null) Owner.MoveSpeedScale = PatrolSpeedScale;
+            DriveToward(fallbackSlot);
+        }
+
+        /// <summary>돌진 사이의 움직임. 가까우면 물러나고, 거리가 벌어졌으면 위아래로 천천히 오간다.</summary>
+        private void Prowl(in EnemyBrainContext ctx, float dt)
+        {
+            LayerMask wallMask = Owner != null && Owner.Physics != null ? Owner.Physics.WallMask : default;
+            UpdatePatrolSide(dt, wallMask);
+
+            Vector3 self = transform.position;
+            Vector3 targetPos = ctx.target.transform.position;
+            Vector3 back = Vector3.right * ProwlRules.SideOf(self, targetPos);
+            float min = ctx.p.preferredMinRange;
+
+            bool tooClose = ctx.distance < min;
+            bool wallBehind = tooClose && WallFinder.DistanceToWall(self, back, wallMask, 0.9f) < 0.9f;
+
+            Vector3 goal = ProwlRules.Goal(self, targetPos, min, patrolSide, wallBehind);
+            Vector3 move = goal - self;
+            move.y = 0f;
+
+            if (move.sqrMagnitude < PatrolArriveSqr)
+            {
+                Owner?.Physics?.Face(ctx.toTarget);
+                return;
+            }
+
+            if (Owner != null)
+            {
+                if (tooClose) Owner.MoveSpeedScale = RetreatSpeedScale;
+                else if (ctx.distance <= min + ProwlRules.Band) Owner.MoveSpeedScale = PatrolSpeedScale;
+            }
+
+            DriveToward(goal);
+        }
+
+        /// <summary>위아래 어느 쪽으로 돌지 가끔 바꾼다. 벽이 가까우면 반대로 돌린다.</summary>
+        private void UpdatePatrolSide(float dt, LayerMask wallMask)
+        {
             patrolFlipTimer -= dt;
             if (patrolFlipTimer <= 0f)
             {
@@ -510,16 +606,6 @@ namespace Prototype
                 if (WallFinder.DistanceToWall(transform.position, zDir, wallMask, 0.9f) < 0.9f)
                     patrolSide = -patrolSide;
             }
-
-            float sideX = transform.position.x >= ctx.target.transform.position.x ? 1f : -1f;
-            Vector3 fallbackSlot = ctx.target.transform.position + new Vector3(sideX * PatrolRing(in ctx), 0f, patrolSide * PatrolZSpread);
-
-            Vector3 move = fallbackSlot - transform.position;
-            move.y = 0f;
-            if (move.sqrMagnitude < PatrolArriveSqr) return;
-
-            if (Owner != null) Owner.MoveSpeedScale = PatrolSpeedScale;
-            Drive(Command.Move, move.normalized);
         }
 
         /// <summary>
@@ -535,7 +621,8 @@ namespace Prototype
 
             if (IsSwinging)
             {
-                EnemyAttackTokens.For(heldCategory).TryAcquire(this, EnemyAttackTokens.Now, tokenLease);
+                hasSwung = true;
+                EnemyAttackTokens.TryAcquire(heldCategory, this, EnemyAttackTokens.Now, tokenLease);
                 tokenGrace = TokenGrace;
                 return;
             }
@@ -551,9 +638,11 @@ namespace Prototype
             if (!holdsToken) return;
 
             holdsToken = false;
+            hasSwung = false;
 
             if (handoffCooldown)
-                EnemyAttackTokens.For(heldCategory).Release(this, EnemyAttackTokens.Now, AttackTokenPool.HandoffCooldown);
+                EnemyAttackTokens.For(heldCategory).Release(this, EnemyAttackTokens.Now,
+                    AttackTokenRules.HandoffCooldownFor(brain != null && brain.IsBoss));
             else
                 EnemyAttackTokens.For(heldCategory).Release(this);
         }
@@ -601,7 +690,9 @@ namespace Prototype
             if (retargetTimer > 0f && target != null && target.isActiveAndEnabled && !target.Combat.IsDead) return;
 
             retargetTimer = retargetInterval;
-            target = FindNearestAlly();
+
+            // 어시스트로 나온 동료는 무적이라 IsTargetable 이 꺼져 있다. 이 함수가 걸러 준다.
+            target = BattleRegistry.NearestAlly(transform.position);
         }
 
         private EnemyBrainContext BuildContext(float dt)
@@ -633,6 +724,7 @@ namespace Prototype
                 attackReady = attackTimer <= 0f && !parameters.noBasicAttack,
                 specialReady = (readyMask & 1) != 0,
                 specialReadyMask = readyMask,
+                specialSlotTaken = !EnemyAttackTokens.CanAcquire(AttackTokenCategory.Heavy, this, EnemyAttackTokens.Now),
                 healthRatio = HealthRatio(),
                 p = p,
                 dt = dt,
@@ -661,25 +753,6 @@ namespace Prototype
 
             Energy hp = Owner.Combat.Health;
             return hp == null || hp.MaxValue <= 0f ? 1f : hp.Ratio;
-        }
-
-        private Entity FindNearestAlly()
-        {
-            Entity best = null;
-            float bestSqr = float.MaxValue;
-
-            foreach (Entity e in BattleRegistry.Allies)
-            {
-                if (e == null || e.Combat.IsDead) continue;
-
-                float sqr = (e.transform.position - transform.position).sqrMagnitude;
-                if (sqr >= bestSqr) continue;
-
-                bestSqr = sqr;
-                best = e;
-            }
-
-            return best;
         }
     }
 }

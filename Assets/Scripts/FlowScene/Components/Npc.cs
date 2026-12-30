@@ -14,7 +14,7 @@ namespace Prototype
         [Tooltip("한 칸이 대화창 한 장. 위에서부터 차례로 넘어간다. 비우면 대사 없이 바로 결과로 간다.")]
         [SerializeField, TextArea(2, 4)] private string[] lines = new string[0];
 
-        [Tooltip("서 있을 때 바라보는 쪽. 비전투 칸은 플레이어가 왼쪽에서 들어오므로 기본은 왼쪽이다. 몸(Physics)이 있을 때만 쓴다.")]
+        [Tooltip("서 있을 때 바라보는 쪽. 비전투 노드는 플레이어가 왼쪽에서 들어오므로 기본은 왼쪽이다. 몸(Physics)이 있을 때만 쓴다.")]
         [SerializeField] private Vector3 facing = Vector3.left;
 
         [Tooltip("대화창 위에 세울 그림. 비우면 몸 스프라이트를 그대로 쓴다(몸이 움직이면 같이 움직인다).")]

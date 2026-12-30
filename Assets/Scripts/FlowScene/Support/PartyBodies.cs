@@ -16,7 +16,7 @@ namespace Prototype
             // <b>파티 다섯 명분 기록이 통째로 날아간다</b> — PartyState.Capture 가 주인공을 통해
             // 동료를 훑기 때문이다.
             Player[] found = Object.FindObjectsByType<Player>(
-                FindObjectsInactive.Include, FindObjectsSortMode.None);
+                FindObjectsInactive.Include);
 
             if (found.Length == 0)
             {

@@ -18,6 +18,4 @@ MonoBehaviour:
   trigger: 2
   triggerValue: 0
   duration: 0
-  effects:
-  - stat: 7
-    value: 0.3
+  effects: []

@@ -193,18 +193,6 @@ namespace Prototype
         /// </summary>
         public bool UsesPoint => origin == SpawnOrigin.Point && !string.IsNullOrWhiteSpace(pointId);
 
-        /// <summary>저작이 온전한가. 거짓이면 그 줄은 자동 배치로 돈다.</summary>
-        public bool IsWellFormed => origin != SpawnOrigin.Point || UsesPoint;
-
-        /// <summary>같은 줄을 "남은 적 <paramref name="n"/> 이하"에 등장하도록 바꾼 사본.</summary>
-        public WaveSpawnEntry WhenAliveAtMost(int n)
-        {
-            WaveSpawnEntry e = this;
-            e.gate = SpawnGate.AliveAtMost;
-            e.aliveAtMost = Mathf.Max(0, n);
-            return e;
-        }
-
         /// <summary>자동 배치 한 줄.</summary>
         public static WaveSpawnEntry Auto(EnemyRole role,
                                           SpawnSide side = SpawnSide.Right,

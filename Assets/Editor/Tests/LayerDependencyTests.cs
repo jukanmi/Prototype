@@ -34,7 +34,7 @@ namespace Prototype.Tests
             { "Stage", 4f },
             { "Party", 4.5f },
             { "Progression", 5f },
-            { "Battle", 6f }, { "Deck", 6f },
+            { "Battle", 6f },
             { "FlowScene", 9f },
             { "Vfx", 10f },
         };
@@ -44,13 +44,8 @@ namespace Prototype.Tests
         /// </summary>
         private static readonly string[] Known =
         {
-            "Battle/Components/UI/RebindUI.cs → NodeWindows",
-            "Battle/Components/UI/RecentHitEnemyHUD.cs → EnemyStateLabel",
-            "Battle/Components/UI/StageResultUI.cs → NodeWindows",
-            "Battle/Support/SkillLogModel.cs → CombatStateVisuals",
             "Entities/Components/EntityAnimator.cs → SkillData",
             "Entities/Combat/Support/CombatEvents.cs → SkillData",
-            "Progression/Support/CardOffer.cs → SkillCutinUI",
         };
 
         /// <summary>타입이 아니라 이름만 같은 것.</summary>

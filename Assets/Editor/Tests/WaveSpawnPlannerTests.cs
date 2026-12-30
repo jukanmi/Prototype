@@ -507,7 +507,7 @@ namespace Prototype.Tests
         [Test]
         public void RangedSettle_AtMinPercent_IsOutsideRetreatRange()
         {
-            const string path = "Assets/Data/Enemy/Enemy_Ranged.asset";
+            const string path = "Assets/Data/Enemy/Enemy_GoblinBomber.asset";
             var data = UnityEditor.AssetDatabase.LoadAssetAtPath<EnemyData>(path);
             Assert.That(data, Is.Not.Null, $"{path} 가 없다");
 

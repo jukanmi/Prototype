@@ -30,9 +30,6 @@ namespace Prototype
         private float t;          // 0 = 열림, 1 = 닫힘
         private bool wantClosed;
 
-        public bool IsClosed => wantClosed && t >= 1f;
-        public bool IsOpen => !wantClosed && t <= 0f;
-
         private void Awake()
         {
             blocker = GetComponent<BoxCollider>();
@@ -46,14 +43,6 @@ namespace Prototype
 
         public void Close() => wantClosed = true;
         public void Open() => wantClosed = false;
-
-        /// <summary>연출 없이 즉시. 스테이지가 처음 올라올 때.</summary>
-        public void SnapOpen()
-        {
-            wantClosed = false;
-            t = 0f;
-            Apply();
-        }
 
         private void Update()
         {
@@ -86,8 +75,5 @@ namespace Prototype
             // 완전히 열리면 그림도 치운다. 반쯤 뜬 문짝이 하늘에 걸려 있으면 이상하다.
             panel.gameObject.SetActive(t > 0.001f);
         }
-
-        /// <summary>빌더가 문짝 그림을 물려 준다.</summary>
-        public void SetPanel(Transform value) => panel = value;
     }
 }

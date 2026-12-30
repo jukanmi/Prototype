@@ -149,7 +149,7 @@ namespace Prototype.Tests
         [Test]
         public void Defeat_UsesModal_RetryDanger_MenuPrimary()
         {
-            StageResultUI ui = StageResultUI.Create(owner.transform);
+            StageResultScreen ui = StageResultScreen.Create(owner.transform);
             ui.ShowDefeat(null, null);
 
             Transform panel = ui.transform.Find("Backdrop/Panel");
@@ -169,7 +169,7 @@ namespace Prototype.Tests
         [Test]
         public void AllClear_TitleIsGold()
         {
-            StageResultUI ui = StageResultUI.Create(owner.transform);
+            StageResultScreen ui = StageResultScreen.Create(owner.transform);
             ui.ShowAllClear(null);
 
             Text title = ui.transform.Find("Backdrop/Panel/Title").GetComponent<Text>();

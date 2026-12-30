@@ -331,8 +331,8 @@ MonoBehaviour:
     guardDamage: 0
     snapZ: 0
     impactOffset: {x: 0, y: 0, z: 0}
-  projectile: {fileID: 1455169963318175294, guid: 7b1a1af27213ad749be9bf2ef24b4d7e, type: 3}
-  projectileSpeed: 14
+  projectile: {fileID: 1455169963318175294, guid: 6cbbbc86436dc494397dc905935ff9db, type: 3}
+  projectileSpeed: 5.6
   projectileRange: 9
   projectilePierce: 0
   projectileBlast: 1

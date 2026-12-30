@@ -67,7 +67,7 @@ namespace Prototype.Tests
         [Test]
         public void EditorClosed_CardMapStaysClosed()
         {
-            Assert.That(AssaultEditorUI.IsOpen, Is.False, "전제가 깨졌다.");
+            Assert.That(AssaultEditorWindow.IsOpen, Is.False, "전제가 깨졌다.");
 
             switcher.Apply();
 

@@ -9,14 +9,16 @@ namespace Prototype
         [SerializeField] private float moveSpeed = 7f;
         [SerializeField] private float lingerSeconds = 0.15f;
         [SerializeField] private float formationSpacing = 1.15f;
-        private readonly Dictionary<Ally, AssistControlModule> controls = new Dictionary<Ally, AssistControlModule>();
-        private readonly List<AssistControlModule> formation = new List<AssistControlModule>();
+        private readonly Dictionary<Ally, AssistControl> controls = new Dictionary<Ally, AssistControl>();
+        private readonly List<AssistControl> formation = new List<AssistControl>();
         private readonly Queue<CastTicket> deferred = new Queue<CastTicket>();
         private bool recalling;
         public Player Hero { get; private set; }
         public float MoveSpeed => Mathf.Max(0.1f, moveSpeed);
         public float LingerSeconds => Mathf.Max(0f, lingerSeconds);
         public bool BulletMode { get; private set; }
+        public bool IsBusy(Ally ally)
+            => ally != null && controls.TryGetValue(ally, out AssistControl control) && control.IsBusy;
         public bool FormationReady
         {
             get { foreach (var c in formation) if (c != null && !c.InFormation) return false; return true; }
@@ -37,8 +39,8 @@ namespace Prototype
                 if (ally == null) continue;
                 Control[] oldControls = ally.GetComponents<Control>();
                 foreach (Control old in oldControls) old.enabled = false;
-                var control = ally.GetComponent<AssistControlModule>();
-                if (control == null) control = ally.gameObject.AddComponent<AssistControlModule>();
+                var control = ally.GetComponent<AssistControl>();
+                if (control == null) control = ally.gameObject.AddComponent<AssistControl>();
                 control.enabled = true;
                 control.Configure(this);
                 controls[ally] = control;
@@ -65,7 +67,7 @@ namespace Prototype
         {
             if (recalling || !request.IsValid || Hero == null || Hero.Combat.IsDead || !isActiveAndEnabled) return null;
             if (request.BulletTime && !BulletMode) return null;
-            if (!controls.TryGetValue(request.Caster, out AssistControlModule control)) return null;
+            if (!controls.TryGetValue(request.Caster, out AssistControl control)) return null;
             var ticket = new CastTicket(request, completed);
             if (!request.BulletTime && BulletMode) deferred.Enqueue(ticket);
             else
@@ -77,7 +79,7 @@ namespace Prototype
             return ticket;
         }
 
-        private void Activate(Ally ally, AssistControlModule control)
+        private void Activate(Ally ally, AssistControl control)
         {
             if (control.Phase != AssistPhase.Hidden) return;
             ally.gameObject.SetActive(true);
@@ -128,7 +130,7 @@ namespace Prototype
         /// <summary>총공격 한 칸을 마친 시전자를 바로 거둔다 — 걸어 나가지 않고 사라진다.</summary>
         public void Dismiss(Ally ally)
         {
-            if (ally != null && controls.TryGetValue(ally, out AssistControlModule control)
+            if (ally != null && controls.TryGetValue(ally, out AssistControl control)
                 && control.Phase == AssistPhase.Ready && !control.HasOrders)
                 Recycle(control);
         }
@@ -175,10 +177,12 @@ namespace Prototype
 
             point.x = Mathf.Clamp(point.x, minX, maxX);
             point.z = Mathf.Clamp(point.z, room.MinZ + RoomMargin, room.MaxZ - RoomMargin);
-            return point;
+
+            // 장애물 · 파괴물 속에 자리를 잡으면 끼어서 튕겨 나온다. 바로 옆으로 뺀다.
+            return WalkBlockers.StandPoint(point, WalkBlockers.DefaultBodyRadius);
         }
 
-        public void Recycle(AssistControlModule control)
+        public void Recycle(AssistControl control)
         {
             control.CancelAll();
             control.gameObject.SetActive(false);

@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Prototype.Tests
 {
     /// <summary>
-    /// 런 바의 [스킬 목록] → 보유 스킬 창(<see cref="SkillListUI"/>). 예전 "덱 N" 자리를 대신한다.
+    /// 런 바의 [스킬 목록] → 보유 스킬 창(<see cref="SkillListWindow"/>). 예전 "덱 N" 자리를 대신한다.
     /// </summary>
     public class SkillListTests
     {
@@ -15,10 +15,10 @@ namespace Prototype.Tests
         [TearDown]
         public void TearDown()
         {
-            if (SkillListUI.Current != null)
+            if (SkillListWindow.Current != null)
             {
-                SkillListUI.Current.Hide();
-                Object.DestroyImmediate(SkillListUI.Current.gameObject);
+                SkillListWindow.Current.Hide();
+                Object.DestroyImmediate(SkillListWindow.Current.gameObject);
             }
             PlayerInputController.SetSuspended(false);
 
@@ -44,7 +44,7 @@ namespace Prototype.Tests
             run.AddSkill(Skill("라"), 2);
             run.SetAssaultSlot(0, "가");
 
-            Assert.That(SkillListUI.Order(run), Is.EqualTo(new[] { "가", "나", "다", "라" }),
+            Assert.That(SkillListWindow.Order(run), Is.EqualTo(new[] { "가", "나", "다", "라" }),
                         "총공격에 든 스킬이 먼저, 나머지는 많은 순 · 같으면 이름 순이어야 한다.");
         }
 
@@ -55,19 +55,19 @@ namespace Prototype.Tests
             run.AddSkill(Skill("회전베기"), 2);
             run.AddSkill(Skill("방패치기"), 1);
 
-            SkillListUI.Open();
-            SkillListUI ui = SkillListUI.Current;
+            SkillListWindow.Open();
+            SkillListWindow ui = SkillListWindow.Current;
             ui.Fill(run);
 
             Assert.That(ui.RowCount, Is.EqualTo(2));
-            Assert.That(ui.RowNames.ToList(), Is.EqualTo(SkillListUI.Order(run)));
+            Assert.That(ui.RowNames.ToList(), Is.EqualTo(SkillListWindow.Order(run)));
         }
 
         [Test]
         public void Fill_EmptyRun_ShowsNoRows()
         {
-            SkillListUI.Open();
-            SkillListUI ui = SkillListUI.Current;
+            SkillListWindow.Open();
+            SkillListWindow ui = SkillListWindow.Current;
             ui.Fill(new RunProgression());
 
             Assert.That(ui.RowCount, Is.Zero);
@@ -78,18 +78,18 @@ namespace Prototype.Tests
         [Test]
         public void Toggle_OpensAndCloses()
         {
-            SkillListUI.Toggle();
-            Assert.That(SkillListUI.IsOpen, Is.True);
+            SkillListWindow.Toggle();
+            Assert.That(SkillListWindow.IsOpen, Is.True);
 
-            SkillListUI.Toggle();
-            Assert.That(SkillListUI.IsOpen, Is.False);
+            SkillListWindow.Toggle();
+            Assert.That(SkillListWindow.IsOpen, Is.False);
         }
 
         [Test]
         public void UsesModalSkeleton_AboveRunBar()
         {
-            SkillListUI.Open();
-            Transform panel = SkillListUI.Current.transform.Find("Backdrop/Panel");
+            SkillListWindow.Open();
+            Transform panel = SkillListWindow.Current.transform.Find("Backdrop/Panel");
 
             Assert.That(panel, Is.Not.Null, "스킬 목록이 공용 창 골격으로 안 지어졌다.");
             Assert.That(panel.Find("Title").GetComponent<UnityEngine.UI.Text>().text, Is.EqualTo("스킬 목록"));

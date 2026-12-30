@@ -14,7 +14,7 @@ namespace Prototype
         Physics = 1 << 2, // 착지 · 벽 접촉 · 넉백
         Skill = 1 << 3,   // 스킬 발동 · 다단 히트 · 효과
         Deck = 1 << 4,    // 드로우 · 셔플 · 소멸
-        Bullet = 1 << 5,  // 총공격 발동
+        Assault = 1 << 5, // 총공격 발동
         Combo = 1 << 6,   // 슬롯 배치 · 큐 실행 · 재타겟
         Predict = 1 << 7, // 예측 · 헛침 경고
 
@@ -64,7 +64,7 @@ namespace Prototype
                 case LogCategory.Physics: return "#B0B0B0";
                 case LogCategory.Skill: return "#FFD166";
                 case LogCategory.Deck: return "#C792EA";
-                case LogCategory.Bullet: return "#00E5FF";
+                case LogCategory.Assault: return "#00E5FF";
                 case LogCategory.Combo: return "#8AFF80";
                 case LogCategory.Predict: return "#F78C6C";
                 default: return "white";

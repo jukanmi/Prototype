@@ -237,8 +237,8 @@ namespace Prototype.Tests
             GameObject host = Load(HostPath);
 
             // 지휘키(E)를 읽는 주체. 몸에 두면 몸이 꺼질 때 함께 죽는다.
-            Assert.That(host.GetComponent<BattleCommander>(), Is.Not.Null,
-                "입력 호스트에 BattleCommander 가 없다 — E 가 아무 데서도 안 읽힌다.");
+            Assert.That(host.GetComponent<AssaultInput>(), Is.Not.Null,
+                "입력 호스트에 AssaultInput 이 없다 — E 가 아무 데서도 안 읽힌다.");
 
             Assert.That(host.GetComponent<PartyRoster>(), Is.Not.Null,
                 "입력 호스트에 PartyRoster 가 없다 — 주인공이 시작 자리에 서지 않는다.");

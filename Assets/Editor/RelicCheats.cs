@@ -23,7 +23,7 @@ namespace Prototype.EditorTools
             RunProgression run = RunProgression.Current;
             while (run.Relics.Count < max) run.AddRelic(Fake(run.Relics.Count));
 
-            RelicSwapUI.Open(Fake(max), result => Debug.Log($"[RelicCheats] 교체 창 결과 — {result}"));
+            RelicSwapWindow.Open(Fake(max), result => Debug.Log($"[RelicCheats] 교체 창 결과 — {result}"));
         }
 
         private static RelicData Fake(int i)

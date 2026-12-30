@@ -1,3 +1,4 @@
+using System.Reflection;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -40,6 +41,47 @@ namespace Prototype.Tests
             Assert.That(data, Is.Not.Null, $"{HeroData} 가 없다");
 
             Assert.That(data.runAttack.hitboxScale, Is.GreaterThan(1f), "달리기 공격 판정이 기본 크기 그대로다");
+        }
+
+        /// <summary>숫자만 적히고 콜라이더에는 안 걸린 적이 있다 — 평타 판정이 상자가 아니라 캡슐이라서였다.</summary>
+        [Test]
+        public void RunAttack_ReallyWidensTheCollider_ThenRestoresIt()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(HeroPrefab);
+            var data = AssetDatabase.LoadAssetAtPath<PlayerData>(HeroData);
+
+            // 열려 있는 씬의 몸을 때리지 않게 멀리 세운다.
+            GameObject go = Object.Instantiate(prefab, new Vector3(5000f, 0f, 5000f), Quaternion.identity);
+            try
+            {
+                var hero = go.GetComponent<Entity>();
+                Attack box = hero.BasicAttack;
+                var capsule = box.GetComponent<CapsuleCollider>();
+                Assert.That(capsule, Is.Not.Null, "평타 판정이 캡슐이 아니다 — 이 테스트를 새 모양에 맞출 것");
+
+                // 에디트 모드는 Awake를 안 부른다. 기본 크기를 기억하도록 직접 부른다.
+                typeof(Attack).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(box, null);
+                float radius = capsule.radius, height = capsule.height;
+                Vector3 at = box.transform.localPosition;
+                float tip = at.z + radius;
+
+                hero.ConfigureRunAttack(in data.runAttack);
+                hero.RunAttack = true;
+                box.Begin(hero.BuildBasicHit(0), default, hero.GetBasicStageHitbox(0));
+
+                Assert.That(capsule.radius, Is.EqualTo(radius * data.runAttack.hitboxScale).Within(0.001f));
+                Assert.That(box.transform.localPosition.z + capsule.radius, Is.GreaterThan(tip), "앞으로 더 안 닿는다");
+
+                box.End();
+
+                Assert.That(capsule.radius, Is.EqualTo(radius).Within(0.001f), "다음 평타가 넓은 채로 나간다");
+                Assert.That(capsule.height, Is.EqualTo(height).Within(0.001f));
+                Assert.That(box.transform.localPosition, Is.EqualTo(at));
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
         }
     }
 }

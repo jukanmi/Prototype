@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Prototype
 {
@@ -22,7 +23,7 @@ namespace Prototype
     ///
     /// <b>실행 순서 -200을 유지한다.</b> 프리팹화로 없어진 것이 아니다:
     /// <list type="bullet">
-    /// <item><see cref="Awake"/>가 만든 몸이 <c>PartyRoster</c> · <c>BulletTimeController</c> ·
+    /// <item><see cref="Awake"/>가 만든 몸이 <c>PartyRoster</c> · <c>CombatCoordinator</c> ·
     /// <c>CameraFollow</c>(0)의 <c>Awake</c>보다
     /// <b>먼저</b> 존재해야 한다. 그 넷의 <c>FindAnyObjectByType&lt;Player&gt;</c> 폴백이
     /// 살아 있는 이유이자, 그것이 안전한 이유다.</item>
@@ -47,18 +48,15 @@ namespace Prototype
         [Tooltip("비우면 같은 오브젝트에서 찾는다. 만든 주인공을 여기에 밀어 넣는다.")]
         [SerializeField] private PartyRoster roster;
 
-        [Tooltip("비우면 자식에서 찾는다. 만든 주인공을 여기에 밀어 넣는다 — 덱이 파티 카드를 걷는다.")]
-        [SerializeField] private BulletTimeController bulletTime;
+        [Tooltip("비우면 자식에서 찾는다. 만든 주인공을 여기에 밀어 넣는다 — 시작 스킬을 시드한다.")]
+        [FormerlySerializedAs("bulletTime")]
+        [SerializeField] private CombatCoordinator coordinator;
 
         [Header("단독 실행")]
         [Tooltip("Boot 씬을 거치지 않고 스테이지 씬만 Play 할 때 쓸 파티.\n\n" +
                  "Boot 를 거쳐 들어오면 GameManager(런의 주인)가 고른 조합이 이긴다 — " +
-                 "여기 값은 무시된다. BulletTimeController 의 standaloneStartupMode 와 같은 규칙이다.")]
+                 "여기 값은 무시된다. CombatCoordinator 의 standaloneStartupMode 와 같은 규칙이다.")]
         [SerializeField] private PartyLoadout standaloneLoadout;
-
-        [Header("부활 — 임시값(기획 미정)")]
-        [Tooltip("되살아난 직후 무적인 시간(초).")]
-        [Min(0f)] [SerializeField] private float reviveInvulnSeconds = 2f;
 
         /// <summary>실제로 쓰인 조합. 파티 선택 UI · 디버그 HUD가 읽는다.</summary>
         public PartyLoadout Loadout { get; private set; }
@@ -75,7 +73,7 @@ namespace Prototype
         private void Awake()
         {
             if (roster == null) roster = GetComponent<PartyRoster>();
-            if (bulletTime == null) bulletTime = GetComponentInChildren<BulletTimeController>(true);
+            if (coordinator == null) coordinator = GetComponentInChildren<CombatCoordinator>(true);
             if (partyRoot == null) partyRoot = transform;
 
             EnforceContainerTransform();
@@ -122,8 +120,8 @@ namespace Prototype
             List<ScrollData> fired = run.FireScrolls(ScrollTrigger.Death, 1);
             if (fired.Count == 0 && !run.TryUseRevive()) return false;
 
-            Hero.Combat.Revive(fired.Count > 0 ? fired[0].Sum(ScrollStat.Revive) : MetaRules.ReviveHpRatio,
-                               reviveInvulnSeconds);
+            var numbers = Balance.Get<ReviveBalance>();
+            Hero.Combat.Revive(numbers.HpRatio, numbers.InvulnSeconds);
 
             SkillVfx style = SkillVfx.Default;
             BattleVfxSink.Current?.Burst(Hero.Physics.GroundPosition, Hero.Physics.Height, 2f, in style);
@@ -154,16 +152,16 @@ namespace Prototype
 
         // ── 유물 · 스크롤 · 제단 강화 ────────────────────────────────────────
 
-        private readonly List<RelicBody> relicBodies = new List<RelicBody>();
+        private readonly List<BodyBonuses> relicBodies = new List<BodyBonuses>();
         private RunProgression relicRun;
         private MetaProgression meta;
 
         /// <summary>선 몸들의 기준값을 잡고 보유 유물 · 스크롤 · 제단 강화를 건다. 방 안에서 얻거나 마을에서 강화하면 그 자리에서 다시 건다.</summary>
         private void BindRelics()
         {
-            if (Hero != null) relicBodies.Add(new RelicBody(Hero));
+            if (Hero != null) relicBodies.Add(new BodyBonuses(Hero));
             foreach (Ally a in Members)
-                if (a != null) relicBodies.Add(new RelicBody(a));
+                if (a != null) relicBodies.Add(new BodyBonuses(a));
 
             relicRun = RunProgression.Current;
             relicRun.OnRelicsChanged += ApplyRelics;
@@ -209,7 +207,7 @@ namespace Prototype
             }
 
             BattleLog.Log(LogCategory.State,
-                $"파티 상태 복원 — 동료 {restored}명 · 전사 {state.DeadCount}명 · " +
+                $"파티 상태 복원 — 동료 {restored}명 · " +
                 $"주인공 체력 {state.HeroHpRatio:P0}", this);
         }
 
@@ -226,15 +224,10 @@ namespace Prototype
         /// <summary>
         /// 로드아웃대로 몸을 만든다.
         ///
-        /// <b>빈 칸과 전사한 동료는 아예 안 만든다.</b> 슬롯 시절에는 미리 구워진 몸을
+        /// <b>빈 칸은 아예 안 만든다.</b> 슬롯 시절에는 미리 구워진 몸을
         /// 지워야 했고, 그때 <c>SetActive(false)</c>를 <c>Destroy</c>보다 <b>먼저</b> 해야 한다는
         /// 함정이 있었다 — 안 그러면 그 몸이 한 프레임 동안 <see cref="BattleRegistry"/>에 올라
         /// 있지도 않을 동료를 적 AI가 타겟으로 잡았다. 만들지 않으면 그 함정 자체가 없다.
-        ///
-        /// 죽은 동료를 빈 칸과 똑같이 다루는 이유는 그대로다 — 죽은 상태로 세우려면
-        /// 사망 연출 · 레지스트리 · 상태머신이 한 번씩 더 돌아야 하는데, 3인 파티 경로
-        /// (<c>CollectPartyCards</c>의 skip · <c>AvailableRoles</c>에서 빠짐 ·
-        /// <c>DeckRules</c>의 목표 축소)가 이미 전부 성립한다.
         /// </summary>
         private void BuildParty()
         {
@@ -287,14 +280,6 @@ namespace Prototype
             {
                 PartyMemberData member = picked[i];
                 if (member == null) continue;
-
-                if (RunProgression.Current.Party.IsDead(member))
-                {
-                    BattleLog.Log(LogCategory.State,
-                        $"{member.Label} — 이번 런에서 전사했다. 몸을 만들지 않는다.", this);
-                    continue;
-                }
-
 
                 GameObject source = Resolve(member.prefab,
                                             defaultAllyPrefab != null ? defaultAllyPrefab.gameObject : null);
@@ -473,9 +458,9 @@ namespace Prototype
             else BattleLog.Warn(LogCategory.State,
                 "PartyRoster 가 없다 — 파티 명부가 안 만들어진다.", this);
 
-            if (bulletTime != null) bulletTime.SetHero(Hero);
+            if (coordinator != null) coordinator.SetHero(Hero);
             else BattleLog.Warn(LogCategory.State,
-                "BulletTimeController 가 없다 — 덱이 파티 카드를 못 걷는다.", this);
+                "CombatCoordinator 가 없다 — 시작 스킬을 시드할 수 없다.", this);
         }
 
         // ── 배치 ────────────────────────────────────────
