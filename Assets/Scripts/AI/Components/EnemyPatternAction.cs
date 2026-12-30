@@ -68,6 +68,8 @@ namespace Prototype
         public string telegraphClip;
         [Tooltip("발동 중 재생할 Animator 상태 이름. 비우면 안 바꾼다.")]
         public string activeClip;
+        [Tooltip("켜면 연타마다 발동 클립을 처음부터 다시 튼다. 한 번 휘두르는 클립으로 연속 베기를 만들 때 쓴다.")]
+        public bool replayClipPerHit;
 
         [Header("버프 (격노 등)")]
         [Tooltip("발동 시 공격력에 곱한다. 1 이하면 버프 없음.")]
@@ -361,6 +363,7 @@ namespace Prototype
             float window = Mathf.Max(0f, p.active - Mathf.Max(0f, p.firstHitDelay));
             while (hitsFired < total && t >= HitTime(window, hitsFired, total))
             {
+                if (p.replayClipPerHit && hitsFired > 0) PlayClip(p.activeClip, window / total);
                 box.Begin(BuildHit(p));
                 hitboxOpen = true;
                 hitboxCloseAt = phaseTime + Mathf.Max(0.01f, p.hitDuration);
@@ -393,7 +396,7 @@ namespace Prototype
                 case EnemySpecialPhase.Active:
                     if (p.cancelOnContact) Wire(p);
                     ApplyBuffs(p);
-                    PlayClip(p.activeClip, p.active);
+                    PlayClip(p.activeClip, p.replayClipPerHit ? p.active / Mathf.Max(1, p.hitCount) : p.active);
                     break;
 
                 case EnemySpecialPhase.Recovery:

@@ -14,12 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Prototype.EnemyData
   enemyId: Enemy_Duelist
   enemyName: "\uAC80\uAC1D"
-  hp: 40
+  hp: 100
   atk: 5
-  brain: {fileID: 11400000, guid: 1c69808f3f8ad9f43abb9ff92dfe6970, type: 2}
-  moveSpeed: 2
+  brain: {fileID: 11400000, guid: a1939eb7004042ed8f2fc9c80ddd6c2e, type: 2}
+  moveSpeed: 2.8
   attackRange: 0.8
-  attackInterval: 4
+  attackInterval: 2.5
   retargetInterval: 0.5
   leashRange: 14
   preferredMinRange: 0

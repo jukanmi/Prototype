@@ -136,6 +136,7 @@ Transform:
   - {fileID: 8918431283361384292}
   - {fileID: 4902101889167759731}
   - {fileID: 7966101527951443925}
+  - {fileID: 4468032390540349511}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!54 &1019599412254060021
@@ -245,11 +246,11 @@ MonoBehaviour:
   parrySuccessInvuln: 0.3
   parryCounterStun: 0.6
   parryCounterPush: 0.5
-  maxGuard: 0
-  defaultGuardDamage: 1
-  guardBreakDuration: 4
+  maxGuard: 96
+  defaultGuardDamage: 6
+  guardBreakDuration: 2.5
   guardRegenDelay: 3
-  guardRegen: 2
+  guardRegen: 6
 --- !u!114 &330743800689058968
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -846,3 +847,165 @@ MonoBehaviour:
     moveSpeedScale: 0
     attackIntervalScale: 0
     once: 0
+  - label: "\uB3CC\uC9C4 \uBCA0\uAE30"
+    chargeTime: 0
+    chargeClip: 
+    telegraph: 0.6
+    active: 0.4
+    recovery: 0.7
+    hitCount: 1
+    hitDuration: 0.4
+    damageScale: 1.8
+    hitbox: {fileID: 1524109553684419338}
+    hit:
+      damageData:
+        damage: 10
+      aerialDamage: 0
+      castDelay: 0
+      castRangeScale: {x: 0, y: 0, z: 0}
+      targetState: 0
+      nextState: 3
+      canOtg: 0
+      mode: 2
+      fixedDir: {x: 0, y: 0, z: 1}
+      pushDistance: 1
+      airborneHeight: 0
+      aerialAirborneHeight: 0
+      capAirborne: 0
+      pullAnchorRatio: 0
+      hitStunDuration: 0.45
+      guardDamage: 0
+      snapZ: 0
+    advanceSpeed: 13
+    cancelOnContact: 1
+    telegraphClip: 
+    activeClip: Attack
+    attackPowerScale: 0
+    moveSpeedScale: 0
+    attackIntervalScale: 0
+    once: 0
+  - label: "\uC5F0\uC18D \uBCA0\uAE30"
+    chargeTime: 0
+    chargeClip: 
+    telegraph: 0.5
+    active: 0.75
+    recovery: 0.6
+    hitCount: 3
+    hitDuration: 0.12
+    damageScale: 0.9
+    hitbox: {fileID: 1524109553684419338}
+    hit:
+      damageData:
+        damage: 10
+      aerialDamage: 0
+      castDelay: 0
+      castRangeScale: {x: 0, y: 0, z: 0}
+      targetState: 0
+      nextState: 1
+      canOtg: 0
+      mode: 0
+      fixedDir: {x: 0, y: 0, z: 1}
+      pushDistance: 0.3
+      airborneHeight: 0
+      aerialAirborneHeight: 0
+      capAirborne: 0
+      pullAnchorRatio: 0
+      hitStunDuration: 0.28
+      guardDamage: 0
+      snapZ: 0
+    advanceSpeed: 1.6
+    cancelOnContact: 0
+    telegraphClip: 
+    activeClip: Attack
+    replayClipPerHit: 1
+    attackPowerScale: 0
+    moveSpeedScale: 0
+    attackIntervalScale: 0
+    once: 0
+--- !u!1 &2052062971949159036
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4468032390540349511}
+  - component: {fileID: 3684632128702238844}
+  - component: {fileID: 1524109553684419338}
+  m_Layer: 0
+  m_Name: BladeHitbox
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4468032390540349511
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2052062971949159036}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.125, z: 0.95}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 612488449229320539}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &3684632128702238844
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2052062971949159036}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.4, y: 1.25, z: 1.8}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &1524109553684419338
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2052062971949159036}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d68ae93b93bd43041858cf1a2aca09b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.Attack
+  attacker: {fileID: 9028539018283597318}
+  hitData:
+    damageData:
+      damage: 0
+    aerialDamage: 0
+    castDelay: 0
+    castRangeScale: {x: 0, y: 0, z: 0}
+    targetState: 0
+    nextState: 0
+    canOtg: 0
+    mode: 0
+    fixedDir: {x: 0, y: 0, z: 0}
+    pushDistance: 0
+    airborneHeight: 0
+    aerialAirborneHeight: 0
+    capAirborne: 0
+    pullAnchorRatio: 0
+    hitStunDuration: 0
+    guardDamage: 0
+    snapZ: 0
+  impactVfx: 1
