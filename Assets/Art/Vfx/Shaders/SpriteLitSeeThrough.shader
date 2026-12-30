@@ -7,11 +7,9 @@ Shader "Prototype/SpriteLitSeeThrough"
         _MainTex("Diffuse", 2D) = "white" {}
         _MaskTex("Mask", 2D) = "white" {}
         _NormalMap("Normal Map", 2D) = "bump" {}
-        [HideInInspector] _HoleCenter("Hole Center (World)", Vector) = (0,0,0,0)
         _HoleRadius("Hole Radius", Float) = 0.78
         _HoleSoftness("Hole Softness", Range(0.01, 1)) = 0.15
         _HoleAlpha("Hole Alpha", Range(0, 1)) = 0.12
-        [HideInInspector] _HoleStrength("Hole Strength", Range(0, 1)) = 0
         [MaterialToggle] _ZWrite("ZWrite", Float) = 0
 
         // Legacy properties. They're here so that materials using this shader can gracefully fallback to the legacy sprite shader.
@@ -57,7 +55,7 @@ Shader "Prototype/SpriteLitSeeThrough"
             {
                 COMMON_2D_LIT_OUTPUTS
                 half4 color        : COLOR;
-                float2 holeOffset  : TEXCOORD4;
+                float2 viewPlane   : TEXCOORD4;
             };
 
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Lit2DCommon.hlsl"
@@ -65,24 +63,32 @@ Shader "Prototype/SpriteLitSeeThrough"
             // NOTE: Do not ifdef the properties here as SRP batcher can not handle different layouts.
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
-                float4 _HoleCenter;
                 float _HoleRadius;
                 float _HoleSoftness;
                 float _HoleAlpha;
-                float _HoleStrength;
             CBUFFER_END
 
+            // 한 명에 구멍 하나. xyz = 자리(월드), w = 세기. 개수는 SeeThroughView.MaxHoles 와 같아야 한다.
+            #define MAX_HOLES 8
+            float4 _Holes[MAX_HOLES];
+
             // 화면 평면에서 잰다. 기둥과 캐릭터는 깊이가 달라 월드 거리로 재면 원이 어긋난다.
-            float2 HoleOffset(float3 positionOS)
+            float2 ViewPlane(float3 positionOS)
             {
-                return TransformWorldToView(TransformObjectToWorld(positionOS)).xy
-                     - TransformWorldToView(_HoleCenter.xyz).xy;
+                return TransformWorldToView(TransformObjectToWorld(positionOS)).xy;
             }
 
-            half HoleFade(float2 offset)
+            // 겹친 구멍은 더 투명한 쪽을 따른다. 곱하면 겹친 자리만 더 진하게 뚫린다.
+            half HoleFade(float2 viewPlane)
             {
-                float outside = smoothstep(_HoleRadius * (1.0 - _HoleSoftness), _HoleRadius, length(offset));
-                return lerp(1.0, lerp(_HoleAlpha, 1.0, outside), _HoleStrength);
+                float fade = 1.0;
+                for (int i = 0; i < MAX_HOLES; i++)
+                {
+                    float gap = length(viewPlane - TransformWorldToView(_Holes[i].xyz).xy);
+                    float outside = smoothstep(_HoleRadius * (1.0 - _HoleSoftness), _HoleRadius, gap);
+                    fade = min(fade, lerp(1.0, lerp(_HoleAlpha, 1.0, outside), _Holes[i].w));
+                }
+                return fade;
             }
 
             Varyings LitVertex(Attributes input)
@@ -93,7 +99,7 @@ Shader "Prototype/SpriteLitSeeThrough"
 
                 Varyings o = CommonLitVertex(input);
                 o.color = input.color * _Color * unity_SpriteColor;
-                o.holeOffset = HoleOffset(input.positionOS);
+                o.viewPlane = ViewPlane(input.positionOS);
 
                 return o;
             }
@@ -101,7 +107,7 @@ Shader "Prototype/SpriteLitSeeThrough"
             half4 LitFragment(Varyings input) : SV_Target
             {
                 half4 color = input.color;
-                color.a *= HoleFade(input.holeOffset);
+                color.a *= HoleFade(input.viewPlane);
                 return CommonLitFragment(input, color);
             }
             ENDHLSL
@@ -139,11 +145,9 @@ Shader "Prototype/SpriteLitSeeThrough"
             // NOTE: Do not ifdef the properties here as SRP batcher can not handle different layouts.
             CBUFFER_START( UnityPerMaterial )
                 half4 _Color;
-                float4 _HoleCenter;
                 float _HoleRadius;
                 float _HoleSoftness;
                 float _HoleAlpha;
-                float _HoleStrength;
             CBUFFER_END
 
             Varyings NormalsRenderingVertex(Attributes input)
@@ -189,7 +193,7 @@ Shader "Prototype/SpriteLitSeeThrough"
             {
                 COMMON_2D_OUTPUTS
                 half4 color : COLOR;
-                float2 holeOffset  : TEXCOORD4;
+                float2 viewPlane   : TEXCOORD4;
             };
 
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/2DCommon.hlsl"
@@ -201,24 +205,32 @@ Shader "Prototype/SpriteLitSeeThrough"
             // NOTE: Do not ifdef the properties here as SRP batcher can not handle different layouts.
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
-                float4 _HoleCenter;
                 float _HoleRadius;
                 float _HoleSoftness;
                 float _HoleAlpha;
-                float _HoleStrength;
             CBUFFER_END
 
+            // 한 명에 구멍 하나. xyz = 자리(월드), w = 세기. 개수는 SeeThroughView.MaxHoles 와 같아야 한다.
+            #define MAX_HOLES 8
+            float4 _Holes[MAX_HOLES];
+
             // 화면 평면에서 잰다. 기둥과 캐릭터는 깊이가 달라 월드 거리로 재면 원이 어긋난다.
-            float2 HoleOffset(float3 positionOS)
+            float2 ViewPlane(float3 positionOS)
             {
-                return TransformWorldToView(TransformObjectToWorld(positionOS)).xy
-                     - TransformWorldToView(_HoleCenter.xyz).xy;
+                return TransformWorldToView(TransformObjectToWorld(positionOS)).xy;
             }
 
-            half HoleFade(float2 offset)
+            // 겹친 구멍은 더 투명한 쪽을 따른다. 곱하면 겹친 자리만 더 진하게 뚫린다.
+            half HoleFade(float2 viewPlane)
             {
-                float outside = smoothstep(_HoleRadius * (1.0 - _HoleSoftness), _HoleRadius, length(offset));
-                return lerp(1.0, lerp(_HoleAlpha, 1.0, outside), _HoleStrength);
+                float fade = 1.0;
+                for (int i = 0; i < MAX_HOLES; i++)
+                {
+                    float gap = length(viewPlane - TransformWorldToView(_Holes[i].xyz).xy);
+                    float outside = smoothstep(_HoleRadius * (1.0 - _HoleSoftness), _HoleRadius, gap);
+                    fade = min(fade, lerp(1.0, lerp(_HoleAlpha, 1.0, outside), _Holes[i].w));
+                }
+                return fade;
             }
 
             Varyings UnlitVertex(Attributes input)
@@ -229,14 +241,14 @@ Shader "Prototype/SpriteLitSeeThrough"
 
                 Varyings o = CommonUnlitVertex(input);
                 o.color = input.color *_Color * unity_SpriteColor;
-                o.holeOffset = HoleOffset(input.positionOS);
+                o.viewPlane = ViewPlane(input.positionOS);
                 return o;
             }
 
             half4 UnlitFragment(Varyings input) : SV_Target
             {
                 half4 color = input.color;
-                color.a *= HoleFade(input.holeOffset);
+                color.a *= HoleFade(input.viewPlane);
                 return CommonUnlitFragment(input, color);
             }
             ENDHLSL
