@@ -9,17 +9,22 @@ namespace Prototype
     {
         private void FireNextHit()
         {
-            if (nextHitIndex >= data.hitDataList.Count) return;
+            if (nextHitIndex >= HitCount) return;
 
             if (nextHitIndex == 0) CombatDebug.ActivateAction(this);
-            HitData hit = data.hitDataList[nextHitIndex];
+
+            // 타수는 첫 타 순간에 한 번만 정한다. 치는 도중 대상이 내려앉아도 줄지 않는다.
+            if (nextHitIndex == 0 && data.aerialBonusHits > 0 && TargetIsAerial)
+                bonusHits = data.aerialBonusHits;
+
+            HitData hit = data.hitDataList[Mathf.Min(nextHitIndex, data.hitDataList.Count - 1)];
 
             // 카드가 실어 보낸 배율(황금 카드)을 곱한다.
             // 넉백은 건드리지 않는다 — 황금은 데미지만 키우는 물건이라, 밀어내는 힘까지
             // 커지면 콤보 연계 거리가 카드 등급에 따라 달라져 체인이 무너진다.
             hit.damageData.damage *= ctx.DamageScale;
 
-            bool last = nextHitIndex == data.hitDataList.Count - 1;
+            bool last = nextHitIndex == HitCount - 1;
 
             // 시전자 이동 (일섬 파고들기, 백스탭, 돌진 등).
             // stepDistance가 지정되어 있으면 그 거리만큼 이동하고,
@@ -33,8 +38,13 @@ namespace Prototype
             if (stepDist > 0.001f) StepCaster(stepDist);
 
             if (data.IsRanged) LaunchProjectile(in hit);
-            else if (IsAreaCaster) FireArea(in hit);
-            else FireMelee(in hit);
+            else
+                VictimEffects.Strike(data, in ctx, () =>
+                {
+                    if (TryOverrideHit(in hit)) return;
+                    if (IsAreaCaster) FireArea(in hit);
+                    else FireMelee(in hit);
+                });
 
             if (stepDist < -0.001f) StepCaster(stepDist);
 
@@ -46,11 +56,22 @@ namespace Prototype
             fx?.OnHit(nextHitIndex);
 
             BattleLog.Log(LogCategory.Skill,
-                $"  └ {data.skillName} {nextHitIndex + 1}/{data.hitDataList.Count}타 발동 (t={timer:0.##}s)", ctx.caster);
+                $"  └ {data.skillName} {nextHitIndex + 1}/{HitCount}타 발동 (t={timer:0.##}s)", ctx.caster);
 
             nextHitIndex++;
-            nextHitTime = data.HitTime(nextHitIndex);
+            nextHitTime = HitTimeOf(nextHitIndex);
             if (last) CombatDebug.RecoverAction(this);
+        }
+
+        /// <summary>판정을 대신 치는 효과가 있으면 그쪽에 맡긴다.</summary>
+        private bool TryOverrideHit(in HitData hit)
+        {
+            if (data.effects == null) return false;
+
+            SkillVfx style = data.vfx.AsSkill();
+            for (int i = 0; i < data.effects.Count; i++)
+                if (data.effects[i] is IHitOverride instead && instead.TryStrike(in ctx, in hit, in style)) return true;
+            return false;
         }
 
         /// <summary>시전자를 옮긴다. 양수면 전방/대상 방향, 음수면 후방(백스탭). 벽 앞에서 멈춘다.</summary>
@@ -161,7 +182,8 @@ namespace Prototype
                 if (attacker != null && phys != null)
                 {
                     Vector3 range = CastRange(in hit);
-                    Vector3 center = castOrigin + phys.Facing * (range.z * 0.5f);
+                    Vector3 center = castOrigin + phys.Facing * (range.z * 0.5f)
+                                     + Vector3.up * (AerialTargetHeight() * 0.5f);   // BoxStrike의 높이 기준에 맞춘다
                     SkillVfx fixedStyle = data.vfx.AsSkill();
                     EffectUtil.BoxStrike(center, range, phys.Facing, attacker, in hit, in fixedStyle);
                     return;
@@ -257,8 +279,7 @@ namespace Prototype
 
             // 원거리는 이동하지 않으므로 대상이 사거리 밖이면 아무 일도 없이 소멸한다.
             // 반경 기반 헛침 경고로는 안 잡히는 경우라 여기서 남긴다.
-            // 도착 폭발은 사거리가 곧 대상까지 거리라 이 경고가 거짓말이 된다 — 건너뛴다.
-            if (ctx.target != null && !data.detonateOnArrival)
+            if (ctx.target != null)
             {
                 Vector3 gap = ctx.target.Physics.GroundPosition - phys.GroundPosition;
                 gap.y = 0f;
@@ -271,63 +292,42 @@ namespace Prototype
 
             Vector3 from = shot.Muzzle(phys);
             Vector3 dir = AimDirection(phys, shot, from);
-            float range = data.projectileRange;
+            // 범위를 적은 투사체(관통 연사)는 그 폭만큼 굵게 쓸고 지나간다. 이 탄 한 발에만 적용된다.
+            if (hit.HasCastRange && shot.TryGetComponent(out SphereCollider ball))
+                ball.radius = CastRange(in hit).x * 0.5f;
 
-            // 도착 폭발은 탄착점이 곧 사거리 끝 — 투사체가 총구에서 출발하므로 거리를 그대로 넘긴다.
-            // 대상이 없으면 그냥 사거리 끝에서 터진다.
-            if (data.detonateOnArrival && TryGetArrivalPoint(in hit, out Vector3 aim))
-            {
-                dir = aim - from;
-                range = dir.magnitude;
-            }
+            HookVictimEffects(shot);
 
             shot.Launch(ctx.caster.Combat, in hit,
                         from, dir,
-                        data.projectileSpeed, range, data.projectilePierce,
-                        phys.WallMask, layer, in style, BlastRadius(in hit),
-                        data.detonateOnArrival);
+                        data.projectileSpeed, data.projectileRange, data.projectilePierce,
+                        phys.WallMask, layer, in style, BlastRadius(in hit));
         }
 
         /// <summary>
-        /// 모든 타격(투사체 도착 폭발 · 대상 기준 히트스캔 · 장판)의 공통 착탄/타격 위치.
-        /// 대상 정중앙 + 타별 impactOffset(대상 크기 배수). 대상이 없으면 ctx.Origin.
+        /// 맞은 적에게 거는 효과를 탄에 매단다. 시전이 끝난 뒤에 맞아도 걸려야 해서 상태가 아니라 탄이 들고 간다.
         /// </summary>
-        private Vector3 GetImpactPoint(in HitData hit) => TargetPoint(in hit, hurtboxCenter: true);
+        private void HookVictimEffects(Projectile shot)
+        {
+            if (data.effects == null || !shot.TryGetComponent(out Attack hitbox)) return;
+
+            SkillContext cast = ctx;
+            for (int i = 0; i < data.effects.Count; i++)
+                if (data.effects[i] is IVictimEffect effect)
+                    hitbox.OnHit += victim => effect.OnHit(in cast, victim);
+        }
 
         /// <summary>
-        /// 대상 위치 기준 타격(BoxStrike)의 판정 중심.
-        /// 대상 위치 + 타별 impactOffset(대상 크기 배수).
-        /// BoxStrike의 높이 판정(GroundPosition.y + Height * 0.5f)에 맞춘다.
+        /// 대상 위치 기준 타격(BoxStrike)의 판정 중심 — 대상 위치 + 타별 impactOffset(대상 크기 배수).
+        /// 높이는 BoxStrike의 판정(GroundPosition.y + Height * 0.5f)에 맞춘다. 대상이 없으면 ctx.Origin.
         /// </summary>
-        private Vector3 GetTargetImpactCenter(in HitData hit) => TargetPoint(in hit, hurtboxCenter: false);
-
-        /// <summary>
-        /// 대상 기준점 + impactOffset(대상 크기 배수). 기준 높이만 갈린다 —
-        /// <paramref name="hurtboxCenter"/>면 Height 위에 얹은 허트박스 정중앙, 아니면 Height 절반.
-        /// 대상이 없으면 ctx.Origin.
-        /// </summary>
-        private Vector3 TargetPoint(in HitData hit, bool hurtboxCenter)
+        private Vector3 GetTargetImpactCenter(in HitData hit)
         {
             if (ctx.target == null || ctx.target.Physics == null) return ctx.Origin;
 
-            Vector3 size = ctx.target.HurtboxSize;
-            float height = ctx.target.Physics.Height;
-            float up = hurtboxCenter ? height + size.y * 0.5f : height * 0.5f;
-
-            return ctx.target.Physics.GroundPosition + Vector3.up * up + Vector3.Scale(hit.impactOffset, size);
-        }
-
-        /// <summary>
-        /// 도착 폭발의 탄착점 — 대상 히트박스 정중앙 + 타별 오프셋(히트박스 배수).
-        /// 발사와 프리뷰가 같은 점을 봐야 "표시한 자리에서 터진다"가 성립한다.
-        /// </summary>
-        private bool TryGetArrivalPoint(in HitData hit, out Vector3 aim)
-        {
-            aim = default;
-            if (ctx.target == null || ctx.target.Physics == null) return false;
-
-            aim = GetImpactPoint(in hit);
-            return true;
+            return ctx.target.Physics.GroundPosition
+                 + Vector3.up * (ctx.target.Physics.Height * 0.5f)
+                 + Vector3.Scale(hit.impactOffset, ctx.target.HurtboxSize);
         }
 
         /// <summary>

@@ -102,8 +102,8 @@ namespace Prototype
             if (instance != this) return;
             instance = null;
 
-            // 아래에 상점이 있거나 결과 대화가 이어 떴으면 조작 잠금은 그 창이 쥐고 있다.
-            if (!done || !GameplayModal.IsOpen) PlayerInputController.SetSuspended(false);
+            // 제 잠금만 푼다. 아래의 상점이나 이어 뜬 결과 대화가 건 잠금은 그대로 남는다.
+            PlayerInputController.SetSuspended(false);
         }
 
         // ── 고르기 ──────────────────────────────────────

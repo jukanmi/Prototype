@@ -199,9 +199,9 @@ namespace Prototype
             if (sequence == null || !sequence.IsRunning) return;
 
             EnemySpecialPhase before = sequence.Phase;
-            sequence.Tick(IsWindup(before) ? dt * owner.WindupSpeedScale : dt, aim);
+            sequence.Tick(dt * PaceOf(before), aim);
             EnemySpecialPhase after = sequence.Phase;
-            owner.ActionPace = IsWindup(after) ? owner.WindupSpeedScale : 1f;
+            owner.ActionPace = PaceOf(after);
 
             if (before != after) HandleTransition(after);
 
@@ -230,6 +230,16 @@ namespace Prototype
             // 적중이 발동을 끊었다. 구독이 남아 있으면 아직 정리 전이다.
             if (wired && sequence.Phase == EnemySpecialPhase.Recovery)
                 HandleTransition(EnemySpecialPhase.Recovery);
+        }
+
+        /// <summary>
+        /// 이 단계의 빠르기. 공격 속도(<see cref="Entity.AttackSpeedScale"/> — 냉기가 늦춘다)와 전조 감속을 곱한다.
+        /// 발동에는 안 건다. 판정이 열린 시간이 늘어나면 돌진이 더 멀리 가서 느려진 적이 오히려 세진다.
+        /// </summary>
+        private float PaceOf(EnemySpecialPhase phase)
+        {
+            if (phase == EnemySpecialPhase.Active) return 1f;
+            return owner.AttackSpeedScale * (IsWindup(phase) ? owner.WindupSpeedScale : 1f);
         }
 
         /// <summary>전조인가 — 차징과 예고. 전조 감속(<see cref="Entity.WindupSpeedScale"/>)이 걸리는 구간이다.</summary>

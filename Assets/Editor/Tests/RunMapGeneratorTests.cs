@@ -496,15 +496,15 @@ namespace Prototype.Tests
         }
 
         /// <summary>
-        /// 초반 두 층만 웨이브를 2개로 줄인다(QA). Stage_01 · Stage_03은 뒤층에도 나오므로 씬이 아니라 층이 정한다.
-        /// Stage_01의 강화 개체는 3번째 웨이브에 있어 이 상한이 1층의 강화 개체도 같이 막는다.
+        /// 2층만 웨이브를 2개로 줄인다(QA). Stage_03은 뒤층에도 나오므로 씬이 아니라 층이 정한다.
+        /// 1층은 전용 씬(S01_N01)이 웨이브 3개를 저작한 대로 돈다 — 상한이 남으면 강화 개체가 나오는 3웨이브가 잘린다.
         /// </summary>
         [Test]
-        public void MainRecipe_OnlyTheFirstTwoFloors_LimitWaves()
+        public void MainRecipe_OnlyTheSecondFloor_LimitsWaves()
         {
             var recipe = AssetDatabase.LoadAssetAtPath<RunMapRecipe>(MainRecipePath);
             Assert.That(recipe, Is.Not.Null);
-            Assert.That(recipe.floors.Select(f => f.maxWaves), Is.EqualTo(new[] { 2, 2, 0, 0, 0 }));
+            Assert.That(recipe.floors.Select(f => f.maxWaves), Is.EqualTo(new[] { 0, 2, 0, 0, 0 }));
 
             Assert.That(recipe.TryGenerate(1, out RunMap map, out _), Is.True);
             foreach (MapNode n in map.Nodes)
@@ -516,7 +516,7 @@ namespace Prototype.Tests
         /// 레시피 값이 바뀌면 이 테스트도 같이 바꾼다. 조용히 바뀌는 것만 막는다.
         /// </summary>
         [Test]
-        public void MainRecipe_StartsAtStage01_EndsAtStageBoss()
+        public void MainRecipe_StartsAtN01_EndsAtBoss()
         {
             var recipe = AssetDatabase.LoadAssetAtPath<RunMapRecipe>(MainRecipePath);
             Assert.That(recipe, Is.Not.Null);
@@ -525,7 +525,7 @@ namespace Prototype.Tests
             {
                 Assert.That(recipe.TryGenerate(seed, out RunMap map, out _), Is.True);
 
-                Assert.That(map.NodesOn(0).Select(n => n.Scene), Is.EqualTo(new[] { SceneNames.Stage01 }));
+                Assert.That(map.NodesOn(0).Select(n => n.Scene), Is.EqualTo(new[] { SceneNames.NodeN01 }));
 
                 MapNode boss = map.NodesOn(map.LastFloor).Single();
                 Assert.That(boss.Kind, Is.EqualTo(MapNodeKind.Boss));

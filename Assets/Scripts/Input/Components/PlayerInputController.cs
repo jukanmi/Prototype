@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -206,30 +208,44 @@ namespace Prototype
         /// 설정 화면 같은 모달이 떠 있는 동안 게임 조작을 잠근다.
         /// 안 잠그면 키 설정을 보는 내내 뒤에서 캐릭터가 움직인다.
         /// UI 맵은 잠그지 않는다 — 창을 닫을 길까지 막힌다.
+        ///
+        /// 잠근 창이 하나라도 남아 있으면 참이다. 여닫는 쪽은 <see cref="SetSuspended"/>를 쓴다.
         /// </summary>
         public bool GameplaySuspended
         {
-            get => gameplaySuspended;
-            set
-            {
-                if (gameplaySuspended == value) return;
-                gameplaySuspended = value;
-
-                if (!isActiveAndEnabled) return;
-
-                if (gameplaySuspended) gameplayMap?.Disable();
-                else gameplayMap?.Enable();
-
-                // 카드 조작 맵은 InputMapSwitcher가 다음 프레임에 맞춘다.
-            }
+            get => suspendOwners.Count > 0;
+            set => Suspend(nameof(GameplaySuspended), value);
         }
 
-        private bool gameplaySuspended;
+        /// <summary>지금 조작을 잠그고 있는 쪽들. 창이 겹치면 여럿이다.</summary>
+        private readonly HashSet<string> suspendOwners = new HashSet<string>();
 
-        /// <summary>인스턴스가 있으면 <see cref="GameplaySuspended"/>를 맞춘다. 모달 UI들이 여닫을 때 부른다.</summary>
-        public static void SetSuspended(bool value)
+        /// <summary>
+        /// 인스턴스가 있으면 조작을 잠그거나 푼다. 모달 UI들이 여닫을 때 부른다.
+        ///
+        /// 잠금은 <b>부른 파일마다 따로</b> 센다. 상점 위에 뜬 설정 창이 닫혀도 상점의 잠금은 남는다.
+        /// 횟수가 아니라 이름으로 세므로 같은 창이 여러 번 잠그거나 풀어도 된다.
+        /// 대신 잠근 쪽이 닫힐 때 <b>반드시</b> 직접 풀어야 한다 — 다른 창이 대신 풀어 주지 않는다.
+        /// </summary>
+        /// <param name="owner">비워 둔다. 컴파일러가 부른 파일 경로를 채운다.</param>
+        public static void SetSuspended(bool value, [CallerFilePath] string owner = "")
         {
-            if (Instance != null) Instance.GameplaySuspended = value;
+            if (Instance != null) Instance.Suspend(owner, value);
+        }
+
+        private void Suspend(string owner, bool value)
+        {
+            bool before = GameplaySuspended;
+
+            if (value) suspendOwners.Add(owner);
+            else suspendOwners.Remove(owner);
+
+            if (before == GameplaySuspended || !isActiveAndEnabled) return;
+
+            if (GameplaySuspended) gameplayMap?.Disable();
+            else gameplayMap?.Enable();
+
+            // 카드 조작 맵은 InputMapSwitcher가 다음 프레임에 맞춘다.
         }
 
         // ── 수명 ────────────────────────────────────────────
@@ -276,7 +292,7 @@ namespace Prototype
             // PlayerInput은 defaultActionMap 하나만 켜 준다. 나머지는 직접 켠다.
             // 카드 조작 맵은 InputMapSwitcher가 편집창을 보고 열어 준다 —
             // 여기서 켜 두면 실시간 전투 중 이동키가 편집창 이동으로도 먹는다.
-            if (!gameplaySuspended) gameplayMap?.Enable();
+            if (!GameplaySuspended) gameplayMap?.Enable();
             uiMap?.Enable();
         }
 
