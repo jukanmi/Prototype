@@ -88,13 +88,15 @@ namespace Prototype.EditorTools
         /// </summary>
         internal static readonly Entry[] All =
         {
-            // ── 0. 격노 — 전투당 한 번. 충격파를 깔면서 스스로를 강화한다.
+            // ── 0. 격노 — 전투당 한 번, 페이즈 전환이다. 포효하는 동안 무적이고, 피해 없이 둘레 전부를 밀어내며 스스로를 강화한다.
+            //      휘두르지 않는다 — 웅크려 떨다가(Idle) 팔을 벌려 터뜨린다(Take Hit 첫 장).
+            //      체력 문턱은 프리팹의 EnemyPattern.shiftHealthRatio가 쥔다. maxHealthRatio와 같은 값이어야 한다.
             new Entry
             {
-                label = "격노", sheet = "Attack4",
+                label = "격노", sheet = "Take Hit",
                 state = "Pattern_Rage", windupState = "Pattern_Rage_Windup",
-                telegraph = 0.60f, active = 0.40f, recovery = 0.60f,
-                hitCount = 1, hitDuration = 0.22f, damageScale = 0.8f, hitboxKind = HitboxKind.Wide,
+                telegraph = 1.10f, active = 0.40f, recovery = 0.60f,
+                hitCount = 1, hitDuration = 0.22f, damageScale = 0.8f, hitboxKind = HitboxKind.Radial,
                 once = true,
                 attackPowerScale = 1.35f, moveSpeedScale = 1.2f, attackIntervalScale = 0.7f,
                 minRange = 0f, maxRange = 6f, cooldown = 999f, maxHealthRatio = 0.5f,

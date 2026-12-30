@@ -192,6 +192,9 @@ namespace Prototype
         /// <summary>슈퍼아머 중에 띄울 글자.</summary>
         public const string SuperArmorLabel = "아머";
 
+        /// <summary>보스의 페이즈 전환 중. 때려도 피해가 안 들어간다는 걸 글자로 알린다.</summary>
+        public const string InvulnerableLabel = "무적";
+
         /// <summary>
         /// 가드브레이크 중에 띄울 글자. <b>색은 주지 않는다</b> —
         /// 그 구간은 경직 · 공중 · 다운 상태색이 계속 바뀌는 게 피드백인데

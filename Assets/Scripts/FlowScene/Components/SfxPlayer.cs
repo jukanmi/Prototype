@@ -51,6 +51,7 @@ namespace Prototype
             CombatEvents.OnAnySkillCast += HandleSkillCast;
             CombatEvents.OnAnyProjectileLaunched += HandleLaunched;
             CombatEvents.OnAnyAreaStrike += HandleAreaStrike;
+            CombatEvents.OnPhaseShift += HandlePhaseShift;
             BreakableProp.Broken += HandleBroken;
             Enemy.Created += HandleEnemyCreated;
         }
@@ -63,6 +64,7 @@ namespace Prototype
             CombatEvents.OnAnySkillCast -= HandleSkillCast;
             CombatEvents.OnAnyProjectileLaunched -= HandleLaunched;
             CombatEvents.OnAnyAreaStrike -= HandleAreaStrike;
+            CombatEvents.OnPhaseShift -= HandlePhaseShift;
             BreakableProp.Broken -= HandleBroken;
             Enemy.Created -= HandleEnemyCreated;
         }
@@ -128,6 +130,9 @@ namespace Prototype
             if (ally.Role == Role.Archer) Play(SfxId.ArrowShot);
             else if (ally.Role == Role.Wizard && radius >= BigBlast) Play(SfxId.MagicBlast);
         }
+
+        /// <summary>포효에 힘을 모으는 소리, 충격파에 터지는 소리.</summary>
+        private void HandlePhaseShift(Combat boss, bool burst) => Play(burst ? SfxId.Explosion : SfxId.MagicBlast);
 
         /// <summary>죽음 · 가드 브레이크는 전역 알림이 없어 몸마다 붙는다. 적이 사라지면 구독도 같이 사라진다.</summary>
         private void HandleEnemyCreated(Enemy enemy)
