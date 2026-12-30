@@ -27,6 +27,7 @@ namespace Prototype.Tests
             "Assets/Scenes/Level/Stage_03.unity",
             "Assets/Scenes/Level/Stage_04.unity",
             "Assets/Scenes/Level/Stage_05.unity",
+            "Assets/Scenes/Level/S01_N01.unity",
             "Assets/Scenes/Level/Stage_Boss.unity",
             "Assets/Scenes/Level/Stage_Mini.unity",
             "Assets/Scenes/Level/Stage_Training.unity",

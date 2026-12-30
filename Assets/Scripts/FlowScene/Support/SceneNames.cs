@@ -61,6 +61,12 @@ namespace Prototype
         public const string Stage05 = "Stage_05";
 
         /// <summary>
+        /// 1스테이지 기획서의 노드 전용 씬. 이름은 기획서의 노드 ID 그대로다.
+        /// N01 = 1층 고정 칸. 아레나 → 통로 → 아레나, 웨이브 애셋은 <c>Assets/Data/Nodes/</c>.
+        /// </summary>
+        public const string NodeN01 = "S01_N01";
+
+        /// <summary>
         /// 런 지도. 전투를 이기면 여기로 돌아와 다음 칸을 고른다(3단계부터).
         /// 지금은 단독 실행 미리보기만 된다. 파일은 <c>Assets/Scenes/RunMap.unity</c>.
         /// </summary>

@@ -30,6 +30,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Level/Stage_05.unity
     guid: 543cef306c8ec7a4cb8681c58d60d258
   - enabled: 1
+    path: Assets/Scenes/Level/S01_N01.unity
+    guid: b319357ed27e4e28a4cb8cc2e2dd8983
+  - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
   - enabled: 1
