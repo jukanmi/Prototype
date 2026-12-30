@@ -20,11 +20,16 @@ namespace Prototype.Tests
             spawned.Clear();
         }
 
-        private SkillData Skill(string name, Role role, AttackType attackType = AttackType.Strike)
+        private SkillData Skill(string name, Role role,
+                                SkillPhase phase = SkillPhase.Sustainer,
+                                float triggerCooldown = 0f,
+                                AttackType attackType = AttackType.Strike)
         {
             var s = ScriptableObject.CreateInstance<SkillData>();
             s.skillName = name;
             s.role = role;
+            s.phase = phase;
+            s.triggerCooldown = triggerCooldown;
             s.attackType = attackType;
             spawned.Add(s);
             return s;
@@ -37,16 +42,25 @@ namespace Prototype.Tests
             return go.AddComponent<Ally>();
         }
 
-        // ── 임시 어댑터 매핑 ─────────────────────────────
+        // ── 정식 어댑터 (SkillPhase · triggerCooldown) ───
 
         [Test]
-        public void Adapter_MapsLegacyAttackTypesToCategories()
+        public void Adapter_ReadsSkillPhase_AndHandlesNull()
         {
-            Assert.That(SkillTriggerAdapter.CategoryOf(Skill("G", Role.Tanker, AttackType.Gather)), Is.EqualTo(SkillTriggerCategory.Starter));
-            Assert.That(SkillTriggerAdapter.CategoryOf(Skill("L", Role.Warrior, AttackType.Launcher)), Is.EqualTo(SkillTriggerCategory.Starter));
-            Assert.That(SkillTriggerAdapter.CategoryOf(Skill("S", Role.Archer, AttackType.Strike)), Is.EqualTo(SkillTriggerCategory.Sustainer));
-            Assert.That(SkillTriggerAdapter.CategoryOf(Skill("P", Role.Wizard, AttackType.Push)), Is.EqualTo(SkillTriggerCategory.Finisher));
-            Assert.That(SkillTriggerAdapter.CategoryOf(null), Is.EqualTo(SkillTriggerCategory.Finisher));
+            Assert.That(SkillTriggerAdapter.PhaseOf(Skill("S", Role.Tanker, SkillPhase.Starter)), Is.EqualTo(SkillPhase.Starter));
+            Assert.That(SkillTriggerAdapter.PhaseOf(Skill("M", Role.Warrior, SkillPhase.Sustainer)), Is.EqualTo(SkillPhase.Sustainer));
+            Assert.That(SkillTriggerAdapter.PhaseOf(Skill("F", Role.Wizard, SkillPhase.Finisher)), Is.EqualTo(SkillPhase.Finisher));
+            Assert.That(SkillTriggerAdapter.PhaseOf(Skill("N", Role.Archer, SkillPhase.None, attackType: AttackType.Gather)), Is.EqualTo(SkillPhase.None));
+            Assert.That(SkillTriggerAdapter.PhaseOf(null), Is.EqualTo(SkillPhase.None));
+        }
+
+        [Test]
+        public void Adapter_ReadsTriggerCooldown_AndClampsNegativeOrNull()
+        {
+            Assert.That(SkillTriggerAdapter.CooldownOf(Skill("C", Role.Archer, triggerCooldown: 3.5f)), Is.EqualTo(3.5f).Within(1e-5f));
+            Assert.That(SkillTriggerAdapter.CooldownOf(Skill("Z", Role.Archer, triggerCooldown: 0f)), Is.Zero);
+            Assert.That(SkillTriggerAdapter.CooldownOf(Skill("N", Role.Archer, triggerCooldown: -2f)), Is.Zero);
+            Assert.That(SkillTriggerAdapter.CooldownOf(null), Is.Zero);
         }
 
         // ── 확률 공식 · 밸런스 에셋 ──────────────────────
@@ -64,14 +78,18 @@ namespace Prototype.Tests
                 ("thirdHitStageIndex", 2));
 
             var rule = new PerSkillTriggerRule();
-            SkillData starter = Skill("시동기", Role.Tanker, AttackType.Launcher);
-            SkillData sustainer = Skill("유지기", Role.Warrior, AttackType.Strike);
-            SkillData finisher = Skill("마무리", Role.Wizard, AttackType.Push);
+            // 신규 20종과 같이 attackType을 Strike로 둔 채 phase만으로 분류가 갈리는지 검증한다.
+            SkillData starter = Skill("시동기", Role.Tanker, SkillPhase.Starter);
+            SkillData sustainer = Skill("유지기", Role.Warrior, SkillPhase.Sustainer);
+            SkillData finisher = Skill("마무리", Role.Wizard, SkillPhase.Finisher);
+            SkillData unset = Skill("미지정", Role.Archer, SkillPhase.None, attackType: AttackType.Gather);
 
             // 1 · 2타 (×1.0)
             Assert.That(rule.ChanceOf(starter, 0, 1f), Is.EqualTo(0.085f).Within(1e-5f));
             Assert.That(rule.ChanceOf(sustainer, 1, 1f), Is.EqualTo(0.070f).Within(1e-5f));
             Assert.That(rule.ChanceOf(finisher, 0, 1f), Is.EqualTo(0.045f).Within(1e-5f));
+            Assert.That(rule.ChanceOf(unset, 0, 1f), Is.EqualTo(0.045f).Within(1e-5f),
+                "SkillPhase.None은 옛 AttackType으로 폴백하지 않고 보너스 +0%p다");
 
             // 3타 (×1.5)
             Assert.That(rule.ChanceOf(starter, 2, 1f), Is.EqualTo(0.1275f).Within(1e-5f));
@@ -95,10 +113,10 @@ namespace Prototype.Tests
             var rule = new PerSkillTriggerRule();
             SkillData[] skills =
             {
-                Skill("S1", Role.Tanker, AttackType.Gather),
-                Skill("S2", Role.Warrior, AttackType.Launcher),
-                Skill("M1", Role.Archer, AttackType.Strike),
-                Skill("F1", Role.Wizard, AttackType.Push),
+                Skill("S1", Role.Tanker, SkillPhase.Starter),
+                Skill("S2", Role.Warrior, SkillPhase.Starter),
+                Skill("M1", Role.Archer, SkillPhase.Sustainer),
+                Skill("F1", Role.Wizard, SkillPhase.Finisher),
             };
 
             float noProcAllThreeHits = 1f;
@@ -253,6 +271,49 @@ namespace Prototype.Tests
 
             trigger.Tick(0.2f);
             Assert.That(trigger.Evaluate(run, _ => war, _ => false, 0, 1f, () => 0f).Count, Is.EqualTo(1), "만료 후 다시 발동");
+        }
+
+        [Test]
+        public void Evaluate_DefaultAdapter_AppliesSkillDataTriggerCooldown()
+        {
+            Ally war = NewAlly("War");
+            SkillData withCd = Skill("돌진", Role.Warrior, SkillPhase.Sustainer, triggerCooldown: 3.5f);
+            SkillData noCd = Skill("즉시", Role.Warrior, SkillPhase.Starter, triggerCooldown: 0f);
+
+            var runCd = new RunProgression();
+            runCd.AddSkill(withCd);
+            var triggerCd = new BasicSkillTrigger(new FixedChanceRule(1f));
+
+            Assert.That(triggerCd.Evaluate(runCd, _ => war, _ => false, 0, 1f, () => 0f).Count, Is.EqualTo(1));
+            Assert.That(triggerCd.CooldownRemaining("돌진"), Is.EqualTo(3.5f).Within(1e-4f));
+            Assert.That(triggerCd.Evaluate(runCd, _ => war, _ => false, 0, 1f, () => 0f), Is.Empty, "SkillData.triggerCooldown 동안 스킵");
+
+            triggerCd.Tick(3.5f);
+            Assert.That(triggerCd.Evaluate(runCd, _ => war, _ => false, 0, 1f, () => 0f).Count, Is.EqualTo(1), "만료 후 재발동");
+
+            var runNoCd = new RunProgression();
+            runNoCd.AddSkill(noCd);
+            var triggerNoCd = new BasicSkillTrigger(new FixedChanceRule(1f));
+            Assert.That(triggerNoCd.Evaluate(runNoCd, _ => war, _ => false, 0, 1f, () => 0f).Count, Is.EqualTo(1));
+            Assert.That(triggerNoCd.IsOnCooldown("즉시"), Is.False);
+            Assert.That(triggerNoCd.Evaluate(runNoCd, _ => war, _ => false, 0, 1f, () => 0f).Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void CatalogSkills_AllHaveValidTriggerPhaseAndCooldown()
+        {
+            var rule = new PerSkillTriggerRule();
+            IReadOnlyList<SkillData> catalog = SkillCatalog.Get().Skills;
+            Assert.That(catalog.Count, Is.EqualTo(20));
+
+            foreach (SkillData s in catalog)
+            {
+                Assert.That(SkillTriggerAdapter.PhaseOf(s), Is.Not.EqualTo(SkillPhase.None), $"{s.name}: phase 미지정");
+                Assert.That(SkillTriggerAdapter.PhaseOf(s), Is.EqualTo(s.phase), $"{s.name}: 어댑터 분류가 SkillData.phase와 다르다");
+                Assert.That(SkillTriggerAdapter.CooldownOf(s), Is.EqualTo(s.triggerCooldown).Within(1e-5f),
+                    $"{s.name}: 어댑터 쿨타임이 SkillData.triggerCooldown과 다르다");
+                Assert.That(rule.ChanceOf(s, 0, 1f), Is.GreaterThan(0f), $"{s.name}: 1타 발동 확률이 0 이하다");
+            }
         }
 
         [Test]

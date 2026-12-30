@@ -4,44 +4,17 @@ using UnityEngine;
 
 namespace Prototype
 {
-    /// <summary>기획(<c>스킬 발동 규칙.docx</c>)의 발동 확률 보정 분류.</summary>
-    public enum SkillTriggerCategory
-    {
-        /// <summary>시동기 (+4%p).</summary>
-        Starter,
-        /// <summary>유지기 (+2.5%p).</summary>
-        Sustainer,
-        /// <summary>마무리 (+0%p).</summary>
-        Finisher,
-    }
-
     /// <summary>
-    /// <see cref="SkillData"/>에서 발동 분류와 쿨타임을 읽는 어댑터.
-    ///
-    /// 현재 <see cref="SkillData"/>(스킬 담당 폴더)에는 분류 · 쿨타임 필드가 아직 없어
-    /// 옛 <see cref="AttackType"/>으로 임시 매핑하고 쿨타임은 0초를 돌려준다.
-    /// 추후 <see cref="SkillData"/>에 정식 필드가 추가되면 이 클래스 두 줄만 바꾸면 된다.
+    /// <see cref="SkillData"/>에서 정식 발동 분류(<see cref="SkillPhase"/>)와 발동 쿨타임을 읽는 어댑터.
+    /// null · 음수 입력만 방어하며, 별도 복제 enum이나 옛 <see cref="AttackType"/> 폴백을 두지 않는다.
     /// </summary>
     public static class SkillTriggerAdapter
     {
-        public static SkillTriggerCategory CategoryOf(SkillData skill)
-        {
-            if (skill == null) return SkillTriggerCategory.Finisher;
+        public static SkillPhase PhaseOf(SkillData skill)
+            => skill != null ? skill.phase : SkillPhase.None;
 
-            switch (skill.attackType)
-            {
-                case AttackType.Gather:
-                case AttackType.Launcher:
-                    return SkillTriggerCategory.Starter;
-                case AttackType.Strike:
-                    return SkillTriggerCategory.Sustainer;
-                case AttackType.Push:
-                default:
-                    return SkillTriggerCategory.Finisher;
-            }
-        }
-
-        public static float CooldownOf(SkillData skill) => 0f;
+        public static float CooldownOf(SkillData skill)
+            => skill != null ? Mathf.Max(0f, skill.triggerCooldown) : 0f;
     }
 
     /// <summary>
@@ -63,11 +36,11 @@ namespace Prototype
     /// </summary>
     public sealed class PerSkillTriggerRule : ISkillTriggerRule
     {
-        private readonly Func<SkillData, SkillTriggerCategory> categoryOf;
+        private readonly Func<SkillData, SkillPhase> phaseOf;
 
-        public PerSkillTriggerRule(Func<SkillData, SkillTriggerCategory> categoryOf = null)
+        public PerSkillTriggerRule(Func<SkillData, SkillPhase> phaseOf = null)
         {
-            this.categoryOf = categoryOf ?? SkillTriggerAdapter.CategoryOf;
+            this.phaseOf = phaseOf ?? SkillTriggerAdapter.PhaseOf;
         }
 
         public float ChanceOf(SkillData skill, int hitStage, float chanceScale)
@@ -75,7 +48,7 @@ namespace Prototype
             if (skill == null || chanceScale <= 0f) return 0f;
 
             SkillTriggerBalance numbers = Balance.Get<SkillTriggerBalance>();
-            float raw = (numbers.BaseChance + numbers.CategoryBonus(categoryOf(skill)))
+            float raw = (numbers.BaseChance + numbers.PhaseBonus(phaseOf(skill)))
                         * numbers.HitMultiplier(hitStage)
                         * chanceScale;
             return Mathf.Clamp01(raw);

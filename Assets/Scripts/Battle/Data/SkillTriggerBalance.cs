@@ -40,14 +40,14 @@ namespace Prototype
         public float ThirdHitMultiplier => thirdHitMultiplier;
         public int ThirdHitStageIndex => thirdHitStageIndex;
 
-        public float CategoryBonus(SkillTriggerCategory category)
+        public float PhaseBonus(SkillPhase phase)
         {
-            switch (category)
+            switch (phase)
             {
-                case SkillTriggerCategory.Starter:   return starterBonus;
-                case SkillTriggerCategory.Sustainer: return sustainerBonus;
-                case SkillTriggerCategory.Finisher:  return finisherBonus;
-                default:                             return 0f;
+                case SkillPhase.Starter:   return starterBonus;
+                case SkillPhase.Sustainer: return sustainerBonus;
+                case SkillPhase.Finisher:  return finisherBonus;
+                default:                   return 0f;
             }
         }
 
