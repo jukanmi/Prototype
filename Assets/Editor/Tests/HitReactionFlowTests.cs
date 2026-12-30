@@ -19,7 +19,7 @@ namespace Prototype.Tests
         public void TearDown()
         {
             for (int i = 0; i < spawned.Count; i++)
-                if (spawned[i] != null) Object.DestroyImmediate(spawned[i]);
+                EditModeLifecycle.DestroyWithLifecycle(spawned[i]);
 
             spawned.Clear();
         }
@@ -67,8 +67,7 @@ namespace Prototype.Tests
         {
             var go = new GameObject(name);
             spawned.Add(go);
-            go.AddComponent<Ally>();
-            return go.GetComponent<Combat>();
+            return EditModeLifecycle.AwakeEntity(go.AddComponent<Ally>()).Combat;
         }
 
         private static readonly HitData Jab = new HitData

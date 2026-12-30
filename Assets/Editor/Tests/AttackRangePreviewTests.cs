@@ -250,13 +250,27 @@ namespace Prototype.Tests
             Assert.That(AttackRangePreview.FromCircle(Vector3.zero, 3.2f, -9f).progress, Is.EqualTo(0f));
         }
 
+        private static Mesh primitiveCylinderMesh;
+
+        /// <summary>유니티 기본 Cylinder 프리팹 메시(반지름 0.5 · 높이 2). Resources 의 레거시 Cylinder.fbx 는 반지름이 1 이다.</summary>
+        private static Mesh PrimitiveCylinderMesh()
+        {
+            if (primitiveCylinderMesh == null)
+            {
+                GameObject temp = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                primitiveCylinderMesh = temp.GetComponent<MeshFilter>().sharedMesh;
+                Object.DestroyImmediate(temp);
+            }
+            return primitiveCylinderMesh;
+        }
+
         /// <summary>둘레 판정 원반. 유니티 기본 Cylinder(반지름 0.5 · 높이 2)를 배율로 편다.</summary>
         private static Attack AddDisk(GameObject child, float radius, float thickness)
         {
             child.transform.localScale = new Vector3(radius * 2f, thickness * 0.5f, radius * 2f);
 
             var disk = child.AddComponent<MeshCollider>();
-            disk.sharedMesh = Resources.GetBuiltinResource<Mesh>("Cylinder.fbx");
+            disk.sharedMesh = PrimitiveCylinderMesh();
 
             return child.AddComponent<Attack>();
         }

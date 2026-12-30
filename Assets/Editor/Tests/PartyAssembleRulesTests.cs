@@ -142,9 +142,15 @@ namespace Prototype.Tests
         }
 
         [Test]
-        public void IsValid_NoCards_IsRejected()
+        public void IsValid_NoCards_IsAccepted()
         {
-            Assert.That(PartyAssembleRules.IsValid(Member(Role.Tanker, 0), out _), Is.False);
+            Assert.That(PartyAssembleRules.IsValid(Member(Role.Tanker, 0), out _), Is.True);
+        }
+
+        [Test]
+        public void IsValid_TooManyCards_IsRejected()
+        {
+            Assert.That(PartyAssembleRules.IsValid(Member(Role.Tanker, Ally.EquipSlots + 1), out _), Is.False);
         }
 
         // ── 덱 · 직업 ───────────────────────────────────

@@ -18,7 +18,7 @@ namespace Prototype.Tests
         public void TearDown()
         {
             for (int i = 0; i < spawned.Count; i++)
-                Object.DestroyImmediate(spawned[i]);
+                EditModeLifecycle.DestroyWithLifecycle(spawned[i]);
 
             spawned.Clear();
         }
@@ -207,10 +207,10 @@ namespace Prototype.Tests
         {
             GameObject go = NewObject("Enemy");
             go.AddComponent<SpriteRenderer>().color = identity;
-            return go.AddComponent<Enemy>();
+            return EditModeLifecycle.AwakeEntity(go.AddComponent<Enemy>());
         }
 
-        private Combat NewAlly() => NewObject("Ally").AddComponent<Ally>().Combat;
+        private Combat NewAlly() => EditModeLifecycle.AwakeEntity(NewObject("Ally").AddComponent<Ally>()).Combat;
 
         private GameObject NewObject(string name)
         {

@@ -29,9 +29,9 @@ namespace Prototype.Tests
         public void ArrowNeverShiftsSideways()
         {
             // 깊이는 카메라가 보여 준다 — 좌표를 옆으로 밀지 않는다.
-            // 머리 오프셋은 몸이 줄어든 만큼(z=2 → 0.88배) 같이 내려오고, 화면 위로 올라간다.
+            // 원근 축소를 제거했으므로 머리 오프셋도 그대로 화면 위로 올라간다.
             Vector3 p = ControlledCharacterArrow.ArrowPosition(new Vector3(4f, 0f, 2f), height: 0f, headOffset: 2.4f);
-            float lift = 2.4f * 0.88f;
+            float lift = 2.4f;
 
             Assert.That(p.x, Is.EqualTo(4f).Within(0.001f), "화살표가 옆으로 밀리면 안 된다");
             Assert.That(p.y, Is.EqualTo(lift * BeltScrollTestCamera.Cos).Within(0.001f));
@@ -79,7 +79,7 @@ namespace Prototype.Tests
             const float StatusBarOffset = 2.25f;
 
             Vector3 ground = Vector3.zero;
-            Vector3 status = BeltScroll.ToView(ground, StatusBarOffset);
+            Vector3 status = StatusEffectBar.RowPosition(ground, 0f, StatusBarOffset, 0, 0f, 0f);
             Vector3 arrow = ControlledCharacterArrow.ArrowPosition(ground, height: 0f, headOffset: 2.4f);
 
             Assert.That(arrow.y, Is.GreaterThan(status.y));

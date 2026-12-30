@@ -242,6 +242,9 @@ namespace Prototype.Tests
                 for (int i = 0; i < count; i++) known.Add(EncounterAssetPaths.PathFor(stage, i));
             }
 
+            // 튜토리얼 씬(Tutorial_01~04)이 직접 참조하는 웨이브 애셋.
+            for (int i = 1; i <= 4; i++) known.Add($"{EncounterAssetPaths.Folder}/Tut_0{i}.asset");
+
             foreach (string guid in AssetDatabase.FindAssets("t:WaveAsset",
                                                              new[] { EncounterAssetPaths.Folder }))
             {

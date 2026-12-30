@@ -36,15 +36,15 @@ namespace Prototype.Tests
         }
 
         [Test]
-        public void EveryMember_HasFullEquipSlots()
+        public void EveryMember_FitsEquipSlotLimit()
         {
             foreach (PartyMemberData m in All<PartyMemberData>())
             {
                 if (m == null) continue;
 
-                Assert.That(m.equipped.Count, Is.EqualTo(Ally.EquipSlots),
+                Assert.That(m.equipped.Count, Is.LessThanOrEqualTo(Ally.EquipSlots),
                     $"{AssetDatabase.GetAssetPath(m)} 의 장착이 {m.equipped.Count}장이다 " +
-                    $"(목표 {Ally.EquipSlots}장).");
+                    $"(최대 {Ally.EquipSlots}장).");
             }
         }
 

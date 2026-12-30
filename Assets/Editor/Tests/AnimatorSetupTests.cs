@@ -93,6 +93,14 @@ namespace Prototype.Tests
             Assert.That(skill.state.motion.name, Is.EqualTo(EntityAnimator.SkillSlotClip));
         }
 
+        // 빙결 · 바인드는 재생 속도를 0으로 멈추고, 스턴은 색 · 게이지로만 표시한다(EntityAnimator.cs).
+        private static readonly HashSet<Type> StatesWithoutAnimatorClip = new HashSet<Type>
+        {
+            typeof(StunState),
+            typeof(FrozenState),
+            typeof(AirBoundState),
+        };
+
         /// <summary>
         /// EntityAnimator는 상태 클래스 이름에서 "State"를 떼어 Animator 스테이트를 찾는다.
         /// 못 찾으면 HasState 검사에 걸려 조용히 넘어가므로, 오타가 런타임에 드러나지 않는다.
@@ -103,7 +111,9 @@ namespace Prototype.Tests
             var names = new HashSet<string>(States().Select(s => s.state.name));
 
             IEnumerable<Type> stateTypes = typeof(EntityState).Assembly.GetTypes()
-                .Where(t => !t.IsAbstract && typeof(IState).IsAssignableFrom(t));
+                .Where(t => !t.IsAbstract && typeof(EntityState).IsAssignableFrom(t)
+                            && !typeof(IAnimatedState).IsAssignableFrom(t)
+                            && !StatesWithoutAnimatorClip.Contains(t));
 
             foreach (Type t in stateTypes)
                 Assert.That(names, Contains.Item(AnimatorStateName(t)),

@@ -239,7 +239,11 @@ namespace Prototype.Tests
 
                 var clip = s.state.motion as AnimationClip;
                 Assert.That(clip, Is.Not.Null, $"{s.state.name}: 클립이 안 물려 있다");
-                Assert.That(clip.length, Is.EqualTo(match.Value.active).Within(0.02f),
+                // 4프레임(0 ~ active)을 ActiveFps(= 3 / active)로 굽기 때문에 마지막 홀드 샘플 1프레임이 더해져 length = active + 1 / ActiveFps.
+                float expectedLength = match.Value.active + 1f / match.Value.ActiveFps;
+                Assert.That(clip.frameRate, Is.EqualTo(match.Value.ActiveFps).Within(0.01f),
+                            $"{s.state.name}: 클립 fps와 ActiveFps가 다르다");
+                Assert.That(clip.length, Is.EqualTo(expectedLength).Within(0.02f),
                             $"{s.state.name}: 클립 길이와 발동 길이가 다르다");
             }
         }
@@ -483,6 +487,9 @@ namespace Prototype.Tests
             foreach (Attack a in go.GetComponentsInChildren<Attack>(true))
             {
                 Transform t = a.transform;
+                // 전방위 원반 판정(RadialHitbox)은 몸 중심(z=0)에 둔다 — Prefab_RadialHitboxIsADiskAtBodyCenter가 검증한다.
+                if (t.name == RadialHitboxName) continue;
+
                 Assert.That(t.localPosition.z, Is.GreaterThan(0.5f), $"{t.name}: 정면(+Z)에 있어야 한다");
                 Assert.That(Mathf.Abs(t.localPosition.x), Is.LessThan(0.01f),
                             $"{t.name}: X로 밀면 회전 후 깊이축으로 빠진다");
@@ -629,7 +636,13 @@ namespace Prototype.Tests
             Assert.That(AssetDatabase.AssetPathToGUID(BrainPath), Is.Not.Empty, $"{BrainPath} 가 없다");
 
             string[] bossData = AssetDatabase.FindAssets("Enemy_Boss t:EnemyData", new[] { "Assets/Data/Enemy" });
-            Assert.That(bossData.Length, Is.EqualTo(1), "보스 데이터 애셋이 한 벌이 아니다");
+            var paths = new HashSet<string>();
+            foreach (string guid in bossData) paths.Add(AssetDatabase.GUIDToAssetPath(guid));
+            Assert.That(paths, Is.EquivalentTo(new[]
+            {
+                DataPath,
+                "Assets/Data/Enemy/Enemy_Boss_Tutorial.asset",
+            }), "보스 데이터 애셋이 본편 · 튜토리얼 한 벌씩이 아니다");
         }
     }
 }

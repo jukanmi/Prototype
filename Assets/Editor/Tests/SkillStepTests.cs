@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Prototype.Tests
 {
@@ -13,17 +15,28 @@ namespace Prototype.Tests
     {
         private readonly List<GameObject> spawned = new List<GameObject>();
         private readonly List<Object> assets = new List<Object>();
+        private string reopen;
+
+        [SetUp]
+        public void SetUp()
+        {
+            reopen = SceneManager.GetActiveScene().path;
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        }
 
         [TearDown]
         public void TearDown()
         {
             for (int i = 0; i < spawned.Count; i++)
-                if (spawned[i] != null) Object.DestroyImmediate(spawned[i]);
+                if (spawned[i] != null) EditModeLifecycle.DestroyWithLifecycle(spawned[i]);
             for (int i = 0; i < assets.Count; i++)
                 if (assets[i] != null) Object.DestroyImmediate(assets[i]);
 
             spawned.Clear();
             assets.Clear();
+
+            if (!string.IsNullOrEmpty(reopen) && reopen != SceneManager.GetActiveScene().path)
+                EditorSceneManager.OpenScene(reopen, OpenSceneMode.Single);
         }
 
         [Test]
@@ -164,8 +177,8 @@ namespace Prototype.Tests
             BattleRegistry.Clear();
             try
             {
-                var ally = NewObject("Ally").AddComponent<Ally>();
-                var hero = NewObject("Hero").AddComponent<Player>();
+                var ally = EditModeLifecycle.AwakeEntity(NewObject("Ally").AddComponent<Ally>());
+                var hero = EditModeLifecycle.AwakeEntity(NewObject("Hero").AddComponent<Player>());
                 BattleRegistry.RegisterAlly(ally);
                 BattleRegistry.RegisterAlly(hero);
                 hero.IsPiloted = true;
@@ -204,7 +217,7 @@ namespace Prototype.Tests
             GameObject go = NewObject("Enemy");
             go.transform.position = pos;
             go.AddComponent<BoxCollider>();
-            var enemy = go.AddComponent<Enemy>();
+            var enemy = EditModeLifecycle.AwakeEntity(go.AddComponent<Enemy>());
 
             // 에디트모드에는 물리 스텝이 없다. 방금 세운 콜라이더를 훑기가 보려면 직접 맞춰 준다.
             UnityEngine.Physics.SyncTransforms();
@@ -252,11 +265,11 @@ namespace Prototype.Tests
             go.transform.position = pos;
             spawned.Add(go);
 
-            var phys = go.GetComponent<Physics>();
-            phys.Teleport(pos, 0f);
-            phys.Face(facing);
+            Entity entity = EditModeLifecycle.AwakeEntity(go.GetComponent<Entity>());
+            entity.Physics.Teleport(pos, 0f);
+            entity.Physics.Face(facing);
 
-            return go.GetComponent<Entity>();
+            return entity;
         }
     }
 }

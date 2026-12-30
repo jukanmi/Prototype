@@ -39,7 +39,7 @@ namespace Prototype.Tests
 
 
             for (int i = 0; i < spawned.Count; i++)
-                Object.DestroyImmediate(spawned[i]);
+                EditModeLifecycle.DestroyWithLifecycle(spawned[i]);
 
             spawned.Clear();
         }
@@ -86,10 +86,10 @@ namespace Prototype.Tests
         [Test]
         public void RowFollowsDepthAndJumpHeight()
         {
-            // 깊이는 카메라가 보여 주므로 z에 그대로 남는다. 머리 오프셋만 몸이 줄어든
-            // 만큼(z=2 → 0.88배) 내려오고, 화면 위 방향으로 올라간다.
+            // 깊이는 카메라가 보여 주므로 z에 그대로 남는다.
+            // 원근 축소를 제거했으므로 머리 오프셋도 그대로 화면 위 방향으로 올라간다.
             Vector3 row = StatusEffectBar.RowPosition(new Vector3(5f, 0f, 2f), 0f, HeadOffset, 0, RowStep, Width);
-            float lift = HeadOffset * 0.88f;
+            float lift = HeadOffset;
 
             Assert.That(row.y, Is.EqualTo(lift * BeltScrollTestCamera.Cos).Within(0.001f));
             Assert.That(row.z, Is.EqualTo(2f + lift * BeltScrollTestCamera.Sin).Within(0.001f));
@@ -250,8 +250,7 @@ namespace Prototype.Tests
             go.transform.position = position;
             spawned.Add(go);
 
-            go.AddComponent<Ally>();
-            return go.GetComponent<Combat>();
+            return EditModeLifecycle.AwakeEntity(go.AddComponent<Ally>()).Combat;
         }
     }
 }

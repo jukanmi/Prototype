@@ -25,6 +25,7 @@ namespace Prototype.Tests
 
         private readonly List<GameObject> spawned = new List<GameObject>();
         private readonly List<Object> assets = new List<Object>();
+        private readonly List<GameObject> disabledCameras = new List<GameObject>();
 
         private StageRoom room;
         private Transform left, right, near, far;
@@ -33,6 +34,13 @@ namespace Prototype.Tests
         [SetUp]
         public void SetUp()
         {
+            while (Camera.main != null)
+            {
+                GameObject camGo = Camera.main.gameObject;
+                disabledCameras.Add(camGo);
+                camGo.SetActive(false);
+            }
+
             left = Wall("Wall_Left", new Vector3(-6.25f, 2f, 0f), new Vector3(0.5f, 4f, 6f));
             right = Wall("Wall_Right", new Vector3(6.25f, 2f, 0f), new Vector3(0.5f, 4f, 6f));
             near = Wall("Wall_Front", new Vector3(0f, 2f, -3.25f), new Vector3(13f, 4f, 0.5f));
@@ -62,6 +70,10 @@ namespace Prototype.Tests
 
             spawned.Clear();
             assets.Clear();
+
+            foreach (GameObject camGo in disabledCameras)
+                if (camGo != null) camGo.SetActive(true);
+            disabledCameras.Clear();
         }
 
         // ── 적용 전 ─────────────────────────────────────
@@ -104,6 +116,24 @@ namespace Prototype.Tests
 
             Assert.That(room.Percent, Is.EqualTo(80));
             AssertRoom(room.Room, -4.8f, 4.8f, -2.4f, 2.4f);
+        }
+
+        [Test]
+        public void Small_WithOrthographicMainCamera_ClampsWidthToScreen()
+        {
+            var camGo = new GameObject("TestMainCamera");
+            camGo.tag = "MainCamera";
+            spawned.Add(camGo);
+
+            Camera cam = camGo.AddComponent<Camera>();
+            cam.orthographic = true;
+            cam.orthographicSize = 5f;
+            cam.aspect = 16f / 9f;
+
+            room.Apply(80);
+
+            float halfWidth = CameraFrameRules.HalfWidth(5f, 16f / 9f);
+            AssertRoom(room.Room, -halfWidth, halfWidth, -2.4f, 2.4f);
         }
 
         /// <summary>벽 안쪽 면이 새 방 변에 오고, 콜라이더가 새 방 길이만큼이다. 높이는 그대로.</summary>

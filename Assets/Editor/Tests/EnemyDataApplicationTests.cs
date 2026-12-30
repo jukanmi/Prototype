@@ -19,7 +19,8 @@ namespace Prototype.Tests
         public void SetUp()
         {
             entityObject = new GameObject("Entity");
-            entity = entityObject.AddComponent<Ally>();
+            entityObject.AddComponent<BasicAttackProfile>();
+            entity = EditModeLifecycle.AwakeEntity(entityObject.AddComponent<Ally>());
 
             projectileObject = new GameObject("Projectile");
             projectileObject.AddComponent<BoxCollider>();
@@ -30,8 +31,8 @@ namespace Prototype.Tests
         [TearDown]
         public void TearDown()
         {
-            Object.DestroyImmediate(entityObject);
-            Object.DestroyImmediate(projectileObject);
+            EditModeLifecycle.DestroyWithLifecycle(entityObject);
+            EditModeLifecycle.DestroyWithLifecycle(projectileObject);
         }
 
         [Test]
@@ -55,6 +56,7 @@ namespace Prototype.Tests
 
             entityObject.SetActive(false);
             entityObject.SetActive(true);   // OnEnable/Awake 재진입 경로
+            EditModeLifecycle.Invoke(entity.Combat, "Awake");
 
             Assert.That(entity.Combat.Health.MaxValue, Is.EqualTo(400f).Within(0.001f),
                         "Awake가 이미 만들어진 Energy를 새로 만들면 주입값이 날아간다");
@@ -117,12 +119,12 @@ namespace Prototype.Tests
             var data = ScriptableObject.CreateInstance<EnemyData>();
             data.attackRange = 1.8f;
 
-            Enemy enemy = enemyObject.AddComponent<Enemy>();
+            Enemy enemy = EditModeLifecycle.AwakeEntity(enemyObject.AddComponent<Enemy>());
             enemy.ApplyData(data);
 
             Assert.That(enemy.BasicIsRanged, Is.False);
 
-            Object.DestroyImmediate(enemyObject);
+            EditModeLifecycle.DestroyWithLifecycle(enemyObject);
             Object.DestroyImmediate(data);
         }
 
@@ -130,19 +132,20 @@ namespace Prototype.Tests
         public void EnemyWithRangedData_BecomesRanged()
         {
             var enemyObject = new GameObject("Enemy");
+            enemyObject.AddComponent<BasicAttackProfile>();
             var data = ScriptableObject.CreateInstance<EnemyData>();
             data.basicProjectile = projectile;
             data.projectileSpeed = 18f;
             data.projectileRange = 10f;
             data.projectilePierce = 0;
 
-            Enemy enemy = enemyObject.AddComponent<Enemy>();
+            Enemy enemy = EditModeLifecycle.AwakeEntity(enemyObject.AddComponent<Enemy>());
             enemy.ApplyData(data);
 
             Assert.That(enemy.BasicIsRanged, Is.True);
             Assert.That(enemy.BasicAttackReach, Is.EqualTo(8f).Within(0.001f));
 
-            Object.DestroyImmediate(enemyObject);
+            EditModeLifecycle.DestroyWithLifecycle(enemyObject);
             Object.DestroyImmediate(data);
         }
     }

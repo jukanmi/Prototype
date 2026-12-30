@@ -29,9 +29,9 @@ namespace Prototype.Tests
         public void LabelNeverShiftsSideways()
         {
             // 깊이는 카메라가 보여 준다 — 좌표를 옆으로 밀지 않는다.
-            // 머리 오프셋은 몸이 줄어든 만큼(z=2 → 0.88배) 같이 내려오고, 화면 위로 올라간다.
+            // 원근 축소를 제거했으므로 머리 오프셋도 그대로 화면 위로 올라간다.
             Vector3 p = EnemyStateLabel.LabelPosition(new Vector3(5f, 0f, 2f), height: 0f, headOffset: 1.9f);
-            float lift = 1.9f * 0.88f;
+            float lift = 1.9f;
 
             Assert.That(p.x, Is.EqualTo(5f).Within(0.001f), "라벨이 옆으로 밀리면 안 된다");
             Assert.That(p.y, Is.EqualTo(lift * BeltScrollTestCamera.Cos).Within(0.001f));
@@ -80,7 +80,7 @@ namespace Prototype.Tests
             const float ChargeGaugeOffset = 1.6f;
 
             Vector3 ground = Vector3.zero;
-            Vector3 gauge = BeltScroll.ToView(ground, ChargeGaugeOffset);
+            Vector3 gauge = ChargeGauge.GaugePosition(ground, height: 0f, headOffset: ChargeGaugeOffset);
             Vector3 label = EnemyStateLabel.LabelPosition(ground, height: 0f, headOffset: 1.9f);
 
             Assert.That(label.y, Is.GreaterThan(gauge.y));

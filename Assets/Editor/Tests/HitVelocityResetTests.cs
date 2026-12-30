@@ -28,7 +28,7 @@ namespace Prototype.Tests
         public void TearDown()
         {
             for (int i = 0; i < spawned.Count; i++)
-                Object.DestroyImmediate(spawned[i]);
+                EditModeLifecycle.DestroyWithLifecycle(spawned[i]);
 
             spawned.Clear();
         }
@@ -296,8 +296,11 @@ namespace Prototype.Tests
         {
             var go = new GameObject(name);
             spawned.Add(go);
-            go.AddComponent<Ally>();
-            return go.GetComponent<Combat>();
+            // Combat.Attack은 같은 진영 타격을 막는다 — 공격자와 피격자를 다른 진영으로 세운다.
+            Entity entity = name == "Attacker"
+                ? (Entity)EditModeLifecycle.AwakeEntity(go.AddComponent<Enemy>())
+                : EditModeLifecycle.AwakeEntity(go.AddComponent<Ally>());
+            return entity.Combat;
         }
     }
 }
