@@ -4,6 +4,42 @@ using UnityEngine;
 namespace Prototype
 {
     /// <summary>
+    /// 기획서의 발동 분류. 평타 적중 발동 확률에 얹는 보정이 여기서 갈린다.
+    /// 보정 숫자와 확률 계산은 발동 쪽(Battle)이 갖는다 — 여기는 분류만 적는다.
+    /// </summary>
+    public enum SkillPhase
+    {
+        /// <summary>아직 안 정했다. 이 칸이 생기기 전 에셋이 전부 이 값으로 로드된다.</summary>
+        None,
+        /// <summary>시동기.</summary>
+        Starter,
+        /// <summary>유지기.</summary>
+        Sustainer,
+        /// <summary>마무리.</summary>
+        Finisher,
+    }
+
+    /// <summary>
+    /// 먼저 노릴 적의 조건. 기획서 '공격 대상(우선 순위)' 행이다.
+    /// <see cref="TargetPick"/>은 거리로 고르고, 이쪽은 <b>상태</b>로 고른다.
+    /// </summary>
+    public enum TargetPriority
+    {
+        /// <summary>강인도(가드)가 남아 있는 적.</summary>
+        Guarded,
+        /// <summary>강인도가 깨져 그로기인 적.</summary>
+        Groggy,
+        /// <summary>그로기이거나 취약이 걸린 적.</summary>
+        GroggyOrVulnerable,
+        /// <summary>독이 걸린 적.</summary>
+        Poisoned,
+        /// <summary>냉기가 쌓인 적. 이미 언 적은 여기 안 든다.</summary>
+        Chilled,
+        /// <summary>빙결 · 동상인 적.</summary>
+        Frozen,
+    }
+
+    /// <summary>
     /// 불변 에셋. <b>에셋 1개 = 스킬 1개</b>.
     /// 런타임 상태는 <see cref="SkillState"/>가 따로 들고 있으므로
     /// 여러 동료가 같은 에셋을 동시에 써도 서로 간섭하지 않는다.
@@ -19,6 +55,13 @@ namespace Prototype
         [Header("분류")]
         public Role role;
         public AttackType attackType;
+
+        [Header("평타 발동")]
+        [Tooltip("기획서 '평타 적중 발동 확률' 행의 분류(시동기 · 유지기 · 마무리).")]
+        public SkillPhase phase = SkillPhase.None;
+
+        [Tooltip("발동한 뒤 이 스킬의 확률 판정을 쉬는 시간(초). 기획서 '발동 쿨타임' 행. 0이면 쿨타임이 없다.")]
+        [Min(0f)] public float triggerCooldown;
 
         [Header("콤보 전이")]
         [Tooltip("선행 상태. Neutral이면 조건 없음.")]
@@ -52,7 +95,8 @@ namespace Prototype
         /// 원거리 직업은 제외한다 — 장판 · 투사체는 몸으로 안 때리므로 올라갈 이유가 없다.
         /// 띄운 적을 고르되(사슬 속박) 제자리에서 묶는다.
         /// </summary>
-        public bool CastsAboveTarget => targetPick == TargetPick.NearestAerial && !UsesRadius;
+        public bool CastsAboveTarget
+            => targetPick == TargetPick.NearestAerial && !UsesRadius && !castLevelWithAerial;
 
         /// <summary>이 타가 실제로 쓸 원형 반경. <see cref="ApproachDistance"/>와 같은 "0이면 접어 준다" 규약.</summary>
         public float RadiusFor(in HitData hit) => hit.radius > 0f ? hit.radius : radius;
@@ -66,6 +110,14 @@ namespace Prototype
                  "· Nearest — 가장 가까운 적. 모으기 · 시동기 · 공격기의 기본.\n" +
                  "· Farthest — 가장 먼 적. 벽까지 밀 거리가 필요한 밀치기에 쓴다.")]
         public TargetPick targetPick = TargetPick.Nearest;
+
+        [Tooltip("이 조건에 맞는 적을 위에서부터 먼저 찾는다. 아무도 없으면 targetPick대로 고른다.\n" +
+                 "같은 조건이 여럿이면 가장 가까운 적이다.")]
+        public List<TargetPriority> targetPriorities = new List<TargetPriority>();
+
+        [Tooltip("뜬 적을 우선 고르되(NearestAerial) 머리 위가 아니라 <b>같은 높이</b>에서 때린다.\n" +
+                 "끄면 위로 올라가 내려찍는다. 공중 연참 · 돌진이 켠다.")]
+        public bool castLevelWithAerial;
 
         [Header("타이밍")]
         [Tooltip("선딜 — 발동 준비 모션.")]
@@ -84,12 +136,34 @@ namespace Prototype
         public float projectileRange = 12f;
         [Tooltip("몇 명을 더 뚫는지. 0이면 첫 적중에 소멸.")]
         public int projectilePierce = 0;
-        [Tooltip("켜면 <b>닿아도 안 터진다</b>. 쏠 때 찍은 대상 자리(+ 타별 impactOffset)까지 날아가 거기서 radius만큼 터진다.\n\n" +
-                 "스치는 적은 아무도 안 맞는다. 마력 화살처럼 '날아가는 그림 + 대상 자리 판정'이 필요한 스킬용.\n" +
-                 "기본(끔)이 지금까지의 접촉 판정이다 — 기존 에셋은 이 키가 없어 false로 로드된다.")]
-        public bool detonateOnArrival;
-
         public bool IsRanged => projectile != null;
+
+        /// <summary>
+        /// 모든 타가 대상 자리에서 터지는지(저격). 시전자 몸으로 때리지 않으므로
+        /// 뜬 적을 노려도 시전자가 따라 올라가지 않는다.
+        /// </summary>
+        public bool StrikesAtTarget
+        {
+            get
+            {
+                if (hitDataList == null || hitDataList.Count == 0) return false;
+                for (int i = 0; i < hitDataList.Count; i++)
+                    if (!hitDataList[i].HasTargetOrigin) return false;
+                return true;
+            }
+        }
+
+        /// <summary>판정을 효과가 대신 치는지(<see cref="IHitOverride"/>). 시전자 몸으로 때리지 않는다.</summary>
+        public bool OverridesHit
+        {
+            get
+            {
+                if (effects == null) return false;
+                for (int i = 0; i < effects.Count; i++)
+                    if (effects[i] is IHitOverride) return true;
+                return false;
+            }
+        }
 
         [Header("설치기")]
         [Tooltip("켜면 시전자는 <b>설치만 하고</b> castTime + recoveryTime 뒤에 풀려난다.\n\n"
@@ -97,6 +171,28 @@ namespace Prototype
          + "불릿타임이면 다음 슬롯이 도는 동안 설치기가 겹쳐서 때린다.\n" +
          "실체는 없다. 기존 에셋은 이 키가 없어 false로 로드된다.")]
         public bool install;
+
+        [Tooltip("설치기가 <b>장판</b>으로 남는 시간(초). 첫 타부터 잰다. 기획서 '지속장판 (4.5s …)' 행이다.\n" +
+                 "0이면 마지막 타와 함께 사라진다.")]
+        [Min(0f)] public float installDuration;
+
+        [Tooltip("장판 안의 적이 받는 피해 배율. 1.3이면 30% 더 아프다. 1 이하면 안 건다. 여러 장판이 겹쳐도 가장 큰 하나만 적용된다.")]
+        [Min(0f)] public float installDamageTaken;
+
+        /// <summary>시간 동안 자리에 남는 장판인지. 성역 붕괴가 터뜨리는 대상이다.</summary>
+        public bool IsField => install && installDuration > 0f;
+
+        /// <summary>깔린 장판을 터뜨리는 스킬인지. 조준이 장판 쪽을 우선한다.</summary>
+        public bool DetonatesFields
+        {
+            get
+            {
+                if (effects == null) return false;
+                for (int i = 0; i < effects.Count; i++)
+                    if (effects[i] is DetonateFieldsEffect) return true;
+                return false;
+            }
+        }
 
         /// <summary>
         /// <see cref="radius"/>가 곧 타격 범위인지. 조준 링과 헛침 경고가 진실인 스킬.
@@ -145,6 +241,10 @@ namespace Prototype
 
         [Header("판정")]
         public List<HitData> hitDataList = new List<HitData>();
+
+        [Tooltip("첫 타 순간 대상이 떠 있으면 마지막 타를 이만큼 더 친다. 간격은 hitInterval이다.\n" +
+                 "기획서 '공중 적에게는 추가 2타' 행. 설치기에는 걸리지 않는다.")]
+        [Min(0)] public int aerialBonusHits;
 
         [Tooltip("조합으로 스킬 개성을 만든다. switch 분기 대신 이 리스트를 쓴다.")]
         [SerializeReference] public List<ISkillEffect> effects = new List<ISkillEffect>();

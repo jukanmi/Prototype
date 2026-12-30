@@ -20,6 +20,7 @@ namespace Prototype
         private float timer;
         private int nextHitIndex;
         private float nextHitTime;
+        private int bonusHits;      // 대상이 떠 있어 더 치는 타수. 첫 타 순간에 정해진다.
         private bool finished;
         private Vector3 castOrigin;
         private ISkillFx fx;
@@ -53,6 +54,7 @@ namespace Prototype
         {
             timer = 0f;
             nextHitIndex = 0;
+            bonusHits = 0;
             finished = false;
             nextHitTime = data.HitTime(0);
 
@@ -98,10 +100,10 @@ namespace Prototype
             timer += dt;
             fx?.Tick(timer);
 
-            while (nextHitIndex < data.hitDataList.Count && timer >= nextHitTime)
+            while (nextHitIndex < HitCount && timer >= nextHitTime)
                 FireNextHit();
 
-            if (nextHitIndex >= data.hitDataList.Count && timer >= EndTime)
+            if (nextHitIndex >= HitCount && timer >= EndTime)
             {
                 ctx.caster?.SkillAttack?.End();
                 finished = true;
@@ -129,8 +131,19 @@ namespace Prototype
         /// <summary>
         /// 후딜까지 끝나는 시각. <see cref="SkillData.TotalDuration"/>과 <b>같은 함수</b>를 본다 —
         /// 콤보 큐가 잡아 둔 시간과 실제 종료가 어긋나면 다음 슬롯이 겹치거나 빈다.
+        /// 공중 추가타가 붙은 시전만 그만큼 늦게 끝난다.
         /// </summary>
-        protected float EndTime => data.TotalDuration;
+        protected float EndTime => data.TotalDuration + bonusHits * data.hitInterval;
+
+        /// <summary>이번 시전이 칠 타수. 공중 추가타까지 더한 값이다.</summary>
+        private int HitCount => data.hitDataList.Count + bonusHits;
+
+        /// <summary><paramref name="index"/>번째 타의 시각. 추가타는 마지막 타 뒤로 hitInterval씩 이어진다.</summary>
+        private float HitTimeOf(int index)
+        {
+            int extra = Mathf.Max(0, index - (data.hitDataList.Count - 1));
+            return data.HitTime(index) + Mathf.Min(extra, bonusHits) * data.hitInterval;
+        }
 
         /// <summary>
         /// 스킬이 터지는 자리를 한 번 크게 알린다.

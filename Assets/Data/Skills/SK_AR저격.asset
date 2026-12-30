@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56a42b322e3291043b04c328aaa893c5, type: 3}
+  m_Name: "SK_AR\uC800\uACA9"
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.SkillData
+  skillName: "\uC800\uACA9"
+  icon: {fileID: 0}
+  description: "\uC815\uBC00 \uC870\uC900 \uD6C4 \uCD08\uC911\uB7C9 \uD654\uC0B4\uC744 \uBC1C\uC0AC\uD574 \uB192\uC740 \uB2E8\uC77C \uD53C\uD574\uB97C \uC785\uD78C\uB2E4."
+  role: 2
+  attackType: 2
+  phase: 3
+  triggerCooldown: 6
+  requireState: 0
+  resultState: 1
+  targeting: 0
+  radius: 3
+  targetPick: 0
+  targetPriorities: 0200000000000000
+  castLevelWithAerial: 0
+  castTime: 0.45
+  hitInterval: 0.3
+  recoveryTime: 0.2
+  projectile: {fileID: 0}
+  projectileSpeed: 14
+  projectileRange: 12
+  projectilePierce: 0
+  detonateOnArrival: 0
+  install: 0
+  approachDistance: 10
+  hitDataList:
+  - damageData:
+      damage: 14
+    castDelay: 0
+    castRangeScale: {x: 1.5, y: 1, z: 1.5}
+    castConeAngle: 0
+    fixedOrigin: 0
+    stepDistance: 0
+    radius: 0
+    targetState: 0
+    nextState: 1
+    canOtg: 0
+    mode: 0
+    fixedDir: {x: 0, y: 0, z: 1}
+    pushDistance: 1
+    airborneHeight: 0
+    aerialAirborneHeight: 0
+    capAirborne: 0
+    pullAnchorRatio: 0
+    hitStunDuration: 0.4
+    debuff: 0
+    debuffDuration: 0
+    guardDamage: 0
+    snapZ: 0
+    impactOffset: {x: 0, y: 0.01, z: 0}
+  aerialBonusHits: 0
+  effects: []
+  animation: {fileID: 0}
+  vfx:
+    custom: 0
+    impact: {r: 1, g: 0.86, b: 0.45, a: 1}
+    shock: {r: 1, g: 0.55, b: 0.3, a: 0.75}
+    scale: 1
+    castClip: {fileID: 0}
+    hitClip: {fileID: 0}
+  fx: 0
+  references:
+    version: 2
+    RefIds: []

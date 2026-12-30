@@ -25,15 +25,7 @@ namespace Prototype
             HitData hit = data.hitDataList[Mathf.Clamp(nextHitIndex, 0, data.hitDataList.Count - 1)];
 
             // 원거리는 착탄 지점이 날아가 봐야 아는 것이라 틀린 자리에 그리느니 안 그린다.
-            // 도착 폭발만 예외 — 터질 자리가 쏘기 전에 정해져 있으니 다음 타의 탄착점에 그린다.
-            if (data.IsRanged)
-            {
-                if (!data.detonateOnArrival || !TryGetArrivalPoint(in hit, out Vector3 aim)) return false;
-
-                aim.y = ctx.target.Physics.GroundPosition.y;
-                range = AttackRangePreview.FromCircle(aim, BlastRadius(in hit), progress);
-                return true;
-            }
+            if (data.IsRanged) return false;
 
             if (hit.IsCone)
             {
@@ -97,12 +89,62 @@ namespace Prototype
             return false;
         }
 
-        /// <summary>대상이 없거나 죽었으면 시전자 기준 <see cref="SkillData.targetPick"/>으로 한 명 고른다.</summary>
+        /// <summary>
+        /// 대상이 없거나 죽었으면 시전자 기준 <see cref="SkillData.targetPick"/>으로 한 명 고른다.
+        /// 장판을 터뜨리는 스킬은 깔린 장판에 가장 가까운 적을,
+        /// 우선 순위를 적은 스킬은 그 상태의 적을 먼저 노린다.
+        /// </summary>
         protected void ResolveTarget()
         {
-            if (ctx.target != null && ctx.target.Combat != null && !ctx.target.Combat.IsDead) return;
             Vector3 from = ctx.CasterPhysics != null ? ctx.CasterPhysics.GroundPosition : ctx.Origin;
+
+            if (data.DetonatesFields && Installation.TryNearestField(from, out Vector3 field))
+            {
+                Entity near = BattleRegistry.NearestEnemy(field);
+                if (near != null) { ctx.target = near; return; }
+            }
+
+            if (TryPickByPriority(from, out Entity preferred)) { ctx.target = preferred; return; }
+
+            if (ctx.target != null && ctx.target.Combat != null && !ctx.target.Combat.IsDead) return;
             ctx.target = BattleRegistry.PickEnemy(from, data.targetPick);
+        }
+
+        private bool TryPickByPriority(Vector3 from, out Entity best)
+        {
+            best = null;
+            if (data.targetPriorities == null) return false;
+
+            for (int i = 0; i < data.targetPriorities.Count && best == null; i++)
+            {
+                float bestSqr = float.MaxValue;
+                foreach (Entity e in BattleRegistry.Enemies)
+                {
+                    if (e == null || e.Combat == null || e.Combat.IsDead || !e.IsTargetable) continue;
+                    if (!Matches(data.targetPriorities[i], e.Combat)) continue;
+
+                    float sqr = (e.transform.position - from).sqrMagnitude;
+                    if (sqr >= bestSqr) continue;
+                    bestSqr = sqr;
+                    best = e;
+                }
+            }
+
+            return best != null;
+        }
+
+        private static bool Matches(TargetPriority priority, Combat c)
+        {
+            switch (priority)
+            {
+                case TargetPriority.Guarded:            return c.HasGuard && !c.IsGuardBroken;
+                case TargetPriority.Groggy:             return c.IsGuardBroken;
+                case TargetPriority.GroggyOrVulnerable: return c.IsGuardBroken || Vulnerability.IsOn(c);
+                case TargetPriority.Poisoned:           return Poison.StacksOn(c) > 0;
+                case TargetPriority.Chilled:            return Chill.IsChilled(c);
+                case TargetPriority.Frozen:             return Chill.IsFrozen(c);
+                default:                                return false;
+            }
         }
 
         /// <summary>
@@ -188,13 +230,19 @@ namespace Prototype
         /// </summary>
         private float AerialTargetHeight()
         {
-            if (data.CastsAboveTarget || data.IsRanged || IsAreaCaster) return 0f;
+            if (data.CastsAboveTarget || data.IsRanged || IsAreaCaster
+                || data.StrikesAtTarget || data.OverridesHit) return 0f;
 
             Physics t = ctx.target != null ? ctx.target.Physics : null;
             if (t == null || t.PhysicsState != PhysicsState.Aerial) return 0f;
 
             return Mathf.Max(0f, t.Height);
         }
+
+        /// <summary>확정된 대상이 지금 떠 있는지. 공중 추가타가 이걸 본다.</summary>
+        private bool TargetIsAerial
+            => ctx.target != null && ctx.target.Physics != null
+               && ctx.target.Physics.PhysicsState == PhysicsState.Aerial;
 
         /// <summary>
         /// 시전자 높이를 대상에 다시 맞춘다. 수평은 건드리지 않는다 —

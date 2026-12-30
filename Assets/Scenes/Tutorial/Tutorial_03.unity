@@ -1417,8 +1417,8 @@ MonoBehaviour:
   afterClearLines:
   - "\uC774\uC81C \uB3D9\uB8CC\uB4E4 \uC774\uC57C\uAE30\uB97C \uD574 \uBCFC\uAE4C.
     \uBC29\uAE08 \uB3D9\uB8CC\uB4E4\uC774 \uC2A4\uD0AC\uC744 \uB137 \uC775\uD614\uC5B4
-    \u2014 \uC0AC\uC2AC \uC18D\uBC15, \uC11C\uB9BF\uBC1C, \uC5F0\uACA9, \uB9C8\uB825
-    \uD654\uC0B4."
+    \u2014 \uC0AC\uC2AC \uACAC\uC778, \uC62C\uB824\uBCA0\uAE30, \uAD00\uD1B5 \uC5F0\uC0AC, \uC11C\uB9AC
+    \uD30C\uB3D9."
   - "\uC801\uC744 \uB54C\uB9AC\uAC70\uB098 \uD328\uB9C1\uD558\uBA74 \uAC8C\uC774\uC9C0\uAC00
     \uCC28\uACE0, \uAC00\uB4DD \uCC28\uBA74 \uB3D9\uB8CC \uB137\uC774 \uD55C\uAEBC\uBC88\uC5D0
     \uACF5\uACA9\uD558\uB294 \uCD1D\uACF5\uACA9\uC744 \uC4F8 \uC218 \uC788\uC5B4."
@@ -1429,10 +1429,10 @@ MonoBehaviour:
   - "\uD55C\uBC88 \uC5F4\uC5B4\uC11C \uC0B4\uD3B4\uBCF4\uACE0, \uC624\uB978\uCABD\uC73C\uB85C
     \uAC00."
   grantOnClear:
-  - {fileID: 11400000, guid: 9ba8c7cc87c6c9040a39584e3323745a, type: 2}
-  - {fileID: 11400000, guid: 9b6163e6ba4f016489a7d00d2087db62, type: 2}
-  - {fileID: 11400000, guid: 3954f45122497c52fd1298e4a7085217, type: 2}
-  - {fileID: 11400000, guid: f4ed30969ee64107829566adf5187747, type: 2}
+  - {fileID: 11400000, guid: 162b0d25154687b634727a49a865b9f3, type: 2}
+  - {fileID: 11400000, guid: d5249ec77a9b4a5fadd65e794a762a34, type: 2}
+  - {fileID: 11400000, guid: eeca53c5176f4ee6ac07320d65c66b86, type: 2}
+  - {fileID: 11400000, guid: 7ca1c5cfa7e44451a3173a1dbfb96041, type: 2}
   fillGauge: 0
 --- !u!4 &1800076532
 Transform:

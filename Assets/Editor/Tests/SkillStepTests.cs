@@ -94,26 +94,6 @@ namespace Prototype.Tests
             Assert.That(behind.Health.CurValue, Is.EqualTo(full), "물러나면서 뒤의 적을 긁었다");
         }
 
-        [Test]
-        public void StepShot_ReachesFromItsApproachDistance()
-        {
-            SkillData s = LoadSkill("SK_AR스탭샷");
-
-            Assert.That(s.hitDataList[0].castRangeScale.z, Is.GreaterThan(s.ApproachDistance),
-                        "다가가서 멈춘 자리에서 화살이 안 닿는다");
-        }
-
-        [Test]
-        public void ChainArrow_PushesOnlyOnTheLastHit()
-        {
-            SkillData s = LoadSkill("SK_AR연환파쇄궁");
-            int last = s.hitDataList.Count - 1;
-
-            for (int i = 0; i < last; i++)
-                Assert.That(s.hitDataList[i].pushDistance, Is.Zero, $"{i + 1}타가 밀어내면 뒤 타가 안 닿는다");
-            Assert.That(s.hitDataList[last].pushDistance, Is.GreaterThan(0f));
-        }
-
         // ── 공격력 강화 → 실제 피해 ──────────────────────
 
         /// <summary>스킬 피해 10이 유물 비율과 카드 배율을 곱한 만큼 적의 체력을 깎는다.</summary>
@@ -202,13 +182,6 @@ namespace Prototype.Tests
         }
 
         // ── 헬퍼 ─────────────────────────────────────────
-
-        private static SkillData LoadSkill(string name)
-        {
-            var s = UnityEditor.AssetDatabase.LoadAssetAtPath<SkillData>($"Assets/Data/Skills/{name}.asset");
-            Assert.IsNotNull(s, $"{name} 에셋이 없다");
-            return s;
-        }
 
         /// <summary>공격력 유물을 하나 건다. 0이면 효과 없는 유물이다.</summary>
         private void GiveAttackRelic(Entity body, float percent)

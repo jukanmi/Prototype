@@ -174,14 +174,9 @@ namespace Prototype.EditorTools
             if (skills.Length == 0) { Debug.LogError("[검증] 스킬 에셋이 없다."); return; }
 
             int problems = 0;
-            var byRole = new Dictionary<Role, HashSet<AttackType>>();
 
             foreach (SkillData s in skills)
             {
-                if (!byRole.TryGetValue(s.role, out var types))
-                    byRole[s.role] = types = new HashSet<AttackType>();
-                types.Add(s.attackType);
-
                 string tag = $"{s.name} ({s.skillName})";
 
                 if (string.IsNullOrWhiteSpace(s.skillName))
@@ -264,13 +259,6 @@ namespace Prototype.EditorTools
                     problems += Warn(s, $"{tag}: GroundPoint인데 radius가 {s.radius:0.##}다. 최소 {MinGroundRadius:0.##} 이상이어야 한다.");
             }
 
-            // 정석 4슬롯 체인이 직업별로 성립하는지.
-            AttackType[] chain = { AttackType.Gather, AttackType.Launcher, AttackType.Strike, AttackType.Push };
-            foreach (var kv in byRole)
-                foreach (AttackType need in chain)
-                    if (!kv.Value.Contains(need))
-                        problems += Warn(null, $"[{kv.Key}] {need} 스킬이 없다. 이 직업만으로는 정석 체인이 안 된다.");
-
             if (skills.Length != Deck.Size)
                 Debug.Log($"[검증] 스킬 {skills.Length}장 (덱 목표 {Deck.Size}장)");
 
@@ -316,6 +304,7 @@ namespace Prototype.EditorTools
             ValidateSkills();
         }
 
+        /// <summary>쓰는 스킬만. 단계(phase)가 없는 에셋은 교체 전 옛 스킬이라 뺀다.</summary>
         private static SkillData[] LoadSkills()
         {
             string[] guids = AssetDatabase.FindAssets("t:SkillData", new[] { SkillFolder });
@@ -324,7 +313,7 @@ namespace Prototype.EditorTools
             foreach (string g in guids)
             {
                 var s = AssetDatabase.LoadAssetAtPath<SkillData>(AssetDatabase.GUIDToAssetPath(g));
-                if (s != null) list.Add(s);
+                if (s != null && s.phase != SkillPhase.None) list.Add(s);
             }
 
             return list.ToArray();
@@ -352,7 +341,8 @@ namespace Prototype
 {
     // ══ SkillCatalogBuilder ═════════════════════════════════════════
     /// <summary>
-    /// 레벨업 선택지의 모집단(<see cref="SkillCatalog"/>) 에셋을 프로젝트의 SkillData 전부로 굽는다.
+    /// 레벨업 선택지의 모집단(<see cref="SkillCatalog"/>) 에셋을 프로젝트의 SkillData로 굽는다.
+    /// 단계(phase)가 없는 에셋은 교체 전 옛 스킬이라 빼고, 나머지 전부다.
     ///
     /// 에셋이 <b>없어도 게임은 돈다</b> — <see cref="SkillCatalog.Pool"/>이 파티 장착 카드로
     /// 폴백하기 때문이다. 다만 그 폴백은 "동료가 장착한 4장"만 보므로, 장착되지 않은 스킬까지
@@ -410,7 +400,7 @@ namespace Prototype
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 var data = AssetDatabase.LoadAssetAtPath<SkillData>(path);
-                if (data != null) skills.Add(data);
+                if (data != null && data.phase != SkillPhase.None) skills.Add(data);
             }
 
             skills.Sort((a, b) => string.CompareOrdinal(a.name, b.name));

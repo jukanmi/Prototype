@@ -1,6 +1,7 @@
 // 스킬 효과 — 인터페이스 · 구현 모음.
 
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Prototype
@@ -32,7 +33,87 @@ namespace Prototype
     {
     }
 
+    /// <summary>
+    /// <b>맞은 적에게</b> 거는 효과. 시전 순간에는 아무 일도 안 한다.
+    /// 투사체와, 그 자리에서 바로 판정이 끝나는 타격(대상 중심 상자 · 장판 · 설치기)이 부른다.
+    /// 시전자 몸의 히트박스로 때리는 근접은 켠 순간 닿아 있던 적까지만 알려 준다.
+    /// </summary>
+    public interface IVictimEffect : ISkillEffect
+    {
+        void OnHit(in SkillContext ctx, Combat victim);
+    }
+
+    /// <summary>한 타에 <b>같이 맞은 적들</b>을 한꺼번에 보는 효과. 투사체에서는 안 불린다.</summary>
+    public interface IStrikeEffect : ISkillEffect
+    {
+        void OnStrike(in SkillContext ctx, IReadOnlyList<Combat> victims);
+    }
+
+    /// <summary>
+    /// 한 타의 판정을 <b>통째로 대신</b> 치는 효과. 맞을 적을 범위가 아니라 상태로 고르는 스킬(폭파 · 쇄빙)이 쓴다.
+    /// false를 돌려주면 원래 판정이 나간다. 설치기와 투사체에는 걸리지 않는다.
+    /// </summary>
+    public interface IHitOverride : ISkillEffect
+    {
+        bool TryStrike(in SkillContext ctx, in HitData hit, in SkillVfx style);
+    }
+
+    /// <summary>타격 한 번을 내고, 그 사이 맞은 적에게 적중 효과를 건다.</summary>
+    public static class VictimEffects
+    {
+        public static void Strike(SkillData data, in SkillContext ctx, Action strike)
+        {
+            Combat attacker = ctx.CasterCombat;
+            if (attacker == null || !HasAny(data)) { strike(); return; }
+
+            var victims = new List<Combat>();
+            void Collect(Combat from, Combat victim)
+            {
+                if (from == attacker && !victims.Contains(victim)) victims.Add(victim);
+            }
+
+            CombatEvents.OnAnyHitLanded += Collect;
+            try { strike(); }
+            finally { CombatEvents.OnAnyHitLanded -= Collect; }
+
+            for (int i = 0; i < data.effects.Count; i++)
+            {
+                if (data.effects[i] is IStrikeEffect group && victims.Count > 0) group.OnStrike(in ctx, victims);
+                if (data.effects[i] is IVictimEffect single)
+                    foreach (Combat victim in victims) single.OnHit(in ctx, victim);
+            }
+        }
+
+        private static bool HasAny(SkillData data)
+        {
+            if (data.effects == null) return false;
+            for (int i = 0; i < data.effects.Count; i++)
+                if (data.effects[i] is IVictimEffect || data.effects[i] is IStrikeEffect) return true;
+            return false;
+        }
+    }
+
     // ══ Effects ═══════════════════════════════════════════
+
+    /// <summary>
+    /// 균열 화살 — 그로기인 적에게만 취약을 건다. 강인도를 깨뜨린 그 타격도 센다.
+    /// </summary>
+    [Serializable]
+    public class GroggyVulnerabilityEffect : IVictimEffect
+    {
+        [Tooltip("받는 피해 배율. 1.3이면 30% 더 아프다.")]
+        [SerializeField] private float damageTaken = 1.3f;
+        [Tooltip("지속 시간(초). 기획서에 값이 없어 4초로 둔 임시값이다.")]
+        [SerializeField] private float duration = 4f;
+
+        public void Apply(in SkillContext ctx) { }
+
+        public void OnHit(in SkillContext ctx, Combat victim)
+        {
+            if (victim == null || victim.IsDead || !victim.IsGuardBroken) return;
+            Vulnerability.Apply(victim, damageTaken, duration);
+        }
+    }
 
     /// <summary>
     /// 보호막. <b>주인공에게</b> 건다 — 시전하는 동료는 원래 무적(<see cref="Combat.AssistInvulnerable"/>)이라
@@ -69,29 +150,24 @@ namespace Prototype
     }
 
     /// <summary>
-    /// 차징 · 돌진. 시전자를 지정 방향으로 밀어낸다.
-    ///
-    /// <see cref="ILastHitEffect"/>라 <b>마지막 타격과 같이</b> 나간다. 시전 순간에 내면
-    /// 선딜 동안 먼저 달려가 히트박스가 열릴 때는 대상을 지나쳐 있다.
+    /// 성역 붕괴 — 깔려 있는 장판을 <b>전부</b> 터뜨리고 없앤다. 장판마다 그 안의 적이 따로 맞는다.
+    /// 경직 · OTG는 이 스킬의 마지막 타를 그대로 쓰고 피해만 따로 갖는다.
     /// </summary>
     [Serializable]
-    public class ChargeEffect : ILastHitEffect
+    public class DetonateFieldsEffect : ILastHitEffect
     {
-        [SerializeField] private float speed = 20f;
+        [Tooltip("장판 하나가 터질 때의 피해.")]
+        [SerializeField] private float damage = 8f;
 
         public void Apply(in SkillContext ctx)
         {
-            Physics phys = ctx.CasterPhysics;
-            if (phys == null) return;
+            if (ctx.data == null || ctx.data.hitDataList == null || ctx.data.hitDataList.Count == 0) return;
 
-            // 방향 지정이면 그대로, 아니면 확정된 대상 쪽으로 파고든다.
-            Vector3 dir = phys.Facing;
-            if (ctx.targetInfo.type == TargetingType.Direction && ctx.targetInfo.direction.sqrMagnitude > 0.0001f)
-                dir = ctx.targetInfo.direction;
-            else if (ctx.target != null)
-                dir = ctx.target.Physics.GroundPosition - phys.GroundPosition;
+            HitData hit = ctx.data.hitDataList[ctx.data.hitDataList.Count - 1];
+            hit.damageData.damage = damage * ctx.DamageScale;
 
-            phys.Dash(dir, speed);
+            SkillVfx style = ctx.data.vfx.AsSkill();
+            Installation.DetonateFields(ctx.CasterCombat, in hit, in style);
         }
     }
 
