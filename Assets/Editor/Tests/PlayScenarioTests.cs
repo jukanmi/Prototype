@@ -27,6 +27,8 @@ namespace Prototype.Tests
         private const string N03A = "Assets/Scenes/Level/S01_N03A.unity";
         private const string N03B = "Assets/Scenes/Level/S01_N03B.unity";
         private const string N04 = "Assets/Scenes/Level/S01_N04.unity";
+        private const string N05 = "Assets/Scenes/Level/S01_N05.unity";
+        private const string N05E = "Assets/Scenes/Level/S01_N05E.unity";
         private const string Tutorial3 = "Assets/Scenes/Tutorial/Tutorial_03.unity";
         private const string BossStage = "Assets/Scenes/Level/Stage_Boss.unity";
 
@@ -51,7 +53,7 @@ namespace Prototype.Tests
                 EditorSceneManager.OpenScene(reopen, OpenSceneMode.Single);
         }
 
-        // ── 1 ~ 4층 ──────────────────────────────────────
+        // ── 1 ~ 5층 ──────────────────────────────────────
 
         /// <summary>1층이 웨이브 3개를 다 내보내고 끝나는지.</summary>
         [UnityTest]
@@ -113,6 +115,26 @@ namespace Prototype.Tests
             yield return RunEveryWave(3);
         }
 
+        /// <summary>5층 일반 — 통로 한가운데서 매복이 열리고, 마지막 웨이브는 고블린이 벽에서 다시 나온다.</summary>
+        [UnityTest]
+        public IEnumerator FifthFloor_RunsAmbushAndReinforcements()
+        {
+            Open(N05);
+            yield return new EnterPlayMode();
+            yield return PartyReady();
+            yield return RunEveryWave(4);
+        }
+
+        /// <summary>5층 정예 — 웨이브마다 강화 개체가 하나씩 있다.</summary>
+        [UnityTest]
+        public IEnumerator FifthFloorElite_RunsBothWaves()
+        {
+            Open(N05E);
+            yield return new EnterPlayMode();
+            yield return PartyReady();
+            yield return RunEveryWave(2);
+        }
+
         /// <summary>적은 나오는 대로 잡고, 문이 열리면 다음 아레나로 옮긴다. 저작한 마릿수가 다 나와야 한다.</summary>
         private IEnumerator RunEveryWave(int waves)
         {
@@ -140,7 +162,8 @@ namespace Prototype.Tests
                 yield return null;
             }
 
-            int authored = Enumerable.Range(0, waves).Sum(i => board.WaveAt(i).TotalSpawnCount);
+            int authored = Enumerable.Range(0, waves).Select(board.WaveAt)
+                                     .Sum(w => w.TotalSpawnCount + (w.HasReinforcements ? w.reinforceCap : 0));
             Assert.That(board.WaveCount, Is.EqualTo(waves));
             Assert.That(lastWave, Is.EqualTo(waves));
             Assert.That(met.Count, Is.EqualTo(authored), "기획한 마릿수가 다 안 나왔다");

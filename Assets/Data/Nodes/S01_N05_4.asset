@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3116ae4eeda8ce468459e10e12acbc6, type: 3}
+  m_Name: S01_N05_4
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.WaveAsset
+  label: "N05 3\uc6e8\uc774\ube0c \u2014 \ud3ed\ud0c4\uad11 1 + \uace0\ube14\ub9b0 1 \u2192 \ub0a8\uc740 \uc801 1 \uc774\ud558 +\uac15\ud654 \uc0ac\ub0e5\uac1c 1 \u00b7 7\ucd08\ub9c8\ub2e4 \uace0\ube14\ub9b0(\ucd5c\ub300 2)"
+  advance: 0
+  attackTokens: 3
+  specialTokens: 1
+  spawns:
+  - role: 2
+    elite: 0
+    origin: 0
+    pointId: 
+    side: 0
+    wall: 2
+    alongWall: 0.5
+    gate: 0
+    aliveAtMost: 0
+    appearAt: 0
+    motion: 1
+  - role: 0
+    elite: 0
+    origin: 0
+    pointId: 
+    side: 0
+    wall: 0
+    alongWall: 0.5
+    gate: 0
+    aliveAtMost: 0
+    appearAt: 0.25
+    motion: 1
+  - role: 1
+    elite: 1
+    origin: 0
+    pointId: 
+    side: 0
+    wall: 1
+    alongWall: 0.5
+    gate: 1
+    aliveAtMost: 1
+    appearAt: 0.8
+    motion: 1
+  reinforceInterval: 7
+  reinforceRole: 0
+  reinforceCap: 2

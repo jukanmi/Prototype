@@ -476,7 +476,7 @@ namespace Prototype.Tests
         }
 
         /// <summary>
-        /// 방 크기 — 노드 전용 씬(아레나)을 쓰는 1 ~ 4층과 보스는 고정이고, 옛 방을 쓰는 5층만 흔들린다.
+        /// 방 크기 — 노드 전용 씬(아레나)을 쓰는 1 ~ 5층과 보스는 고정이고, 옛 방을 쓰는 6층만 흔들린다.
         /// 레시피 값이 바뀌면 이 테스트도 같이 바꾼다. 조용히 바뀌는 것만 막는다.
         /// </summary>
         [Test]
@@ -484,9 +484,9 @@ namespace Prototype.Tests
         {
             var recipe = AssetDatabase.LoadAssetAtPath<RunMapRecipe>(MainRecipePath);
             Assert.That(recipe, Is.Not.Null);
-            Assert.That(recipe.FloorCount, Is.EqualTo(6), "층 수가 바뀌었다 — 아래 표도 같이 볼 것");
+            Assert.That(recipe.FloorCount, Is.EqualTo(7), "층 수가 바뀌었다 — 아래 표도 같이 볼 것");
 
-            int[,] expected = { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 80, 100 }, { 0, 0 } };
+            int[,] expected = { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 80, 100 }, { 0, 0 } };
 
             for (int f = 0; f < recipe.FloorCount; f++)
             {
@@ -496,14 +496,14 @@ namespace Prototype.Tests
         }
 
         /// <summary>
-        /// 웨이브를 줄이는 층이 없다. 1 ~ 4층은 전용 씬이 저작한 대로 돈다 — 상한이 남으면 뒤 웨이브가 잘린다.
+        /// 웨이브를 줄이는 층이 없다. 1 ~ 5층은 전용 씬이 저작한 대로 돈다 — 상한이 남으면 뒤 웨이브가 잘린다.
         /// </summary>
         [Test]
         public void MainRecipe_NoFloor_LimitsWaves()
         {
             var recipe = AssetDatabase.LoadAssetAtPath<RunMapRecipe>(MainRecipePath);
             Assert.That(recipe, Is.Not.Null);
-            Assert.That(recipe.floors.Select(f => f.maxWaves), Is.EqualTo(new[] { 0, 0, 0, 0, 0, 0 }));
+            Assert.That(recipe.floors.Select(f => f.maxWaves), Is.EqualTo(new[] { 0, 0, 0, 0, 0, 0, 0 }));
 
             Assert.That(recipe.TryGenerate(1, out RunMap map, out _), Is.True);
             foreach (MapNode n in map.Nodes)
@@ -533,6 +533,10 @@ namespace Prototype.Tests
                 // 전투 후보의 비중을 압도적으로 크게 둬서 한 칸을 차지하게 하고, 남은 한 칸이 이벤트가 된다.
                 Assert.That(map.NodesOn(3).Count(n => n.Scene == SceneNames.NodeN04), Is.EqualTo(1), $"시드 {seed}: 4층 전투");
                 Assert.That(map.NodesOn(3).Count(n => n.Kind == MapNodeKind.Event), Is.EqualTo(1), $"시드 {seed}: 4층 이벤트");
+
+                Assert.That(map.NodesOn(4).Select(n => (n.Scene, n.Kind)),
+                            Is.EquivalentTo(new[] { (SceneNames.NodeN05, MapNodeKind.Battle), (SceneNames.NodeN05Elite, MapNodeKind.Elite) }),
+                            $"시드 {seed}: 5층은 일반과 정예 두 갈래다");
 
                 MapNode boss = map.NodesOn(map.LastFloor).Single();
                 Assert.That(boss.Kind, Is.EqualTo(MapNodeKind.Boss));
