@@ -65,12 +65,12 @@ MonoBehaviour:
   effects: []
   animation: {fileID: 0}
   vfx:
-    custom: 0
-    impact: {r: 1, g: 0.86, b: 0.45, a: 1}
-    shock: {r: 1, g: 0.55, b: 0.3, a: 0.75}
+    custom: 1
+    impact: {r: 1, g: 0.95, b: 0.8, a: 1}
+    shock: {r: 1, g: 0.95, b: 0.8, a: 0.3}
     scale: 1
     castClip: {fileID: 0}
-    hitClip: {fileID: 0}
+    hitClip: {fileID: 11400000, guid: f24ef14815c98310e42c1ac599f1caa3, type: 2}
   fx: 0
   references:
     version: 2

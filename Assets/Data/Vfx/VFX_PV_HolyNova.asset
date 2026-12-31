@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f091ed66ce612d540b990bd7047de5a4, type: 3}
+  m_Name: VFX_PV_HolyNova
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.VfxClip
+  frames:
+  - {fileID: 1789261789, guid: e127824c2ed4403e7882367780118b54, type: 3}
+  - {fileID: 1976410153, guid: e127824c2ed4403e7882367780118b54, type: 3}
+  - {fileID: 1164018726, guid: e127824c2ed4403e7882367780118b54, type: 3}
+  - {fileID: 733046502, guid: e127824c2ed4403e7882367780118b54, type: 3}
+  - {fileID: 845338905, guid: e127824c2ed4403e7882367780118b54, type: 3}
+  - {fileID: 445898091, guid: e127824c2ed4403e7882367780118b54, type: 3}
+  - {fileID: 385924467, guid: e127824c2ed4403e7882367780118b54, type: 3}
+  - {fileID: 630491569, guid: e127824c2ed4403e7882367780118b54, type: 3}
+  - {fileID: 104055699, guid: e127824c2ed4403e7882367780118b54, type: 3}
+  - {fileID: 626488793, guid: e127824c2ed4403e7882367780118b54, type: 3}
+  - {fileID: 196922642, guid: e127824c2ed4403e7882367780118b54, type: 3}
+  - {fileID: 1710079270, guid: e127824c2ed4403e7882367780118b54, type: 3}
+  - {fileID: 188252349, guid: e127824c2ed4403e7882367780118b54, type: 3}
+  - {fileID: 277652385, guid: e127824c2ed4403e7882367780118b54, type: 3}
+  - {fileID: 716807101, guid: e127824c2ed4403e7882367780118b54, type: 3}
+  - {fileID: 87460118, guid: e127824c2ed4403e7882367780118b54, type: 3}
+  - {fileID: 985695030, guid: e127824c2ed4403e7882367780118b54, type: 3}
+  - {fileID: 576188874, guid: e127824c2ed4403e7882367780118b54, type: 3}
+  - {fileID: 190355807, guid: e127824c2ed4403e7882367780118b54, type: 3}
+  - {fileID: 516093146, guid: e127824c2ed4403e7882367780118b54, type: 3}
+  - {fileID: 220785640, guid: e127824c2ed4403e7882367780118b54, type: 3}
+  - {fileID: 1612916401, guid: e127824c2ed4403e7882367780118b54, type: 3}
+  fps: 22.86
+  loops: 1
+  fitRadius: 1
+  scale: 1.23
+  heightOffset: 0
+  sortingOffset: 50
+  rotateToFacing: 0
+  flipToFacing: 0
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  useSkillColor: 0
+  fadeOut: 0.2

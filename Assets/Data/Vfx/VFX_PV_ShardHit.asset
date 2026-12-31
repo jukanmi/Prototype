@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f091ed66ce612d540b990bd7047de5a4, type: 3}
+  m_Name: VFX_PV_ShardHit
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.VfxClip
+  frames:
+  - {fileID: 973210210, guid: f1aced78104a5c2ef74d787f999a8897, type: 3}
+  - {fileID: 1557863760, guid: f1aced78104a5c2ef74d787f999a8897, type: 3}
+  - {fileID: 1395479340, guid: f1aced78104a5c2ef74d787f999a8897, type: 3}
+  - {fileID: 1845120617, guid: f1aced78104a5c2ef74d787f999a8897, type: 3}
+  - {fileID: 179026540, guid: f1aced78104a5c2ef74d787f999a8897, type: 3}
+  - {fileID: 1074588435, guid: f1aced78104a5c2ef74d787f999a8897, type: 3}
+  - {fileID: 16669202, guid: f1aced78104a5c2ef74d787f999a8897, type: 3}
+  - {fileID: 287240090, guid: f1aced78104a5c2ef74d787f999a8897, type: 3}
+  - {fileID: 1940766585, guid: f1aced78104a5c2ef74d787f999a8897, type: 3}
+  - {fileID: 108236841, guid: f1aced78104a5c2ef74d787f999a8897, type: 3}
+  - {fileID: 1048128314, guid: f1aced78104a5c2ef74d787f999a8897, type: 3}
+  - {fileID: 95458807, guid: f1aced78104a5c2ef74d787f999a8897, type: 3}
+  - {fileID: 393886565, guid: f1aced78104a5c2ef74d787f999a8897, type: 3}
+  fps: 22.86
+  loops: 1
+  fitRadius: 1
+  scale: 1.49
+  heightOffset: 0
+  sortingOffset: 50
+  rotateToFacing: 0
+  flipToFacing: 1
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  useSkillColor: 0
+  fadeOut: 0.2

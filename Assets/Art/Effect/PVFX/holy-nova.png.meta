@@ -1,0 +1,780 @@
+fileFormatVersion: 2
+guid: e127824c2ed4403e7882367780118b54
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 558154180
+    second: holy-nova_00
+  - first:
+      213: 909002198
+    second: holy-nova_01
+  - first:
+      213: 1474603429
+    second: holy-nova_02
+  - first:
+      213: 1789261789
+    second: holy-nova_03
+  - first:
+      213: 1976410153
+    second: holy-nova_04
+  - first:
+      213: 1164018726
+    second: holy-nova_05
+  - first:
+      213: 733046502
+    second: holy-nova_06
+  - first:
+      213: 845338905
+    second: holy-nova_07
+  - first:
+      213: 445898091
+    second: holy-nova_08
+  - first:
+      213: 385924467
+    second: holy-nova_09
+  - first:
+      213: 630491569
+    second: holy-nova_10
+  - first:
+      213: 104055699
+    second: holy-nova_11
+  - first:
+      213: 626488793
+    second: holy-nova_12
+  - first:
+      213: 196922642
+    second: holy-nova_13
+  - first:
+      213: 1710079270
+    second: holy-nova_14
+  - first:
+      213: 188252349
+    second: holy-nova_15
+  - first:
+      213: 277652385
+    second: holy-nova_16
+  - first:
+      213: 716807101
+    second: holy-nova_17
+  - first:
+      213: 87460118
+    second: holy-nova_18
+  - first:
+      213: 985695030
+    second: holy-nova_19
+  - first:
+      213: 576188874
+    second: holy-nova_20
+  - first:
+      213: 190355807
+    second: holy-nova_21
+  - first:
+      213: 516093146
+    second: holy-nova_22
+  - first:
+      213: 220785640
+    second: holy-nova_23
+  - first:
+      213: 1612916401
+    second: holy-nova_24
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 48
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: holy-nova_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 324
+        width: 128
+        height: 108
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c9d82b55d88a94e7227c9755561cabe9
+      internalID: 558154180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: holy-nova_01
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 324
+        width: 128
+        height: 108
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd109292110092f98e1b1dec17795c6f
+      internalID: 909002198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: holy-nova_02
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 324
+        width: 128
+        height: 108
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0cabe8ee2a9095832525b544d38c1718
+      internalID: 1474603429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: holy-nova_03
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 324
+        width: 128
+        height: 108
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7829a2127879b5f5d872b1562aeec95a
+      internalID: 1789261789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: holy-nova_04
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 324
+        width: 128
+        height: 108
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 121d07ba25df9e43f1bc6c96d3a46cfa
+      internalID: 1976410153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: holy-nova_05
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 324
+        width: 128
+        height: 108
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33e67cd5d6104a5e8ca9ad7b81f46383
+      internalID: 1164018726
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: holy-nova_06
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 324
+        width: 128
+        height: 108
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 049088a376c76dbcd462dd2656e58b96
+      internalID: 733046502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: holy-nova_07
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 324
+        width: 128
+        height: 108
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2045326f48edcfb2f4c2fc4d3a4279c
+      internalID: 845338905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: holy-nova_08
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 216
+        width: 128
+        height: 108
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97b00d114c970a842f27884e35aa406c
+      internalID: 445898091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: holy-nova_09
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 216
+        width: 128
+        height: 108
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab8991ae06daa972eea50e098860413c
+      internalID: 385924467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: holy-nova_10
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 216
+        width: 128
+        height: 108
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b764d59e8249b6beed42471b256c777a
+      internalID: 630491569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: holy-nova_11
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 216
+        width: 128
+        height: 108
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a15d397bd8bbcdb5c73439db8662ea71
+      internalID: 104055699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: holy-nova_12
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 216
+        width: 128
+        height: 108
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6307ba790d36b4ce97baddba030476a
+      internalID: 626488793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: holy-nova_13
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 216
+        width: 128
+        height: 108
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0bb0dd4a0fe5bd7fe9516bf23cbaa0e4
+      internalID: 196922642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: holy-nova_14
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 216
+        width: 128
+        height: 108
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1345cd0843b14dead8cd74118caf5ee9
+      internalID: 1710079270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: holy-nova_15
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 216
+        width: 128
+        height: 108
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5904d4b5bf834afae9ecf343fd50a9b4
+      internalID: 188252349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: holy-nova_16
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 108
+        width: 128
+        height: 108
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4857d75c4bcf7d85166cd174e1d3150c
+      internalID: 277652385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: holy-nova_17
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 108
+        width: 128
+        height: 108
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c98b50c8527f989aef178f1518ba706
+      internalID: 716807101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: holy-nova_18
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 108
+        width: 128
+        height: 108
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ae97f435d3926eeed3223fdb1dd5242
+      internalID: 87460118
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: holy-nova_19
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 108
+        width: 128
+        height: 108
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3a798af0b69d97005b22bdc393914844
+      internalID: 985695030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: holy-nova_20
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 108
+        width: 128
+        height: 108
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a1536bd4787e810c1650aed8c98254f
+      internalID: 576188874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: holy-nova_21
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 108
+        width: 128
+        height: 108
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b49e9df9b84ca7fcd42cbf4bb7093dd9
+      internalID: 190355807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: holy-nova_22
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 108
+        width: 128
+        height: 108
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fbccdf51830ac28eab295365586b07d2
+      internalID: 516093146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: holy-nova_23
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 108
+        width: 128
+        height: 108
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08b38a50c75a513d06927d892305a975
+      internalID: 220785640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: holy-nova_24
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 128
+        height: 108
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28e6def6f7ba0aab0e66ce0ee137ca89
+      internalID: 1612916401
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 231c56eb350e9bc47a0ad1a1e6fce365
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      holy-nova_00: 558154180
+      holy-nova_01: 909002198
+      holy-nova_02: 1474603429
+      holy-nova_03: 1789261789
+      holy-nova_04: 1976410153
+      holy-nova_05: 1164018726
+      holy-nova_06: 733046502
+      holy-nova_07: 845338905
+      holy-nova_08: 445898091
+      holy-nova_09: 385924467
+      holy-nova_10: 630491569
+      holy-nova_11: 104055699
+      holy-nova_12: 626488793
+      holy-nova_13: 196922642
+      holy-nova_14: 1710079270
+      holy-nova_15: 188252349
+      holy-nova_16: 277652385
+      holy-nova_17: 716807101
+      holy-nova_18: 87460118
+      holy-nova_19: 985695030
+      holy-nova_20: 576188874
+      holy-nova_21: 190355807
+      holy-nova_22: 516093146
+      holy-nova_23: 220785640
+      holy-nova_24: 1612916401
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

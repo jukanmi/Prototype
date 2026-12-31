@@ -29,7 +29,7 @@ MonoBehaviour:
   castTime: 0.15
   hitInterval: 0.08
   recoveryTime: 0.15
-  projectile: {fileID: 1455169963318175294, guid: 7b1a1af27213ad749be9bf2ef24b4d7e, type: 3}
+  projectile: {fileID: 1455169963318175294, guid: 70f96e07af7be64770d060461c38031f, type: 3}
   projectileSpeed: 24
   projectileRange: 8
   projectilePierce: 0
@@ -89,12 +89,12 @@ MonoBehaviour:
   effects: []
   animation: {fileID: 0}
   vfx:
-    custom: 0
-    impact: {r: 1, g: 0.86, b: 0.45, a: 1}
-    shock: {r: 1, g: 0.55, b: 0.3, a: 0.75}
+    custom: 1
+    impact: {r: 1, g: 0.95, b: 0.8, a: 1}
+    shock: {r: 1, g: 0.95, b: 0.8, a: 0.3}
     scale: 1
     castClip: {fileID: 0}
-    hitClip: {fileID: 0}
+    hitClip: {fileID: 11400000, guid: db39bc8f75f21579db8756d82e43f1f5, type: 2}
   fx: 0
   references:
     version: 2

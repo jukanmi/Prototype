@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f091ed66ce612d540b990bd7047de5a4, type: 3}
+  m_Name: VFX_PV_AcidGlob
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.VfxClip
+  frames:
+  - {fileID: 1372140590, guid: 199d0579efee0e0c22b88ae167808738, type: 3}
+  - {fileID: 1165445962, guid: 199d0579efee0e0c22b88ae167808738, type: 3}
+  - {fileID: 1802424432, guid: 199d0579efee0e0c22b88ae167808738, type: 3}
+  - {fileID: 1975554517, guid: 199d0579efee0e0c22b88ae167808738, type: 3}
+  - {fileID: 1363568491, guid: 199d0579efee0e0c22b88ae167808738, type: 3}
+  - {fileID: 1781217543, guid: 199d0579efee0e0c22b88ae167808738, type: 3}
+  - {fileID: 475538589, guid: 199d0579efee0e0c22b88ae167808738, type: 3}
+  - {fileID: 1520139140, guid: 199d0579efee0e0c22b88ae167808738, type: 3}
+  - {fileID: 1650758401, guid: 199d0579efee0e0c22b88ae167808738, type: 3}
+  - {fileID: 69633221, guid: 199d0579efee0e0c22b88ae167808738, type: 3}
+  - {fileID: 1712106132, guid: 199d0579efee0e0c22b88ae167808738, type: 3}
+  - {fileID: 497382070, guid: 199d0579efee0e0c22b88ae167808738, type: 3}
+  - {fileID: 562653793, guid: 199d0579efee0e0c22b88ae167808738, type: 3}
+  - {fileID: 68978790, guid: 199d0579efee0e0c22b88ae167808738, type: 3}
+  - {fileID: 315841953, guid: 199d0579efee0e0c22b88ae167808738, type: 3}
+  - {fileID: 326887533, guid: 199d0579efee0e0c22b88ae167808738, type: 3}
+  - {fileID: 1116824466, guid: 199d0579efee0e0c22b88ae167808738, type: 3}
+  - {fileID: 57731459, guid: 199d0579efee0e0c22b88ae167808738, type: 3}
+  - {fileID: 1691535764, guid: 199d0579efee0e0c22b88ae167808738, type: 3}
+  fps: 21.43
+  loops: 1
+  fitRadius: 1
+  scale: 1.1
+  heightOffset: 0
+  sortingOffset: 50
+  rotateToFacing: 0
+  flipToFacing: 0
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  useSkillColor: 0
+  fadeOut: 0.2

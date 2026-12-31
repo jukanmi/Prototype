@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f091ed66ce612d540b990bd7047de5a4, type: 3}
+  m_Name: VFX_PV_IceShatter
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.VfxClip
+  frames:
+  - {fileID: 308818447, guid: ebd00117fbce4a567819e84513d85799, type: 3}
+  - {fileID: 1512260695, guid: ebd00117fbce4a567819e84513d85799, type: 3}
+  - {fileID: 542140650, guid: ebd00117fbce4a567819e84513d85799, type: 3}
+  - {fileID: 1790451026, guid: ebd00117fbce4a567819e84513d85799, type: 3}
+  - {fileID: 1572129773, guid: ebd00117fbce4a567819e84513d85799, type: 3}
+  - {fileID: 1049161237, guid: ebd00117fbce4a567819e84513d85799, type: 3}
+  - {fileID: 162166360, guid: ebd00117fbce4a567819e84513d85799, type: 3}
+  - {fileID: 125916123, guid: ebd00117fbce4a567819e84513d85799, type: 3}
+  - {fileID: 799578301, guid: ebd00117fbce4a567819e84513d85799, type: 3}
+  - {fileID: 162221318, guid: ebd00117fbce4a567819e84513d85799, type: 3}
+  - {fileID: 1347859993, guid: ebd00117fbce4a567819e84513d85799, type: 3}
+  - {fileID: 728406222, guid: ebd00117fbce4a567819e84513d85799, type: 3}
+  - {fileID: 229973748, guid: ebd00117fbce4a567819e84513d85799, type: 3}
+  - {fileID: 293093462, guid: ebd00117fbce4a567819e84513d85799, type: 3}
+  - {fileID: 1044175884, guid: ebd00117fbce4a567819e84513d85799, type: 3}
+  - {fileID: 1116889836, guid: ebd00117fbce4a567819e84513d85799, type: 3}
+  - {fileID: 1989106783, guid: ebd00117fbce4a567819e84513d85799, type: 3}
+  - {fileID: 729966437, guid: ebd00117fbce4a567819e84513d85799, type: 3}
+  - {fileID: 264587908, guid: ebd00117fbce4a567819e84513d85799, type: 3}
+  - {fileID: 601229242, guid: ebd00117fbce4a567819e84513d85799, type: 3}
+  - {fileID: 1436858735, guid: ebd00117fbce4a567819e84513d85799, type: 3}
+  fps: 21.43
+  loops: 1
+  fitRadius: 1
+  scale: 1.37
+  heightOffset: 0
+  sortingOffset: 50
+  rotateToFacing: 0
+  flipToFacing: 0
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  useSkillColor: 0
+  fadeOut: 0.2

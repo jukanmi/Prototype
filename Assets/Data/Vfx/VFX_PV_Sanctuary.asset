@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f091ed66ce612d540b990bd7047de5a4, type: 3}
+  m_Name: VFX_PV_Sanctuary
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.VfxClip
+  frames:
+  - {fileID: 1604089385, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 1380026254, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 78785870, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 616461240, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 512519182, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 1033818483, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 868978012, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 1175437853, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 382551802, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 1308033640, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 1612670524, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 1801597609, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 272151690, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 607341085, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 921753696, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 1269383151, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 1986620325, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 894287373, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 136004434, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 1510588984, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 547095847, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 284757521, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 569216863, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 370234566, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 71451327, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 667797492, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 1410775207, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 1682747000, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 362023420, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 1539128325, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 797889452, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 687375253, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 1526162242, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 202006911, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 119122509, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 265525807, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 444524177, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 1516663324, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 494432730, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  - {fileID: 159497656, guid: 33407698706e26bed9ad19a54e3ac1ec, type: 3}
+  fps: 26.67
+  loops: 1
+  fitRadius: 1
+  scale: 1.2
+  heightOffset: 0
+  sortingOffset: -50
+  rotateToFacing: 0
+  flipToFacing: 0
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  useSkillColor: 0
+  fadeOut: 0

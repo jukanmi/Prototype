@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f091ed66ce612d540b990bd7047de5a4, type: 3}
+  m_Name: VFX_PV_ToxicExplosion
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.VfxClip
+  frames:
+  - {fileID: 1966457884, guid: e350fcfe19af64d4cc403cd6151ecac7, type: 3}
+  - {fileID: 324136325, guid: e350fcfe19af64d4cc403cd6151ecac7, type: 3}
+  - {fileID: 511221662, guid: e350fcfe19af64d4cc403cd6151ecac7, type: 3}
+  - {fileID: 1597156394, guid: e350fcfe19af64d4cc403cd6151ecac7, type: 3}
+  - {fileID: 444323628, guid: e350fcfe19af64d4cc403cd6151ecac7, type: 3}
+  - {fileID: 1404934050, guid: e350fcfe19af64d4cc403cd6151ecac7, type: 3}
+  - {fileID: 1851989662, guid: e350fcfe19af64d4cc403cd6151ecac7, type: 3}
+  - {fileID: 1963554515, guid: e350fcfe19af64d4cc403cd6151ecac7, type: 3}
+  - {fileID: 178326531, guid: e350fcfe19af64d4cc403cd6151ecac7, type: 3}
+  - {fileID: 1110175782, guid: e350fcfe19af64d4cc403cd6151ecac7, type: 3}
+  - {fileID: 1198070531, guid: e350fcfe19af64d4cc403cd6151ecac7, type: 3}
+  - {fileID: 489746282, guid: e350fcfe19af64d4cc403cd6151ecac7, type: 3}
+  - {fileID: 221003373, guid: e350fcfe19af64d4cc403cd6151ecac7, type: 3}
+  - {fileID: 538663106, guid: e350fcfe19af64d4cc403cd6151ecac7, type: 3}
+  - {fileID: 30828357, guid: e350fcfe19af64d4cc403cd6151ecac7, type: 3}
+  - {fileID: 1203322147, guid: e350fcfe19af64d4cc403cd6151ecac7, type: 3}
+  - {fileID: 1611355540, guid: e350fcfe19af64d4cc403cd6151ecac7, type: 3}
+  - {fileID: 1887247503, guid: e350fcfe19af64d4cc403cd6151ecac7, type: 3}
+  - {fileID: 824702012, guid: e350fcfe19af64d4cc403cd6151ecac7, type: 3}
+  - {fileID: 1225840858, guid: e350fcfe19af64d4cc403cd6151ecac7, type: 3}
+  - {fileID: 1170314942, guid: e350fcfe19af64d4cc403cd6151ecac7, type: 3}
+  - {fileID: 1120918909, guid: e350fcfe19af64d4cc403cd6151ecac7, type: 3}
+  - {fileID: 1088517700, guid: e350fcfe19af64d4cc403cd6151ecac7, type: 3}
+  - {fileID: 776785140, guid: e350fcfe19af64d4cc403cd6151ecac7, type: 3}
+  - {fileID: 1181376374, guid: e350fcfe19af64d4cc403cd6151ecac7, type: 3}
+  fps: 20
+  loops: 1
+  fitRadius: 1
+  scale: 1.72
+  heightOffset: 0
+  sortingOffset: 50
+  rotateToFacing: 0
+  flipToFacing: 0
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  useSkillColor: 0
+  fadeOut: 0.2

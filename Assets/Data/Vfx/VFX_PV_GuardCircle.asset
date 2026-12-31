@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f091ed66ce612d540b990bd7047de5a4, type: 3}
+  m_Name: VFX_PV_GuardCircle
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.VfxClip
+  frames:
+  - {fileID: 961879508, guid: 255a55d1837d7e8e3c810e02eefa07c6, type: 3}
+  - {fileID: 285652738, guid: 255a55d1837d7e8e3c810e02eefa07c6, type: 3}
+  - {fileID: 1068332468, guid: 255a55d1837d7e8e3c810e02eefa07c6, type: 3}
+  - {fileID: 98101178, guid: 255a55d1837d7e8e3c810e02eefa07c6, type: 3}
+  - {fileID: 60450341, guid: 255a55d1837d7e8e3c810e02eefa07c6, type: 3}
+  - {fileID: 1371497061, guid: 255a55d1837d7e8e3c810e02eefa07c6, type: 3}
+  - {fileID: 1956728467, guid: 255a55d1837d7e8e3c810e02eefa07c6, type: 3}
+  - {fileID: 844394569, guid: 255a55d1837d7e8e3c810e02eefa07c6, type: 3}
+  - {fileID: 1506781638, guid: 255a55d1837d7e8e3c810e02eefa07c6, type: 3}
+  - {fileID: 1599507663, guid: 255a55d1837d7e8e3c810e02eefa07c6, type: 3}
+  - {fileID: 270366691, guid: 255a55d1837d7e8e3c810e02eefa07c6, type: 3}
+  - {fileID: 629870533, guid: 255a55d1837d7e8e3c810e02eefa07c6, type: 3}
+  - {fileID: 1075923612, guid: 255a55d1837d7e8e3c810e02eefa07c6, type: 3}
+  - {fileID: 1814436957, guid: 255a55d1837d7e8e3c810e02eefa07c6, type: 3}
+  - {fileID: 1583080279, guid: 255a55d1837d7e8e3c810e02eefa07c6, type: 3}
+  - {fileID: 500287993, guid: 255a55d1837d7e8e3c810e02eefa07c6, type: 3}
+  - {fileID: 1977734249, guid: 255a55d1837d7e8e3c810e02eefa07c6, type: 3}
+  - {fileID: 80400481, guid: 255a55d1837d7e8e3c810e02eefa07c6, type: 3}
+  - {fileID: 1063932513, guid: 255a55d1837d7e8e3c810e02eefa07c6, type: 3}
+  - {fileID: 1012066203, guid: 255a55d1837d7e8e3c810e02eefa07c6, type: 3}
+  fps: 13.33
+  loops: 1
+  fitRadius: 1
+  scale: 1.2
+  heightOffset: 0
+  sortingOffset: -50
+  rotateToFacing: 0
+  flipToFacing: 0
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  useSkillColor: 0
+  fadeOut: 0

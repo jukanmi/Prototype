@@ -1,0 +1,598 @@
+fileFormatVersion: 2
+guid: a5d549c89056b1b2e6669e2959b027bc
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 503299409
+    second: frost-nova_00
+  - first:
+      213: 1525050136
+    second: frost-nova_01
+  - first:
+      213: 116168264
+    second: frost-nova_02
+  - first:
+      213: 1312003424
+    second: frost-nova_03
+  - first:
+      213: 1143008607
+    second: frost-nova_04
+  - first:
+      213: 1374863916
+    second: frost-nova_05
+  - first:
+      213: 1270141761
+    second: frost-nova_06
+  - first:
+      213: 268892519
+    second: frost-nova_07
+  - first:
+      213: 982690210
+    second: frost-nova_08
+  - first:
+      213: 2347805
+    second: frost-nova_09
+  - first:
+      213: 1293272566
+    second: frost-nova_10
+  - first:
+      213: 1056474066
+    second: frost-nova_11
+  - first:
+      213: 1615189085
+    second: frost-nova_12
+  - first:
+      213: 1625206341
+    second: frost-nova_13
+  - first:
+      213: 233866754
+    second: frost-nova_14
+  - first:
+      213: 1874735018
+    second: frost-nova_15
+  - first:
+      213: 1639956841
+    second: frost-nova_16
+  - first:
+      213: 960381300
+    second: frost-nova_17
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 48
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: frost-nova_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 152
+        width: 120
+        height: 76
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.342105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc10791d7edf3177f61e6b77f0faf586
+      internalID: 503299409
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frost-nova_01
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 152
+        width: 120
+        height: 76
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.342105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b79184c7818031bf0f35c26e337417f
+      internalID: 1525050136
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frost-nova_02
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 152
+        width: 120
+        height: 76
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.342105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65056f2a76257f81718dd0eb4aed3109
+      internalID: 116168264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frost-nova_03
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 152
+        width: 120
+        height: 76
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.342105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb3a0fabf6f4d19250fd478bd9d075a2
+      internalID: 1312003424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frost-nova_04
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 152
+        width: 120
+        height: 76
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.342105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3025b1df9d3ccfe89d96e884c8fef673
+      internalID: 1143008607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frost-nova_05
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 152
+        width: 120
+        height: 76
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.342105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fea093bdb18f11524931d584ed049406
+      internalID: 1374863916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frost-nova_06
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 152
+        width: 120
+        height: 76
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.342105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c0706dd696e7e6c5530a6bbe5714728
+      internalID: 1270141761
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frost-nova_07
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 152
+        width: 120
+        height: 76
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.342105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b1388f34be3bd0116a17b35c44593c72
+      internalID: 268892519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frost-nova_08
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 76
+        width: 120
+        height: 76
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.342105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94fe3d55c75fae695dbefa4acba146a6
+      internalID: 982690210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frost-nova_09
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 76
+        width: 120
+        height: 76
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.342105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45b8426624f9b7b82a426b18216f9c9b
+      internalID: 2347805
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frost-nova_10
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 76
+        width: 120
+        height: 76
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.342105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 029bf1ec3f3bc3037440af51f7597b68
+      internalID: 1293272566
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frost-nova_11
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 76
+        width: 120
+        height: 76
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.342105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8798170047cdf2b643445037db1eaafc
+      internalID: 1056474066
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frost-nova_12
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 76
+        width: 120
+        height: 76
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.342105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40e14a5f483b72569c97b11938e7655a
+      internalID: 1615189085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frost-nova_13
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 76
+        width: 120
+        height: 76
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.342105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 428990cbfae73806885e9bc2f8b53ddd
+      internalID: 1625206341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frost-nova_14
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 76
+        width: 120
+        height: 76
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.342105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16fa49e47defbc68314acca79c3182dd
+      internalID: 233866754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frost-nova_15
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 76
+        width: 120
+        height: 76
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.342105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06c30adc13a533b96956ed7734ce7295
+      internalID: 1874735018
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frost-nova_16
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 120
+        height: 76
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.342105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 730a317cb886a2e4a35c92e8f2523d65
+      internalID: 1639956841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: frost-nova_17
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 0
+        width: 120
+        height: 76
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.342105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df053fc7cf16b0bf1654f090aa267f2f
+      internalID: 960381300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 231c56eb350e9bc47a0ad1a1e6fce365
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      frost-nova_00: 503299409
+      frost-nova_01: 1525050136
+      frost-nova_02: 116168264
+      frost-nova_03: 1312003424
+      frost-nova_04: 1143008607
+      frost-nova_05: 1374863916
+      frost-nova_06: 1270141761
+      frost-nova_07: 268892519
+      frost-nova_08: 982690210
+      frost-nova_09: 2347805
+      frost-nova_10: 1293272566
+      frost-nova_11: 1056474066
+      frost-nova_12: 1615189085
+      frost-nova_13: 1625206341
+      frost-nova_14: 233866754
+      frost-nova_15: 1874735018
+      frost-nova_16: 1639956841
+      frost-nova_17: 960381300
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

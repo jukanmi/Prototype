@@ -66,12 +66,12 @@ MonoBehaviour:
   - rid: 5120000000000000100
   animation: {fileID: 0}
   vfx:
-    custom: 0
-    impact: {r: 1, g: 0.86, b: 0.45, a: 1}
-    shock: {r: 1, g: 0.55, b: 0.3, a: 0.75}
+    custom: 1
+    impact: {r: 0.6, g: 0.88, b: 1, a: 1}
+    shock: {r: 0.45, g: 0.78, b: 1, a: 0.45}
     scale: 1
-    castClip: {fileID: 0}
-    hitClip: {fileID: 0}
+    castClip: {fileID: 11400000, guid: 8c4c3e3af53bcd20b88a93ff1732832f, type: 2}
+    hitClip: {fileID: 11400000, guid: 818ef0ada4767277b0673e3b3a8e88b3, type: 2}
   fx: 0
   references:
     version: 2

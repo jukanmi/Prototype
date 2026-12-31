@@ -1,0 +1,598 @@
+fileFormatVersion: 2
+guid: be4099d24e6dae558a76b34bcfd4cdee
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1397520349
+    second: poison-dart_00
+  - first:
+      213: 1014462515
+    second: poison-dart_01
+  - first:
+      213: 628570310
+    second: poison-dart_02
+  - first:
+      213: 250026386
+    second: poison-dart_03
+  - first:
+      213: 1230036452
+    second: poison-dart_04
+  - first:
+      213: 449295023
+    second: poison-dart_05
+  - first:
+      213: 786846657
+    second: poison-dart_06
+  - first:
+      213: 933805841
+    second: poison-dart_07
+  - first:
+      213: 889590477
+    second: poison-dart_08
+  - first:
+      213: 9927249
+    second: poison-dart_09
+  - first:
+      213: 1935538712
+    second: poison-dart_10
+  - first:
+      213: 1407296512
+    second: poison-dart_11
+  - first:
+      213: 229148358
+    second: poison-dart_12
+  - first:
+      213: 891941406
+    second: poison-dart_13
+  - first:
+      213: 808272226
+    second: poison-dart_14
+  - first:
+      213: 1150498556
+    second: poison-dart_15
+  - first:
+      213: 1955822649
+    second: poison-dart_16
+  - first:
+      213: 178451970
+    second: poison-dart_17
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 48
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: poison-dart_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 80
+        width: 96
+        height: 40
+      alignment: 9
+      pivot: {x: 0.833333, y: 0.550000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4fa0a05f8401713cd96513e7f2e57169
+      internalID: 1397520349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison-dart_01
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 80
+        width: 96
+        height: 40
+      alignment: 9
+      pivot: {x: 0.833333, y: 0.550000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e93699478a6da895b447ccc08b3e86c1
+      internalID: 1014462515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison-dart_02
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 80
+        width: 96
+        height: 40
+      alignment: 9
+      pivot: {x: 0.833333, y: 0.550000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: efcdd250350fd860792a0255658ed7fd
+      internalID: 628570310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison-dart_03
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 80
+        width: 96
+        height: 40
+      alignment: 9
+      pivot: {x: 0.833333, y: 0.550000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69fbc7ccc0ffae56fcad258cde58158d
+      internalID: 250026386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison-dart_04
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 80
+        width: 96
+        height: 40
+      alignment: 9
+      pivot: {x: 0.833333, y: 0.550000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c93d595574fa2e10ae8ac653ddebc6a9
+      internalID: 1230036452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison-dart_05
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 80
+        width: 96
+        height: 40
+      alignment: 9
+      pivot: {x: 0.833333, y: 0.550000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ef794af1b762c215cb5e59f704a60f8
+      internalID: 449295023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison-dart_06
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 80
+        width: 96
+        height: 40
+      alignment: 9
+      pivot: {x: 0.833333, y: 0.550000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 35696c7a3fb7be1d1f7144eb18924dea
+      internalID: 786846657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison-dart_07
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 80
+        width: 96
+        height: 40
+      alignment: 9
+      pivot: {x: 0.833333, y: 0.550000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4727317917aeac7e3e2c6856573bb2b2
+      internalID: 933805841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison-dart_08
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 40
+        width: 96
+        height: 40
+      alignment: 9
+      pivot: {x: 0.833333, y: 0.550000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e0bbd86b10d6319e0492992fc2a3b99
+      internalID: 889590477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison-dart_09
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 40
+        width: 96
+        height: 40
+      alignment: 9
+      pivot: {x: 0.833333, y: 0.550000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bec221a8931b5478048bed476f226e44
+      internalID: 9927249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison-dart_10
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 40
+        width: 96
+        height: 40
+      alignment: 9
+      pivot: {x: 0.833333, y: 0.550000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69652faaf5cb3b44d957ca4700498a09
+      internalID: 1935538712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison-dart_11
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 40
+        width: 96
+        height: 40
+      alignment: 9
+      pivot: {x: 0.833333, y: 0.550000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a642ee2b835a24eee836141743aaea7f
+      internalID: 1407296512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison-dart_12
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 40
+        width: 96
+        height: 40
+      alignment: 9
+      pivot: {x: 0.833333, y: 0.550000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6af3f2c47a8ac6a00e244121a47bbedd
+      internalID: 229148358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison-dart_13
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 40
+        width: 96
+        height: 40
+      alignment: 9
+      pivot: {x: 0.833333, y: 0.550000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf2aacea1fb19e5f2db95cccf64f1240
+      internalID: 891941406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison-dart_14
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 40
+        width: 96
+        height: 40
+      alignment: 9
+      pivot: {x: 0.833333, y: 0.550000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e47f52f67f4ef7cd4e195f0852f936b
+      internalID: 808272226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison-dart_15
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 40
+        width: 96
+        height: 40
+      alignment: 9
+      pivot: {x: 0.833333, y: 0.550000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a424eb269928e71b47c385d0a2ff9138
+      internalID: 1150498556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison-dart_16
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 96
+        height: 40
+      alignment: 9
+      pivot: {x: 0.833333, y: 0.550000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c389af8f08264394326cb74d4b4db79
+      internalID: 1955822649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison-dart_17
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 0
+        width: 96
+        height: 40
+      alignment: 9
+      pivot: {x: 0.833333, y: 0.550000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be525b4f4f701133925708f624097e2a
+      internalID: 178451970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 231c56eb350e9bc47a0ad1a1e6fce365
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      poison-dart_00: 1397520349
+      poison-dart_01: 1014462515
+      poison-dart_02: 628570310
+      poison-dart_03: 250026386
+      poison-dart_04: 1230036452
+      poison-dart_05: 449295023
+      poison-dart_06: 786846657
+      poison-dart_07: 933805841
+      poison-dart_08: 889590477
+      poison-dart_09: 9927249
+      poison-dart_10: 1935538712
+      poison-dart_11: 1407296512
+      poison-dart_12: 229148358
+      poison-dart_13: 891941406
+      poison-dart_14: 808272226
+      poison-dart_15: 1150498556
+      poison-dart_16: 1955822649
+      poison-dart_17: 178451970
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

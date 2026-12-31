@@ -1,0 +1,1170 @@
+fileFormatVersion: 2
+guid: 33407698706e26bed9ad19a54e3ac1ec
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1604089385
+    second: sanctuary_00
+  - first:
+      213: 1380026254
+    second: sanctuary_01
+  - first:
+      213: 78785870
+    second: sanctuary_02
+  - first:
+      213: 616461240
+    second: sanctuary_03
+  - first:
+      213: 512519182
+    second: sanctuary_04
+  - first:
+      213: 1033818483
+    second: sanctuary_05
+  - first:
+      213: 868978012
+    second: sanctuary_06
+  - first:
+      213: 1175437853
+    second: sanctuary_07
+  - first:
+      213: 382551802
+    second: sanctuary_08
+  - first:
+      213: 1308033640
+    second: sanctuary_09
+  - first:
+      213: 1612670524
+    second: sanctuary_10
+  - first:
+      213: 1801597609
+    second: sanctuary_11
+  - first:
+      213: 272151690
+    second: sanctuary_12
+  - first:
+      213: 607341085
+    second: sanctuary_13
+  - first:
+      213: 921753696
+    second: sanctuary_14
+  - first:
+      213: 1269383151
+    second: sanctuary_15
+  - first:
+      213: 1986620325
+    second: sanctuary_16
+  - first:
+      213: 894287373
+    second: sanctuary_17
+  - first:
+      213: 136004434
+    second: sanctuary_18
+  - first:
+      213: 1510588984
+    second: sanctuary_19
+  - first:
+      213: 547095847
+    second: sanctuary_20
+  - first:
+      213: 284757521
+    second: sanctuary_21
+  - first:
+      213: 569216863
+    second: sanctuary_22
+  - first:
+      213: 370234566
+    second: sanctuary_23
+  - first:
+      213: 71451327
+    second: sanctuary_24
+  - first:
+      213: 667797492
+    second: sanctuary_25
+  - first:
+      213: 1410775207
+    second: sanctuary_26
+  - first:
+      213: 1682747000
+    second: sanctuary_27
+  - first:
+      213: 362023420
+    second: sanctuary_28
+  - first:
+      213: 1539128325
+    second: sanctuary_29
+  - first:
+      213: 797889452
+    second: sanctuary_30
+  - first:
+      213: 687375253
+    second: sanctuary_31
+  - first:
+      213: 1526162242
+    second: sanctuary_32
+  - first:
+      213: 202006911
+    second: sanctuary_33
+  - first:
+      213: 119122509
+    second: sanctuary_34
+  - first:
+      213: 265525807
+    second: sanctuary_35
+  - first:
+      213: 444524177
+    second: sanctuary_36
+  - first:
+      213: 1516663324
+    second: sanctuary_37
+  - first:
+      213: 494432730
+    second: sanctuary_38
+  - first:
+      213: 159497656
+    second: sanctuary_39
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 48
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: sanctuary_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 456
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db97d98031968c589d5345ece8fa85b7
+      internalID: 1604089385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_01
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 456
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7057c29034c2cb7ecc94a7d04028509
+      internalID: 1380026254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_02
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 456
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6b51ae376b7e80617fce8f51396d6d6
+      internalID: 78785870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_03
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 456
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f259263e68b2eee367d535cde99ab5d
+      internalID: 616461240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_04
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 456
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d57e8de2ba1b317e33bd9402c3fb485
+      internalID: 512519182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_05
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 456
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c88be6d13d52560c94304298480df0f1
+      internalID: 1033818483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_06
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 456
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ebcde6beb1b9b0ac198f920588254b08
+      internalID: 868978012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_07
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 456
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d733e5a139a6e27813009a7574ca7f09
+      internalID: 1175437853
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_08
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 342
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff4d0b86d3640a7746ab86ef396c1b6b
+      internalID: 382551802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_09
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 342
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67f2d996b29300113afa84ed4f06b741
+      internalID: 1308033640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_10
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 342
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94984f29a071751c9c4e2e77261f4579
+      internalID: 1612670524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_11
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 342
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9c13dbb0cf8d43f3993cfc0990d3ba7
+      internalID: 1801597609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_12
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 342
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1dd8558aec885788c7b50ec1fdec585b
+      internalID: 272151690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_13
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 342
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e913d569c95630f1811788698b54eb1
+      internalID: 607341085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_14
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 342
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb2dff2b3eded8af936dcd47f759dde5
+      internalID: 921753696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_15
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 342
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: efcdf8e217d879f3df040caf01e43ac3
+      internalID: 1269383151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_16
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 228
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dbeaa3d2c5aebd049dbdaea70af3cf28
+      internalID: 1986620325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_17
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 228
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97f43cee939c1694fb1374520ec5485f
+      internalID: 894287373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_18
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 228
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 709d8ff12a9cb3224f46889a1d978f45
+      internalID: 136004434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_19
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 228
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5444ae7f1d72c068556cc984708bef6
+      internalID: 1510588984
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_20
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 228
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15c5690c30b6b609fbf456a5a2f767b7
+      internalID: 547095847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_21
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 228
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db891c4525f1a3b595478a605ca5a923
+      internalID: 284757521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_22
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 228
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 921283dd5c992771b2da19720402c8bc
+      internalID: 569216863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_23
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 228
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 38ebb67499d5e9bb50da250181df9527
+      internalID: 370234566
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_24
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 114
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2fcb34306e3019521673aa3266640314
+      internalID: 71451327
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_25
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 114
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a5379994fa7195e1fe7c29201c8d144
+      internalID: 667797492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_26
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 114
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 61b942d29e978760933caff6dc62165c
+      internalID: 1410775207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_27
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 114
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f708b1256cd122e3936d64908a6152ed
+      internalID: 1682747000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_28
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 114
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76a70768f7c2a875ba4aeda899ff14cc
+      internalID: 362023420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_29
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 114
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eef8d11f485ba31172f3e1ef614646d7
+      internalID: 1539128325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_30
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 114
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c06c557b2478c5be07cc2c881cbc03f5
+      internalID: 797889452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_31
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 114
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e3b9e47e4e3693748e4f818fdb612a5
+      internalID: 687375253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_32
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69f0c0eb1630f10e0316a5216279b72f
+      internalID: 1526162242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_33
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 0
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60c42dbd469a6de36848110462350a6d
+      internalID: 202006911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_34
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 0
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1940734ebd883a7041203f6eb68df2a
+      internalID: 119122509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_35
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 0
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2de3952da95aa54e65f5b7d8c89ae8d
+      internalID: 265525807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_36
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 0
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b36e0af967d59e9d9b78373c7ac89c7c
+      internalID: 444524177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_37
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 0
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 543e2ec7597fdbab65964289d5d59158
+      internalID: 1516663324
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_38
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 0
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 614019db712788f15428dc2936e9311d
+      internalID: 494432730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sanctuary_39
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 0
+        width: 132
+        height: 114
+      alignment: 9
+      pivot: {x: 0.500000, y: 0.298246}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f3ecbcaaa8ace44b80a4f7160ef00cb
+      internalID: 159497656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 231c56eb350e9bc47a0ad1a1e6fce365
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      sanctuary_00: 1604089385
+      sanctuary_01: 1380026254
+      sanctuary_02: 78785870
+      sanctuary_03: 616461240
+      sanctuary_04: 512519182
+      sanctuary_05: 1033818483
+      sanctuary_06: 868978012
+      sanctuary_07: 1175437853
+      sanctuary_08: 382551802
+      sanctuary_09: 1308033640
+      sanctuary_10: 1612670524
+      sanctuary_11: 1801597609
+      sanctuary_12: 272151690
+      sanctuary_13: 607341085
+      sanctuary_14: 921753696
+      sanctuary_15: 1269383151
+      sanctuary_16: 1986620325
+      sanctuary_17: 894287373
+      sanctuary_18: 136004434
+      sanctuary_19: 1510588984
+      sanctuary_20: 547095847
+      sanctuary_21: 284757521
+      sanctuary_22: 569216863
+      sanctuary_23: 370234566
+      sanctuary_24: 71451327
+      sanctuary_25: 667797492
+      sanctuary_26: 1410775207
+      sanctuary_27: 1682747000
+      sanctuary_28: 362023420
+      sanctuary_29: 1539128325
+      sanctuary_30: 797889452
+      sanctuary_31: 687375253
+      sanctuary_32: 1526162242
+      sanctuary_33: 202006911
+      sanctuary_34: 119122509
+      sanctuary_35: 265525807
+      sanctuary_36: 444524177
+      sanctuary_37: 1516663324
+      sanctuary_38: 494432730
+      sanctuary_39: 159497656
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
