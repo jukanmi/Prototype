@@ -179,7 +179,7 @@ namespace Prototype.Tests
                     for (int i = 0; i < board.WaveCount; i++)
                     {
                         EncounterSite site = board.EncounterAt(i).site;
-                        if (site != null && Mathf.Approximately(site.TriggerLine, section.minX))
+                        if (site != null && Mathf.Approximately(site.MinX, section.minX))
                             matched = true;
                     }
 

@@ -421,6 +421,16 @@ namespace Prototype
             float y = Transform.position.y;
             float ground = groundY;
 
+            // 콜라이더에 겹친 몸을 솔버가 아래로 밀어내기도 한다. 바닥 콜라이더가 없어 그대로 두면
+            // 벽(바닥 높이부터 선다) 밑으로 지나다닌다.
+            if (PhysicsState != PhysicsState.Aerial && y < ground - 0.001f)
+            {
+                Vector3 back = Transform.position;
+                back.y = y = ground;
+                Transform.position = back;
+                Rigidbody.position = back;
+            }
+
             if (PhysicsState == PhysicsState.Aerial || y > ground + 0.001f)
             {
                 // 정점 근처에서 잠깐 붙잡아 둔다. 높이를 키우지 않고 체공만 늘리는 수단이라

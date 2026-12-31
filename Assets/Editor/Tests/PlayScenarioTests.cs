@@ -169,6 +169,83 @@ namespace Prototype.Tests
             Assert.That(met.Count, Is.EqualTo(authored), "기획한 마릿수가 다 안 나왔다");
         }
 
+        // ── 벽 ───────────────────────────────────────────
+
+        /// <summary>
+        /// 통로가 있는 방에서 주인공이 벽과 닫힌 문을 못 뚫는지. 걷는 속도와 대쉬 속도로 사방을 밀어 본다.
+        /// 둘째 아레나의 문은 주인공이 문턱을 <b>걸어서</b> 넘는 순간 닫힌다 — 그래도 안쪽에 서야 한다.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator CorridorStage_WallsHoldTheHero([Values(5f, 18f)] float speed)
+        {
+            Open(N01);
+            yield return new EnterPlayMode();
+            yield return PartyReady();
+            hero.Combat.SetMaxHealth(Sturdy);
+            var director = Object.FindAnyObjectByType<StageDirector>();
+            var board = Object.FindAnyObjectByType<StageWaveBoard>();
+            var shove = hero.gameObject.AddComponent<Shove>();
+            var broken = new List<string>();
+
+            yield return Until(() => BattleRegistry.AliveEnemyCount() > 0, 10f, "적이 안 나온다");
+            yield return PushAround(shove, speed, "첫 아레나", -9f, 9f, broken);
+
+            var met = new HashSet<Entity>();
+            yield return Until(() => { KillEveryone(met); return director.AwaitingEntry; }, 20f, "첫 방이 안 끝난다");
+            hero.Physics.Teleport(new Vector3(20f, 0f, 0f), 0f);
+            foreach (Vector3 dir in new[] { Vector3.forward, Vector3.back })
+                yield return Push(shove, dir * speed, 1f);
+            if (Mathf.Abs(hero.transform.position.z) > 3f) broken.Add($"통로: {hero.transform.position}");
+
+            // 문턱을 걸어서 넘고, 문이 닫힌 뒤 되돌아가 본다.
+            hero.Physics.Teleport(new Vector3(33f, 0f, 0f), 0f);
+            shove.velocity = Vector3.right * speed;
+            yield return Until(() => !director.AwaitingEntry, 10f, "둘째 아레나에 못 들어갔다");
+            shove.velocity = Vector3.zero;
+            float crossed = hero.transform.position.x;
+            yield return Push(shove, Vector3.zero, 0.6f);
+            float settled = hero.transform.position.x;
+            Debug.Log($"[벽] 속도 {speed}: 문턱 {crossed:0.00} → 문이 닫힌 뒤 {settled:0.00}");
+            yield return PushAround(shove, speed, $"둘째 아레나(문턱 {crossed:0.00} → {settled:0.00})",
+                                    board.EncounterAt(1).site.MinX, 53.73f, broken);
+
+            // 콜라이더에 겹쳐 바닥 밑으로 밀려나도 제 높이로 돌아와야 벽에 다시 막힌다.
+            Vector3 sunk = hero.transform.position + Vector3.down * 0.5f;
+            hero.transform.position = sunk;
+            hero.Physics.Rigidbody.position = sunk;
+            yield return Push(shove, Vector3.zero, 0.2f);
+            Assert.That(hero.transform.position.y, Is.EqualTo(0f).Within(0.05f), "바닥 밑에 남았다");
+
+            Assert.That(broken, Is.Empty, string.Join("\n", broken));
+        }
+
+        private IEnumerator PushAround(Shove shove, float speed, string where, float minX, float maxX, List<string> broken)
+        {
+            foreach (Vector3 dir in new[] { Vector3.left, Vector3.forward, Vector3.right, Vector3.back })
+            {
+                yield return Push(shove, dir * speed, dir.x != 0f ? 25f / speed : 1.5f);
+                Vector3 at = hero.transform.position;
+                if (at.x < minX || at.x > maxX || Mathf.Abs(at.z) > 3f || at.y < -0.1f) broken.Add($"{where}: {dir} 쪽으로 빠져나갔다 — {at}");
+            }
+        }
+
+        private static IEnumerator Push(Shove shove, Vector3 velocity, float seconds)
+        {
+            shove.velocity = velocity;
+            float end = Time.fixedTime + seconds;
+            yield return Until(() => Time.fixedTime >= end, seconds * 3f + 10f, "물리가 안 돈다");
+            shove.velocity = Vector3.zero;
+        }
+
+        /// <summary>입력 없이 몸을 일정한 속도로 민다.</summary>
+        private class Shove : MonoBehaviour
+        {
+            public Vector3 velocity;
+            private Physics body;
+            private void Awake() => body = GetComponent<Physics>();
+            private void FixedUpdate() => body.AddForce(velocity, velocity.magnitude);
+        }
+
         // ── 튜토리얼 · 보상 ──────────────────────────────
 
         /// <summary>튜토리얼 3을 깨면 새 스킬 4개가 들어와 총공격 칸을 채운다.</summary>

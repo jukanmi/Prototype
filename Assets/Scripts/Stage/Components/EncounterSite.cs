@@ -40,12 +40,18 @@ namespace Prototype
         [Tooltip("나가는 문. 조우를 깨면 열린다.")]
         [SerializeField] private ArenaGate exitGate;
 
+        /// <summary>
+        /// 입구 문이 있으면 이만큼은 들어와야 조우가 열린다 — 문 반두께 0.25 + 몸 반지름 0.5 + 여유.
+        /// 문은 경계 위에 서 있어서, 경계를 넘자마자 닫으면 몸을 깔고 닫혀 벽 밖이나 바닥 밑으로 밀어낸다.
+        /// </summary>
+        public const float GateClearance = 0.85f;
+
         public float MinX => Mathf.Min(minX, maxX);
 
         public float MaxX => Mathf.Max(minX, maxX);
 
         /// <summary>플레이어가 이 선을 넘으면 조우가 열린다.</summary>
-        public float TriggerLine => MinX + Mathf.Max(0f, triggerInset);
+        public float TriggerLine => MinX + Mathf.Max(entryGate != null ? GateClearance : 0f, triggerInset);
 
         /// <summary>조우가 도는 동안 카메라를 잠그는가. <see cref="StageRunner"/>가 읽는다.</summary>
         public bool LocksCamera => locksCamera;
