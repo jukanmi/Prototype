@@ -52,6 +52,25 @@ namespace Prototype.Tests
             Assert.That(s.effects, Is.Not.Empty.And.All.Not.Null, "효과 참조가 끊겼다");
         }
 
+        /// <summary>문서의 가로 · 세로 · 높이는 에셋에서 z · x · y다.</summary>
+        [TestCase("부식산탄", 4f, 3.2f, 1.5f)]
+        [TestCase("맹독폭파", 3.2f, 2.5f, 1.5f)]
+        [TestCase("서리파동", 4.2f, 3.2f, 1.3f)]
+        [TestCase("빙하쇄빙", 4f, 3.2f, 1.6f)]
+        public void Range_MatchesTheDesignTable(string name, float wide, float deep, float high)
+        {
+            foreach (HitData h in Load(name).hitDataList)
+                Assert.That(h.castRangeScale, Is.EqualTo(new Vector3(deep, high, wide)));
+        }
+
+        /// <summary>설치기는 방향이 고정이라 x가 가로다.</summary>
+        [Test]
+        public void IcePrison_RangeMatchesTheDesignTable()
+        {
+            foreach (HitData h in Load("얼음감옥").hitDataList)
+                Assert.That(h.castRangeScale, Is.EqualTo(new Vector3(4.5f, 1.4f, 3.5f)));
+        }
+
         // ── 독 ───────────────────────────────────────────
 
         [Test]
@@ -93,7 +112,7 @@ namespace Prototype.Tests
             Chill.Apply(enemy, 1);
             Chill.Apply(enemy, 1);
             Assert.That(body.Stats.GetValue(StatType.MoveSpeed), Is.EqualTo(7f).Within(0.01f), "스택마다 느려지면 안 된다");
-            Assert.That(body.AttackSpeedScale, Is.EqualTo(0.7f).Within(0.001f));
+            Assert.That(body.AttackSpeedScale, Is.EqualTo(1f).Within(0.001f));
 
             enemy.GetComponent<Chill>().Tick(4.1f);
             Assert.That(body.Stats.GetValue(StatType.MoveSpeed), Is.EqualTo(10f).Within(0.01f));
@@ -210,11 +229,26 @@ namespace Prototype.Tests
         }
 
         [Test]
-        public void IcicleSpears_FreezeTheTarget()
+        public void IcicleSpears_ChillOnTheFirstAndThirdHit()
+        {
+            Combat clean = NewEnemy(new Vector3(0f, 0f, 4f));
+            Cast("고드름창", clean);
+            Assert.That(clean.GetComponent<Chill>().Stacks, Is.EqualTo(2), "세 발이 다 쌓으면 혼자 얼린다");
+            Assert.That(clean.HasDebuff(Debuff.Freeze), Is.False);
+
+            Combat chilled = NewEnemy(new Vector3(0f, 0f, 4f));
+            Chill.Apply(chilled, 1);
+            Cast("고드름창", chilled);
+            Assert.That(chilled.HasDebuff(Debuff.Freeze), Is.True);
+        }
+
+        [Test]
+        public void IcicleSpears_ExtendTheFreezeOnce()
         {
             Combat target = NewEnemy(new Vector3(0f, 0f, 4f));
+            Chill.Apply(target, 3);
             Cast("고드름창", target);
-            Assert.That(target.HasDebuff(Debuff.Freeze), Is.True);
+            Assert.That(target.Statuses.Remaining(StatusKind.Freeze), Is.EqualTo(2.5f).Within(0.001f));
         }
 
         /// <summary>언 적이 범위에 있으면 옆 적의 냉기가 한 틱에 2씩 쌓인다.</summary>
@@ -233,7 +267,7 @@ namespace Prototype.Tests
         }
 
         [Test]
-        public void GlacierShatter_BreaksTheFrozen_AndShardsHitTheRest()
+        public void GlacierShatter_KeepsTheFreeze_AndShardsHitTheRest()
         {
             Combat frozen = NewEnemy(new Vector3(0f, 0f, 4f));
             Combat beside = NewEnemy(new Vector3(0.8f, 0f, 4f));
@@ -241,10 +275,26 @@ namespace Prototype.Tests
 
             Cast("빙하쇄빙", frozen);
 
-            Assert.That(Lost(frozen), Is.EqualTo(34f).Within(0.01f));
-            Assert.That(frozen.HasDebuff(Debuff.Freeze), Is.False);
-            Assert.That(Lost(beside), Is.EqualTo(12f).Within(0.01f));
+            Assert.That(Lost(frozen), Is.EqualTo(27f).Within(0.01f));
+            Assert.That(frozen.HasDebuff(Debuff.Freeze), Is.True, "쇄빙은 빙결을 풀지 않는다");
+            Assert.That(Lost(beside), Is.EqualTo(10f).Within(0.01f));
             Assert.That(beside.GetComponent<Chill>().Stacks, Is.EqualTo(1));
+        }
+
+        /// <summary>언 적 둘 사이에 끼어도 파편은 한 번만 맞는다.</summary>
+        [Test]
+        public void GlacierShatter_ShardsHitEachEnemyOnlyOnce()
+        {
+            Combat a = NewEnemy(new Vector3(-0.4f, 0f, 4f));
+            Combat b = NewEnemy(new Vector3(0.4f, 0f, 4f));
+            Combat between = NewEnemy(new Vector3(0f, 0f, 4f));
+            Chill.Apply(a, 3);
+            Chill.Apply(b, 3);
+
+            Cast("빙하쇄빙", a);
+
+            Assert.That(Lost(between), Is.EqualTo(10f).Within(0.01f));
+            Assert.That(between.GetComponent<Chill>().Stacks, Is.EqualTo(1));
         }
 
         // ── 헬퍼 ─────────────────────────────────────────

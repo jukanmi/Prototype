@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Prototype.SkillData
   skillName: "\uACE0\uB4DC\uB984 \uCC3D"
   icon: {fileID: 0}
-  description: "\uACE0\uB4DC\uB984 3\uBC1C\uC744 \uB0A0\uB824 \uB0C9\uAE30\uB97C \uC313\uACE0 3\uC2A4\uD0DD \uC2DC \uBE59\uACB0\uC2DC\uD0A8\uB2E4."
+  description: "\uACE0\uB4DC\uB984 3\uBC1C\uC744 \uB0A0\uB824 \uB0C9\uAE30 2\uC2A4\uD0DD\uC744 \uC313\uACE0 3\uC2A4\uD0DD \uB3C4\uB2EC \uC2DC \uBE59\uACB0\uC2DC\uD0A8\uB2E4."
   role: 3
   attackType: 2
   phase: 2
@@ -134,3 +134,4 @@ MonoBehaviour:
         stacks: 1
         bossStacks: 1
         freezeExtend: 0.5
+        everyHits: 2

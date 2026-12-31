@@ -56,6 +56,21 @@ namespace Prototype.Tests
                 Assert.That(h.damageData.damage, Is.EqualTo(damage).Within(0.001f));
         }
 
+        [Test]
+        public void Ranges_MatchTheDesignTable()
+        {
+            HitData chain = Load("사슬견인").hitDataList[0];
+            Assert.That(chain.castRangeScale.x, Is.EqualTo(5f).Within(0.001f), "부채꼴 반지름");
+            Assert.That(chain.castConeAngle, Is.EqualTo(90f).Within(0.001f));
+
+            // 설치기는 방향이 고정이라 x가 가로다.
+            foreach (string field in new[] { "성역선포", "수호결계" })
+                foreach (HitData h in Load(field).hitDataList)
+                    Assert.That(h.castRangeScale, Is.EqualTo(new Vector3(4.5f, 1.2f, 3.75f)));
+
+            Assert.That(Load("성역붕괴").hitDataList[0].castRangeScale, Is.EqualTo(new Vector3(3.5f, 1.5f, 4.5f)));
+        }
+
         [TestCase("성역선포", 1.3f)]
         [TestCase("수호결계", 0f)]
         public void FieldAssets_LastFourAndAHalfSeconds(string name, float damageTaken)
@@ -156,6 +171,41 @@ namespace Prototype.Tests
             Assert.That(firstFull - first.Health.CurValue, Is.EqualTo(8f).Within(0.01f));
             Assert.That(secondFull - second.Health.CurValue, Is.EqualTo(8f).Within(0.01f));
             Assert.That(Installation.Live, Is.EqualTo(new[] { notYet }), "선딜 중인 장판은 안 터진다");
+        }
+
+        /// <summary>0초 타는 이미 나갔고 1초 타가 남아 있다. 그 피해까지 한꺼번에 들어간다.</summary>
+        [Test]
+        public void Detonate_PaysTheTicksThatWereLeft()
+        {
+            Combat enemy = NewEnemy(Vector3.zero);
+            Entity caster = NewCaster();
+            Installation field = Place(NewField(duration: 4f, damage: 3f), Vector3.zero, caster);
+            field.Tick(0.01f);
+            Assert.That(field.Fired, Is.EqualTo(1));
+
+            float before = enemy.Health.CurValue;
+            var hit = new HitData { damageData = new DamageData(4f), nextState = CombatState.LightHit };
+            SkillVfx style = SkillVfx.Default;
+            Installation.DetonateFields(caster.Combat, in hit, in style);
+
+            Assert.That(before - enemy.Health.CurValue, Is.EqualTo(7f).Within(0.01f), "남은 1틱 3 + 기폭 4");
+        }
+
+        [Test]
+        public void Detonate_LeavesTheMagesFieldAlone()
+        {
+            SkillData ice = NewField(duration: 4f, damage: 0f);
+            ice.role = Role.Wizard;
+            Entity caster = NewCaster();
+            Installation field = Place(ice, Vector3.zero, caster);
+            field.Tick(0.01f);
+
+            var hit = new HitData { damageData = new DamageData(4f), nextState = CombatState.LightHit };
+            SkillVfx style = SkillVfx.Default;
+
+            Assert.That(Installation.TryNearestField(Vector3.zero, out _), Is.False);
+            Assert.That(Installation.DetonateFields(caster.Combat, in hit, in style), Is.Zero);
+            Assert.That(Installation.Live, Has.Member(field));
         }
 
         // ── 헬퍼 ─────────────────────────────────────────

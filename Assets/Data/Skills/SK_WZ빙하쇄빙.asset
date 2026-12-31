@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Prototype.SkillData
   skillName: "\uBE59\uD558 \uC1C4\uBE59"
   icon: {fileID: 0}
-  description: "\uBE59\uACB0\uB41C \uC801\uC744 \uC0B0\uC0B0\uC870\uAC01 \uB0B4\uC5B4 \uC8FC\uBCC0\uAE4C\uC9C0 \uD070 \uD53C\uD574\uB97C \uC900\uB2E4."
+  description: "\uBE59\uACB0\uB41C \uC801\uC5D0\uAC8C \uB0C9\uAE30 \uCDA9\uACA9\uC744 \uAC00\uD574 \uBE59\uACB0\uC744 \uC720\uC9C0\uD55C \uCC44 \uC8FC\uBCC0\uAE4C\uC9C0 \uD070 \uD53C\uD574\uB97C \uC900\uB2E4."
   role: 3
   attackType: 2
   phase: 3
@@ -40,7 +40,7 @@ MonoBehaviour:
   - damageData:
       damage: 12
     castDelay: 0
-    castRangeScale: {x: 2.5, y: 1.5, z: 3}
+    castRangeScale: {x: 3.2, y: 1.6, z: 4}
     castConeAngle: 0
     fixedOrigin: 0
     stepDistance: 0
@@ -79,6 +79,6 @@ MonoBehaviour:
     - rid: 5120000000000000100
       type: {class: ShatterEffect, ns: Prototype, asm: Assembly-CSharp}
       data:
-        bonusDamage: 22
-        shardDamage: 12
+        bonusDamage: 15
+        shardDamage: 10
         shardChill: 1

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Prototype.SkillData
   skillName: "\uADE0\uC5F4 \uD654\uC0B4"
   icon: {fileID: 0}
-  description: "\uD654\uC0B4 2\uBC1C\uC744 \uC0AC\uACA9\uD558\uBA70, \uADF8\uB85C\uAE30 \uC801\uC5D0\uAC8C \uCDE8\uC57D \uB514\uBC84\uD504\uB97C \uBD80\uC5EC\uD55C\uB2E4."
+  description: "\uD55C \uBA85\uC5D0\uAC8C \uD654\uC0B4 2\uBC1C\uC744 \uC0AC\uACA9\uD558\uBA70, \uADF8\uB85C\uAE30 \uC801\uC5D0\uAC8C \uCDE8\uC57D \uB514\uBC84\uD504\uB97C \uBD80\uC5EC\uD55C\uB2E4."
   role: 2
   attackType: 2
   phase: 2
@@ -32,7 +32,7 @@ MonoBehaviour:
   projectile: {fileID: 1455169963318175294, guid: 70f96e07af7be64770d060461c38031f, type: 3}
   projectileSpeed: 24
   projectileRange: 8
-  projectilePierce: 99
+  projectilePierce: 0
   detonateOnArrival: 0
   install: 0
   approachDistance: 0
@@ -58,7 +58,7 @@ MonoBehaviour:
     hitStunDuration: 0.2
     debuff: 0
     debuffDuration: 0
-    guardDamage: 0
+    guardDamage: 9
     snapZ: 0
     impactOffset: {x: 0, y: 0, z: 0}
   - damageData:
@@ -82,7 +82,7 @@ MonoBehaviour:
     hitStunDuration: 0.2
     debuff: 0
     debuffDuration: 0
-    guardDamage: 0
+    guardDamage: 9
     snapZ: 0
     impactOffset: {x: 0, y: 0, z: 0}
   aerialBonusHits: 0

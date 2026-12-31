@@ -40,6 +40,8 @@ namespace Prototype
         public TargetInfo targetInfo;
         public bool isBulletTime;
         public int comboIndex;
+        /// <summary>지금 치는 타(0부터). 타마다 다르게 거는 적중 효과(고드름 창의 냉기)가 본다.</summary>
+        public int hitIndex;
 
         /// <summary>
         /// 카드가 실어 보내는 데미지 배율.

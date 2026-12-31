@@ -3,8 +3,8 @@ using UnityEngine;
 namespace Prototype
 {
     /// <summary>
-    /// 냉기 — 이동 · 공격 속도를 늦추고, 3스택이면 <b>빙결</b>로 바뀌며 초기화된다.
-    /// 강인도를 가진 몸(보스)은 얼지 않는다. 대신 <b>동상</b>에 걸려 더 느려지고 강인도가 깎인다.
+    /// 냉기 — 이동 속도를 늦추고, 3스택이면 <b>빙결</b>로 바뀌며 초기화된다.
+    /// 강인도를 가진 몸(보스)은 얼지 않는다. 대신 <b>동상</b>에 걸려 공격까지 느려지고 강인도가 깎인다.
     ///
     /// 얼어 있거나 동상인 동안에는 냉기가 더 쌓이지 않는다 — 쌓이면 풀리자마자 다시 얼어 끝없이 묶인다.
     /// </summary>
@@ -15,6 +15,7 @@ namespace Prototype
         public const float FreezeDuration = 2f;
         public const float FrostbiteDuration = 2f;
         private const float ChillPace = 0.7f;
+        /// <summary>동상의 이동 · 공격 속도. 기획서에는 "감속"만 있고 값이 없어 둔 임시값이다.</summary>
         private const float FrostbitePace = 0.6f;
 
         /// <summary>동상이 깎는 강인도. 기획서에 값이 없어 관통 연사 한 발(15)에 맞춘 임시값이다.</summary>
@@ -22,6 +23,7 @@ namespace Prototype
 
         private Combat body;
         private float pace = 1f;
+        private float attackPace = 1f;
         private bool freezeExtended;
 
         public int Stacks { get; private set; }
@@ -60,25 +62,6 @@ namespace Prototype
 
             c.freezeExtended = true;
             target.ApplyDebuff(Debuff.Freeze, target.Statuses.Remaining(StatusKind.Freeze) + seconds);
-        }
-
-        /// <summary>빙결 · 동상을 깬다(빙하 쇄빙). 깬 직후의 타격이 경직을 걸 수 있게 몸까지 바로 푼다.</summary>
-        public static void Shatter(Combat target)
-        {
-            if (target == null) return;
-
-            target.Statuses.Cancel(StatusKind.Freeze);
-
-            Entity owner = target.Owner;
-            if (owner != null && owner.StateMachine != null && owner.FrozenState != null
-                && owner.StateMachine.CurState == owner.FrozenState)
-                owner.ForceIdle();
-
-            if (target.TryGetComponent(out Chill c))
-            {
-                c.FrostbiteRemaining = 0f;
-                c.RefreshPace();
-            }
         }
 
         private void Freeze(Combat attacker)
@@ -138,8 +121,12 @@ namespace Prototype
 
             Entity owner = body.Owner;
             owner.Stats.Set(StatType.MoveSpeed, owner.Stats.GetValue(StatType.MoveSpeed, 6f) / pace * next);
-            owner.AttackSpeedScale = owner.AttackSpeedScale / pace * next;
             pace = next;
+
+            // 냉기는 이동만 늦춘다. 공격까지 늦추는 건 동상뿐이다.
+            float attack = FrostbiteRemaining > 0f ? FrostbitePace : 1f;
+            owner.AttackSpeedScale = owner.AttackSpeedScale / attackPace * attack;
+            attackPace = attack;
         }
     }
 }

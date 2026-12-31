@@ -62,7 +62,8 @@ MonoBehaviour:
     snapZ: 0
     impactOffset: {x: 0, y: 0.01, z: 0}
   aerialBonusHits: 0
-  effects: []
+  effects:
+  - rid: 5120000000000000110
   animation: {fileID: 0}
   vfx:
     custom: 1
@@ -74,4 +75,7 @@ MonoBehaviour:
   fx: 0
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 5120000000000000110
+      type: {class: TargetOnlyEffect, ns: Prototype, asm: Assembly-CSharp}
+      data: 

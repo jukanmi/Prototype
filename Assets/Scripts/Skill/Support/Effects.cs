@@ -103,7 +103,7 @@ namespace Prototype
     {
         [Tooltip("받는 피해 배율. 1.3이면 30% 더 아프다.")]
         [SerializeField] private float damageTaken = 1.3f;
-        [Tooltip("지속 시간(초). 기획서에 값이 없어 4초로 둔 임시값이다.")]
+        [Tooltip("지속 시간(초). 기획 4초.")]
         [SerializeField] private float duration = 4f;
 
         public void Apply(in SkillContext ctx) { }
@@ -150,14 +150,15 @@ namespace Prototype
     }
 
     /// <summary>
-    /// 성역 붕괴 — 깔려 있는 장판을 <b>전부</b> 터뜨리고 없앤다. 장판마다 그 안의 적이 따로 맞는다.
+    /// 성역 붕괴 — 탱커가 깐 장판을 <b>전부</b> 터뜨리고 없앤다. 장판마다 그 안의 적이 따로 맞고,
+    /// 남아 있던 틱 피해도 이때 한꺼번에 들어간다.
     /// 경직 · OTG는 이 스킬의 마지막 타를 그대로 쓰고 피해만 따로 갖는다.
     /// </summary>
     [Serializable]
     public class DetonateFieldsEffect : ILastHitEffect
     {
-        [Tooltip("장판 하나가 터질 때의 피해.")]
-        [SerializeField] private float damage = 8f;
+        [Tooltip("장판 하나가 터질 때의 피해. 남은 틱 피해는 따로 더한다. 기획 40%.")]
+        [SerializeField] private float damage = 4f;
 
         public void Apply(in SkillContext ctx)
         {

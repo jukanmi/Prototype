@@ -39,10 +39,10 @@ MonoBehaviour:
   - damageData:
       damage: 5.5
     castDelay: 0
-    castRangeScale: {x: 1.5, y: 1.5, z: 3.5}
+    castRangeScale: {x: 2.2, y: 1.5, z: 4}
     castConeAngle: 0
     fixedOrigin: 1
-    stepDistance: 3.5
+    stepDistance: 4
     radius: 0
     targetState: 0
     nextState: 1
@@ -63,7 +63,7 @@ MonoBehaviour:
   - damageData:
       damage: 5.5
     castDelay: 0
-    castRangeScale: {x: 1.5, y: 1.5, z: 3.5}
+    castRangeScale: {x: 2.2, y: 1.5, z: 4}
     castConeAngle: 0
     fixedOrigin: 1
     stepDistance: 0

@@ -22,7 +22,7 @@ MonoBehaviour:
   requireState: 0
   resultState: 1
   targeting: 0
-  radius: 1.75
+  radius: 2.25
   targetPick: 0
   targetPriorities: 0500000004000000
   castLevelWithAerial: 0
@@ -42,7 +42,7 @@ MonoBehaviour:
   - damageData:
       damage: 4
     castDelay: 0
-    castRangeScale: {x: 3.5, y: 1.2, z: 2.5}
+    castRangeScale: {x: 4.5, y: 1.4, z: 3.5}
     castConeAngle: 0
     fixedOrigin: 0
     stepDistance: 0
@@ -66,7 +66,7 @@ MonoBehaviour:
   - damageData:
       damage: 4
     castDelay: 0
-    castRangeScale: {x: 3.5, y: 1.2, z: 2.5}
+    castRangeScale: {x: 4.5, y: 1.4, z: 3.5}
     castConeAngle: 0
     fixedOrigin: 0
     stepDistance: 0
@@ -90,7 +90,7 @@ MonoBehaviour:
   - damageData:
       damage: 4
     castDelay: 0
-    castRangeScale: {x: 3.5, y: 1.2, z: 2.5}
+    castRangeScale: {x: 4.5, y: 1.4, z: 3.5}
     castConeAngle: 0
     fixedOrigin: 0
     stepDistance: 0
@@ -137,3 +137,4 @@ MonoBehaviour:
         stacks: 1
         bossStacks: 1
         freezeExtend: 0
+        everyHits: 1

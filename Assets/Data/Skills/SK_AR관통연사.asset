@@ -31,16 +31,16 @@ MonoBehaviour:
   recoveryTime: 0.15
   projectile: {fileID: 1455169963318175294, guid: 70f96e07af7be64770d060461c38031f, type: 3}
   projectileSpeed: 24
-  projectileRange: 6
+  projectileRange: 7
   projectilePierce: 99
   detonateOnArrival: 0
   install: 0
   approachDistance: 0
   hitDataList:
   - damageData:
-      damage: 2
+      damage: 2.5
     castDelay: 0
-    castRangeScale: {x: 1.5, y: 0.8, z: 6}
+    castRangeScale: {x: 2.2, y: 1.2, z: 7}
     castConeAngle: 0
     fixedOrigin: 0
     stepDistance: 0
@@ -62,9 +62,9 @@ MonoBehaviour:
     snapZ: 0
     impactOffset: {x: 0, y: 0, z: 0}
   - damageData:
-      damage: 2
+      damage: 2.5
     castDelay: 0
-    castRangeScale: {x: 1.5, y: 0.8, z: 6}
+    castRangeScale: {x: 2.2, y: 1.2, z: 7}
     castConeAngle: 0
     fixedOrigin: 0
     stepDistance: 0
@@ -86,9 +86,9 @@ MonoBehaviour:
     snapZ: 0
     impactOffset: {x: 0, y: 0, z: 0}
   - damageData:
-      damage: 2
+      damage: 2.5
     castDelay: 0
-    castRangeScale: {x: 1.5, y: 0.8, z: 6}
+    castRangeScale: {x: 2.2, y: 1.2, z: 7}
     castConeAngle: 0
     fixedOrigin: 0
     stepDistance: 0

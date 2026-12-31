@@ -31,12 +31,15 @@ namespace Prototype
         [SerializeField] private int bossStacks = 1;
         [Tooltip("이미 언 적을 맞히면 늘리는 빙결 시간(초). 한 번 얼 때마다 1회. 0이면 안 늘린다.")]
         [SerializeField] private float freezeExtend;
+        [Tooltip("몇 타마다 쌓는지. 1이면 매 타, 2면 1 · 3타(고드름 창)만. 빙결 연장은 이 값과 무관하게 매 타 본다.")]
+        [Min(1)] [SerializeField] private int everyHits = 1;
 
         public void Apply(in SkillContext ctx) { }
 
         public void OnHit(in SkillContext ctx, Combat victim)
         {
             if (Chill.IsFrozen(victim)) { Chill.ExtendFreeze(victim, freezeExtend); return; }
+            if (ctx.hitIndex % Mathf.Max(1, everyHits) != 0) return;
             Chill.Apply(victim, MageRules.StacksFor(victim, stacks, bossStacks), ctx.CasterCombat);
         }
     }
@@ -64,7 +67,7 @@ namespace Prototype
 
     // ══ 한 타를 대신 치는 효과 ═══════════════════════════════
 
-    /// <summary>독침 연탄 · 고드름 창 — 겨눈 적 <b>한 명만</b> 맞힌다. 옆에 붙은 적은 안 맞는다.</summary>
+    /// <summary>독침 연탄 · 고드름 창 · 저격 — 겨눈 적 <b>한 명만</b> 맞힌다. 옆에 붙은 적은 안 맞는다.</summary>
     [Serializable]
     public class TargetOnlyEffect : IHitOverride
     {
@@ -141,17 +144,17 @@ namespace Prototype
     }
 
     /// <summary>
-    /// 빙하 쇄빙 — 빙결 · 동상인 적을 전부 깨뜨린다. 깨진 적은 추가 피해를 받고,
-    /// 주변에는 파편(기본 피해 + 냉기 1)이 튄다. 여럿이 같이 깨지면 서로의 파편도 맞는다.
+    /// 빙하 쇄빙 — 빙결 · 동상인 적 전부에게 추가 피해를 준다. <b>빙결은 풀지 않는다.</b>
+    /// 주변에는 파편(피해 + 냉기 1)이 튄다. 파편은 여러 번 겹쳐도 <b>한 명당 한 번</b>만 맞는다.
     /// 언 적이 없으면 대상 자리에서 기본 폭발만 난다.
     /// </summary>
     [Serializable]
     public class ShatterEffect : IHitOverride
     {
-        [Tooltip("깨진 적이 더 받는 피해. 기획 220%.")]
-        [SerializeField] private float bonusDamage = 22f;
-        [Tooltip("파편 피해. 기획 120%.")]
-        [SerializeField] private float shardDamage = 12f;
+        [Tooltip("빙결 · 동상인 적이 더 받는 피해. 기획 150%.")]
+        [SerializeField] private float bonusDamage = 15f;
+        [Tooltip("파편 피해. 기획 100%.")]
+        [SerializeField] private float shardDamage = 10f;
         [SerializeField] private int shardChill = 1;
 
         public void Apply(in SkillContext ctx) { }
@@ -168,17 +171,14 @@ namespace Prototype
             // 파편을 맞을 적은 때리기 전에 정한다. 먼저 때리면 죽거나 밀려 범위가 달라진다.
             Vector3 size = MageRules.SizeOf(in ctx, in hit);
             Vector3 facing = phys.Facing;
-            var shards = new List<Combat>();
-            foreach (Combat source in frozen)
-                shards.AddRange(enemies.FindAll(c => c != source &&
-                    MageRules.InBox(MageRules.CenterOf(source), size, facing, c)));
+            List<Combat> shards = enemies.FindAll(c => frozen.Exists(source => source != c &&
+                MageRules.InBox(MageRules.CenterOf(source), size, facing, c)));
 
             HitData burst = hit;
             burst.damageData.damage += bonusDamage * ctx.DamageScale;
             foreach (Combat c in frozen)
             {
                 BattleVfxSink.Current?.Cast(c.Physics.GroundPosition, size.z * 0.5f, in style);
-                Chill.Shatter(c);
                 MageRules.StrikeBody(in ctx, c, in burst, in style);
             }
 

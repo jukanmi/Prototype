@@ -39,7 +39,7 @@ MonoBehaviour:
   - damageData:
       damage: 12
     castDelay: 0
-    castRangeScale: {x: 3, y: 1.2, z: 3.5}
+    castRangeScale: {x: 3.5, y: 1.5, z: 4.5}
     castConeAngle: 0
     fixedOrigin: 0
     stepDistance: 0
@@ -78,4 +78,4 @@ MonoBehaviour:
     - rid: 5120000000000000002
       type: {class: DetonateFieldsEffect, ns: Prototype, asm: Assembly-CSharp}
       data:
-        damage: 8
+        damage: 4

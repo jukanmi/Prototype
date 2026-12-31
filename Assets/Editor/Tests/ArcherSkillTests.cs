@@ -29,7 +29,7 @@ namespace Prototype.Tests
 
         // ── 에셋이 기획 표와 같은지 ──────────────────────
 
-        [TestCase("관통연사", SkillPhase.Starter, 2f, 0.2f, 3, 2f)]
+        [TestCase("관통연사", SkillPhase.Starter, 2f, 0.2f, 3, 2.5f)]
         [TestCase("균열화살", SkillPhase.Sustainer, 3f, 0.2f, 2, 4.5f)]
         [TestCase("속사", SkillPhase.Sustainer, 2f, 0.15f, 2, 4.5f)]
         [TestCase("저격", SkillPhase.Finisher, 6f, 0.45f, 1, 14f)]
@@ -47,8 +47,8 @@ namespace Prototype.Tests
                 Assert.That(h.damageData.damage, Is.EqualTo(damage).Within(0.001f));
         }
 
-        [TestCase("관통연사", 6f, true)]
-        [TestCase("균열화살", 8f, true)]
+        [TestCase("관통연사", 7f, true)]
+        [TestCase("균열화살", 8f, false)]
         [TestCase("속사", 8f, false)]
         public void ShotAssets_FlyTheirRange(string name, float range, bool pierces)
         {
@@ -67,6 +67,18 @@ namespace Prototype.Tests
             foreach (HitData h in Load("관통연사").hitDataList)
                 Assert.That(h.guardDamage, Is.EqualTo(15f).Within(0.001f));
         }
+
+        /// <summary>기본 한 대(보스 6)의 1.5배를 깎는다.</summary>
+        [Test]
+        public void CrackArrow_BreaksGuardOneAndAHalfTimesFaster()
+        {
+            foreach (HitData h in Load("균열화살").hitDataList)
+                Assert.That(h.guardDamage, Is.EqualTo(9f).Within(0.001f));
+        }
+
+        [Test]
+        public void Snipe_HitsOnlyItsTarget()
+            => Assert.That(Load("저격").effects, Has.Some.InstanceOf<TargetOnlyEffect>());
 
         [Test]
         public void Priorities_AreReadFromTheAsset()

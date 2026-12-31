@@ -39,7 +39,7 @@ MonoBehaviour:
   - damageData:
       damage: 5
     castDelay: 0
-    castRangeScale: {x: 3, y: 1, z: 4}
+    castRangeScale: {x: 3.2, y: 1.3, z: 4.2}
     castConeAngle: 0
     fixedOrigin: 0
     stepDistance: 0
@@ -81,3 +81,4 @@ MonoBehaviour:
         stacks: 1
         bossStacks: 2
         freezeExtend: 0
+        everyHits: 1

@@ -73,6 +73,20 @@ namespace Prototype
         private bool IsActiveField => data != null && data.IsField && data.hitDataList.Count > 0
                                       && timer >= data.HitTime(0) && !IsExpired;
 
+        /// <summary>성역 붕괴가 터뜨릴 수 있는 장판인지. 마법사의 얼음 감옥은 빠진다.</summary>
+        private bool IsDetonatable => IsActiveField && data.role == Role.Tanker;
+
+        /// <summary>아직 안 나간 타의 피해 합. 기폭할 때 한꺼번에 정산한다.</summary>
+        private float RemainingDamage
+        {
+            get
+            {
+                float sum = 0f;
+                for (int i = Fired; i < data.hitDataList.Count; i++) sum += data.hitDataList[i].damageData.damage;
+                return sum * ctx.DamageScale;
+            }
+        }
+
         public static Installation Place(SkillData data, in SkillContext ctx, Vector3 center)
         {
             var go = new GameObject($"[설치기] {data.skillName}");
@@ -170,14 +184,14 @@ namespace Prototype
                 && Mathf.Abs(d.y + c.Physics.Height * 0.5f) <= half.y;
         }
 
-        /// <summary>가장 가까운 활성 장판의 중심.</summary>
+        /// <summary>터뜨릴 수 있는 가장 가까운 장판의 중심.</summary>
         public static bool TryNearestField(Vector3 from, out Vector3 field)
         {
             field = default;
             float best = float.MaxValue;
             foreach (Installation inst in live)
             {
-                if (inst == null || !inst.IsActiveField) continue;
+                if (inst == null || !inst.IsDetonatable) continue;
                 float sqr = (inst.center - from).sqrMagnitude;
                 if (sqr >= best) continue;
                 best = sqr;
@@ -187,7 +201,8 @@ namespace Prototype
         }
 
         /// <summary>
-        /// 활성 장판을 전부 터뜨리고 없앤다. 범위는 장판마다 자기 것을 쓴다.
+        /// 탱커의 활성 장판을 전부 터뜨리고 없앤다. 범위는 장판마다 자기 것을 쓴다.
+        /// 피해는 <paramref name="hit"/>에 그 장판의 <b>남은 틱 피해</b>를 더한 값이다.
         /// 다 때린 뒤에 지운다 — 먼저 지우면 뒤 장판이 터질 때 받는 피해 증가가 이미 빠져 있다.
         /// </summary>
         /// <returns>터뜨린 장판 수.</returns>
@@ -195,12 +210,13 @@ namespace Prototype
         {
             var fields = new List<Installation>();
             foreach (Installation inst in live)
-                if (inst != null && inst.IsActiveField) fields.Add(inst);
+                if (inst != null && inst.IsDetonatable) fields.Add(inst);
 
             foreach (Installation inst in fields)
             {
                 HitData blast = hit;
                 blast.castRangeScale = inst.data.hitDataList[0].castRangeScale;
+                blast.damageData.damage += inst.RemainingDamage;
                 BattleVfxSink.Current?.Cast(inst.center, inst.data.radius, in style);
                 inst.Strike(attacker, in blast, in style);
             }
@@ -268,6 +284,7 @@ namespace Prototype
 
         private void Fire()
         {
+            ctx.hitIndex = Fired;
             HitData hit = data.hitDataList[Fired];
 
             // 카드 배율(황금 카드)은 SkillState.FireNextHit와 같은 자리에서 곱한다.

@@ -17,6 +17,7 @@ namespace Prototype
             if (nextHitIndex == 0 && data.aerialBonusHits > 0 && TargetIsAerial)
                 bonusHits = data.aerialBonusHits;
 
+            ctx.hitIndex = nextHitIndex;
             HitData hit = data.hitDataList[Mathf.Min(nextHitIndex, data.hitDataList.Count - 1)];
 
             // 카드가 실어 보낸 배율(황금 카드)을 곱한다.

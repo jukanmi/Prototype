@@ -25,7 +25,7 @@ namespace Prototype.Tests
 
         // ── 에셋이 기획 표와 같은지 ──────────────────────
 
-        [TestCase("올려베기", SkillPhase.Starter, 1.5f, 0.15f, 1, 6f)]
+        [TestCase("올려베기", SkillPhase.Starter, 2.5f, 0.15f, 1, 6f)]
         [TestCase("공중연참", SkillPhase.Sustainer, 2.5f, 0.15f, 2, 4.5f)]
         [TestCase("돌진", SkillPhase.Sustainer, 3.5f, 0.2f, 2, 5.5f)]
         [TestCase("대지강타", SkillPhase.Finisher, 6f, 0.35f, 1, 13f)]
@@ -41,6 +41,17 @@ namespace Prototype.Tests
             Assert.That(s.hitDataList.Count, Is.EqualTo(hits));
             foreach (HitData h in s.hitDataList)
                 Assert.That(h.damageData.damage, Is.EqualTo(damage).Within(0.001f));
+        }
+
+        /// <summary>문서의 가로 · 세로 · 높이는 에셋에서 z · x · y다.</summary>
+        [TestCase("올려베기", 3f, 2f, 1.2f)]
+        [TestCase("공중연참", 2.8f, 2f, 2f)]
+        [TestCase("돌진", 4f, 2.2f, 1.5f)]
+        [TestCase("대지강타", 4.5f, 3.5f, 1.8f)]
+        public void Range_MatchesTheDesignTable(string name, float wide, float deep, float high)
+        {
+            foreach (HitData h in Load(name).hitDataList)
+                Assert.That(h.castRangeScale, Is.EqualTo(new Vector3(deep, high, wide)));
         }
 
         /// <summary>벽바운드는 넉백으로 날아가 벽에 닿아야 생긴다. 1타가 밀면 2타가 안 닿는다.</summary>
