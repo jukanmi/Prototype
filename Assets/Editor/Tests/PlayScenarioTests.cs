@@ -24,6 +24,8 @@ namespace Prototype.Tests
         private const string N01 = "Assets/Scenes/Level/S01_N01.unity";
         private const string N02A = "Assets/Scenes/Level/S01_N02A.unity";
         private const string N02B = "Assets/Scenes/Level/S01_N02B.unity";
+        private const string N03A = "Assets/Scenes/Level/S01_N03A.unity";
+        private const string N03B = "Assets/Scenes/Level/S01_N03B.unity";
         private const string Tutorial3 = "Assets/Scenes/Tutorial/Tutorial_03.unity";
         private const string BossStage = "Assets/Scenes/Level/Stage_Boss.unity";
 
@@ -48,7 +50,7 @@ namespace Prototype.Tests
                 EditorSceneManager.OpenScene(reopen, OpenSceneMode.Single);
         }
 
-        // ── 1 · 2층 ──────────────────────────────────────
+        // ── 1 ~ 3층 ──────────────────────────────────────
 
         /// <summary>1층이 웨이브 3개를 다 내보내고 끝나는지.</summary>
         [UnityTest]
@@ -75,6 +77,26 @@ namespace Prototype.Tests
         public IEnumerator SecondFloorB_RunsBothWaves()
         {
             Open(N02B);
+            yield return new EnterPlayMode();
+            yield return PartyReady();
+            yield return RunEveryWave(2);
+        }
+
+        /// <summary>3층 A — 폭탄광이 섞여 나온다.</summary>
+        [UnityTest]
+        public IEnumerator ThirdFloorA_RunsBothWaves()
+        {
+            Open(N03A);
+            yield return new EnterPlayMode();
+            yield return PartyReady();
+            yield return RunEveryWave(2);
+        }
+
+        /// <summary>3층 B — 폭탄광이 섞여 나온다.</summary>
+        [UnityTest]
+        public IEnumerator ThirdFloorB_RunsBothWaves()
+        {
+            Open(N03B);
             yield return new EnterPlayMode();
             yield return PartyReady();
             yield return RunEveryWave(2);

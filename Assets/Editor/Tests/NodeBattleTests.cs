@@ -7,8 +7,11 @@ using UnityEngine.SceneManagement;
 
 namespace Prototype.Tests
 {
-    /// <summary>1스테이지 기획서 N02(2층 두 갈래)가 기획대로 저작됐는가. 기획이 바뀌면 이 표도 같이 고친다.</summary>
-    public class NodeN02Tests
+    /// <summary>
+    /// 1스테이지 기획서의 전투 칸(N02 · N03)이 기획대로 저작됐는가. 기획이 바뀌면 이 표도 같이 고친다.
+    /// 기획서의 고블린 아처는 폭탄광(<see cref="EnemyRole.Ranged"/>)이 대신한다.
+    /// </summary>
+    public class NodeBattleTests
     {
         private string reopen;
 
@@ -32,28 +35,36 @@ namespace Prototype.Tests
             return wave;
         }
 
-        /// <summary>웨이브별 시작 시 마릿수 · 추가 마릿수(남은 적 1 이하) · 강화 마릿수.</summary>
-        [TestCase("N02A", 1, 3, 0, 0)]
-        [TestCase("N02A", 2, 3, 1, 0)]
-        [TestCase("N02B", 1, 2, 1, 0)]
-        [TestCase("N02B", 2, 3, 0, 1)]
-        public void Waves_MatchTheDesign(string node, int number, int atStart, int gated, int elites)
+        /// <summary>시작 시 마릿수 · 추가 마릿수 · 추가 문턱(남은 적) · 강화 · 폭탄광 · 동시 공격 수.</summary>
+        [TestCase("N02A", 1, 3, 0, 0, 0, 0, 2)]
+        [TestCase("N02A", 2, 3, 1, 1, 0, 0, 2)]
+        [TestCase("N02B", 1, 2, 1, 1, 0, 0, 2)]
+        [TestCase("N02B", 2, 3, 0, 0, 1, 0, 2)]
+        [TestCase("N03A", 1, 2, 1, 1, 0, 1, 3)]
+        [TestCase("N03A", 2, 4, 0, 0, 0, 1, 3)]
+        [TestCase("N03B", 1, 2, 1, 0, 0, 1, 3)]
+        [TestCase("N03B", 2, 3, 1, 1, 0, 1, 3)]
+        public void Waves_MatchTheDesign(string node, int number, int atStart, int gated, int threshold,
+                                         int elites, int ranged, int tokens)
         {
             WaveAsset wave = Wave(node, number);
 
-            Assert.That(wave.CountOf(EnemyRole.Melee), Is.EqualTo(wave.TotalSpawnCount), "N02는 고블린만 나온다");
+            Assert.That(wave.CountOf(EnemyRole.Ranged), Is.EqualTo(ranged), "폭탄광");
+            Assert.That(wave.CountOf(EnemyRole.Melee), Is.EqualTo(wave.TotalSpawnCount - ranged), "나머지는 고블린");
             Assert.That(wave.spawns.Count(s => !s.IsGated), Is.EqualTo(atStart), "시작 시");
             Assert.That(wave.spawns.Count(s => s.IsGated), Is.EqualTo(gated), "추가 등장");
-            Assert.That(wave.spawns.Where(s => s.IsGated).All(s => s.aliveAtMost == 1), Is.True, "추가 문턱");
+            Assert.That(wave.spawns.Where(s => s.IsGated).All(s => s.aliveAtMost == threshold), Is.True, "추가 문턱");
             Assert.That(wave.spawns.Where(s => s.IsGated).All(s => s.AppearAt >= ArenaSpawnPlanner.TelegraphLead), Is.True, "예고 시간");
             Assert.That(wave.spawns.Count(s => s.elite), Is.EqualTo(elites), "강화");
             Assert.That(wave.spawns.All(s => s.motion == SpawnMotion.FromWall), Is.True, "벽에서 나온다");
-            Assert.That(wave.AttackTokens, Is.EqualTo(2), "N01 ~ N02의 동시 공격 수");
+            Assert.That(wave.AttackTokens, Is.EqualTo(tokens), "동시 공격 수");
         }
 
-        /// <summary>A는 통로로 이어진 아레나 둘, B는 통로 없이 아레나 하나.</summary>
+        /// <summary>통로로 이어진 아레나 둘. N02B만 통로 없이 아레나 하나다.</summary>
         [TestCase("N02A", 2)]
         [TestCase("N02B", 1)]
+        [TestCase("N03A", 2)]
+        [TestCase("N03B", 2)]
         public void Scene_HasTheDesignedRooms(string node, int rooms)
         {
             EditorSceneManager.OpenScene(ScenePath(node), OpenSceneMode.Single);
@@ -76,6 +87,8 @@ namespace Prototype.Tests
 
         [TestCase("N02A")]
         [TestCase("N02B")]
+        [TestCase("N03A")]
+        [TestCase("N03B")]
         public void Scene_IsInTheBuild(string node)
             => Assert.That(EditorBuildSettings.scenes.Any(s => s.enabled && s.path == ScenePath(node)), Is.True);
     }

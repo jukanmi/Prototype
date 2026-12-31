@@ -476,7 +476,7 @@ namespace Prototype.Tests
         }
 
         /// <summary>
-        /// 방 크기 난이도 곡선 — 입문 · 아레나가 섞인 1층 · 보스는 고정, 뒤층일수록 좁아지고 흔들림이 커진다.
+        /// 방 크기 — 노드 전용 씬(아레나)을 쓰는 1 ~ 3층과 보스는 고정이고, 옛 방을 쓰는 4층만 흔들린다.
         /// 레시피 값이 바뀌면 이 테스트도 같이 바꾼다. 조용히 바뀌는 것만 막는다.
         /// </summary>
         [Test]
@@ -486,7 +486,7 @@ namespace Prototype.Tests
             Assert.That(recipe, Is.Not.Null);
             Assert.That(recipe.FloorCount, Is.EqualTo(5), "층 수가 바뀌었다 — 아래 표도 같이 볼 것");
 
-            int[,] expected = { { 0, 0 }, { 0, 0 }, { 90, 110 }, { 80, 100 }, { 0, 0 } };
+            int[,] expected = { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 80, 100 }, { 0, 0 } };
 
             for (int f = 0; f < recipe.FloorCount; f++)
             {
@@ -496,7 +496,7 @@ namespace Prototype.Tests
         }
 
         /// <summary>
-        /// 웨이브를 줄이는 층이 없다. 1 · 2층은 전용 씬이 저작한 대로 돈다 — 상한이 남으면 뒤 웨이브가 잘린다.
+        /// 웨이브를 줄이는 층이 없다. 1 ~ 3층은 전용 씬이 저작한 대로 돈다 — 상한이 남으면 뒤 웨이브가 잘린다.
         /// </summary>
         [Test]
         public void MainRecipe_NoFloor_LimitsWaves()
@@ -527,6 +527,8 @@ namespace Prototype.Tests
                 Assert.That(map.NodesOn(0).Select(n => n.Scene), Is.EqualTo(new[] { SceneNames.NodeN01 }));
                 Assert.That(map.NodesOn(1).Select(n => n.Scene),
                             Is.EquivalentTo(new[] { SceneNames.NodeN02A, SceneNames.NodeN02B }), $"시드 {seed}: 2층은 늘 두 갈래다");
+                Assert.That(map.NodesOn(2).Select(n => n.Scene),
+                            Is.EquivalentTo(new[] { SceneNames.NodeN03A, SceneNames.NodeN03B }), $"시드 {seed}: 3층은 늘 두 갈래다");
 
                 MapNode boss = map.NodesOn(map.LastFloor).Single();
                 Assert.That(boss.Kind, Is.EqualTo(MapNodeKind.Boss));
