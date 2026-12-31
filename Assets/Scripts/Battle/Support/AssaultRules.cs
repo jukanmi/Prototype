@@ -13,7 +13,7 @@ namespace Prototype
         /// <summary>주인공이 쓰러졌다.</summary>
         HeroDown,
 
-        /// <summary>게이지 · 쿨타임 · 마나가 모자라다. 자세한 이유는 <see cref="TacticGauge.Shortfall"/>.</summary>
+        /// <summary>게이지가 덜 찼다.</summary>
         Charging,
 
         /// <summary>노릴 적이 없다 — 내면 게이지만 날아간다.</summary>
@@ -28,8 +28,8 @@ namespace Prototype
     /// <summary>
     /// 총공격의 두 규칙 — <b>언제 나가는가</b>와 <b>언제 편성을 바꾸는가</b>. 순수 함수라 씬 없이 테스트한다.
     ///
-    /// <b>나가는 건 총공격키를 눌렀을 때뿐이다.</b> 이 규칙을 부르는 길은 <see cref="BulletTimeController.TryFireAssault"/>
-    /// 하나고, 그걸 부르는 건 총공격키(<see cref="BattleCommander"/>)뿐이다. 예전에는 컨트롤러가 매 프레임 이 검사를 스스로 돌려서
+    /// <b>나가는 건 총공격키를 눌렀을 때뿐이다.</b> 이 규칙을 부르는 길은 <see cref="CombatCoordinator.TryFireAssault"/>
+    /// 하나고, 그걸 부르는 건 총공격키(<see cref="AssaultInput"/>)뿐이다. 예전에는 컨트롤러가 매 프레임 이 검사를 스스로 돌려서
     /// 게이지가 차는 순간 · 다음 방의 적이 나타나는 순간 · 편집창을 닫는 순간에 저절로 나갔다 — 고친 버그다.
     ///
     /// <b>편성은 칸(노드) 안에서, 싸움 밖에서만</b> 바꾼다. 칸의 지휘자가 지금 상태를 아래 규칙에 넣어
@@ -45,11 +45,11 @@ namespace Prototype
         /// 슬롯(<see cref="AssaultBlock.NoSlots"/>)은 큐를 지어 봐야 알아서 <see cref="CheckQueue"/>가 따로 본다.
         /// 큐부터 지으면 게이지가 덜 찼을 때 누를 때마다 "슬롯 건너뜀" 경고가 쌓인다.
         /// </summary>
-        public static AssaultBlock CheckFire(bool running, bool heroDown, bool resourcesReady, int aliveEnemies)
+        public static AssaultBlock CheckFire(bool running, bool heroDown, bool gaugeReady, int aliveEnemies)
         {
             if (running) return AssaultBlock.Busy;
             if (heroDown) return AssaultBlock.HeroDown;
-            if (!resourcesReady) return AssaultBlock.Charging;
+            if (!gaugeReady) return AssaultBlock.Charging;
             if (aliveEnemies <= 0) return AssaultBlock.NoEnemy;
             return AssaultBlock.None;
         }

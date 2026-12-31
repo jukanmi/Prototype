@@ -16,12 +16,12 @@ namespace Prototype
         private const float Inset = 18f;
         private const float IconSize = 64f;
 
-        private static readonly Color PanelColor = new Color(0.08f, 0.09f, 0.12f, 0.94f);
-        private static readonly Color EdgeColor = new Color(1f, 0.86f, 0.45f, 0.9f);
-        private static readonly Color NameColor = new Color(1f, 0.86f, 0.45f);
-        private static readonly Color SubColor = new Color(0.66f, 0.70f, 0.75f);
-        private static readonly Color BodyColor = new Color(0.88f, 0.90f, 0.93f);
-        private static readonly Color OwnedColor = new Color(0.55f, 0.85f, 0.60f);
+        private static readonly Color PanelColor = UiTheme.Ink;
+        private static readonly Color EdgeColor = UiTheme.Gold.WithAlpha(0.9f);
+        private static readonly Color NameColor = UiTheme.Gold;
+        private static readonly Color SubColor = UiTheme.TextSub;
+        private static readonly Color BodyColor = UiTheme.TextMain;
+        private static readonly Color OwnedColor = UiTheme.Buff;
 
         private static SkillTooltip instance;
 

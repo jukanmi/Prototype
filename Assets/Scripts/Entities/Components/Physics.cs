@@ -249,8 +249,6 @@ namespace Prototype
             internalVelocity = dir * speed;
             impulseVelocity = Vector3.zero;
             Facing = dir;
-
-            BattleLog.Log(LogCategory.Physics, $"{name} 대쉬 dir={dir} speed={speed:0.#}", this);
         }
 
         /// <summary>점프. 목표 높이 h와 도달 시간 t로 중력을 역산한다. G = 2h / t².</summary>

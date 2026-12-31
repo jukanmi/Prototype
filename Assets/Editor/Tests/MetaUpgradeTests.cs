@@ -12,6 +12,26 @@ namespace Prototype.Tests
     {
         private static readonly MetaUpgrade[] All = (MetaUpgrade[])Enum.GetValues(typeof(MetaUpgrade));
 
+        [TearDown]
+        public void TearDown() => BalanceStub.Clear();
+
+        /// <summary>계산을 보는 테스트가 쓰는 값. 나머지는 진짜 에셋을 본다.</summary>
+        private static void UseTestUpgrades()
+        {
+            MetaUpgradeRow Row(MetaUpgrade kind, float effect)
+                => new MetaUpgradeRow { kind = kind, maxLevel = 3, costPerLevel = 50, effectPerLevel = effect };
+
+            BalanceStub.Use<MetaBalance>(("upgrades", new[]
+            {
+                Row(MetaUpgrade.MaxHealth, 0.05f),
+                Row(MetaUpgrade.AttackPower, 0.05f),
+                Row(MetaUpgrade.AttackSpeed, 0.04f),
+                Row(MetaUpgrade.Defense, -0.04f),
+                Row(MetaUpgrade.MoveSpeed, 0.03f),
+                Row(MetaUpgrade.DashCooldown, -0.05f),
+            }));
+        }
+
         [Test]
         public void EveryUpgrade_HasLabel_AndEachLevelChangesSomething()
         {
@@ -39,6 +59,8 @@ namespace Prototype.Tests
         [Test]
         public void Effect_ShowsSign()
         {
+            UseTestUpgrades();
+
             Assert.That(MetaRules.Effect(MetaUpgrade.MaxHealth, 2), Is.EqualTo("+10%"));
             Assert.That(MetaRules.Effect(MetaUpgrade.Defense, 3), Is.EqualTo("-12%"));
         }
@@ -65,6 +87,7 @@ namespace Prototype.Tests
         [Test]
         public void Body_GetsEveryStatUpgrade()
         {
+            UseTestUpgrades();
             var go = new GameObject("Ally");
             try
             {
@@ -79,7 +102,7 @@ namespace Prototype.Tests
                 float move = ally.Stats.GetValue(StatType.MoveSpeed);
                 float dash = ally.Stats.GetValue(StatType.DashCooldown);
 
-                new RelicBody(ally).Apply(new RelicData[0], meta: Maxed());
+                new BodyBonuses(ally).Apply(new RelicData[0], meta: Maxed());
 
                 Assert.That(ally.Combat.Health.MaxValue, Is.EqualTo(hp * 1.15f).Within(0.01f));
                 Assert.That(ally.Stats.GetValue(StatType.AttackPower), Is.EqualTo(atk * 1.15f).Within(0.01f));

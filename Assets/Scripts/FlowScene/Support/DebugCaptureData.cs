@@ -95,6 +95,7 @@ namespace Prototype
             Section(sb, "런", RunState);
             Section(sb, "파티", s => Bodies(s, BattleRegistry.Allies));
             Section(sb, "적", s => Bodies(s, BattleRegistry.Enemies));
+            if (CombatDebug.IsTracking) Section(sb, "전투 디버그", CombatDebug.WriteReport);
             return sb.ToString();
         }
 
@@ -127,9 +128,9 @@ namespace Prototype
 
             GameManager gm = GameManager.Instance;
             if (gm != null && gm.CurrentNode != null)
-                sb.AppendLine($"칸: {gm.FloorNumber}/{gm.FloorCount}층 {gm.CurrentNode.Kind} ({gm.CurrentNode.Scene})");
+                sb.AppendLine($"노드: {gm.FloorNumber}/{gm.FloorCount}층 {gm.CurrentNode.Kind} ({gm.CurrentNode.Scene})");
             else
-                sb.AppendLine("칸: 없음");
+                sb.AppendLine("노드: 없음");
 
             RunProgression run = RunProgression.Current;
             sb.AppendLine($"골드: {run.Gold} · 남은 부활: {run.Revives}");

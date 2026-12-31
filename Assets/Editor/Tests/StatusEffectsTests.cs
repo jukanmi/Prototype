@@ -16,7 +16,7 @@ namespace Prototype.Tests
         public void TearDown()
         {
             for (int i = 0; i < spawned.Count; i++)
-                Object.DestroyImmediate(spawned[i]);
+                EditModeLifecycle.DestroyWithLifecycle(spawned[i]);
 
             spawned.Clear();
         }
@@ -166,7 +166,7 @@ namespace Prototype.Tests
         [Test]
         public void StatusClockRuns_EvenWhileStunned()
         {
-            Combat attacker = NewAlly();
+            Combat attacker = NewEnemy();
             Combat victim = NewAlly();
             victim.Statuses.Apply(StatusKind.Shield, 2f);
 
@@ -234,8 +234,14 @@ namespace Prototype.Tests
         {
             var go = new GameObject("Ally");
             spawned.Add(go);
-            go.AddComponent<Ally>();
-            return go.GetComponent<Combat>();
+            return EditModeLifecycle.AwakeEntity(go.AddComponent<Ally>()).Combat;
+        }
+
+        private Combat NewEnemy()
+        {
+            var go = new GameObject("Enemy");
+            spawned.Add(go);
+            return EditModeLifecycle.AwakeEntity(go.AddComponent<Enemy>()).Combat;
         }
     }
 }

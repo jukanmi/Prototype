@@ -14,9 +14,9 @@ namespace Prototype
     /// 그래서 <b>GameManager 없이 스테이지 씬만 단독으로 Play 하면 승패 기능이 아예 돌지 않는다.</b>
     /// 배치와 전투 감각만 확인하는 용도다.
     /// </summary>
-    public class BattleSceneController : MonoBehaviour, IStageRestarter, IAssaultEditGate
+    public class BattleSceneController : MonoBehaviour, IAssaultEditGate
     {
-        [Tooltip("조우 목록도 StageRoom 도 없는 씬(SampleScene · 훈련장)에서 쓸 출구선 X.\n\n" +
+        [Tooltip("조우 목록도 StageRoom 도 없는 씬(훈련장)에서 쓸 출구선 X.\n\n" +
                  "있으면 스테이지가 끝나는 방(마지막 조우의 자리 · 방)의 오른쪽 벽에서 푼 값이 이긴다 — " +
                  "방 크기 보정이 벽을 옮기고, 방이 여럿이면 마지막 방이 저 멀리 있으므로 고정값은 맞지 않는다.")]
         [SerializeField] private float exitX = StageOutcomeRules.ExitLine(RoomRect.Default.MaxX);
@@ -24,12 +24,6 @@ namespace Prototype
         [Tooltip("튜토리얼 씬이면 이기고 출구를 넘었을 때 열 씬 이름. 비우면 일반 전투(지도로 돌아감).\n\n" +
                  "채우면 지도 · 보상을 거치지 않고 그 씬을 바로 열고, 지면 결과창 없이 같은 씬을 다시 연다.")]
         [SerializeField] private string tutorialNextScene = "";
-
-        [Tooltip("전투 칸 클리어 보상으로 떨어지는 음식 — 확정 개수 · 추가 확률과 개수 · 하나당 회복량.")]
-        [SerializeField] private FoodDropTable foodDrop = new FoodDropTable();
-
-        [Tooltip("전투 칸 클리어 보상으로 스크롤 1개가 떨어질 확률 — 일반 전투 · 정예. 임시값.")]
-        [SerializeField] private ScrollDropTable scrollDrop = new ScrollDropTable();
 
         /// <summary>튜토리얼 씬인가. 지도 칸 없이 씬끼리 줄지어 이어진다.</summary>
         private bool IsTutorial => !string.IsNullOrWhiteSpace(tutorialNextScene);
@@ -60,11 +54,11 @@ namespace Prototype
 
         private StageOutcome outcome = StageOutcome.Undecided;
 
-        private StageResultUI resultUI;
+        private StageResultScreen resultUI;
 
         /// <summary>
         /// 웨이브 · 라운드를 굴리는 쪽. <b>없어도 된다</b> — 씬에 적을 직접 놓은 방
-        /// (SampleScene · Stage_Mini · 훈련장)은 지금까지처럼 그대로 돈다.
+        /// (Stage_Mini · 훈련장)은 지금까지처럼 그대로 돈다.
         /// 있으면 승리 판정이 이쪽에 "아직 나올 적이 남았는지"를 물어본다.
         /// </summary>
         private StageProgressSource progress;
@@ -119,7 +113,7 @@ namespace Prototype
             // 런 재시작([처음부터])은 창 안에 있다. 우측 상단 [ESC 일시정지] 안내는 런 바의 [ESC] 설정이 흡수했다.
             PauseMenu.Create(this, "마을로", ExitToLobby, onRestart: RestartStage);
             // 런 바 — 지도 · 칸과 같은 상단 띠. 일시정지 창보다 뒤에 지어야 [ESC] 설정이 붙는다.
-            RunBarUI.Create(this, RunBarUI.Mode.Battle);
+            RunBarHUD.Create(this, RunBarHUD.Mode.Battle);
 
             progress = FindAnyObjectByType<StageProgressSource>();
 
@@ -139,7 +133,7 @@ namespace Prototype
             }
 
             flowEnabled = true;
-            resultUI = StageResultUI.Create(this);
+            resultUI = StageResultScreen.Create(this);
 
             BeginStage();
         }
@@ -150,14 +144,14 @@ namespace Prototype
 
             // 총공격 칸이 비어 있으면 보유 스킬로 채운다 — 빈 채로 들어가면 총공격키가 헛돈다.
             RunProgression.Current.FillEmptyAssaultSlots();
-            BattleStart.Fire();
+            BattleStartEffects.Fire();
 
             GameManager gm = GameManager.Instance;
 
             // 지도를 거치지 않고 이 씬이 떴다. 승리하면 갈 칸이 없어 전체 클리어로 보인다 —
             // Boot 에서 시작하면 생길 수 없는 상태라, 보이면 흐름이 어딘가 새고 있다는 뜻이다.
             if (gm.CurrentNode == null && !IsTutorial)
-                Debug.LogWarning($"[Battle] 들어가 있는 지도 칸이 없다({SceneName}). 이기면 전체 클리어로 처리된다.");
+                Debug.LogWarning($"[Battle] 들어가 있는 지도 노드가 없다({SceneName}). 이기면 전체 클리어로 처리된다.");
 
             Debug.Log($"[Battle] 전투 시작 {gm.FloorNumber}층 / {gm.FloorCount}층 ({SceneName}) — {gm.CurrentNodeModifier}");
 
@@ -257,7 +251,7 @@ namespace Prototype
         /// <item>조우 목록(<see cref="StageProgressSource.TryGetFinalArea"/>) — 방이 여럿이면 <b>마지막 방</b>.
         /// 아레나 · 통로 스테이지와 웨이브 방이 전부 이 길로 온다.</item>
         /// <item>씬의 방(<see cref="StageRoom"/>) — 조우 목록 없이 방만 있는 씬.</item>
-        /// <item>저작값(<see cref="exitX"/>) — 둘 다 없는 씬(SampleScene · 훈련장).</item>
+        /// <item>저작값(<see cref="exitX"/>) — 둘 다 없는 씬(훈련장).</item>
         /// </list>
         ///
         /// <b>"씬의 방 하나"를 가정하면 안 된다.</b> 통로로 이어진 아레나 스테이지는 방이 없어 기준 방(x −6~6)으로
@@ -292,7 +286,7 @@ namespace Prototype
 
         private void HandleVictory()
         {
-            // 시간이 멈춘 채(컷인 중 등) 마지막 적이 죽으면 Scale 이 0 인 채로 남아 출구까지 걸어갈 수가 없다.
+            // 시간이 멈춘 채(튜토리얼 대사 등) 마지막 적이 죽으면 Scale 이 0 인 채로 남아 출구까지 걸어갈 수가 없다.
             TimeControl.Reset();
 
             // 튜토리얼은 보상도 지도도 없다. 걸어 나가면 다음 튜토리얼 씬이다.
@@ -321,15 +315,15 @@ namespace Prototype
 
             if (gm.HasNextNode)
             {
-                RelicData gained = DropLoot(gm.FloorNumber, kind);
+                NodeReward reward = gm.RunStage != null ? gm.RunStage.RewardOf(kind) : null;
+                RelicData gained = DropLoot(reward, kind);
 
                 // 안내만 띄우고 조작은 막지 않는다. 걸어가야 넘어가는 방식이다. 안내 칸은 폭 260이라 짧게 쓴다.
-                // 정예는 배율 · 유물을 보여 준다 — 정예를 고른 값을 받았다는 것이 화면에서 확인돼야 다음에도 고른다.
-                // ×는 기본 폰트에 글리프가 있다는 보장이 없어 x로 쓴다(CardOfferView의 "데미지 x1.5"와 같은 이유).
+                // 정예는 금화 · 유물을 보여 준다 — 정예를 고른 값을 받았다는 것이 화면에서 확인돼야 다음에도 고른다.
                 bool elite = kind == MapNodeKind.Elite;
                 string relic = gained != null ? " · 유물 1개" : "";
-                string label = elite
-                    ? $"금화 x{GoldRules.ClearRewardPercent(kind) / 100f:0.##}{relic} · 지도로"
+                string label = elite && reward != null
+                    ? $"금화 {reward.gold}{relic} · 지도로"
                     : "보상을 줍고 지도로";
 
                 resultUI?.ShowExitArrow(label, elite ? "정예 클리어" : "스테이지 클리어");
@@ -348,35 +342,39 @@ namespace Prototype
         /// <b>끝나는 방(<see cref="finalArea"/>) 안에 떨어진다.</b> 방이 여럿이면 마지막 방이다 — 중간 방을 깰 때는
         /// 이기지 않으므로(<see cref="StageProgressSource.ThreatsRemaining"/>) 여기까지 안 온다.
         ///
-        /// 층이 깊을수록 금화가 크고, 정예 칸이면 배율이 붙고 상자가 빨갛다. 유물은 줍지 않고 바로 들어온다 —
+        /// 무엇을 얼마나 주는지는 스테이지 에셋의 보상표(<see cref="NodeReward"/>)가 정한다. 정예 노드면 상자가 빨갛다. 유물은 줍지 않고 바로 들어온다 —
         /// 보유 한도가 찼을 때만 바닥에 놓이고, 주우면 교체 창이 뜬다.
         /// </summary>
         /// <returns>나온 유물. 없으면 null.</returns>
-        private RelicData DropLoot(int floor, MapNodeKind kind)
+        private RelicData DropLoot(NodeReward reward, MapNodeKind kind)
         {
-            int gold = GoldRules.StageClearReward(floor, kind);
+            if (reward == null)
+            {
+                Debug.LogWarning($"[Battle] 이 스테이지의 보상표에 {kind} 노드가 없다. 보상 없이 넘어간다.");
+                return null;
+            }
 
             // 끝나는 방 한가운데 — 마지막으로 서 있던 자리에 떨어지면 벽 · 출구 쪽에 몰려 글이 겹치거나 가린다.
             Vector3 at = new Vector3(finalArea.CenterX, 0f, finalArea.CenterZ);
 
-            bool elite = kind == MapNodeKind.Elite;
-            ScrollData scroll = ScrollDropRules.Roll(scrollDrop, elite, ScrollCatalog.All(),
-                                                     UnityEngine.Random.value, UnityEngine.Random.value);
-
             RunProgression run = RunProgression.Current;
-            RelicData relic = ClearRewardRules.GrantsRelic(kind) ? run.RollRelic(kind) : null;
-            bool taken = relic != null && run.AddRelic(relic, RelicCatalog.Get().MaxHeld);
+            RelicCatalog relics = RelicCatalog.Get();
+            int maxRelics = relics != null ? relics.MaxHeld : 0;
 
-            ClearLoot.Drop(at, finalArea, exitLine, gold, ClearRewardRules.GrantsCard(kind), elite,
-                           foodDrop, scroll, taken ? null : relic);
+            ClearRewardResult result = ClearReward.Resolve(
+                reward, kind, run, ScrollCatalog.All(),
+                run.RollRelic, maxRelics, () => UnityEngine.Random.value);
 
-            if (taken)
+            ClearLoot.Drop(at, finalArea, exitLine, in result);
+
+            if (result.RelicAutoTaken)
             {
-                LootPickup.Popup(at, $"유물 — {relic.Label}", UiTheme.Gold);
-                Debug.Log($"[Battle] 클리어 보상 유물 — {relic.Label} ({relic.rarity})");
+                AudioManager.Play(SfxId.RelicPick);
+                LootPickup.Popup(at, $"유물 — {result.Relic.Label}", UiTheme.Gold);
+                Debug.Log($"[Battle] 클리어 보상 유물 — {result.Relic.Label} ({result.Relic.rarity})");
             }
 
-            return relic;
+            return result.Relic;
         }
 
         private void HandleDefeat()
@@ -585,7 +583,7 @@ namespace Prototype
         /// </summary>
         private static void OnReturnedToLobby()
         {
-            // BulletTimeController 가 Scale = 0 인 채로 파괴됐을 수 있다.
+            // CombatCoordinator 가 Scale = 0 인 채로 파괴됐을 수 있다.
             // Domain Reload 가 꺼져 있으면 static 이 그대로 살아남아 다음 런이 멈춘 채 시작한다.
             TimeControl.Reset();
 

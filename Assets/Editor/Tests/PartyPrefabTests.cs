@@ -130,8 +130,8 @@ namespace Prototype.Tests
                 "PartyAssembler.partyRoot 가 비어 있다.");
             Assert.That(so.FindProperty("roster").objectReferenceValue, Is.Not.Null,
                 "PartyAssembler.roster 가 비어 있다 — 시작 자리가 안 넘어가 파티가 원점에서 시작한다.");
-            Assert.That(so.FindProperty("bulletTime").objectReferenceValue, Is.Not.Null,
-                "PartyAssembler.bulletTime 이 비어 있다 — 덱이 파티 카드를 못 걷어 손패가 빈다.");
+            Assert.That(so.FindProperty("coordinator").objectReferenceValue, Is.Not.Null,
+                "PartyAssembler.coordinator 가 비어 있다 — 시작 스킬이 시드되지 않는다.");
         }
 
         /// <summary>
@@ -150,16 +150,16 @@ namespace Prototype.Tests
                 Is.InstanceOf<Ally>(), "defaultAllyPrefab 이 Ally 가 아니다.");
         }
 
-        /// <summary>덱 · 콤보 · 컷인이 전부 여기 안에 있어야 씬에서 배선이 사라진다.</summary>
+        /// <summary>전투 관제탑 · 총공격 실행기가 전부 여기 안에 있어야 씬에서 배선이 사라진다.</summary>
         [Test]
         public void Host_OwnsCombatManager()
         {
             GameObject host = Host();
 
-            Assert.That(host.GetComponentInChildren<BulletTimeController>(true), Is.Not.Null,
-                "BattleInput 안에 BulletTimeController 가 없다 — 덱이 씬 소유로 남아 있다.");
-            Assert.That(host.GetComponentInChildren<ComboExecutor>(true), Is.Not.Null,
-                "BattleInput 안에 ComboExecutor 가 없다.");
+            Assert.That(host.GetComponentInChildren<CombatCoordinator>(true), Is.Not.Null,
+                "BattleInput 안에 CombatCoordinator 가 없다 — 전투 관제탑이 씬 소유로 남아 있다.");
+            Assert.That(host.GetComponentInChildren<AssaultRunner>(true), Is.Not.Null,
+                "BattleInput 안에 AssaultRunner 가 없다.");
         }
 
         // ── 카메라 앵커 ─────────────────────────────────
@@ -214,8 +214,8 @@ namespace Prototype.Tests
             Assert.That(hud, Is.Not.Null,
                 "PartyHealthHUD 가 없다 — 파티 체력이 화면에 안 뜬다.");
 
-            Assert.That(new SerializedObject(hud).FindProperty("swap").objectReferenceValue,
-                Is.Not.Null, "PartyHealthHUD.swap 이 비어 있다 — 로스터를 못 읽는다.");
+            Assert.That(new SerializedObject(hud).FindProperty("roster").objectReferenceValue,
+                Is.Not.Null, "PartyHealthHUD.roster 가 비어 있다 — 로스터를 못 읽는다.");
         }
 
     }

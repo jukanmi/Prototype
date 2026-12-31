@@ -119,6 +119,10 @@ namespace Prototype
 
         private void Update() => ApplySpeed();
 
+        private void LateUpdate() => CombatDebug.SampleClips(this, animator);
+
+        private void OnDisable() => CombatDebug.StopSamplingClips(this);
+
         private void ApplySpeed()
         {
             if (animator == null) return;

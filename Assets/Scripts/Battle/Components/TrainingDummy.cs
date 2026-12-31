@@ -173,9 +173,6 @@ namespace Prototype
             BattleLog.Log(LogCategory.Combat, $"{name} 제자리 복귀 {homeSpot:F1}", this);
         }
 
-        /// <summary>씬에서 허수아비를 옮겼을 때의 새 기준점. 에디터 도구가 부른다.</summary>
-        public void SetHome(Vector3 groundSpot) => homeSpot = groundSpot;
-
         private void OnDrawGizmosSelected()
         {
             Gizmos.color = new Color(1f, 0.7f, 0.2f, 0.9f);

@@ -31,7 +31,6 @@ namespace Prototype.Tests
             "Assets/Scenes/Level/Stage_Boss.unity",
             "Assets/Scenes/Level/Stage_Mini.unity",
             "Assets/Scenes/Level/Stage_Training.unity",
-            "Assets/Scenes/SampleScene.unity",
 
             // 걸어다니는 비전투 방 — 조우는 없지만 카메라 경계와 출구선을 방에서 읽는다.
             "Assets/Scenes/Lobby.unity",

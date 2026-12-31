@@ -99,9 +99,6 @@ namespace Prototype
         /// <summary>마지막 공격 뒤 흐른 시간.</summary>
         public float Idle => idle;
 
-        /// <summary>다음에 붙을 번호.</summary>
-        public int NextOrder => nextOrder;
-
         /// <summary>새 줄을 맨 위에. 쉬는 시간도 0으로 돌린다 — 시전은 그 자체로 공격이다.</summary>
         public Entry Add(Ally caster, SkillData skill, Entity target = null)
         {
@@ -261,7 +258,7 @@ namespace Prototype
                 ? UiTheme.TextOnLight
                 : UiTheme.TextMain;
 
-        /// <summary>스킬명. 비어 있으면 에셋 이름 — 빈 줄보다 낫다(컷인과 같은 규칙).</summary>
+        /// <summary>스킬명. 비어 있으면 에셋 이름 — 빈 줄보다 낫다.</summary>
         public static string NameOf(SkillData skill)
             => skill == null ? string.Empty
                 : string.IsNullOrEmpty(skill.skillName) ? skill.name : skill.skillName;

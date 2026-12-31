@@ -19,7 +19,7 @@ namespace Prototype.Tests
         public void TearDown()
         {
             for (int i = 0; i < spawned.Count; i++)
-                Object.DestroyImmediate(spawned[i]);
+                EditModeLifecycle.DestroyWithLifecycle(spawned[i]);
 
             spawned.Clear();
         }
@@ -320,8 +320,8 @@ namespace Prototype.Tests
             go.transform.position = position;
             spawned.Add(go);
 
-            go.AddComponent<Ally>();
-            return go.GetComponent<Combat>();
+            Ally ally = EditModeLifecycle.AwakeEntity(go.AddComponent<Ally>());
+            return ally.Combat;
         }
     }
 }

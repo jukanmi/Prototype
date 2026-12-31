@@ -62,13 +62,13 @@ namespace Prototype.Tests
                 EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
 
                 NodeSceneController[] found = Object.FindObjectsByType<NodeSceneController>(
-                    FindObjectsInactive.Include, FindObjectsSortMode.None);
+                    FindObjectsInactive.Include);
 
                 Assert.That(found.Length, Is.EqualTo(1), $"{path} 의 NodeSceneController 수");
                 Assert.That(found[0].Kind, Is.EqualTo(kind), $"{path} 의 칸 종류");
 
                 // 소리가 안 들리는 씬이 된다. Boot 씬에는 리스너가 없다.
-                Assert.That(Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None).Length,
+                Assert.That(Object.FindObjectsByType<AudioListener>().Length,
                             Is.EqualTo(1), $"{path} 의 AudioListener 수");
             }
         }
@@ -89,7 +89,7 @@ namespace Prototype.Tests
             Assert.That(Object.FindAnyObjectByType<PartyAssembler>(), Is.Not.Null,
                         $"{scene} 에 BattleInput 이 없다 — 파티가 안 선다.");
 
-            bool wired = Object.FindObjectsByType<Interactable>(FindObjectsSortMode.None).Any(i =>
+            bool wired = Object.FindObjectsByType<Interactable>().Any(i =>
                 Enumerable.Range(0, i.OnInteract.GetPersistentEventCount()).Any(k =>
                     i.OnInteract.GetPersistentTarget(k) == ctrl && i.OnInteract.GetPersistentMethodName(k) == method));
 
@@ -123,7 +123,7 @@ namespace Prototype.Tests
             Assert.That(ctrl, Is.Not.Null);
             Assert.That(ctrl.Events.Count, Is.GreaterThan(0), "이벤트 후보가 비어 있다.");
 
-            foreach (RunEventAsset e in ctrl.Events)
+            foreach (RunEventData e in ctrl.Events)
             {
                 Assert.That(e, Is.Not.Null, "이벤트 후보에 빈 칸이 있다.");
                 Assert.That(e.ChoiceCount, Is.GreaterThan(0), $"{e.name} 에 선택지가 없다.");

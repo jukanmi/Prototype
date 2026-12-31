@@ -14,7 +14,7 @@ namespace Prototype
         Physics = 1 << 2, // 착지 · 벽 접촉 · 넉백
         Skill = 1 << 3,   // 스킬 발동 · 다단 히트 · 효과
         Deck = 1 << 4,    // 드로우 · 셔플 · 소멸
-        Bullet = 1 << 5,  // 총공격 발동
+        Assault = 1 << 5, // 총공격 발동
         Combo = 1 << 6,   // 슬롯 배치 · 큐 실행 · 재타겟
         Predict = 1 << 7, // 예측 · 헛침 경고
 
@@ -27,7 +27,7 @@ namespace Prototype
     /// </summary>
     public static class BattleLog
     {
-        /// <summary>켜 둘 카테고리. 코드에서 직접 대입한다 — 인스펙터 토글은 없다.</summary>
+        /// <summary>켜 둘 카테고리. 코드나 전투 디버그 패널에서 바꿀 수 있다.</summary>
         public static LogCategory Mask = LogCategory.All;
 
         /// <summary>프레임 번호를 앞에 붙인다. 한 프레임에 몰린 이벤트를 구분할 때.</summary>
@@ -64,7 +64,7 @@ namespace Prototype
                 case LogCategory.Physics: return "#B0B0B0";
                 case LogCategory.Skill: return "#FFD166";
                 case LogCategory.Deck: return "#C792EA";
-                case LogCategory.Bullet: return "#00E5FF";
+                case LogCategory.Assault: return "#00E5FF";
                 case LogCategory.Combo: return "#8AFF80";
                 case LogCategory.Predict: return "#F78C6C";
                 default: return "white";

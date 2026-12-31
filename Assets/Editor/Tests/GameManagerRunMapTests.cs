@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEngine;
@@ -20,6 +21,7 @@ namespace Prototype.Tests
         private GameObject host;
         private GameManager gm;
         private RunMapRecipe recipe;
+        private readonly List<RunStageData> stages = new List<RunStageData>();
 
         private static NodeCandidate N(string scene, MapNodeKind kind) => NodeCandidate.Of(scene, kind);
 
@@ -34,7 +36,7 @@ namespace Prototype.Tests
                 FloorRule.Of(2, 2, N("Stage_B", MapNodeKind.Elite), N("Node_Shop", MapNodeKind.Shop)),
                 FloorRule.Of(1, 1, N("Stage_Boss", MapNodeKind.Boss)));
 
-            gm.Configure(recipe, Seed);
+            gm.Configure(Stage(recipe), Seed);
         }
 
         [TearDown]
@@ -42,6 +44,16 @@ namespace Prototype.Tests
         {
             Object.DestroyImmediate(host);
             Object.DestroyImmediate(recipe);
+            foreach (RunStageData s in stages) Object.DestroyImmediate(s);
+            stages.Clear();
+        }
+
+        private RunStageData Stage(RunMapRecipe map)
+        {
+            var s = ScriptableObject.CreateInstance<RunStageData>();
+            s.map = map;
+            stages.Add(s);
+            return s;
         }
 
         private static RunMapRecipe Recipe(params FloorRule[] floors)
@@ -85,7 +97,7 @@ namespace Prototype.Tests
         public void StartNewRun_BrokenRecipe_Refuses()
         {
             RunMapRecipe broken = Recipe();
-            gm.Configure(broken, Seed);
+            gm.Configure(Stage(broken), Seed);
             LogAssert.Expect(LogType.Error, new Regex("지도를 굴리지 못했다"));
 
             Assert.That(gm.StartNewRun(), Is.False);
@@ -155,13 +167,15 @@ namespace Prototype.Tests
             RunMapRecipe rest = Recipe(
                 FloorRule.Of(1, 1, N("", MapNodeKind.Rest)),
                 FloorRule.Of(1, 1, N("Stage_Boss", MapNodeKind.Boss)));
-            gm.Configure(rest, Seed);
+            RunStageData stage = Stage(rest);
+            stage.rest.healRatio = 0.17f;
+            gm.Configure(stage, Seed);
             gm.StartNewRun();
             gm.Run.Party.ChangeHp(-0.5f, null);
 
             Assert.That(gm.EnterNode(First.Id, SceneNames.RunMap), Is.True);
 
-            Assert.That(gm.Run.Party.HeroHpRatio, Is.EqualTo(0.5f + NodeRules.RestHealRatio).Within(1e-4f));
+            Assert.That(gm.Run.Party.HeroHpRatio, Is.EqualTo(0.5f + RestRules.HealRatio(stage.rest)).Within(1e-4f));
             Assert.That(gm.Progress.Current, Is.EqualTo(First.Id));
             Assert.That(gm.Progress.HasPending, Is.False);
 
@@ -224,7 +238,7 @@ namespace Prototype.Tests
 
             try
             {
-                gm.Configure(sized, Seed);
+                gm.Configure(Stage(sized), Seed);
                 gm.StartNewRun();
 
                 Assert.That(gm.CurrentNodeModifier.HasRoom, Is.False, "칸 밖에서는 방 크기 보정이 없다");

@@ -102,42 +102,5 @@ namespace Prototype
             if (IsRunning && SinceLastHit >= Window)
                 IsRunning = false;
         }
-
-        /// <summary>전부 지운다. 씬 전환 · 전투 종료에서 부른다.</summary>
-        public void Reset()
-        {
-            Hits = 0;
-            Damage = 0f;
-            Duration = 0f;
-            SinceLastHit = 0f;
-            IsRunning = false;
-        }
-    }
-
-    // ══ ComboSlot ═══════════════════════════════════════════
-
-    /// <summary>
-    /// 카드 한 장의 실행 단위. 카드 · 조준값 · 시전자를 함께 묶는다.
-    /// <see cref="Hand"/>가 이 구조체를 그대로 들고 있어 손패 = 실행 순서가 된다.
-    /// </summary>
-    [Serializable]
-    public struct ComboSlot
-    {
-        public ComboCard card;
-
-        /// <summary>발동 직전에 자동 조준으로 채워진 값.</summary>
-        public TargetInfo target;
-
-        /// <summary>이 카드를 실행할 동료. 발동 직전에 카드의 직업으로 결정된다.</summary>
-        public Ally caster;
-
-        /// <summary>합성 레벨이 거는 데미지 배율. 0(미설정)은 1배로 읽는다.</summary>
-        public float damageScale;
-
-        /// <summary>고정 대상. null이면 스킬의 자동 조준을 따른다.</summary>
-        public Entity targetEntity;
-
-        public bool IsEmpty => card == null;
-        public SkillData Data => card != null ? card.Data : null;
     }
 }

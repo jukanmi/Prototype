@@ -61,7 +61,10 @@ namespace Prototype
 
                 case Command.Dash:
                     Entity.Consume();
-                    Physics.Dash(Entity.MoveDirection, Entity.Stats.GetValue(StatType.DashSpeed, 18f));
+                    float dashSpeed = Entity.Stats.GetValue(StatType.DashSpeed, 18f);
+                    Physics.Dash(Entity.MoveDirection, dashSpeed);
+                    // Physics.Dash에 두지 않는다. 평타 전진과 적 돌진이 매 프레임 불러 콘솔이 넘친다.
+                    BattleLog.Log(LogCategory.Physics, $"{Entity.name} 대쉬 dir={Physics.Facing} speed={dashSpeed:0.#}", Entity);
                     BattleVfxSink.Current?.Dash(Entity);
                     // 패링은 유저가 직접 민 대시에만 열린다. AI 대시까지 무적을 주면 난이도가 통째로 흔들린다.
                     // 쿨도 여기서 돈다 — 명령을 낼 때 태우면 몸이 못 받은 프레임에 쿨만 날아간다.
@@ -220,7 +223,7 @@ namespace Prototype
         /// <summary>지금 몇 타째인가(0-base). 애니메이터가 클립을 고를 때 읽는다.</summary>
         public int Stage => stage;
 
-        /// <summary>true면 단계 시작 순간에 친다(선딜 없음). false면 선딜이 끝나는 순간에 친다.</summary>
+        /// <summary>공중 평타처럼 설정된 선딜을 생략하고 단계 시작 순간에 치는지.</summary>
         protected abstract bool FiresOnStageStart { get; }
 
         /// <summary>선딜 동안 예고(!)를 켜는지.</summary>
@@ -239,16 +242,18 @@ namespace Prototype
         {
             timer = 0f;
             stage = 0;
-            Entity.SetActiveAttackStage(0, Entity.GetBasicStageTiming(0).total);
+            BasicAttackTiming t = Entity.GetBasicStageTiming(stage);
+            Entity.SetActiveAttackStage(stage, t.total);
 
             OnStageStart();
             stageAdvance = AdvanceFor(0);
+            TrackStage(in t);
 
             // 이 상태로 들어온 그 입력을 버린다. 안 버리면 같은 한 번의 입력이
             // 여기 들어오게 만들고 곧바로 2타 예약까지 해서, 한 번 눌렀는데 두 대가 나간다.
             Entity.ClearAttackBuffer();
 
-            if (FiresOnStageStart) Fire();
+            if (ShouldFireAtStageStart(in t)) Fire();
         }
 
         public override void Tick(float dt)
@@ -274,7 +279,7 @@ namespace Prototype
             // 그 뒤는 피할 수 없는 구간이라 신호를 주면 거짓말이 된다.
             if (Telegraphs) Entity.SetTelegraph(timer < t.windup);
 
-            if (!FiresOnStageStart && windupCrossed) Fire();
+            if (windupCrossed && !ShouldFireAtStageStart(in t)) Fire();
 
             // 미는 타(달리기 공격 · 방향키를 쥔 연타)는 판정이 닫힐 때까지 앞으로 나간다. Dash는 속도를 매 프레임 덮어쓰므로 계속 밀어 준다.
             float advance = stageAdvance;
@@ -283,6 +288,9 @@ namespace Prototype
                 if (timer < t.activeEnd) Physics.Dash(Physics.Facing, advance * pace);   // 짧아진 만큼 빨리 밀어 거리를 지킨다
                 else if (prev < t.activeEnd) Physics.Move(Vector3.zero, 0f);
             }
+
+            bool activeEnded = prev < t.activeEnd && timer >= t.activeEnd;
+            if (activeEnded) CombatDebug.RecoverAction(this);
 
             // 원거리 평타는 한 발 쏘고 끝. 켜고 끌 히트박스가 없고 연타 대상도 아니다 —
             // 쏘는 손맛은 캔슬이 아니라 사거리에서 온다.
@@ -293,7 +301,7 @@ namespace Prototype
                 return;
             }
 
-            if (prev < t.activeEnd && timer >= t.activeEnd)
+            if (activeEnded)
                 Entity.BasicAttack?.End();
 
             // 판정은 전부 순수 규칙에 맡긴다 — 우선순위를 여기 흩어 두면
@@ -327,6 +335,7 @@ namespace Prototype
         private void GoToStage(int next)
         {
             Entity.BasicAttack?.End();
+            CombatDebug.EndAction(this);
 
             stage = next;
             timer = 0f;
@@ -336,17 +345,29 @@ namespace Prototype
 
             OnStageStart();
             stageAdvance = AdvanceFor(stage);
+            TrackStage(in t);
             Entity.Animator?.PlayBasicAttackStage(stage, t.total);
 
-            if (FiresOnStageStart) Fire();
+            if (ShouldFireAtStageStart(in t)) Fire();
 
             BattleLog.Log(LogCategory.Combat,
                 $"{Entity.name} {Label} {stage + 1}/{Entity.BasicComboStageCount}타", Entity);
         }
 
+        // 단계가 비어 있으면 타이밍이 전부 0이므로 판정 구간이 있는 경우에만 즉시 친다.
+        private bool ShouldFireAtStageStart(in BasicAttackTiming t)
+            => FiresOnStageStart || (t.windup == 0f && t.activeEnd > 0f);
+
+        private void TrackStage(in BasicAttackTiming timing)
+        {
+            CombatDebug.BeginAction(this, Entity, Label, FiresOnStageStart ? 0f : timing.windup,
+                                    timing.total - timing.activeEnd, stage);
+        }
+
         /// <summary>이 단계의 타격을 낸다 — 원거리는 투사체, 근접은 히트박스를 연다.</summary>
         private void Fire()
         {
+            CombatDebug.ActivateAction(this);
             if (Entity.BasicIsRanged) Entity.FireBasicProjectile();
             else Entity.BasicAttack?.Begin(Entity.BuildBasicHit(stage), default, Entity.GetBasicStageHitbox(stage));
         }
@@ -356,6 +377,7 @@ namespace Prototype
             // 선딜 도중 경직으로 끊기면 예고가 켜진 채로 굳는다.
             if (Telegraphs) Entity.SetTelegraph(false);
             Entity.BasicAttack?.End();
+            CombatDebug.EndAction(this);
             Entity.RunAttack = false;
             Entity.ActionPace = 1f;
 

@@ -8,6 +8,17 @@ namespace Prototype
     /// <summary>
     /// 씬의 <b>존재 자체</b>만 관리한다. 씬 내부 로직에는 관여하지 않는다.
     /// Boot 씬에 상주하며 Additive 로 메뉴 / 배틀 씬을 갈아끼운다.
+    ///
+    /// <b>Boot 씬에는 화면을 그리는 카메라를 두지 않는다.</b> 씬마다 자기 카메라가 있어서, Boot 에도 있으면 화면이 겹친다.
+    /// 예외는 Boot 의 <c>FallbackCamera</c> 하나다. 이전 씬을 내리고 새 씬을 올리는 사이에는 카메라가 없어
+    /// Game 뷰에 "No cameras rendering"이 뜨는데, 이 카메라가 그 순간을 단색으로 채운다. 아래 설정은 바꾸지 않는다.
+    /// <list type="bullet">
+    /// <item><c>cullingMask</c> Nothing — 아무것도 안 그려서 다른 씬과 겹칠 것이 없다.</item>
+    /// <item><c>depth</c> -100 — 씬 카메라가 항상 그 위를 덮는다.</item>
+    /// <item>태그 Untagged — MainCamera 로 바꾸면 전투 중에도 <c>Camera.main</c>이 이 카메라를 잡을 수 있다.</item>
+    /// <item><c>AudioListener</c> 없음 — 씬 카메라의 것과 겹치면 경고가 난다.</item>
+    /// </list>
+    /// 새 씬을 먼저 올리는 순서로 바꿔서 없애지 않는다 — 그 순간 카메라와 AudioListener 가 둘씩 있어 경고가 새로 생긴다.
     /// </summary>
     public class SceneLoader : MonoBehaviour
     {

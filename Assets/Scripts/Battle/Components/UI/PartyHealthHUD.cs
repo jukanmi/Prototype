@@ -18,7 +18,7 @@ namespace Prototype
     /// </list>
     ///
     /// 이름 · 바탕판은 없다. 초상화 옆에 오른쪽 끝이 꺾인 체력바(<see cref="SlantedBar"/>)가 붙고,
-    /// 그 바로 밑에 총공격 게이지(<see cref="BulletTimeGaugeUI"/>)가 더 얇고 짧게 테두리를 맞대고 붙는다 —
+    /// 그 바로 밑에 총공격 게이지(<see cref="AssaultGaugeHUD"/>)가 더 얇고 짧게 테두리를 맞대고 붙는다 —
     /// 두 자리는 <see cref="HudLayout"/> 한 표로 맞춘다. 줄 안의 배치는 프리팹에 박혀 있다.
     /// </summary>
     public class PartyHealthHUD : MonoBehaviour
@@ -31,7 +31,7 @@ namespace Prototype
         private static readonly Color TrailColor = UiTheme.TextMain.WithAlpha(0.9f);
         private static readonly Color NumberText = UiTheme.TextMain.WithAlpha(0.95f);
         private static readonly Color FaceDead   = UiTheme.TextOff;
-        private static readonly Color HeroTint   = new Color32(0xD8, 0xB0, 0x4C, 0xFF);
+        private static readonly Color HeroTint   = UiTheme.Hero;
 
         /// <summary>막대 테두리. 총공격 게이지 테두리와 같은 색이다.</summary>
         public static readonly Color BarBorderColor = UiTheme.OutlineColor.WithAlpha(0.95f);
@@ -102,9 +102,7 @@ namespace Prototype
             public Entity body;
             public RectTransform frameRect;
             public Vector2 frameHome;
-            public Image frame;
             public Image face;
-            public Text initial;
             public Image flash;
             public SlantedBar fill;
             public SlantedBar trail;
@@ -138,12 +136,9 @@ namespace Prototype
         /// <summary>배선이 빈 채로 돌 때 경고를 한 번만 낸다.</summary>
         private bool warned;
 
-        /// <summary>테스트와 다른 HUD가 읽는다. 지어진 줄 수 — 빈 편성 칸은 세지 않는다.</summary>
-        public int RowCount => rows.Count;
-
         /// <summary>
         /// 막대 테두리 · 홈 색을 규격에 맞춘다 — 밑의 총공격 게이지와 같은 색이어야 한 묶음으로 읽힌다
-        /// (<see cref="BulletTimeGaugeWidget"/>도 테두리 <see cref="UiTheme.OutlineColor"/>, 홈 <see cref="UiTheme.InkDeep"/>).
+        /// (<see cref="AssaultGaugeBar"/>도 테두리 <see cref="UiTheme.OutlineColor"/>, 홈 <see cref="UiTheme.InkDeep"/>).
         /// 숫자는 굵게. 자리 · 크기는 프리팹 그대로.
         /// </summary>
         public static void ApplyTheme(Component root)
@@ -257,7 +252,6 @@ namespace Prototype
                 body = body,
                 frameRect = frameRect,
                 frameHome = frameRect.anchoredPosition,
-                frame = frameRect.GetComponent<Image>(),
                 face = face,
                 flash = r.Find(PathFlash).GetComponent<Image>(),
                 fill = r.Find(PathFill).GetComponent<SlantedBar>(),
@@ -270,7 +264,7 @@ namespace Prototype
             face.preserveAspect = true;
 
             // 얼굴 그림이 없으면 직업 색 바탕에 이름 첫 글자를 띄운다 — 빈 칸보다 낫다.
-            if (portrait == null) row.initial = AddInitial(face, NameOf(body));
+            if (portrait == null) AddInitial(face, NameOf(body));
 
             BuildDash(row, (RectTransform)r.Find(PathBarBack));
             return row;
@@ -351,17 +345,16 @@ namespace Prototype
             row.dashKey.color = ready ? UiTheme.TextOnLight : NumberText;
         }
 
-        private static Text AddInitial(Image face, string name)
+        private static void AddInitial(Image face, string name)
         {
             Text t = UiKit.NewText(face.transform, "Initial", 56, UiTheme.TextOnLight.WithAlpha(0.9f), FontStyle.Bold);
             UiKit.Stretch((RectTransform)t.transform);
             t.text = string.IsNullOrEmpty(name) ? "?" : name.Substring(0, 1).ToUpperInvariant();
-            return t;
         }
 
         /// <summary>직업 색. 주인공은 직업이 없으므로 금색으로 따로 둔다.</summary>
         private static Color TintOf(Entity body)
-            => body is Ally ally ? SkillCutinUI.RoleColor(ally.Role) : HeroTint;
+            => body is Ally ally ? UiTheme.RoleColor(ally.Role) : HeroTint;
 
         /// <summary>표가 있으면 그 이름, 없으면 오브젝트 이름. 표는 편성 화면과 같은 말을 쓴다.</summary>
         private static string NameOf(Entity body)

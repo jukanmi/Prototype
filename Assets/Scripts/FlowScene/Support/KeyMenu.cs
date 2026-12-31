@@ -1,4 +1,4 @@
-// 창 안의 칸을 키보드로 고르는 커서 — 상점 카드 · 이벤트 선택지가 같이 쓴다.
+// 창 안의 칸을 키보드로 고르는 커서 — 상점 스킬 · 이벤트 선택지가 같이 쓴다.
 
 using System;
 using System.Collections.Generic;
@@ -16,7 +16,7 @@ namespace Prototype
     /// 지금 칸 뒤에 금색 테두리를 깔고 숨 쉬듯 깜빡인다 — 어디를 보고 있는지 한눈에 보여야 한다.
     ///
     /// 칸은 줄(row)로 묶는다. 좌우는 같은 줄 안에서, 위아래는 줄을 건너 x가 가장 가까운 칸으로 간다 —
-    /// 상점(카드 한 줄 + [닫기])과 선택지(한 칸이 한 줄)가 같은 규칙으로 돈다. 잠긴 칸은 건너뛴다(<see cref="MenuCursor"/>).
+    /// 상점(스킬 한 줄 + [닫기])과 선택지(한 칸이 한 줄)가 같은 규칙으로 돈다. 잠긴 칸은 건너뛴다(<see cref="MenuCursor"/>).
     ///
     /// <b>EventSystem의 선택은 쓰지 않는다</b> — 마우스로 누른 버튼이 선택된 채 남으면
     /// Enter 한 번이 그 버튼과 커서 칸을 둘 다 누른다. 마우스 클릭은 버튼의 onClick이 따로 받는다.
@@ -31,7 +31,7 @@ namespace Prototype
             public Action pick;
         }
 
-        private static readonly Color FrameColor = new Color(1f, 0.86f, 0.45f);
+        private static readonly Color FrameColor = UiTheme.Gold;
 
         /// <summary>테두리가 칸 밖으로 내미는 두께.</summary>
         private const float Pad = 7f;
@@ -191,7 +191,7 @@ namespace Prototype
 
             // 일시정지(timeScale 0)에도 깜빡여야 "여기"가 보인다.
             float a = 0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 6f);
-            frame.color = new Color(FrameColor.r, FrameColor.g, FrameColor.b, a);
+            frame.color = FrameColor.WithAlpha(a);
 
             // 칸이 커지면(포커스 확대) 테두리도 따라간다.
             RectTransform target = cursor >= 0 && cursor < items.Count ? items[cursor].rect : null;

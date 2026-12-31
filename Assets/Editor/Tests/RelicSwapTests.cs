@@ -15,7 +15,7 @@ namespace Prototype.Tests
         [TearDown]
         public void TearDown()
         {
-            if (RelicSwapUI.Current != null) Object.DestroyImmediate(RelicSwapUI.Current.gameObject);
+            if (RelicSwapWindow.Current != null) Object.DestroyImmediate(RelicSwapWindow.Current.gameObject);
             PlayerInputController.SetSuspended(false);
             RunProgression.Current.Reset();
 
@@ -75,8 +75,8 @@ namespace Prototype.Tests
             RunProgression.Current.AddRelic(b);
 
             var results = new List<RelicSwapResult>();
-            RelicSwapUI.Open(c, results.Add);
-            RelicSwapUI ui = RelicSwapUI.Current;
+            RelicSwapWindow.Open(c, results.Add);
+            RelicSwapWindow ui = RelicSwapWindow.Current;
             Assert.That(ui.RowCount, Is.EqualTo(2));
 
             ui.Confirm();
@@ -99,8 +99,8 @@ namespace Prototype.Tests
             RunProgression.Current.AddRelic(a);
 
             RelicSwapResult? result = null;
-            RelicSwapUI.Open(Relic("나"), r => result = r);
-            RelicSwapUI.Current.Decline();
+            RelicSwapWindow.Open(Relic("나"), r => result = r);
+            RelicSwapWindow.Current.Decline();
 
             Assert.That(result, Is.EqualTo(RelicSwapResult.Declined));
             Assert.That(RunProgression.Current.Relics, Is.EqualTo(new[] { a }));

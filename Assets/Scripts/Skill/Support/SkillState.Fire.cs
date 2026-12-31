@@ -11,6 +11,8 @@ namespace Prototype
         {
             if (nextHitIndex >= HitCount) return;
 
+            if (nextHitIndex == 0) CombatDebug.ActivateAction(this);
+
             // 타수는 첫 타 순간에 한 번만 정한다. 치는 도중 대상이 내려앉아도 줄지 않는다.
             if (nextHitIndex == 0 && data.aerialBonusHits > 0 && TargetIsAerial)
                 bonusHits = data.aerialBonusHits;
@@ -58,6 +60,7 @@ namespace Prototype
 
             nextHitIndex++;
             nextHitTime = HitTimeOf(nextHitIndex);
+            if (last) CombatDebug.RecoverAction(this);
         }
 
         /// <summary>판정을 대신 치는 효과가 있으면 그쪽에 맡긴다.</summary>

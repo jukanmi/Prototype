@@ -158,7 +158,8 @@ namespace Prototype.EditorTools
             UnityEditor.SceneManagement.EditorSceneManager.MarkAllScenesDirty();
             UnityEditor.SceneManagement.EditorSceneManager.SaveOpenScenes();
 
-            Debug.Log($"[SkillTableBuilder] 덱 총 {total}장 (목표 {Deck.Size}) — 이번에 추가 {added}장");
+            int targetTotal = PartyLoadout.MaxMembers * Ally.EquipSlots;
+            Debug.Log($"[SkillTableBuilder] 장착 스킬 총 {total}개 (목표 {targetTotal}) — 이번에 추가 {added}개");
         }
 
         // ── 손으로 만든 스킬 검증 ─────────────────────────
@@ -259,8 +260,9 @@ namespace Prototype.EditorTools
                     problems += Warn(s, $"{tag}: GroundPoint인데 radius가 {s.radius:0.##}다. 최소 {MinGroundRadius:0.##} 이상이어야 한다.");
             }
 
-            if (skills.Length != Deck.Size)
-                Debug.Log($"[검증] 스킬 {skills.Length}장 (덱 목표 {Deck.Size}장)");
+            int targetSkills = PartyLoadout.MaxMembers * Ally.EquipSlots;
+            if (skills.Length != targetSkills)
+                Debug.Log($"[검증] 스킬 {skills.Length}개 (목표 {targetSkills}개)");
 
             if (problems == 0)
                 Debug.Log($"<b>[검증] 통과</b> — 스킬 {skills.Length}장, 문제 없음");

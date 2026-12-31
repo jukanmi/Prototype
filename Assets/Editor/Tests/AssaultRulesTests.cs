@@ -38,7 +38,7 @@ namespace Prototype.Tests
         [Test]
         public void Fire_GoesOnlyWhenEverythingIsReady()
         {
-            Assert.That(AssaultRules.CheckFire(running: false, heroDown: false, resourcesReady: true, aliveEnemies: 3),
+            Assert.That(AssaultRules.CheckFire(running: false, heroDown: false, gaugeReady: true, aliveEnemies: 3),
                 Is.EqualTo(AssaultBlock.None));
         }
 
@@ -46,7 +46,7 @@ namespace Prototype.Tests
         public void Fire_GaugeNotFull_DoesNotGo()
         {
             // 게이지가 100이 아니면 키를 눌러도 안 나간다.
-            Assert.That(AssaultRules.CheckFire(false, false, resourcesReady: false, aliveEnemies: 3),
+            Assert.That(AssaultRules.CheckFire(false, false, gaugeReady: false, aliveEnemies: 3),
                 Is.EqualTo(AssaultBlock.Charging));
         }
 
@@ -184,10 +184,10 @@ namespace Prototype.Tests
         public void Editor_CannotOpen_WhereTheGateIsClosed()
         {
             RegisterFake(editable: false);
-            Assert.That(AssaultEditorUI.CanOpen, Is.False, "싸우는 중인데 편집창이 열린다.");
+            Assert.That(AssaultEditorWindow.CanOpen, Is.False, "싸우는 중인데 편집창이 열린다.");
 
-            AssaultEditorUI.RequestOpen();
-            Assert.That(AssaultEditorUI.IsOpen, Is.False, "닫힌 문을 지나 편집창이 열렸다.");
+            AssaultEditorWindow.RequestOpen();
+            Assert.That(AssaultEditorWindow.IsOpen, Is.False, "닫힌 문을 지나 편집창이 열렸다.");
         }
 
         // ── 안내 글 ──────────────────────────────────────
@@ -196,10 +196,10 @@ namespace Prototype.Tests
         public void ReadyLabels_NameTheKey()
         {
             // "다 차면 저절로 나간다"로 읽히면 안 된다 — 눌러야 하는 키가 글에 있어야 한다.
-            Assert.That(BulletTimeGaugeWidget.ReadyLabel("Space"), Does.Contain("Space"));
-            Assert.That(AssaultEditorUI.SlotTitle("Space"), Does.Contain("Space"));
-            Assert.That(BulletTimeGaugeWidget.ReadyLabel("Space"), Does.Not.Contain("자동"));
-            Assert.That(AssaultEditorUI.SlotTitle("Space"), Does.Not.Contain("자동"));
+            Assert.That(AssaultGaugeBar.ReadyLabel("Space"), Does.Contain("Space"));
+            Assert.That(AssaultEditorWindow.SlotTitle("Space"), Does.Contain("Space"));
+            Assert.That(AssaultGaugeBar.ReadyLabel("Space"), Does.Not.Contain("자동"));
+            Assert.That(AssaultEditorWindow.SlotTitle("Space"), Does.Not.Contain("자동"));
         }
     }
 

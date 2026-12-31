@@ -161,8 +161,11 @@ namespace Prototype
             if (member == null) { reason = "빈 칸"; return true; }   // 빈 칸은 정상이다
 
             if (member.equipped == null || member.equipped.Count == 0)
+                return true;
+
+            if (member.equipped.Count > Ally.EquipSlots)
             {
-                //reason = $"{member.Label}: 장착 카드가 0장이다";
+                reason = $"{member.Label}: 장착 카드가 {member.equipped.Count}장이다 (최대 {Ally.EquipSlots}장)";
                 return false;
             }
 

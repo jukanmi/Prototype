@@ -15,7 +15,6 @@ namespace Prototype
     ///
     /// 창(편성 · 제단 · 기록판)이 떠 있는 동안 조작을 잠그고, ESC는 창을 닫는다.
     /// 창이 없을 때 ESC는 일시정지(<see cref="PauseMenu"/>) — 음량 · 조작키 · [타이틀로]. 마법사도 같은 창을 연다.
-    /// 계획서: docs/Lobby_Plan.md
     /// </summary>
     public class LobbyController : MonoBehaviour, IAssaultEditGate
     {
@@ -23,7 +22,7 @@ namespace Prototype
 
         private static readonly Color HudColor = UiTheme.Gold;
 
-        private PartySelectUI party;
+        private PartySelectWindow party;
         private PauseMenu pause;
         private GameObject window;
 
@@ -84,7 +83,7 @@ namespace Prototype
             if (GameManager.Instance == null)
                 Debug.LogWarning("[Lobby] GameManager 없음 — 씬 단독 실행이다. 출발 · 저장이 안 된다. Boot 에서 시작할 것.");
 
-            party = PartySelectUI.Create(this);
+            party = PartySelectWindow.Create(this);
             party.Hide();
 
             // ESC · 마법사가 여는 설정. 마을에서 나가는 길은 [타이틀로]다.
@@ -292,7 +291,7 @@ namespace Prototype
             }
 
             Button close = NodeWindows.BottomButton(panel, "닫기", NodeWindows.ExitColor, CloseWindows);
-            NodeWindows.Focus(first != null ? first : close);
+            UiKit.Focus(first != null ? first : close);
         }
 
         // ── 기록판 ──────────────────────────────────────
@@ -308,7 +307,7 @@ namespace Prototype
                  -190f, 26, NodeWindows.BodyColor);
             Line(panel, "Currency", $"기억 조각  {meta.Currency}", -240f, 26, NodeWindows.SubColor);
 
-            NodeWindows.Focus(NodeWindows.BottomButton(panel, "닫기", NodeWindows.ExitColor, CloseWindows));
+            UiKit.Focus(NodeWindows.BottomButton(panel, "닫기", NodeWindows.ExitColor, CloseWindows));
         }
 
         // ── 화면 ────────────────────────────────────────

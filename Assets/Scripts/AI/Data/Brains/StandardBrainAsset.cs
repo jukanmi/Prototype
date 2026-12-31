@@ -21,24 +21,11 @@ namespace Prototype
 {
     if (!TryAim(in ctx, out Vector3 dir)) return EnemyIntent.None;
 
-    if (ctx.distance <= ctx.p.attackRange && ctx.attackReady)
-    {
-        // 평타 차례를 특수가 대신 쓴다(변형 적). 줄 맞추기보다 먼저 본다 —
-        // 곡사 폭탄처럼 대상 자리를 노리는 특수는 Z 줄이 안 맞아도 던질 수 있다.
-        // 특수 자리가 없으면 서서 기다리지 않고 이번 차례는 평타를 친다. 특수는 다음 차례로 넘어간다.
-        if (ctx.p.specialOnAttackTurn && ctx.specialReady && !ctx.specialSlotTaken)
-            return EnemyIntent.Special(0, dir);
-
-        if (ctx.IsRanged && !ctx.LinedUp)
-            return EnemyIntent.Move(new Vector3(0f, 0f, Mathf.Sign(ctx.toTarget.z)));
-
-        return EnemyIntent.Attack(dir);
-    }
-
-    // 돌진만 하는 적은 물러나기보다 돌진이 먼저다. 순서가 바뀌면 붙어서 쫓아오는 플레이어에게 영영 못 덤빈다.
+    // 1) 돌진만 하는 적은 물러나기보다 돌진이 먼저다. 순서가 바뀌면 붙어서 쫓아오는 플레이어에게 영영 못 덤빈다.
     if (ctx.p.noBasicAttack && ctx.specialReady && ctx.distance <= ctx.p.specialRange)
         return EnemyIntent.Special(0, dir);
 
+    // 2) 선호 최소 거리 안쪽이면 공격보다 먼저 물러난다(카이팅). 벽에 막혀 못 빠질 때만 반격한다.
     if (ctx.p.preferredMinRange > 0f && ctx.distance < ctx.p.preferredMinRange)
     {
         Vector3 retreat = -dir;
@@ -59,7 +46,23 @@ namespace Prototype
         if (retreat.sqrMagnitude > 0.01f)
             return EnemyIntent.Move(retreat.normalized);
 
-        return EnemyIntent.None;
+        if (!ctx.attackReady || ctx.distance > ctx.p.attackRange)
+            return EnemyIntent.None;
+    }
+
+    // 3) 사거리 안에서 공격 준비 완료
+    if (ctx.distance <= ctx.p.attackRange && ctx.attackReady)
+    {
+        // 평타 차례를 특수가 대신 쓴다(변형 적). 줄 맞추기보다 먼저 본다 —
+        // 곡사 폭탄처럼 대상 자리를 노리는 특수는 Z 줄이 안 맞아도 던질 수 있다.
+        // 특수 자리가 없으면 서서 기다리지 않고 이번 차례는 평타를 친다. 특수는 다음 차례로 넘어간다.
+        if (ctx.p.specialOnAttackTurn && ctx.specialReady && !ctx.specialSlotTaken)
+            return EnemyIntent.Special(0, dir);
+
+        if (ctx.IsRanged && !ctx.LinedUp)
+            return EnemyIntent.Move(new Vector3(0f, 0f, Mathf.Sign(ctx.toTarget.z)));
+
+        return EnemyIntent.Attack(dir);
     }
 
     // 3) 쿨타임 중 사거리 안이면 대기. 평타 없는 적은 돌진이 준비됐으면 붙어 있어도 돌진한다.

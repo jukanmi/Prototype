@@ -18,5 +18,12 @@ namespace Prototype
 
         /// <summary>지금 화면 · 로그 · 게임 상태를 폴더 하나로 저장.</summary>
         public static bool CapturePressed => Enabled && Keyboard.current != null && Keyboard.current.f9Key.wasPressedThisFrame;
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        public const string CombatPanelLabel = "F10";
+
+        /// <summary>전투 디버그 패널 여닫기.</summary>
+        public static bool CombatPanelPressed => Enabled && Keyboard.current != null && Keyboard.current.f10Key.wasPressedThisFrame;
+#endif
     }
 }

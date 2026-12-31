@@ -8,7 +8,7 @@ namespace Prototype.Tests
     /// <summary>
     /// 상태는 실제 타격 경로(<c>Combat.Attack</c>)로 만든다.
     /// <c>Combat.SetCombatState</c>가 private이라 밖에서 상태를 직접 세울 수 없다 —
-    /// RecentHitEnemyHUDTests와 같은 방식이다.
+    /// EnemyHealthHUDTests와 같은 방식이다.
     /// </summary>
     public class EnemyStateTintTests
     {
@@ -18,7 +18,7 @@ namespace Prototype.Tests
         public void TearDown()
         {
             for (int i = 0; i < spawned.Count; i++)
-                Object.DestroyImmediate(spawned[i]);
+                EditModeLifecycle.DestroyWithLifecycle(spawned[i]);
 
             spawned.Clear();
         }
@@ -139,8 +139,7 @@ namespace Prototype.Tests
         private Combat NewAlly()
         {
             GameObject go = NewObject("Ally");
-            go.AddComponent<Ally>();
-            return go.GetComponent<Combat>();
+            return EditModeLifecycle.AwakeEntity(go.AddComponent<Ally>()).Combat;
         }
 
         /// <summary>
@@ -152,7 +151,7 @@ namespace Prototype.Tests
         {
             GameObject go = NewObject("Enemy");
             go.AddComponent<SpriteRenderer>().color = identity;
-            return go.AddComponent<Enemy>();
+            return EditModeLifecycle.AwakeEntity(go.AddComponent<Enemy>());
         }
 
         /// <summary>기준 프리팹(enemy.prefab) 형태 — Sprite · Shadow 자식이 있다.</summary>
@@ -176,7 +175,7 @@ namespace Prototype.Tests
             so.FindProperty("shadow").objectReferenceValue = shadowGo.transform;
             so.ApplyModifiedPropertiesWithoutUndo();
 
-            return go.AddComponent<Enemy>();
+            return EditModeLifecycle.AwakeEntity(go.AddComponent<Enemy>());
         }
 
         private GameObject NewObject(string name)

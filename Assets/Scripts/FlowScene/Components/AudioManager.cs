@@ -37,12 +37,23 @@ namespace Prototype
         private int lastHitIndex = -1;
         private float lastHitTime = float.NegativeInfinity;
 
+        /// <summary>상호작용 효과음 전용. 타격음이 sfxSource의 음정을 매번 바꿔서 같이 쓰면 소리가 흔들린다.</summary>
+        private AudioSource interactSource;
+        private SfxLibrary library;
+
         private void Awake()
         {
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
 
             if (bgmSource != null) bgmSource.loop = true;
+
+            interactSource = gameObject.AddComponent<AudioSource>();
+            interactSource.playOnAwake = false;
+
+            library = Resources.Load<SfxLibrary>(SfxLibrary.ResourcePath);
+            if (library == null)
+                Debug.LogWarning($"[Audio] Resources/{SfxLibrary.ResourcePath} 가 없다 — 상호작용 효과음이 안 난다.");
 
             ApplyVolumes();
         }
@@ -69,6 +80,7 @@ namespace Prototype
         {
             if (bgmSource != null) bgmSource.volume = masterVolume * bgmVolume;
             if (sfxSource != null) sfxSource.volume = masterVolume * sfxVolume;
+            if (interactSource != null) interactSource.volume = masterVolume * sfxVolume;
         }
 
         /// <summary>
@@ -105,6 +117,28 @@ namespace Prototype
             if (sfxSource == null || clip == null) return;
 
             sfxSource.PlayOneShot(clip);
+        }
+
+        // ── 상호작용 효과음 ──────────────────────────────
+
+        /// <summary>
+        /// 상황에 맞는 효과음 하나(<see cref="SfxLibrary"/>). 부트를 안 거친 씬이거나 클립이 비어 있으면 조용히 넘어간다.
+        /// </summary>
+        public static void Play(SfxId id)
+        {
+            if (Instance != null) Instance.PlayEntry(id);
+        }
+
+        private void PlayEntry(SfxId id)
+        {
+            SfxEntry entry = library != null ? library.Find(id) : null;
+            if (entry == null || entry.clips.Length == 0) return;
+
+            AudioClip clip = entry.clips[Random.Range(0, entry.clips.Length)];
+            if (clip == null) return;
+
+            interactSource.pitch = Random.Range(entry.pitch.x, entry.pitch.y);
+            interactSource.PlayOneShot(clip, entry.volume);
         }
 
         // ── 타격음 ───────────────────────────────────────

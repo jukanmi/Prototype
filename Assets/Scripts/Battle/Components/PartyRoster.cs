@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Prototype
 {
@@ -13,7 +14,8 @@ namespace Prototype
     public class PartyRoster : MonoBehaviour
     {
         [SerializeField] private Player player;
-        [SerializeField] private BulletTimeController bulletTime;
+        [FormerlySerializedAs("bulletTime")]
+        [SerializeField] private CombatCoordinator coordinator;
         [SerializeField] private CameraFollow cameraFollow;
         [SerializeField] private CameraAnchor cameraAnchor;
         [SerializeField] private PlayerPilot pilot;
@@ -24,9 +26,6 @@ namespace Prototype
 
         /// <summary>주인공(0번)과 동료들. <see cref="Start"/>에서 채워진다.</summary>
         public IReadOnlyList<Entity> Roster => roster;
-
-        /// <summary>조작 중인 몸. 언제나 주인공이다.</summary>
-        public Entity Current => player;
 
         /// <summary>살아 있는 조작 몸 수 — 주인공이 살아 있으면 1.</summary>
         public int AliveCount => player != null && !player.Combat.IsDead ? 1 : 0;
@@ -50,7 +49,7 @@ namespace Prototype
         private void Awake()
         {
             if (player == null) player = FindAnyObjectByType<Player>();
-            if (bulletTime == null) bulletTime = FindAnyObjectByType<BulletTimeController>();
+            if (coordinator == null) coordinator = FindAnyObjectByType<CombatCoordinator>();
             if (pilot == null) pilot = FindAnyObjectByType<PlayerPilot>();
             if (cameraFollow == null) cameraFollow = FindAnyObjectByType<CameraFollow>();
             if (cameraAnchor == null) cameraAnchor = GetComponentInChildren<CameraAnchor>(true);
@@ -68,8 +67,8 @@ namespace Prototype
             if (cameraAnchor != null) cameraAnchor.SetFocus(player.transform);
             else cameraFollow?.SetTarget(player.transform);
             CastDirector director = GetComponent<CastDirector>();
-            director.Configure(player, bulletTime);
-            if (bulletTime != null) bulletTime.SetCastDirector(director);
+            director.Configure(player, coordinator);
+            if (coordinator != null) coordinator.SetCastDirector(director);
         }
     }
 }

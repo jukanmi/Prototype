@@ -53,7 +53,7 @@ namespace Prototype.Tests
                         Is.EqualTo(new[] { RunMapProblem.ZeroWeight }));
         }
 
-        /// <summary>씬이 빈 칸은 휴식만 된다(계획서 2.1). 씬 달린 휴식은 정상이다.</summary>
+        /// <summary>씬이 빈 칸은 휴식만 된다. 씬 달린 휴식은 정상이다.</summary>
         [TestCase(MapNodeKind.Battle)]
         [TestCase(MapNodeKind.Elite)]
         [TestCase(MapNodeKind.Shop)]
@@ -87,7 +87,6 @@ namespace Prototype.Tests
         }
 
         // ── 방 크기 범위 ────────────────────────────────
-        // 계획서: docs/Room_Size_Plan.md (2.3 · 2.5 · 5단계)
 
         private static FloorRule WithRoom(int min, int max)
         {

@@ -23,6 +23,24 @@ namespace Prototype
         private float noticeUntil;
         private bool busy;
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        private CombatDebug combatDebug;
+        private CombatDebugPanel combatPanel;
+
+        private void Awake() => combatDebug = gameObject.AddComponent<CombatDebug>();
+
+        private void ToggleCombatPanel()
+        {
+            combatDebug.TogglePanel();
+            if (combatDebug.Visible)
+            {
+                UiKit.EnsureEventSystem();
+                combatPanel ??= new CombatDebugPanel(transform, combatDebug, RequestCapture);
+            }
+            combatPanel.SetVisible(combatDebug.Visible);
+        }
+#endif
+
         private void OnEnable() => Application.logMessageReceivedThreaded += logs.Add;
 
         private void OnDisable()
@@ -36,7 +54,16 @@ namespace Prototype
             if (noticeRoot != null && noticeRoot.activeSelf && Time.unscaledTime >= noticeUntil)
                 noticeRoot.SetActive(false);
 
-            if (!busy && DebugKeys.CapturePressed) StartCoroutine(Capture());
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (DebugKeys.CombatPanelPressed) ToggleCombatPanel();
+            if (combatDebug.Visible) combatPanel.Refresh();
+#endif
+            if (DebugKeys.CapturePressed) RequestCapture();
+        }
+
+        private void RequestCapture()
+        {
+            if (!busy) StartCoroutine(Capture());
         }
 
         private IEnumerator Capture()

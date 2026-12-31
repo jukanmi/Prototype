@@ -9,8 +9,8 @@ namespace Prototype
     /// 전투 씬과 마을이 <see cref="Create"/>로 하나씩 짓고, 나가기 버튼의 이름과 할 일만 다르다
     /// (전투는 [마을로], 마을은 [타이틀로]).
     ///
-    /// <b>정지는 <c>Time.timeScale = 0</c>이다.</b> 전투의 시간 정지(컷인 등)는 UI 애니메이션이 살아 있어야 해서
-    /// <see cref="TimeControl"/>만 쓰지만(결정 로그 ⑥), 일시정지는 화면 전체가 멈추는 게 맞다.
+    /// <b>정지는 <c>Time.timeScale = 0</c>이다.</b> 전투의 시간 정지(튜토리얼 대사 등)는 UI 애니메이션이 살아 있어야 해서
+    /// <see cref="TimeControl"/>만 쓰지만, 일시정지는 화면 전체가 멈추는 게 맞다.
     /// UI 클릭 · 입력은 timeScale 과 상관없이 돈다.
     ///
     /// 남의 창(대화 · 상점 · 덱 편집 · 마을 창 · 조작키)이 떠 있거나 방금 닫힌 프레임에는 열리지 않는다 —
@@ -18,7 +18,7 @@ namespace Prototype
     ///
     /// <b>[처음부터]</b>(런 전체 재시작)는 이 창 안에만 있다 — 실수로 누를 자리(화면 모서리)에
     /// 런을 지우는 버튼을 두지 않는다. 누르면 확인 창이 한 번 더 묻는다. 전투만 넘긴다(<c>onRestart</c>).
-    /// 골격은 <see cref="UiKit.Modal"/>이다(기획서 5.3).
+    /// 골격은 <see cref="UiKit.Modal"/>이다.
     /// </summary>
     public class PauseMenu : MonoBehaviour
     {
@@ -49,7 +49,7 @@ namespace Prototype
         private Slider master, bgm, sfx;
         private Button rebindButton, shakeButton, restartButton;
         private Button first;
-        private RebindUI rebind;
+        private RebindWindow rebind;
         private Button hint;
 
         /// <summary>[처음부터] 확인 창. 이 창의 바탕막 위에 한 겹 더 뜬다.</summary>
@@ -71,7 +71,7 @@ namespace Prototype
         /// 짓는다. 창은 처음 열 때 그린다. 씬과 함께 언로드되도록 <paramref name="owner"/>의 자식이 된다.
         /// </summary>
         /// <param name="showHint">
-        /// 우측 상단에 [ESC 일시정지] 버튼을 띄울지. <b>지금은 아무 씬도 안 켠다</b> — 전투는 런 바(<see cref="RunBarUI"/>)의
+        /// 우측 상단에 [ESC 일시정지] 버튼을 띄울지. <b>지금은 아무 씬도 안 켠다</b> — 전투는 런 바(<see cref="RunBarHUD"/>)의
         /// [ESC] 설정이 이 자리를 흡수했고, 마을은 그 자리에 재화가 있다. 런 바 없는 씬을 위해 남겨 둔다.
         /// </param>
         /// <param name="onRestart">
@@ -167,13 +167,13 @@ namespace Prototype
             PlayerInputController.SetSuspended(true);
 
             // 조작키 창은 씬 배선(BattleInput 프리팹)이다. 열 때마다 찾는다 — 없는 씬이면 버튼을 숨긴다.
-            rebind = FindAnyObjectByType<RebindUI>();
+            rebind = FindAnyObjectByType<RebindWindow>();
             rebindButton.gameObject.SetActive(rebind != null);
 
             Sync();
             root.SetActive(true);
             SetHintVisible(false);
-            NodeWindows.Focus(first);
+            UiKit.Focus(first);
         }
 
         public void Close()
@@ -208,14 +208,14 @@ namespace Prototype
         {
             if (confirm == null) return;
             confirm.SetActive(true);
-            NodeWindows.Focus(confirmCancel);   // 기본 포커스는 물러나는 쪽 — Enter 연타로 런이 날아가지 않게
+            UiKit.Focus(confirmCancel);   // 기본 포커스는 물러나는 쪽 — Enter 연타로 런이 날아가지 않게
         }
 
         private void HideConfirm()
         {
             if (confirm == null) return;
             confirm.SetActive(false);
-            NodeWindows.Focus(restartButton);
+            UiKit.Focus(restartButton);
         }
 
         private void ConfirmRestart()
@@ -333,7 +333,7 @@ namespace Prototype
         {
             var canvasGo = new GameObject("PauseHintCanvas", typeof(RectTransform));
             canvasGo.transform.SetParent(transform, false);
-            // 이벤트 시스템은 여기서 만들지 않는다 — 전투 씬은 BulletTimeGaugeUI.Start 가 보장하고,
+            // 이벤트 시스템은 여기서 만들지 않는다 — 전투 씬은 AssaultGaugeHUD.Start 가 보장하고,
             // 여기서 만들면 에디트모드 테스트가 씬에 이벤트 시스템을 흘리고 간다.
             UiKit.BuildCanvas(canvasGo, UiLayer.PauseHint, match: 1f, raycaster: true);
 

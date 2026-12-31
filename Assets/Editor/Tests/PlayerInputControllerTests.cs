@@ -47,13 +47,14 @@ namespace Prototype.Tests
             // 실패로 세지 않도록 조립 구간에만 잠깐 막는다.
             LogAssert.ignoreFailingMessages = true;
             rig.SetActive(true);
+            EditModeLifecycle.AwakeComponent(controller);
             LogAssert.ignoreFailingMessages = false;
         }
 
         [TearDown]
         public void TearDown()
         {
-            if (rig != null) Object.DestroyImmediate(rig);
+            if (rig != null) EditModeLifecycle.DestroyWithLifecycle(rig);
             if (actions != null) Object.DestroyImmediate(actions);
         }
 
@@ -68,7 +69,7 @@ namespace Prototype.Tests
         [Test]
         public void Destroy_ClearsInstance()
         {
-            Object.DestroyImmediate(rig);
+            EditModeLifecycle.DestroyWithLifecycle(rig);
             rig = null;
 
             // 남아 있으면 씬을 다시 로드한 뒤 UI가 죽은 컨트롤러를 붙들고 입력을 못 읽는다.
@@ -103,7 +104,7 @@ namespace Prototype.Tests
         [Test]
         public void Disable_LeavesUiMapAlone()
         {
-            controller.enabled = false;
+            EditModeLifecycle.DisableComponent(controller);
 
             // UI 맵은 InputSystemUIInputModule과 공유한다. 같이 끄면 화면 버튼이 전부 죽는다.
             Assert.That(controller.Actions.FindActionMap(InputActionNames.UI.Map).enabled, Is.True);

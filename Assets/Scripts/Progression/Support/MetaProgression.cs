@@ -1,6 +1,5 @@
 // 영구 진행 — 런을 넘어 남는 것(기억 조각 · 강화 · 해금 · 기록)과 그 수치.
 // 런 하나의 상태는 RunProgression, 런을 넘어가는 상태는 여기다.
-// 계획서: docs/Lobby_Plan.md (3 · 4단계)
 
 using System;
 using System.Collections.Generic;
@@ -13,11 +12,12 @@ namespace Prototype
 
     /// <summary>
     /// 유산 제단에서 사는 강화. 제단에 이 순서대로 뜬다.
-    /// 저장 파일에는 이름으로 들어가므로 순서는 바꿔도 되지만 <b>이름을 바꾸면 산 것이 사라진다.</b>
+    /// 저장 파일에는 이름으로 들어가므로 <b>이름을 바꾸면 산 것이 사라진다.</b>
+    /// <see cref="MetaBalance"/> 에셋에는 번호로 들어가므로 <b>순서를 바꾸거나 중간에 끼우면 표의 줄이 어긋난다.</b> 새 강화는 맨 뒤에 더한다.
     /// </summary>
     public enum MetaUpgrade
     {
-        // ── 몸 — 파티 전원에게 걸린다(RelicBody)
+        // ── 몸 — 파티 전원에게 걸린다(BodyBonuses)
         MaxHealth,
 
         /// <summary>공격력. 평타와 동료 스킬 피해가 같은 비율로 오른다.</summary>
@@ -43,75 +43,45 @@ namespace Prototype
     // ══ MetaRules ═══════════════════════════════════════════
 
     /// <summary>
-    /// 영구 진행의 <b>수치 전부</b>. 지금은 임시값이다 — 밸런스는 나중에 이 파일만 고친다.
-    /// 순수 함수라 씬 없이 검증한다.
+    /// 영구 진행의 계산. 숫자는 <see cref="MetaBalance"/> 에셋에 있다. 씬 없이 검증한다.
     /// </summary>
     public static class MetaRules
     {
-        /// <summary>끝낸 칸 하나당 기억 조각.</summary>
-        public const int PerNode = 10;
+        private static MetaBalance Numbers => Balance.Get<MetaBalance>();
 
-        /// <summary>보스 층까지 끝냈을 때 더 주는 기억 조각.</summary>
-        public const int BossBonus = 50;
-
-        /// <summary>
-        /// [처음부터]로 런을 버릴 때 주는 비율(%). 전액을 주면 "나쁜 지도면 리셋"이 공짜가 된다.
-        /// 클리어 · 패배 · ESC 이탈은 100이다(계획서 1.3).
-        /// </summary>
-        public const int RestartPercent = 50;
+        /// <summary>[처음부터]로 런을 버릴 때 주는 비율(%). 클리어 · 패배 · ESC 이탈은 100이다.</summary>
+        public static int RestartPercent => Numbers.RestartPercent;
 
         /// <summary>잠긴 동료 한 명 고용 값.</summary>
-        public const int HireCost = 100;
-
-        public const int UpgradeCostPerLevel = 50;
-        public const int MaxUpgradeLevel = 3;
-
-        /// <summary>부활은 한 번이 스탯 한 단계보다 훨씬 세다 — 비싸고 적게.</summary>
-        public const int ReviveCostPerLevel = 150;
-        public const int MaxReviveLevel = 2;
-
-        // 효과량 — 단계당
-        public const int StartGoldPerLevel = 30;
-        public const int ShopDiscountPercentPerLevel = 10;
-        public const float RestHealPerLevel = 0.1f;
-
-        /// <summary>제단 부활로 일어날 때의 체력 비율. 부활 스크롤과 같다.</summary>
-        public const float ReviveHpRatio = 0.3f;
+        public static int HireCost => Numbers.HireCost;
 
         /// <summary>런 하나를 끝냈을 때 받는 기억 조각.</summary>
         public static int Reward(int completedNodes, bool bossCleared, int percent)
         {
-            int full = Math.Max(0, completedNodes) * PerNode + (bossCleared ? BossBonus : 0);
+            int full = Math.Max(0, completedNodes) * Numbers.PerNode + (bossCleared ? Numbers.BossBonus : 0);
             return full * Mathf.Clamp(percent, 0, 100) / 100;
         }
 
-        public static int MaxLevel(MetaUpgrade u) => u == MetaUpgrade.Revive ? MaxReviveLevel : MaxUpgradeLevel;
+        public static int MaxLevel(MetaUpgrade u) => Numbers.RowOf(u).maxLevel;
 
         /// <summary>지금 단계에서 다음 단계로 올리는 값. 최대 단계면 0.</summary>
         public static int UpgradeCost(MetaUpgrade u, int currentLevel)
-            => currentLevel >= MaxLevel(u) ? 0
-                : (u == MetaUpgrade.Revive ? ReviveCostPerLevel : UpgradeCostPerLevel) * (currentLevel + 1);
+            => currentLevel >= MaxLevel(u) ? 0 : Numbers.RowOf(u).costPerLevel * (currentLevel + 1);
 
-        /// <summary>몸 강화가 기본값 대비 거는 비율(0.05 = +5%). 몸에 거는 강화가 아니면 0.</summary>
-        public static float StatBonus(MetaUpgrade u, int level)
+        /// <summary>몸 강화가 기본값 대비 거는 비율(0.05 = +5%).</summary>
+        public static float StatBonus(MetaUpgrade u, int level) => EffectAt(u, level);
+
+        public static int Revives(int level) => Mathf.RoundToInt(EffectAt(MetaUpgrade.Revive, level));
+        public static int StartGold(int level) => Mathf.RoundToInt(EffectAt(MetaUpgrade.StartGold, level));
+        public static int ShopDiscountPercent(int level) => Mathf.RoundToInt(EffectAt(MetaUpgrade.ShopDiscount, level) * 100f);
+        public static float RestHealBonus(int level) => EffectAt(MetaUpgrade.RestHeal, level);
+
+        /// <summary>그 단계까지 쌓인 효과. 단위는 강화마다 다르다(<see cref="MetaUpgradeRow.effectPerLevel"/>).</summary>
+        private static float EffectAt(MetaUpgrade u, int level)
         {
-            switch (u)
-            {
-                case MetaUpgrade.MaxHealth:    return 0.05f * Clamp(level);
-                case MetaUpgrade.AttackPower:  return 0.05f * Clamp(level);
-                case MetaUpgrade.AttackSpeed:  return 0.04f * Clamp(level);
-                case MetaUpgrade.Defense:      return -0.04f * Clamp(level);
-                case MetaUpgrade.MoveSpeed:    return 0.03f * Clamp(level);
-                case MetaUpgrade.DashCooldown: return -0.05f * Clamp(level);
-                default:                       return 0f;
-            }
+            MetaUpgradeRow row = Numbers.RowOf(u);
+            return row.effectPerLevel * Mathf.Clamp(level, 0, row.maxLevel);
         }
-
-        public static int Revives(int level) => Mathf.Clamp(level, 0, MaxReviveLevel);
-
-        public static int StartGold(int level) => StartGoldPerLevel * Clamp(level);
-        public static int ShopDiscountPercent(int level) => ShopDiscountPercentPerLevel * Clamp(level);
-        public static float RestHealBonus(int level) => RestHealPerLevel * Clamp(level);
 
         /// <summary>할인을 건 값. 1보다 작아지지 않는다.</summary>
         public static int Discounted(int price, int discountPercent)
@@ -150,8 +120,6 @@ namespace Prototype
                 default:                       return $"{StatBonus(u, level) * 100f:+0;-0;0}%";
             }
         }
-
-        private static int Clamp(int level) => Mathf.Clamp(level, 0, MaxUpgradeLevel);
     }
 
     // ══ MetaSave ═══════════════════════════════════════════
@@ -266,7 +234,7 @@ namespace Prototype
         }
 
         /// <summary>
-        /// 이 동료를 편성에 넣을 수 있는가. 기본 조합 동료는 처음부터 열려 있다(계획서 1.5).
+        /// 이 동료를 편성에 넣을 수 있는가. 기본 조합 동료는 처음부터 열려 있다.
         /// </summary>
         public bool IsUnlocked(PartyMemberData member)
         {

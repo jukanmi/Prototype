@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Prototype.Tests
 {
     /// <summary>
-    /// UI 스크립트가 색을 <see cref="UiTheme"/>에서만 꺼내는가 — 소스를 읽어 <c>new Color(</c>를 찾는다.
+    /// UI 스크립트가 색을 <see cref="UiTheme"/>에서만 꺼내는가 — 소스를 읽어 <c>new Color(</c>, <c>new Color32(</c>, 글 속의 <c>&lt;color=#</c>를 찾는다.
     ///
     /// 규칙이 문서에만 있으면 석 달 뒤 다시 파일마다 색이 생긴다(기획서 7항).
     /// 새 색이 필요하면 <see cref="UiTheme"/>에 이름을 붙여 추가한다. 알파만 다르면 <c>.WithAlpha()</c>.
@@ -20,14 +20,22 @@ namespace Prototype.Tests
         private static readonly string[] Scope =
         {
             "Battle/Components/UI",
-            "Battle/Support/BulletTimeGaugeWidget.cs",
+            "Battle/Support/AssaultGaugeBar.cs",
             "FlowScene",
-            "Progression/Support/CardOffer.cs",
+            "Progression/Support/SkillOffer.cs",
             "Core/Support/UiKit.cs",
             "Core/Support/UiParts.cs",
         };
 
-        private static readonly Regex Literal = new Regex(@"new\s+Color\s*\(", RegexOptions.Compiled);
+        /// <summary>
+        /// 검사하는 폴더에 있지만 UI 색이 아닌 것 — 보상 그림과 횃불 불씨의 색. 값은 에셋과 씬에 저장되어 있고
+        /// 인스펙터에서 고친다. 코드의 색은 새로 만들 때의 기본값이다.
+        /// </summary>
+        private static readonly string[] ArtData = { "LootArt.cs", "TorchFlicker.cs" };
+
+        // #00000000은 아직 안 나온 글자를 감추는 투명이라 색이 아니다.
+        private static readonly Regex Literal =
+            new Regex(@"new\s+Color(32)?\s*\(|<color=#(?!00000000)", RegexOptions.Compiled);
 
         [Test]
         public void UiScripts_HaveNoColorLiterals()
@@ -45,6 +53,8 @@ namespace Prototype.Tests
 
                 foreach (string file in files)
                 {
+                    if (System.Array.IndexOf(ArtData, Path.GetFileName(file)) >= 0) continue;
+
                     scanned++;
                     string[] lines = File.ReadAllLines(file);
                     for (int i = 0; i < lines.Length; i++)

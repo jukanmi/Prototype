@@ -6,7 +6,7 @@ using UnityEditor;
 namespace Prototype.Tests
 {
     /// <summary>
-    /// 지도 생성기와 지도 검사. 계획서 2.3의 불변식 표가 여기 전부 있다.
+    /// 지도 생성기와 지도 검사. 지도가 지켜야 할 불변식이 여기 전부 있다.
     ///
     /// <b>검사기부터 본다.</b> "시드 1,000개가 검사를 통과한다"는 검사기가 틀린 지도를 잡는다는 전제에서만
     /// 의미가 있다 — 손으로 틀리게 만든 지도를 검사기가 정확히 잡는지를 먼저 확인한다.
@@ -17,6 +17,7 @@ namespace Prototype.Tests
         private const string DebugRecipePath = "Assets/Data/Map/RunMap_Debug.asset";
 
         private const int SeedSweep = 1000;
+        private const float ExtraEdges = 0.4f;
 
         private static NodeCandidate N(string scene, MapNodeKind kind, int weight = 1)
             => NodeCandidate.Of(scene, kind, weight);
@@ -42,7 +43,7 @@ namespace Prototype.Tests
 
         private static RunMap Generate(IReadOnlyList<FloorRule> floors, int seed)
         {
-            bool ok = RunMapGenerator.TryGenerate(floors, seed, out RunMap map, out List<RunMapIssue> issues);
+            bool ok = RunMapGenerator.TryGenerate(floors, ExtraEdges, seed, out RunMap map, out List<RunMapIssue> issues);
             Assert.That(ok, Is.True, $"시드 {seed}: " + string.Join(" / ", issues.Select(i => i.Describe())));
             return map;
         }
@@ -249,7 +250,7 @@ namespace Prototype.Tests
                 FloorRule.Of(1, 1, N("Z", MapNodeKind.Boss)),
             };
 
-            bool ok = RunMapGenerator.TryGenerate(floors, 0, out RunMap map, out List<RunMapIssue> issues);
+            bool ok = RunMapGenerator.TryGenerate(floors, ExtraEdges, 0, out RunMap map, out List<RunMapIssue> issues);
 
             Assert.That(ok, Is.False);
             Assert.That(map, Is.Null);
@@ -259,15 +260,39 @@ namespace Prototype.Tests
         [Test]
         public void InvalidRecipe_RefusesWithRecipeIssues()
         {
-            bool ok = RunMapGenerator.TryGenerate(new FloorRule[0], 0, out RunMap map, out List<RunMapIssue> issues);
+            bool ok = RunMapGenerator.TryGenerate(new FloorRule[0], ExtraEdges, 0, out RunMap map, out List<RunMapIssue> issues);
 
             Assert.That(ok, Is.False);
             Assert.That(map, Is.Null);
             Assert.That(Has(issues, RunMapProblem.NoFloors), Is.True);
         }
 
+        /// <summary>갈림길 확률은 레시피가 정한다. 두 칸씩인 층이라 0이면 갈림길이 없고 1이면 생긴다.</summary>
+        [TestCase(0f, false)]
+        [TestCase(1f, true)]
+        public void Recipe_DecidesTheExtraEdges(float chance, bool forks)
+        {
+            var recipe = UnityEngine.ScriptableObject.CreateInstance<RunMapRecipe>();
+            recipe.extraEdgeChance = chance;
+            recipe.floors = new[]
+            {
+                FloorRule.Of(2, 2, N("A", MapNodeKind.Battle)),
+                FloorRule.Of(2, 2, N("B", MapNodeKind.Battle)),
+                FloorRule.Of(1, 1, N("Z", MapNodeKind.Boss)),
+            };
+
+            bool any = false;
+            for (int seed = 0; seed < 20; seed++)
+            {
+                Assert.That(recipe.TryGenerate(seed, out RunMap map, out _), Is.True);
+                any |= map.NodesOn(0).Any(n => n.Next.Count > 1);
+            }
+            UnityEngine.Object.DestroyImmediate(recipe);
+
+            Assert.That(any, Is.EqualTo(forks));
+        }
+
         // ── 방 크기 ─────────────────────────────────────
-        // 계획서: docs/Room_Size_Plan.md (2.1 ~ 2.4 · 5단계)
 
         /// <summary><see cref="Wide"/>에 층마다 방 크기 범위를 얹는다. 보스 층에도 얹어서 보스가 무시하는지 본다.</summary>
         private static FloorRule[] WideWithRooms()
@@ -451,7 +476,7 @@ namespace Prototype.Tests
         }
 
         /// <summary>
-        /// 방 크기 난이도 곡선(docs/Room_Size_Plan.md 2.6) — 입문 · 아레나가 섞인 1층 · 보스는 고정, 뒤층일수록 좁아지고 흔들림이 커진다.
+        /// 방 크기 난이도 곡선 — 입문 · 아레나가 섞인 1층 · 보스는 고정, 뒤층일수록 좁아지고 흔들림이 커진다.
         /// 레시피 값이 바뀌면 이 테스트도 같이 바꾼다. 조용히 바뀌는 것만 막는다.
         /// </summary>
         [Test]
@@ -487,7 +512,7 @@ namespace Prototype.Tests
         }
 
         /// <summary>
-        /// 입문은 고정이다(계획서 2.2) — 학습 곡선의 첫 칸이 굴림에 따라 바뀌면 안 된다.
+        /// 입문은 고정이다 — 학습 곡선의 첫 칸이 굴림에 따라 바뀌면 안 된다.
         /// 레시피 값이 바뀌면 이 테스트도 같이 바꾼다. 조용히 바뀌는 것만 막는다.
         /// </summary>
         [Test]
@@ -504,7 +529,7 @@ namespace Prototype.Tests
 
                 MapNode boss = map.NodesOn(map.LastFloor).Single();
                 Assert.That(boss.Kind, Is.EqualTo(MapNodeKind.Boss));
-                Assert.That(boss.Scene, Is.EqualTo(SceneNames.Stage05));
+                Assert.That(boss.Scene, Is.EqualTo(SceneNames.StageBoss));
             }
         }
     }
