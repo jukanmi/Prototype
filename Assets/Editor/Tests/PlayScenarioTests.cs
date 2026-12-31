@@ -1,0 +1,312 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace Prototype.Tests
+{
+    /// <summary>
+    /// 눈으로 보던 플레이 확인을 대신하는 시나리오. <b>실제 씬을 재생해서</b> 웨이브 · 시전 · 보상을 끝까지 굴린다.
+    /// 재생 중 에러 로그가 하나라도 나면 그 시나리오는 실패한다.
+    ///
+    /// 그림이 어색한지, 손맛이 맞는지는 여기서 못 본다. 규칙이 도는지만 본다.
+    /// </summary>
+    [Category("PlayScenario")]
+    public class PlayScenarioTests
+    {
+        private const string N01 = "Assets/Scenes/Level/S01_N01.unity";
+        private const string Tutorial3 = "Assets/Scenes/Tutorial/Tutorial_03.unity";
+        private const string BossStage = "Assets/Scenes/Level/Stage_Boss.unity";
+
+        /// <summary>죽으면 시나리오가 끊기는 몸(주인공 · 맞는 적)에게 주는 체력.</summary>
+        private const float Sturdy = 1000000f;
+
+        private string reopen;
+        private Player hero;
+
+        [SetUp]
+        public void SetUp() => reopen = SceneManager.GetActiveScene().path;
+
+        [UnityTearDown]
+        public IEnumerator LeavePlayMode()
+        {
+            Time.timeScale = 1f;
+            if (Application.isPlaying) yield return new ExitPlayMode();
+
+            TimeControl.Reset();
+            BattleRegistry.Clear();
+            if (!string.IsNullOrEmpty(reopen) && reopen != SceneManager.GetActiveScene().path)
+                EditorSceneManager.OpenScene(reopen, OpenSceneMode.Single);
+        }
+
+        // ── 1층 ──────────────────────────────────────────
+
+        /// <summary>1층이 웨이브 3개를 다 내보내고 끝나는지. 적은 나오는 대로 잡고, 문이 열리면 다음 아레나로 옮긴다.</summary>
+        [UnityTest]
+        public IEnumerator FirstFloor_RunsAllThreeWaves()
+        {
+            Open(N01);
+            yield return new EnterPlayMode();
+            yield return PartyReady();
+            Time.timeScale = 3f;
+
+            var director = Object.FindAnyObjectByType<StageDirector>();
+            var board = Object.FindAnyObjectByType<StageWaveBoard>();
+            var met = new HashSet<Entity>();
+            int lastWave = 0;
+
+            float deadline = Time.realtimeSinceStartup + 50f;
+            while (director.ThreatsRemaining)
+            {
+                Assert.That(Time.realtimeSinceStartup, Is.LessThan(deadline),
+                            $"{lastWave}웨이브에서 멈췄다. 살아 있는 적 {BattleRegistry.AliveEnemyCount()}");
+
+                lastWave = Mathf.Max(lastWave, director.CurrentWaveNumber);
+                KillEveryone(met);
+
+                if (director.AwaitingEntry)
+                {
+                    EncounterSite site = board.EncounterAt(director.CurrentWaveNumber).site;
+                    hero.Physics.Teleport(new Vector3(site.TriggerLine + 1f, 0f, hero.transform.position.z), 0f);
+                }
+                yield return null;
+            }
+
+            int authored = Enumerable.Range(0, 3).Sum(i => board.WaveAt(i).TotalSpawnCount);
+            Assert.That(lastWave, Is.EqualTo(3));
+            Assert.That(met.Count, Is.EqualTo(authored), "기획한 마릿수가 다 안 나왔다");
+        }
+
+        // ── 튜토리얼 · 보상 ──────────────────────────────
+
+        /// <summary>튜토리얼 3을 깨면 새 스킬 4개가 들어와 총공격 칸을 채운다.</summary>
+        [UnityTest]
+        public IEnumerator Tutorial3_GrantsFourNewSkills()
+        {
+            Open(Tutorial3);
+            yield return new EnterPlayMode();
+            yield return PartyReady();
+            Time.timeScale = 3f;
+            var met = new HashSet<Entity>();
+
+            string[] want = { "사슬 견인", "올려베기", "관통 연사", "서리 파동" };
+            yield return Until(() =>
+            {
+                CloseDialogue();
+                KillEveryone(met);
+                return want.All(n => RunProgression.Current.CountOf(n) > 0);
+            }, 40f, "적을 다 잡았는데 스킬이 안 들어왔다");
+
+            Assert.That(RunProgression.Current.AssaultSlots, Is.EqualTo(want));
+            foreach (string name in want)
+                Assert.That(RunProgression.Current.Resolve(name).phase, Is.Not.EqualTo(SkillPhase.None), $"{name}: 옛 스킬이다");
+        }
+
+        /// <summary>총공격이 네 칸을 순서대로 다 쓴다. 보상 후보에는 옛 스킬이 없다.</summary>
+        [UnityTest]
+        public IEnumerator Assault_CastsAllFourSlots()
+        {
+            Open(N01);
+            yield return new EnterPlayMode();
+            yield return PartyReady();
+            yield return SturdyEnemy(_ => { });
+
+            var tactic = Object.FindAnyObjectByType<BulletTimeController>();
+            List<SkillData> pool = tactic.AvailableSkillPool();
+            Assert.That(pool.Count, Is.EqualTo(20), "보상 후보 수");
+            Assert.That(pool.Where(s => s.phase == SkillPhase.None).Select(s => s.name), Is.Empty, "옛 스킬이 보상에 섞였다");
+
+            string[] order = { "사슬 견인", "올려베기", "관통 연사", "서리 파동" };
+            RunProgression run = RunProgression.Current;
+            for (int i = 0; i < order.Length; i++)
+            {
+                run.AddSkill(run.Resolve(order[i]));
+                run.SetAssaultSlot(i, order[i]);
+            }
+            tactic.Gauge.Recover(tactic.Gauge.MaxValue);
+
+            var cast = new List<string>();
+            void Record(Entity caster, SkillData skill, Entity target) => cast.Add(skill.skillName);
+            CombatEvents.OnAnySkillCast += Record;
+            try
+            {
+                Assert.That(tactic.TryFireAssault(), Is.EqualTo(AssaultBlock.None), "총공격이 안 나갔다");
+                yield return Until(() => cast.Count >= 4 && !tactic.Director.IsResolving, 30f, "총공격이 안 끝났다");
+            }
+            finally { CombatEvents.OnAnySkillCast -= Record; }
+
+            Assert.That(cast, Is.EqualTo(order));
+        }
+
+        // ── 새 스킬 20종 ─────────────────────────────────
+
+        /// <summary>새 스킬을 실제 동료가 하나씩 써서 전부 적에게 피해를 주는지. 실패한 것은 모아서 한 번에 알린다.</summary>
+        [UnityTest]
+        public IEnumerator EveryNewSkill_HurtsAnEnemy()
+        {
+            Open(N01);
+            yield return new EnterPlayMode();
+            yield return PartyReady();
+            Enemy victim = null;
+            yield return SturdyEnemy(e => victim = e);
+
+            var tactic = Object.FindAnyObjectByType<BulletTimeController>();
+            float dealt = 0f;
+            void Count(Combat from, Combat to, float amount)
+            {
+                if (to != null && to.Owner is Enemy) dealt += amount;
+            }
+
+            var failed = new List<string>();
+            CombatEvents.OnAnyDamageDealt += Count;
+            try
+            {
+                foreach (SkillData skill in SkillCatalog.Get().Skills)
+                {
+                    yield return Until(() => IsCalm(victim), 8f, $"{skill.skillName} 전에 적이 회복하지 못했다");
+                    ClearLeftovers();
+                    victim.Physics.Teleport(hero.Physics.GroundPosition + Vector3.right * 2f, 0f);
+                    yield return null;
+
+                    dealt = 0f;
+                    Ally caster = tactic.ResolveCaster(skill.role);
+                    Assert.That(caster, Is.Not.Null, $"{skill.role} 동료가 없다");
+                    // 총공격용 시전(bulletTime)은 총공격이 도는 동안에만 받아 준다. 여기는 평소의 자동 시전이다.
+                    CastTicket ticket = tactic.Director.Cast(
+                        new CastRequest(caster, skill, caster.AutoTarget(skill), 1f, false, victim));
+                    if (ticket == null) { failed.Add($"{skill.skillName}: 시전이 접수되지 않았다"); continue; }
+
+                    float deadline = Time.realtimeSinceStartup + 8f;
+                    while ((!ticket.IsDone || dealt <= 0f) && Time.realtimeSinceStartup < deadline)
+                        yield return null;
+
+                    if (!ticket.IsDone) failed.Add($"{skill.skillName}: 시전이 안 끝났다");
+                    else if (ticket.WasCancelled) failed.Add($"{skill.skillName}: 시전이 끊겼다");
+                    else if (dealt <= 0f) failed.Add($"{skill.skillName}: 피해가 없다");
+                }
+            }
+            finally { CombatEvents.OnAnyDamageDealt -= Count; }
+
+            Assert.That(failed, Is.Empty, string.Join("\n", failed));
+        }
+
+        // ── 빙결 · 동상 ──────────────────────────────────
+
+        /// <summary>냉기 3스택에 적이 얼어 제자리에 서고, 시간이 지나면 풀린다.</summary>
+        [UnityTest]
+        public IEnumerator ThreeChills_FreezeAnEnemy_ThenThaw()
+        {
+            Open(N01);
+            yield return new EnterPlayMode();
+            yield return PartyReady();
+            Enemy victim = null;
+            yield return SturdyEnemy(e => victim = e);
+            yield return Until(() => IsCalm(victim), 8f, "적이 진정하지 않는다");
+
+            Chill.Apply(victim.Combat, 3, hero.Combat);
+            Assert.That(victim.Combat.HasDebuff(Debuff.Freeze), Is.True);
+
+            yield return new WaitForSecondsRealtime(0.3f);
+            Vector3 held = victim.transform.position;
+            yield return new WaitForSecondsRealtime(1f);
+            Assert.That(victim.Combat.HasDebuff(Debuff.Freeze), Is.True, "2초를 못 채우고 풀렸다");
+            Assert.That(Vector3.Distance(held, victim.transform.position), Is.LessThan(0.1f), "언 채로 움직였다");
+
+            yield return Until(() => !victim.Combat.HasDebuff(Debuff.Freeze), 3f, "안 풀린다");
+        }
+
+        /// <summary>보스는 얼지 않고 느려지기만 하며, 시간이 지나면 제 속도로 돌아온다.</summary>
+        [UnityTest]
+        public IEnumerator Boss_GetsFrostbite_NotFreeze()
+        {
+            Open(BossStage);
+            yield return new EnterPlayMode();
+            yield return PartyReady();
+            Enemy boss = null;
+            yield return Until(() => (boss = Object.FindObjectsByType<Enemy>().FirstOrDefault(e => e.IsBoss)) != null, 10f, "보스가 없다");
+            Assert.That(boss.Combat.HasGuard, Is.True, "보스에게 강인도가 없다");
+
+            float speed = boss.AttackSpeedScale;
+            Chill.Apply(boss.Combat, 3, hero.Combat);
+            yield return new WaitForSecondsRealtime(0.5f);
+
+            Assert.That(boss.Combat.HasDebuff(Debuff.Freeze), Is.False, "보스가 얼었다");
+            Assert.That(boss.AttackSpeedScale, Is.EqualTo(speed * 0.6f).Within(0.01f));
+            yield return Until(() => Mathf.Abs(boss.AttackSpeedScale - speed) < 0.01f, 5f, "느려진 채로 남았다");
+        }
+
+        // ── 헬퍼 ─────────────────────────────────────────
+
+        /// <summary>
+        /// 재생할 씬을 연다. <see cref="EnterPlayMode"/>는 <b>테스트 본문이 직접</b> yield 해야 한다 —
+        /// 헬퍼 코루틴 안에서 하면 테스트 프레임워크가 못 알아보고 재생 없이 지나간다.
+        /// </summary>
+        private static void Open(string scene) => EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
+
+        /// <summary>파티가 나올 때까지 기다리고, 주인공은 죽지 않게 만든다.</summary>
+        private IEnumerator PartyReady()
+        {
+            Assert.That(Application.isPlaying, Is.True, "재생이 시작되지 않았다");
+            yield return Until(() => (hero = Object.FindAnyObjectByType<Player>()) != null && hero.Party.Count(a => a != null) == 4,
+                               10f, "주인공이나 동료 넷이 안 나왔다");
+            hero.Combat.SetMaxHealth(Sturdy);
+        }
+
+        /// <summary>벽에서 다 걸어 나온 적 하나를 골라 튼튼하게 만든다. 나온 적은 전부 튼튼해진다.</summary>
+        private IEnumerator SturdyEnemy(Action<Enemy> found)
+        {
+            Enemy ready = null;
+            yield return Until(() => (ready = BattleRegistry.Enemies.OfType<Enemy>().FirstOrDefault(e => e.IsTargetable)) != null,
+                               15f, "적이 안 나온다");
+            foreach (Enemy e in BattleRegistry.Enemies.OfType<Enemy>()) e.Combat.SetMaxHealth(Sturdy);
+            found(ready);
+        }
+
+        /// <summary>앞 스킬이 남긴 투사체 · 설치물 · 독을 치운다. 남겨 두면 다음 스킬의 피해로 잘못 센다.</summary>
+        private static void ClearLeftovers()
+        {
+            Projectile.CancelCastEffects();
+            foreach (Installation field in Installation.Live.ToArray()) Object.Destroy(field.gameObject);
+            foreach (Entity e in BattleRegistry.Enemies.ToArray()) Poison.Consume(e.Combat);
+        }
+
+        private static bool IsCalm(Enemy e)
+            => e.Combat.CombatState == CombatState.Neutral && !e.Combat.HasDebuff(Debuff.All)
+               && e.Physics.PhysicsState != PhysicsState.Aerial;
+
+        private static void KillEveryone(HashSet<Entity> met)
+        {
+            foreach (Entity e in BattleRegistry.Enemies.ToArray())
+            {
+                if (e == null || e.Combat.IsDead || !e.IsTargetable) continue;
+                met.Add(e);
+                e.Combat.TakeDamage(new DamageData(Sturdy));
+            }
+        }
+
+        /// <summary>떠 있는 대화를 ESC로 닫은 것처럼 닫는다. 키 입력은 테스트에서 못 넣는다.</summary>
+        private static void CloseDialogue()
+        {
+            var window = Object.FindAnyObjectByType<DialogueWindow>();
+            if (window == null || !DialogueWindow.IsOpen) return;
+            typeof(DialogueWindow).GetMethod("Close", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(window, null);
+        }
+
+        private static IEnumerator Until(Func<bool> done, float seconds, string message)
+        {
+            float deadline = Time.realtimeSinceStartup + seconds;
+            while (!done())
+            {
+                Assert.That(Time.realtimeSinceStartup, Is.LessThan(deadline), message);
+                yield return null;
+            }
+        }
+    }
+}
