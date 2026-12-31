@@ -68,6 +68,8 @@ namespace Prototype
         public string telegraphClip;
         [Tooltip("발동 중 재생할 Animator 상태 이름. 비우면 안 바꾼다.")]
         public string activeClip;
+        [Tooltip("켜면 연타마다 발동 클립을 처음부터 다시 튼다. 한 번 휘두르는 클립으로 연속 베기를 만들 때 쓴다.")]
+        public bool replayClipPerHit;
 
         [Header("버프 (격노 등)")]
         [Tooltip("발동 시 공격력에 곱한다. 1 이하면 버프 없음.")]
@@ -80,6 +82,11 @@ namespace Prototype
         [Header("사용 제한")]
         [Tooltip("전투당 한 번만. 격노처럼 되돌릴 수 없는 패턴에 쓴다.")]
         public bool once;
+
+        [Header("페이즈 전환")]
+        [Tooltip("체력이 이 비율까지 내려가면 거리 · 쿨 · 하던 행동과 상관없이 바로 이 패턴을 쓴다. 0이면 전환이 아니다.\n\n" +
+                 "체력은 이 비율에서 멈추고, 발동이 끝날 때까지 무적이다. 후딜부터 다시 맞는다.")]
+        [Range(0f, 1f)] public float shiftHealthRatio;
     }
 
     /// <summary>
@@ -123,6 +130,28 @@ namespace Prototype
         /// <summary>1회성 패턴을 이미 썼는지. 브레인이 무상태라 여기서 기억해야 한다.</summary>
         private bool[] used;
 
+        // ── 페이즈 전환 ──
+        /// <summary>전환으로 쓸 패턴 번호. 없으면 -1.</summary>
+        private int shiftIndex = -1;
+
+        public int ShiftIndex => shiftIndex;
+
+        /// <summary>체력이 문턱에 닿았고 아직 전환을 시작하지 못했다. 이미 무적이다.</summary>
+        public bool ShiftPending { get; private set; }
+
+        /// <summary>전환 중(포효 ~ 충격파). 이 동안 무적이고 아무것도 끊지 못한다.</summary>
+        public bool IsShifting { get; private set; }
+
+        private static readonly Color ShiftColor = new Color(1f, 0.4f, 0.2f, 1f);
+
+        /// <summary>분노를 모으는 동안 이 간격으로 붉은 고리가 뿜어져 나온다. 갈수록 커진다.</summary>
+        private const float PulseInterval = 0.3f;
+        private const float PulseRadius = 1.1f;
+        private const float PulseGrowth = 0.45f;
+
+        /// <summary>지금까지 뿜은 고리 수.</summary>
+        private int pulses;
+
         // ── 발동 구간의 히트박스 점멸 상태 ──
         private int hitsFired;
         private bool hitboxOpen;
@@ -153,6 +182,82 @@ namespace Prototype
             control = GetComponent<EnemyControl>();
             sequence = new EnemySpecialSequence();
             used = new bool[Count];
+
+            for (int i = 0; i < Count; i++)
+                if (patterns[i].shiftHealthRatio > 0f) shiftIndex = i;
+        }
+
+        // 체력 최대치는 Enemy.Awake가 채운다. 그 뒤에 듣기 시작한다.
+        private void Start()
+        {
+            if (shiftIndex >= 0 && owner.Combat != null) owner.Combat.Health.OnChanged += HandleHealth;
+        }
+
+        private void OnDestroy()
+        {
+            if (shiftIndex >= 0 && owner != null && owner.Combat != null) owner.Combat.Health.OnChanged -= HandleHealth;
+        }
+
+        // ── 페이즈 전환 ─────────────────────────────────
+
+        /// <summary>
+        /// 문턱에 닿는 그 타격에서 바로 무적을 건다. 체력도 문턱에 세운다 —
+        /// 안 그러면 큰 한 방이 전환을 건너뛰고 보스를 그대로 눕힌다.
+        /// 여기는 피격 처리 도중이라 몸은 건드리지 않는다. 시작은 다음 틱에 <see cref="EnemyControl"/>이 부른다.
+        /// </summary>
+        private void HandleHealth(Energy health)
+        {
+            float ratio = patterns[shiftIndex].shiftHealthRatio;
+            if (ShiftPending || used[shiftIndex] || health.Ratio > ratio) return;
+
+            ShiftPending = true;
+            owner.Combat.AssistInvulnerable = true;
+            if (health.Ratio < ratio) health.SetRatio(ratio);
+        }
+
+        /// <summary>하던 것을 전부 끊고 전환 패턴을 시작한다. 노릴 대상이 없으면 못 하고, 다음 틱에 다시 시도한다.</summary>
+        public bool TryBeginShift(Entity patternTarget)
+        {
+            if (!ShiftPending || patternTarget == null) return false;
+
+            Cancel();
+            owner.Combat.ClearHitStun();
+            owner.Combat.ClearDebuffs();
+            owner.Combat.RecoverGuard();
+            owner.Physics.ResetInertia();
+            owner.ForceIdle();
+
+            ShiftPending = false;
+            if (!TryStart(shiftIndex, patternTarget))
+            {
+                owner.Combat.AssistInvulnerable = false;
+                return false;
+            }
+
+            IsShifting = true;
+            pulses = 0;
+            owner.Combat.AssistInvulnerable = true;
+            CombatEvents.RaisePhaseShift(owner.Combat, burst: false);
+            BattleLog.Log(LogCategory.State, $"<b>{name} 페이즈 전환</b> — '{Label(shiftIndex)}' 끝까지 무적", this);
+            return true;
+        }
+
+        private void TickPulse()
+        {
+            if (phaseTime < pulses * PulseInterval) return;
+            Shockwave(PulseRadius + PulseGrowth * pulses);
+            pulses++;
+        }
+
+        private void Shockwave(float radius)
+            => BattleVfxSink.Current?.Shockwave(owner.Physics.GroundPosition, owner.Physics.Height, radius, ShiftColor);
+
+        /// <summary>무적을 반드시 되돌린다. 발동이 끝나거나 중간에 정리될 때 모두 여기를 지난다.</summary>
+        private void EndShift()
+        {
+            if (!IsShifting) return;
+            IsShifting = false;
+            if (owner != null && owner.Combat != null) owner.Combat.AssistInvulnerable = false;
         }
 
         public bool TryStart(int index, Entity patternTarget)
@@ -220,6 +325,7 @@ namespace Prototype
                     // 시작할 때 정한 방향을 지킨다. 따라 돌지 않는다.
                     owner.Physics.Face(aim);
                     owner.Physics.Move(Vector3.zero, 0f);
+                    if (IsShifting) TickPulse();
                     break;
 
                 case EnemySpecialPhase.Active:
@@ -374,7 +480,10 @@ namespace Prototype
             float window = Mathf.Max(0f, p.active - Mathf.Max(0f, p.firstHitDelay));
             while (hitsFired < total && t >= HitTime(window, hitsFired, total))
             {
-                box.Begin(BuildHit(p));
+                if (p.replayClipPerHit && hitsFired > 0) PlayClip(p.activeClip, window / total);
+                // 전환은 때리는 게 아니라 밀어내는 것이다. 피해도, 몸에 튀는 타격 파편도 없다.
+                if (IsShifting) box.Begin(BuildHit(p), new SkillVfx { custom = true });
+                else box.Begin(BuildHit(p));
                 hitboxOpen = true;
                 hitboxCloseAt = phaseTime + Mathf.Max(0.01f, p.hitDuration);
                 hitsFired++;
@@ -407,7 +516,13 @@ namespace Prototype
                     CombatDebug.ActivateAction(this);
                     if (p.cancelOnContact) Wire(p);
                     ApplyBuffs(p);
-                    PlayClip(p.activeClip, p.active);
+                    if (IsShifting)
+                    {
+                        Shockwave(2f);
+                        Shockwave(3.2f);
+                        CombatEvents.RaisePhaseShift(owner.Combat, burst: true);
+                    }
+                    PlayClip(p.activeClip, p.replayClipPerHit ? p.active / Mathf.Max(1, p.hitCount) : p.active);
                     break;
 
                 case EnemySpecialPhase.Recovery:
@@ -448,7 +563,7 @@ namespace Prototype
         {
             HitData h = p.hit;
             float scale = p.damageScale > 0f ? p.damageScale : 1f;
-            h.damageData.damage = owner.Stats.GetValue(StatType.AttackPower, h.damageData.damage) * scale;
+            h.damageData.damage = IsShifting ? 0f : owner.Stats.GetValue(StatType.AttackPower, h.damageData.damage) * scale;
             return h;
         }
 
@@ -538,6 +653,8 @@ namespace Prototype
 
         private void Teardown()
         {
+            EndShift();
+
             Attack box = current >= 0 && current < Count ? Hitbox(patterns[current]) : null;
 
             if (wired)

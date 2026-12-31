@@ -123,6 +123,10 @@ namespace Prototype
         [SerializeField] private ShakeProfile basicShake = new ShakeProfile(0.08f, 0.1f, 0.15f);
         [SerializeField] private ShakeProfile skillShake = new ShakeProfile(0.3f, 0.25f, 0.5f);
 
+        [Header("흔들림 (보스 페이즈 전환)")]
+        [SerializeField] private ShakeProfile roarShake = new ShakeProfile(0.12f, 1f, 0f);
+        [SerializeField] private ShakeProfile burstShake = new ShakeProfile(0.55f, 0.5f, 0f);
+
         private float _shakeLeft, _shakeAmp, _shakeDur;
         private bool _pendingHit, _pendingBasic;
         private Vector3 _shakeOffset;
@@ -131,12 +135,14 @@ namespace Prototype
         {
             CombatEvents.OnAnyDamageDealt += OnDamage;
             CombatEvents.OnAnyBasicHitLanded += OnBasicHit;
+            CombatEvents.OnPhaseShift += OnPhaseShift;
         }
 
         private void OnDisable()
         {
             CombatEvents.OnAnyDamageDealt -= OnDamage;
             CombatEvents.OnAnyBasicHitLanded -= OnBasicHit;
+            CombatEvents.OnPhaseShift -= OnPhaseShift;
         }
 
         // 피해 이벤트가 먼저, 평타 이벤트가 같은 Attack 안에서 바로 뒤에 온다(Combat.Attack).
@@ -150,12 +156,18 @@ namespace Prototype
 
         private void OnBasicHit(Combat attacker, Combat victim, int swing) => _pendingBasic = true;
 
+        private void OnPhaseShift(Combat boss, bool burst) => StartShake(burst ? burstShake : roarShake);
+
         private void StartShake()
         {
             bool basic = _pendingBasic;
             _pendingHit = _pendingBasic = false;
 
-            ShakeProfile p = basic ? basicShake : skillShake;
+            StartShake(basic ? basicShake : skillShake);
+        }
+
+        private void StartShake(ShakeProfile p)
+        {
             if (!ShakeEnabled || Time.unscaledTime < p.next) return;
 
             // 더 센 흔들림이 진행 중이면 약한 걸로 덮지 않는다.

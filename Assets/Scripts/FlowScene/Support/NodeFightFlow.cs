@@ -36,6 +36,7 @@ namespace Prototype
 
             reward = choice;
             IsFighting = true;
+            AudioManager.Instance?.PlayBattleBgm();   // 전투 칸처럼 지도까지 이어진다
             BattleStartEffects.Fire();
             resultUI?.HideExitArrow();
 

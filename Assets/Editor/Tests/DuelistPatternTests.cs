@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Prototype.Tests
 {
     /// <summary>
-    /// 이벤트 싸움의 검객 — 회전 베기 패턴(<see cref="EnemyPatternAction"/>) 하나를 쓴다.
+    /// 이벤트 싸움의 검객 — 회전 베기 · 돌진 베기 · 연속 베기(<see cref="EnemyPatternAction"/>)를 쓰고, 가드가 있어 경직을 무시한다.
     /// 예고(멈춤 · "!" · 바닥 원)를 보고 피할 수 있어야 하므로, 예고 뒤에 자리를 옮기면 안 된다.
     /// </summary>
     public class DuelistPatternTests
@@ -25,7 +25,6 @@ namespace Prototype.Tests
         {
             var action = data.prefab.GetComponent<EnemyPatternAction>();
             Assert.That(action, Is.Not.Null, "검객에 패턴 실행기가 없다");
-            Assert.That(action.Count, Is.EqualTo(1), "브레인은 특수 0번만 고른다 — 패턴이 하나여야 한다");
             return action.Patterns[0];
         }
 
@@ -52,6 +51,35 @@ namespace Prototype.Tests
             Assert.That(data.specialRange, Is.GreaterThan(0f), "쓸 거리가 0이라 브레인이 안 고른다");
             Assert.That(data.specialRange, Is.LessThanOrEqualTo(radius),
                         $"쓰는 거리 {data.specialRange} > 맞는 반지름 {radius} — 못 맞히는 자리에서 휘두른다");
+        }
+
+        /// <summary>브레인의 규칙과 실행기의 패턴이 짝이 맞아야 한다 — 어긋나면 그 패턴만 조용히 안 나온다.</summary>
+        [Test]
+        public void EveryPattern_IsPickedByTheBrain_AndWarnsFirst()
+        {
+            EnemyData data = Load();
+            var brain = data.brain as BossBrainAsset;
+            Assert.That(brain, Is.Not.Null, "패턴을 골라 쓰는 브레인이 아니다");
+            Assert.That(brain.IsBoss, Is.False, "이벤트 칸의 검객은 보스가 아니다");
+
+            EnemyPattern[] patterns = data.prefab.GetComponent<EnemyPatternAction>().Patterns;
+            Assert.That(patterns.Length, Is.EqualTo(3));
+
+            for (int i = 0; i < patterns.Length; i++)
+            {
+                int index = i;
+                Assert.That(brain.patterns, Has.Some.Matches<BossBrainAsset.PatternRule>(r => r.index == index),
+                            $"'{patterns[i].label}'을 고르는 규칙이 없다");
+                Assert.That(patterns[i].telegraph, Is.GreaterThanOrEqualTo(0.4f), $"'{patterns[i].label}' 예고가 너무 짧다");
+                Assert.That(patterns[i].hitbox, Is.Not.Null, $"'{patterns[i].label}' 히트박스가 비었다 — 바닥 예고가 안 그려진다");
+            }
+        }
+
+        [Test]
+        public void Duelist_HasAGuard_ThatCanBeBroken()
+        {
+            Combat combat = Load().prefab.GetComponent<Combat>();
+            Assert.That(combat.HasGuard, Is.True, "가드가 없으면 슈퍼아머도 없다");
         }
 
         [Test]

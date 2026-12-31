@@ -70,6 +70,9 @@ namespace Prototype
         /// </summary>
         void Burst(Vector3 ground, float height, float radius, in SkillVfx style);
 
+        /// <summary>충격파 고리만. 폭발 그림 없이 바닥으로 퍼지는 힘을 보일 때 쓴다.</summary>
+        void Shockwave(Vector3 ground, float height, float radius, Color color);
+
         /// <summary>타격 파편. <paramref name="ground"/>는 바닥 좌표(y=0), <paramref name="height"/>는 터질 높이.</summary>
         void Impact(Vector3 ground, float height, Vector3 facing, float radius, in SkillVfx style);
 

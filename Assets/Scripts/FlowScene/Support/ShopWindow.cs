@@ -170,7 +170,7 @@ namespace Prototype
             }
 
             PartyHeal.Apply(healRatio);
-            AudioManager.Play(SfxId.Eat);
+            Sfx.Play(SfxId.Food);
             notice.text = $"음식을 먹었다 — 파티 체력 +{healRatio:0%}";
 
             PlayLog.Bought("음식", stock.FoodPrice);

@@ -14,7 +14,7 @@ namespace Prototype
     public abstract class RoomProp : MonoBehaviour
     {
         /// <summary>몸 정렬(<see cref="BeltScrollView"/>)과 같은 정밀도. 다르면 앞뒤가 뒤집힌다.</summary>
-        private const float SortingPrecision = 100f;
+        protected const float SortingPrecision = 100f;
 
         [Header("모양")]
         [Tooltip("차지하는 바닥. x = 가로, y = 깊이.")]

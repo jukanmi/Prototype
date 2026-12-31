@@ -239,6 +239,14 @@ namespace Prototype.Tests
 
                 var clip = s.state.motion as AnimationClip;
                 Assert.That(clip, Is.Not.Null, $"{s.state.name}: 클립이 안 물려 있다");
+                // 휘두르지 않는 패턴(격노의 포효)은 시트를 안 굽고 손으로 만든 클립이다. fps는 자유고 길이만 맞으면 된다.
+                if (!match.Value.sheet.StartsWith("Attack"))
+                {
+                    Assert.That(clip.length, Is.EqualTo(match.Value.active).Within(0.02f),
+                                $"{s.state.name}: 클립 길이와 발동 길이가 다르다");
+                    continue;
+                }
+
                 // 4프레임(0 ~ active)을 ActiveFps(= 3 / active)로 굽기 때문에 마지막 홀드 샘플 1프레임이 더해져 length = active + 1 / ActiveFps.
                 float expectedLength = match.Value.active + 1f / match.Value.ActiveFps;
                 Assert.That(clip.frameRate, Is.EqualTo(match.Value.ActiveFps).Within(0.01f),

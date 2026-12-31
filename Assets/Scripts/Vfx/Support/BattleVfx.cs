@@ -81,6 +81,16 @@ namespace Prototype
             }
         }
 
+        /// <summary>충격파 고리만. 시전 그림은 자기 색(파랑)을 고집해 다른 색 연출에 섞이면 튄다.</summary>
+        public static void Shockwave(Vector3 ground, float height, float radius, Color color)
+        {
+            VfxClip wave = Library != null ? Library.shock : null;
+            if (!Enabled || radius <= 0f || wave == null || !wave.IsValid) return;
+
+            VfxRunner r = VfxRunner.Instance;
+            if (r != null) r.SpawnSprite(wave, ground, height, Vector3.right, radius * 1.5f, color);
+        }
+
         /// <summary>타격. 실제로 맞았을 때만 부른다.</summary>
         public static void Impact(Vector3 ground, float height, Vector3 facing, float radius,
                                   in SkillVfx style = default)
@@ -171,6 +181,9 @@ namespace Prototype
 
             public void Burst(Vector3 ground, float height, float radius, in SkillVfx style)
                 => BattleVfx.Burst(ground, height, radius, in style);
+
+            public void Shockwave(Vector3 ground, float height, float radius, Color color)
+                => BattleVfx.Shockwave(ground, height, radius, color);
 
             public void Impact(Vector3 ground, float height, Vector3 facing, float radius, in SkillVfx style)
                 => BattleVfx.Impact(ground, height, facing, radius, in style);

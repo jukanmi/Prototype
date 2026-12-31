@@ -588,14 +588,14 @@ MonoBehaviour:
   - label: "\uACA9\uB178"
     chargeTime: 0
     chargeClip: 
-    telegraph: 0.6
+    telegraph: 1.1
     active: 0.4
     recovery: 0.6
     firstHitDelay: 0
     hitCount: 1
     hitDuration: 0.22
     damageScale: 0.8
-    hitbox: {fileID: 8781116491409578958}
+    hitbox: {fileID: 6619083006190313644}
     hit:
       damageData:
         damage: 10
@@ -610,8 +610,8 @@ MonoBehaviour:
       canOtg: 0
       mode: 2
       fixedDir: {x: 0, y: 0, z: 1}
-      pushDistance: 1.25
-      airborneHeight: 0.266667
+      pushDistance: 4.5
+      airborneHeight: 0.8
       aerialAirborneHeight: 0
       capAirborne: 0
       pullAnchorRatio: 0
@@ -641,6 +641,7 @@ MonoBehaviour:
     moveSpeedScale: 1.2
     attackIntervalScale: 0.7
     once: 1
+    shiftHealthRatio: 0.5
   - label: "\uD6A1\uBCA0\uAE30"
     chargeTime: 2.4
     chargeClip: Pattern_Sweep_Hold

@@ -189,6 +189,15 @@ namespace Prototype
         /// <summary>Enter · 게임패드 남쪽 — 모달에서 지금 칸을 고른다.</summary>
         public bool UiSubmitPressed => submitAction.WasPressedThisFrame();
 
+        /// <summary>이 프레임에 왼쪽 버튼을 눌렀는가와 그 화면 자리. 버튼 소리(<see cref="SfxPlayer"/>)가 쓴다. 메뉴에는 입력 몸이 없을 수 있어 static이다.</summary>
+        public static bool TryGetPointerPress(out Vector2 position)
+        {
+            Mouse mouse = Mouse.current;
+            bool pressed = mouse != null && mouse.leftButton.wasPressedThisFrame;
+            position = pressed ? mouse.position.ReadValue() : Vector2.zero;
+            return pressed;
+        }
+
         /// <summary>ESC · 게임패드 B — 창 닫기 · 뒤로.</summary>
         public bool CancelPressed => cancelAction.WasPressedThisFrame();
 

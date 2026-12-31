@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b83af488a9fc374f904d00fc7551a9e, type: 3}
+  m_Name: Brain_Duelist
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.BossBrainAsset
+  isBoss: 0
+  patterns:
+  - label: "\uB3CC\uC9C4 \uBCA0\uAE30"
+    index: 1
+    minRange: 2.4
+    maxRange: 6.5
+    cooldown: 5
+    maxHealthRatio: 0
+  - label: "\uC5F0\uC18D \uBCA0\uAE30"
+    index: 2
+    minRange: 0
+    maxRange: 1.8
+    cooldown: 4
+    maxHealthRatio: 0
+  - label: "\uD68C\uC804 \uBCA0\uAE30"
+    index: 0
+    minRange: 0
+    maxRange: 2
+    cooldown: 5
+    maxHealthRatio: 0

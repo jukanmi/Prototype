@@ -303,6 +303,9 @@ namespace Prototype
             // 이미 닫혔다(한 프레임의 클릭 + 키가 두 번 부른다), 또는 이 창을 연 그 키다.
             if (current != this || Time.frameCount == openedFrame) return;
 
+            // 키 · 클릭이 모두 여기로 온다. 클릭은 누를 때 이미 났을 수 있는데, 겹치면 SfxPlayer 의 최소 간격이 하나만 남긴다.
+            Sfx.Play(SfxId.MenuPick);
+
             if (++index < lines.Length) { ShowPage(); return; }
 
             // 잠금을 먼저 풀고 부른다. 거꾸로면 이어서 연 창(제단 등)이 건 잠금을 이 창이 닫히며 풀어 버린다.
@@ -315,6 +318,7 @@ namespace Prototype
             if (current != this || Time.frameCount == openedFrame) return;
             if (i < 0 || i >= choices.Count || !choices[i].Enabled) return;
 
+            Sfx.Play(SfxId.MenuPick);
             Close();
             onPick?.Invoke(i);
         }

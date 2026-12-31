@@ -25,6 +25,9 @@ namespace Prototype
                  "채우면 지도 · 보상을 거치지 않고 그 씬을 바로 열고, 지면 결과창 없이 같은 씬을 다시 연다.")]
         [SerializeField] private string tutorialNextScene = "";
 
+        [Tooltip("파괴물 하나를 부쉈을 때 음식이 나올 확률. 회복량은 이 노드의 클리어 보상 표를 따른다. 0이면 안 나온다.")]
+        [SerializeField, Range(0f, 1f)] private float breakableFoodChance = 0.25f;
+
         /// <summary>튜토리얼 씬인가. 지도 칸 없이 씬끼리 줄지어 이어진다.</summary>
         private bool IsTutorial => !string.IsNullOrWhiteSpace(tutorialNextScene);
 
@@ -103,9 +106,33 @@ namespace Prototype
         /// <summary>이 칸이 런의 마지막이다 — 이기면 다음 칸이 없다.</summary>
         private bool RunEndsHere => flowEnabled && !IsTutorial && GameManager.Instance != null && !GameManager.Instance.HasNextNode;
 
-        private void OnEnable() => AssaultEditGate.Register(this);
+        private void OnEnable()
+        {
+            AssaultEditGate.Register(this);
+            BreakableProp.Broken += HandlePropBroken;
+        }
 
-        private void OnDisable() => AssaultEditGate.Unregister(this);
+        private void OnDisable()
+        {
+            AssaultEditGate.Unregister(this);
+            BreakableProp.Broken -= HandlePropBroken;
+        }
+
+        private void HandlePropBroken(BreakableProp prop)
+        {
+            if (UnityEngine.Random.value < breakableFoodChance)
+                ClearLoot.DropFoodAt(prop.transform.position, FoodHealRatio());
+        }
+
+        /// <summary>이 노드의 음식 하나가 회복하는 비율. 지도를 안 거친 씬이면 표의 기본값이다.</summary>
+        private static float FoodHealRatio()
+        {
+            GameManager gm = GameManager.Instance;
+            NodeReward reward = gm != null && gm.RunStage != null && gm.CurrentNode != null
+                ? gm.RunStage.RewardOf(gm.CurrentNode.Kind)
+                : null;
+            return (reward?.food ?? new FoodDropTable()).healRatio;
+        }
 
         private void Start()
         {
@@ -369,7 +396,7 @@ namespace Prototype
 
             if (result.RelicAutoTaken)
             {
-                AudioManager.Play(SfxId.RelicPick);
+                Sfx.Play(SfxId.Pickup);
                 LootPickup.Popup(at, $"유물 — {result.Relic.Label}", UiTheme.Gold);
                 Debug.Log($"[Battle] 클리어 보상 유물 — {result.Relic.Label} ({result.Relic.rarity})");
             }
@@ -421,7 +448,7 @@ namespace Prototype
             // 몸이 아직 씬에 있을 때 찍는다. 전환이 시작되면 물어볼 곳이 없다.
             CapturePartyState();
 
-            if (!GameManager.Instance.CompleteNodeAndReturnToMap(SceneName, OnReturnedToMap)) return;
+            if (!GameManager.Instance.CompleteNodeAndReturnToMap(SceneName)) return;
 
             isExiting = true;   // 전환이 끝날 때까지 이 씬의 판정을 멈춘다
             CleanupStage();
@@ -557,8 +584,8 @@ namespace Prototype
         }
 
         /// <summary>
-        /// 지도 씬이 올라온 뒤 도는 콜백. 이 시점에 this 는 이미 파괴돼 있다.
-        /// 지도는 메뉴 곡이다 — 전투 곡이 계속 돌면 "아직 싸우는 중"으로 들린다.
+        /// 런을 처음부터 다시 열어 지도 씬이 올라온 뒤 도는 콜백. 이 시점에 this 는 이미 파괴돼 있다.
+        /// 칸을 깨고 지도로 갈 때는 부르지 않는다 — 전투 곡이 끊기지 않고 다음 칸을 고를 때까지 이어진다.
         /// </summary>
         private static void OnReturnedToMap()
         {

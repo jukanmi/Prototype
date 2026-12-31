@@ -170,6 +170,14 @@ namespace Prototype
 
         // ── 음식 ────────────────────────────────────────
 
+        /// <summary>부서진 파괴물 자리에 음식 하나(<see cref="BattleSceneController"/>가 확률을 굴린다). 싸우는 중에도 먹을 수 있다.</summary>
+        public static void DropFoodAt(Vector3 at, float healRatio)
+        {
+            at.y = 0f;
+            DropFood(new[] { at }, 1, healRatio, LootArt.Get());
+            Debug.Log($"[Loot] 파괴물 — 음식 @ {at}");
+        }
+
         private static void DropFood(Vector3[] seats, int count, float healRatio, LootArt art)
         {
             Sprite sprite = art != null ? (art.food != null ? art.food : art.coin) : null;
@@ -184,8 +192,8 @@ namespace Prototype
 
         private static void EatFood(LootPickup food, float healRatio)
         {
+            Sfx.Play(SfxId.Food);
             PartyHeal.Apply(healRatio);
-            AudioManager.Play(SfxId.Eat);
             LootPickup.Popup(food.transform.position, $"체력 +{healRatio:0%}", FoodTextColor);
 
             Debug.Log($"[Loot] 음식 — 파티 체력 +{healRatio:0%}");
@@ -205,9 +213,9 @@ namespace Prototype
 
         private static void PickScroll(LootPickup picked, ScrollData scroll)
         {
+            Sfx.Play(SfxId.ScrollPick);
             RunProgression.Current.AddScroll(scroll);
             PlayLog.ScrollGained(scroll.Label);
-            AudioManager.Play(SfxId.ScrollPick);
             LootPickup.Popup(picked.transform.position, $"{scroll.Label} 획득 — {ScrollText.Trigger(scroll)}에 발동", UiTheme.Buff);
 
             Debug.Log($"[Loot] 스크롤 — {scroll.Label}");
@@ -230,7 +238,7 @@ namespace Prototype
 
             if (result == RelicSwapResult.Replaced)
             {
-                AudioManager.Play(SfxId.RelicPick);
+                Sfx.Play(SfxId.Pickup);
                 LootPickup.Popup(picked.transform.position, $"유물 — {relic.Label}", UiTheme.Gold);
             }
 
@@ -255,8 +263,8 @@ namespace Prototype
 
         private static void PickGold(LootPickup coin, int gold)
         {
+            Sfx.Play(SfxId.Gold);
             RunProgression.Current.AddGold(gold);
-            AudioManager.Play(SfxId.Coin);
             LootPickup.Popup(coin.transform.position, $"+{gold} 골드", GoldTextColor);
 
             Debug.Log($"[Loot] 금화 — 골드 +{gold} (누적 {RunProgression.Current.Gold})");
@@ -282,7 +290,7 @@ namespace Prototype
                 return;
             }
 
-            AudioManager.Play(SfxId.ChestOpen);
+            Sfx.Play(SfxId.ChestOpen);
 
             Vector3 from = box.transform.position;
             Vector3[] seats = ClearLootRules.SkillRow(from, room, exitLine, offers.Count);
@@ -323,10 +331,10 @@ namespace Prototype
         private static void PickSkill(LootPickup picked, List<LootPickup> group)
         {
             SkillData skill = picked.Skill;
+            Sfx.Play(SfxId.SkillPick);
 
             // 보유 스킬에 넣으면 평타 발동 엔진이 RunProgression을 직접 읽어 다음 평타부터 즉시 발동 후보가 된다.
             RunProgression.Current.AcquireSkill(new SkillOffer { data = skill });
-            AudioManager.Play(SfxId.SkillPick);
 
             LootPickup.Popup(picked.transform.position, $"{skill.skillName} 획득", SkillTextColor);
             BattleLog.Log(LogCategory.State,

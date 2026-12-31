@@ -96,7 +96,10 @@ namespace Prototype
         /// <summary>지금 칸을 고른다. 잠겨 있으면 아무 일도 없다.</summary>
         public void Pick()
         {
-            if (IsEnabled(cursor)) items[cursor].pick?.Invoke();
+            if (!IsEnabled(cursor)) return;
+
+            Sfx.Play(SfxId.MenuPick);
+            items[cursor].pick?.Invoke();
         }
 
         // ── 이동 ────────────────────────────────────────
@@ -152,7 +155,10 @@ namespace Prototype
             cursor = next;
 
             PlaceFrame();
-            if (previous != next) Moved?.Invoke(previous, next);
+            if (previous == next) return;
+
+            if (previous != MenuCursor.None) Sfx.Play(SfxId.MenuMove);   // 창이 열리며 첫 칸에 서는 것은 이동이 아니다
+            Moved?.Invoke(previous, next);
         }
 
         // ── 그리기 ──────────────────────────────────────

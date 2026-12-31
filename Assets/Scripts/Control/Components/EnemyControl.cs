@@ -88,6 +88,9 @@ namespace Prototype
         /// <summary>특수 행동 실행기. Entity 하나에 하나만 붙는다(<see cref="IEnemySpecialAction"/>).</summary>
         private IEnemySpecialAction special;
 
+        /// <summary>페이즈 전환을 가진 실행기. 특수 행동이 다른 종류면 null이다.</summary>
+        private EnemyPatternAction phases;
+
         /// <summary>패턴별 남은 쿨. 크기는 실행기가 가진 패턴 수와 같다.</summary>
         private float[] specialTimers;
 
@@ -107,6 +110,7 @@ namespace Prototype
             base.Awake();
 
             special = GetComponent<IEnemySpecialAction>();
+            phases = special as EnemyPatternAction;
 
             // 패턴이 MaxSpecials를 넘으면 비트마스크로 준비 상태를 못 전한다.
             // 잘라 쓰면 뒤쪽 패턴이 영영 안 나오므로 조용히 넘기지 않는다.
@@ -235,6 +239,23 @@ namespace Prototype
 
             for (int i = 0; i < specialTimers.Length; i++)
                 specialTimers[i] -= dt;
+
+            // 페이즈 전환이 제일 먼저다. 무방비 · 경직 · 하던 공격을 전부 끊고 들어가고, 도는 동안은 아무것도 못 끊는다.
+            if (phases != null && (phases.ShiftPending || phases.IsShifting))
+            {
+                if (phases.ShiftPending)
+                {
+                    ReleaseAttackToken();
+                    Retarget();
+
+                    // 브레인을 안 거치고 시작했으니 쿨도 여기서 태운다. 안 태우면 브레인이 이미 쓴 격노를
+                    // 매번 1순위로 고르고 거절당해, 2페이즈 내내 아무 공격도 못 한다.
+                    if (phases.TryBeginShift(target)) specialTimers[phases.ShiftIndex] = float.PositiveInfinity;
+                }
+
+                phases.Tick(dt);
+                return;
+            }
 
             // 가드브레이크는 완전 무방비다. 경직만으로는 부족하다 —
             // 경직이 풀리는 순간 다시 휘두르면 무방비 구간이 아니게 된다.

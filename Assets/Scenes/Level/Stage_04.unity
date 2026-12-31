@@ -1430,6 +1430,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Prototype.TrapProp
   size: {x: 2, y: 1.2}
   view: {fileID: 0}
+  plateSprite: {fileID: 21300000, guid: 9d86d5b5867e49f48aa784079f3fbaf1, type: 3}
+  glowSprite: {fileID: 21300000, guid: 8a8f74d784c545fd883e3adc867412c1, type: 3}
+  spikeTipSprite: {fileID: 21300000, guid: ac1aac8d9624451dbaea7ffb739490f6, type: 3}
+  spikeUpSprite: {fileID: 21300000, guid: 874af467593442159965d95fb52ed1d7, type: 3}
   idleSeconds: 2
   telegraphSeconds: 0.8
   activeSeconds: 0.6
@@ -1489,6 +1493,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Prototype.TrapProp
   size: {x: 2, y: 1.2}
   view: {fileID: 0}
+  plateSprite: {fileID: 21300000, guid: 9d86d5b5867e49f48aa784079f3fbaf1, type: 3}
+  glowSprite: {fileID: 21300000, guid: 8a8f74d784c545fd883e3adc867412c1, type: 3}
+  spikeTipSprite: {fileID: 21300000, guid: ac1aac8d9624451dbaea7ffb739490f6, type: 3}
+  spikeUpSprite: {fileID: 21300000, guid: 874af467593442159965d95fb52ed1d7, type: 3}
   idleSeconds: 2
   telegraphSeconds: 0.8
   activeSeconds: 0.6

@@ -181,6 +181,15 @@ namespace Prototype
 
             GuardM.Configure(maxGuard, guardBreakDuration);
         }
+
+        /// <summary>가드를 가득 채우고, 깨져 있었으면 바로 일으킨다. 보스의 페이즈 전환이 쓴다.</summary>
+        public void RecoverGuard()
+        {
+            bool wasBroken = IsGuardBroken;
+            GuardM.Configure(maxGuard, guardBreakDuration);
+            if (wasBroken) OnGuardBreakChanged?.Invoke(false);
+        }
+
         /// <summary>지금 걸려 있는 지속 상태. 화면 표시(<see cref="StatusEffectBar"/>)와 스킬 효과가 같이 본다.</summary>
         public StatusEffects Statuses => statuses;
 

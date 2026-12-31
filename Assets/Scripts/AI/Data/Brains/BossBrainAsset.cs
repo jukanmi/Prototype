@@ -10,7 +10,10 @@ namespace Prototype
     [CreateAssetMenu(menuName = "Prototype/Enemy Brain/Boss", fileName = "Brain_Boss")]
     public class BossBrainAsset : EnemyBrainAsset
     {
-        public override bool IsBoss => true;
+        [Tooltip("보스로 치는가. 끄면 패턴을 고르는 규칙만 쓴다 — 패턴이 여럿인 중간 적(검객)이 끈다.")]
+        [SerializeField] private bool isBoss = true;
+
+        public override bool IsBoss => isBoss;
 
         /// <summary>패턴 하나를 언제 쓸지의 조건. 실행 방법은 <see cref="EnemyPattern"/>이 갖는다.</summary>
         [Serializable]

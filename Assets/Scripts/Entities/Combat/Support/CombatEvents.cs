@@ -46,6 +46,15 @@ namespace Prototype
         /// </summary>
         public static event Action<Entity, SkillData, Entity> OnAnySkillCast;
 
+        /// <summary>투사체가 <b>날아가기 시작했다</b>(<see cref="Projectile.Launch"/>). 인자는 (쏜 쪽, 도착해서 터지는 투척물인가) 순이다.</summary>
+        public static event Action<Combat, bool> OnAnyProjectileLaunched;
+
+        /// <summary>반경 판정이 <b>터졌다</b>(<see cref="EffectUtil.AreaStrike"/>). 맞은 대상이 없어도 온다. 인자는 (시전자, 반경) 순이다.</summary>
+        public static event Action<Combat, float> OnAnyAreaStrike;
+
+        /// <summary>보스의 페이즈가 넘어간다. 인자는 (보스, 터지는 순간인가) 순이다 — 포효를 시작할 때 거짓으로 한 번, 충격파가 터질 때 참으로 한 번 온다.</summary>
+        public static event Action<Combat, bool> OnPhaseShift;
+
         /// <summary>
         /// Enter Play Mode Options가 Domain Reload를 끄고 있어 static이 살아남는다.
         /// 리셋하지 않으면 지난 세션의 파괴된 구독자가 계속 호출된다(BattleRegistry와 같은 이유).
@@ -58,6 +67,9 @@ namespace Prototype
             OnAnyBasicHitLanded = null;
             OnAnyDamageDealt = null;
             OnAnySkillCast = null;
+            OnAnyProjectileLaunched = null;
+            OnAnyAreaStrike = null;
+            OnPhaseShift = null;
         }
 
         // ── 쏘는 쪽 (Combat 전용) ─────────────────────────
@@ -74,6 +86,13 @@ namespace Prototype
 
         internal static void RaiseSkillCast(Entity caster, SkillData data, Entity target = null)
             => OnAnySkillCast?.Invoke(caster, data, target);
+
+        internal static void RaiseProjectileLaunched(Combat attacker, bool thrown)
+            => OnAnyProjectileLaunched?.Invoke(attacker, thrown);
+
+        internal static void RaiseAreaStrike(Combat attacker, float radius) => OnAnyAreaStrike?.Invoke(attacker, radius);
+
+        internal static void RaisePhaseShift(Combat boss, bool burst) => OnPhaseShift?.Invoke(boss, burst);
 
         internal static void RaiseDamageDealt(Combat attacker, Combat victim, float dealt)
             => OnAnyDamageDealt?.Invoke(attacker, victim, dealt);

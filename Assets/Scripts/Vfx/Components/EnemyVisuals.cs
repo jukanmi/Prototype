@@ -224,6 +224,13 @@ namespace Prototype
                     continue;
                 }
 
+                if (e.Combat.AssistInvulnerable)
+                {
+                    Draw(Take(n), e, CombatStateVisuals.InvulnerableLabel, new Color(1f, 0.42f, 0.3f));
+                    n++;
+                    continue;
+                }
+
                 if (e.Combat.IsSuperArmored)
                 {
                     Draw(Take(n), e, CombatStateVisuals.SuperArmorLabel, new Color(1f, 0.820f, 0.400f));

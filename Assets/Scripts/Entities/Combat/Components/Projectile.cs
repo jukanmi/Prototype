@@ -153,6 +153,8 @@ namespace Prototype
             live = true;
             UpdateView();
 
+            CombatEvents.RaiseProjectileLaunched(attacker, detonateOnArrival);
+
             BattleLog.Log(LogCategory.Skill,
                 $"  └ 투사체 발사 {BattleLog.Name(attacker)} dir={direction} 속도 {speed:0.#} 사거리 {range:0.#} 관통 {pierce}" +
                 (detonateOnArrival ? " · 도착 폭발" : ""), this);

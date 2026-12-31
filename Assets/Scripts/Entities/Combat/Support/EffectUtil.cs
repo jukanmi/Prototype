@@ -31,6 +31,8 @@ namespace Prototype
         {
             if (attacker == null || radius <= 0f) return 0;
 
+            CombatEvents.RaiseAreaStrike(attacker, radius);
+
             // in 파라미터는 람다에 캡처할 수 없으므로 미리 꺼내 둔다.
             HitData blast = hit.WithOrigin(center);
             SkillVfx vfx = style;

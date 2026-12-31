@@ -94,6 +94,7 @@ namespace Prototype
 
             if (!string.IsNullOrEmpty(title))
             {
+                Sfx.Play(SfxId.Victory);   // 제목이 없으면 싸움 없는 칸의 출구 안내다
                 Text titleText = UiKit.CreateText(arrowRoot, "Title", title, UiTheme.Size.Heading, VictoryColor);
                 UiKit.Place(titleText, new Vector2(0.5f, 0.5f), new Vector2(0f, 78f), new Vector2(260f, 40f));
             }
@@ -145,6 +146,7 @@ namespace Prototype
 
         public void ShowAllClear(Action menu)
         {
+            Sfx.Play(SfxId.Victory);
             onMenu = menu;
 
             UiKit.ModalParts m = BuildPanel("모든 스테이지 클리어", VictoryColor, "보스를 쓰러뜨렸다.");
@@ -158,6 +160,7 @@ namespace Prototype
 
         public void ShowDefeat(Action retry, Action menu)
         {
+            Sfx.Play(SfxId.Defeat);
             onRetry = retry;
             onMenu = menu;
 

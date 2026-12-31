@@ -180,7 +180,7 @@ namespace Prototype
             PartyBodies.Capture();
             Transition(gm =>
             {
-                if (gm.CompleteNodeAndReturnToMap(SceneName, PlayMenuBgm)) return true;
+                if (gm.CompleteNodeAndReturnToMap(SceneName)) return true;
 
                 // 들어가 있는 노드가 없다 — 지도를 안 거치고 이 씬이 떴다. 갇히지 않게 마을로 보낸다.
                 if (gm.CurrentNode != null || !gm.ReturnToLobby(SceneName, PlayMenuBgm)) return false;
