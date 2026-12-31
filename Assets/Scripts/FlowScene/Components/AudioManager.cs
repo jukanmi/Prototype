@@ -87,8 +87,19 @@ namespace Prototype
         /// Combat 의 static 이벤트를 문다. 시전자를 모르는 관전자 자리라 여기가 맞다 —
         /// 스킬 · 투사체 · 장판 어느 경로로 맞든 Combat.Attack 한 곳을 지나간다.
         /// </summary>
-        private void OnEnable()  => CombatEvents.OnAnyHitLanded += HandleAnyHitLanded;
-        private void OnDisable() => CombatEvents.OnAnyHitLanded -= HandleAnyHitLanded;
+        private void OnEnable()
+        {
+            CombatEvents.OnAnyHitLanded += HandleAnyHitLanded;
+            BreakableProp.Struck += HandlePropStruck;
+            BreakableProp.Broken += HandlePropBroken;
+        }
+
+        private void OnDisable()
+        {
+            CombatEvents.OnAnyHitLanded -= HandleAnyHitLanded;
+            BreakableProp.Struck -= HandlePropStruck;
+            BreakableProp.Broken -= HandlePropBroken;
+        }
 
         private void OnDestroy()
         {
@@ -140,6 +151,21 @@ namespace Prototype
             interactSource.pitch = Random.Range(entry.pitch.x, entry.pitch.y);
             interactSource.PlayOneShot(clip, entry.volume);
         }
+
+        // ── 파괴물 ───────────────────────────────────────
+        // 파괴물은 Combat이 아니라 적중 알림(OnAnyHitLanded)을 안 울린다. 따로 듣는다.
+
+        private float lastPropTime = float.NegativeInfinity;
+
+        private void HandlePropStruck(BreakableProp prop)
+        {
+            // 광역기가 한 프레임에 여러 개를 때려도 한 번만 난다. 타격음과 같은 이유다.
+            if (Time.unscaledTime - lastPropTime < hitSfxInterval) return;
+            lastPropTime = Time.unscaledTime;
+            PlayEntry(SfxId.PropHit);
+        }
+
+        private void HandlePropBroken(BreakableProp prop) => PlayEntry(SfxId.PropBreak);
 
         // ── 타격음 ───────────────────────────────────────
 

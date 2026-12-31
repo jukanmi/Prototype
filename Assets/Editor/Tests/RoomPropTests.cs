@@ -115,9 +115,11 @@ namespace Prototype.Tests
         public void Breakable_BreaksOnce_WhenHealthRunsOut()
         {
             BreakableProp crate = Prop<BreakableProp>(Vector3.zero);
-            int broken = 0;
+            int broken = 0, struck = 0;
             System.Action<BreakableProp> count = p => { if (p == crate) broken++; };
+            System.Action<BreakableProp> countStruck = p => { if (p == crate) struck++; };
             BreakableProp.Broken += count;
+            BreakableProp.Struck += countStruck;
 
             try
             {
@@ -132,10 +134,12 @@ namespace Prototype.Tests
 
                 Assert.That(crate.Hit(in hit, null), Is.False, "부서진 뒤에도 투사체를 먹는다");
                 Assert.That(broken, Is.EqualTo(1));
+                Assert.That(struck, Is.EqualTo(1), "맞는 소리는 안 부서진 한 대에만 난다");
             }
             finally
             {
                 BreakableProp.Broken -= count;
+                BreakableProp.Struck -= countStruck;
             }
         }
 

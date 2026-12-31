@@ -44,3 +44,14 @@ MonoBehaviour:
     clips: []
     volume: 1
     pitch: {x: 1, y: 1}
+  - id: 6
+    clips:
+    - {fileID: 8300000, guid: 3b6bba63a07b4b869d0462331bb372f9, type: 3}
+    - {fileID: 8300000, guid: 67ad4949cd7c4d0aa1b240bd193185be, type: 3}
+    volume: 0.9
+    pitch: {x: 0.92, y: 1.08}
+  - id: 7
+    clips:
+    - {fileID: 8300000, guid: afd362f1d17d4753ade55fe3b3717873, type: 3}
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}

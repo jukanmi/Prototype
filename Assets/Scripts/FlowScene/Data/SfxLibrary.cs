@@ -12,6 +12,8 @@ namespace Prototype
         ScrollPick,
         SkillPick,
         RelicPick,
+        PropHit,
+        PropBreak,
     }
 
     /// <summary>상황 하나에 나는 소리.</summary>

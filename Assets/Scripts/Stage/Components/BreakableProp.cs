@@ -21,7 +21,14 @@ namespace Prototype
         public static event Action<BreakableProp> Broken;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => Broken = null;
+        private static void ResetStatics()
+        {
+            Broken = null;
+            Struck = null;
+        }
+
+        /// <summary>맞았지만 아직 안 부서졌다. 부서지는 마지막 한 대는 <see cref="Broken"/>만 울린다.</summary>
+        public static event Action<BreakableProp> Struck;
 
         [Tooltip("높이.")]
         [SerializeField, Min(0.1f)] private float height = 1.2f;
@@ -88,6 +95,7 @@ namespace Prototype
                 flashLeft = FlashSeconds;
             }
 
+            Struck?.Invoke(this);
             return true;
         }
 
