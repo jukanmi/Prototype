@@ -118,7 +118,7 @@ namespace Prototype.Tests
             yield return PartyReady();
             yield return SturdyEnemy(_ => { });
 
-            var tactic = Object.FindAnyObjectByType<BulletTimeController>();
+            var tactic = Object.FindAnyObjectByType<CombatCoordinator>();
             List<SkillData> pool = tactic.AvailableSkillPool();
             Assert.That(pool.Count, Is.EqualTo(20), "보상 후보 수");
             Assert.That(pool.Where(s => s.phase == SkillPhase.None).Select(s => s.name), Is.Empty, "옛 스킬이 보상에 섞였다");
@@ -157,7 +157,7 @@ namespace Prototype.Tests
             Enemy victim = null;
             yield return SturdyEnemy(e => victim = e);
 
-            var tactic = Object.FindAnyObjectByType<BulletTimeController>();
+            var tactic = Object.FindAnyObjectByType<CombatCoordinator>();
             float dealt = 0f;
             void Count(Combat from, Combat to, float amount)
             {
