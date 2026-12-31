@@ -49,6 +49,24 @@ MonoBehaviour:
   - minNodes: 2
     maxNodes: 2
     candidates:
+    - scene: S01_N04
+      kind: 0
+      weight: 1000
+    - scene: Node_Event
+      kind: 4
+      weight: 1
+    - scene: Node_Event_Fight
+      kind: 4
+      weight: 1
+    - scene: Node_Event_Camp
+      kind: 4
+      weight: 1
+    roomPercentMin: 0
+    roomPercentMax: 0
+    maxWaves: 0
+  - minNodes: 2
+    maxNodes: 2
+    candidates:
     - scene: Node_Event
       kind: 4
       weight: 1

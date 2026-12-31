@@ -26,6 +26,7 @@ namespace Prototype.Tests
         private const string N02B = "Assets/Scenes/Level/S01_N02B.unity";
         private const string N03A = "Assets/Scenes/Level/S01_N03A.unity";
         private const string N03B = "Assets/Scenes/Level/S01_N03B.unity";
+        private const string N04 = "Assets/Scenes/Level/S01_N04.unity";
         private const string Tutorial3 = "Assets/Scenes/Tutorial/Tutorial_03.unity";
         private const string BossStage = "Assets/Scenes/Level/Stage_Boss.unity";
 
@@ -50,7 +51,7 @@ namespace Prototype.Tests
                 EditorSceneManager.OpenScene(reopen, OpenSceneMode.Single);
         }
 
-        // ── 1 ~ 3층 ──────────────────────────────────────
+        // ── 1 ~ 4층 ──────────────────────────────────────
 
         /// <summary>1층이 웨이브 3개를 다 내보내고 끝나는지.</summary>
         [UnityTest]
@@ -100,6 +101,16 @@ namespace Prototype.Tests
             yield return new EnterPlayMode();
             yield return PartyReady();
             yield return RunEveryWave(2);
+        }
+
+        /// <summary>4층 전투 — 사냥개가 섞이고, 둘째 아레나에서 웨이브 둘이 잇달아 나온다.</summary>
+        [UnityTest]
+        public IEnumerator FourthFloor_RunsAllThreeWaves()
+        {
+            Open(N04);
+            yield return new EnterPlayMode();
+            yield return PartyReady();
+            yield return RunEveryWave(3);
         }
 
         /// <summary>적은 나오는 대로 잡고, 문이 열리면 다음 아레나로 옮긴다. 저작한 마릿수가 다 나와야 한다.</summary>

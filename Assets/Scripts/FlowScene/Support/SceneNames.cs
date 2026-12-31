@@ -51,6 +51,9 @@ namespace Prototype
         public const string NodeN03A = "S01_N03A";
         public const string NodeN03B = "S01_N03B";
 
+        /// <summary>N04 = 4층의 전투 칸. 웨이브 3개에 사냥개가 처음 나온다. 같은 층의 다른 갈래는 이벤트 칸이다.</summary>
+        public const string NodeN04 = "S01_N04";
+
         /// <summary>
         /// 런 지도. 전투를 이기면 여기로 돌아와 다음 칸을 고른다.
         /// 이 씬만 단독으로 실행하면 미리보기로 돈다. 파일은 <c>Assets/Scenes/RunMap.unity</c>.
