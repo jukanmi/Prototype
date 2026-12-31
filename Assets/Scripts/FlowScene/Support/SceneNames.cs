@@ -43,6 +43,10 @@ namespace Prototype
         /// </summary>
         public const string NodeN01 = "S01_N01";
 
+        /// <summary>N02 = 2층 두 갈래. A는 아레나 → 통로 → 아레나, B는 아레나 하나에 강화 고블린이 나온다.</summary>
+        public const string NodeN02A = "S01_N02A";
+        public const string NodeN02B = "S01_N02B";
+
         /// <summary>
         /// 런 지도. 전투를 이기면 여기로 돌아와 다음 칸을 고른다.
         /// 이 씬만 단독으로 실행하면 미리보기로 돈다. 파일은 <c>Assets/Scenes/RunMap.unity</c>.

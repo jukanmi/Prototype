@@ -25,15 +25,15 @@ MonoBehaviour:
   - minNodes: 2
     maxNodes: 2
     candidates:
-    - scene: Stage_02
+    - scene: S01_N02A
       kind: 0
       weight: 1
-    - scene: Stage_03
+    - scene: S01_N02B
       kind: 0
       weight: 1
     roomPercentMin: 0
     roomPercentMax: 0
-    maxWaves: 2
+    maxWaves: 0
   - minNodes: 2
     maxNodes: 3
     candidates:

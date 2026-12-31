@@ -496,15 +496,14 @@ namespace Prototype.Tests
         }
 
         /// <summary>
-        /// 2층만 웨이브를 2개로 줄인다(QA). Stage_03은 뒤층에도 나오므로 씬이 아니라 층이 정한다.
-        /// 1층은 전용 씬(S01_N01)이 웨이브 3개를 저작한 대로 돈다 — 상한이 남으면 강화 개체가 나오는 3웨이브가 잘린다.
+        /// 웨이브를 줄이는 층이 없다. 1 · 2층은 전용 씬이 저작한 대로 돈다 — 상한이 남으면 뒤 웨이브가 잘린다.
         /// </summary>
         [Test]
-        public void MainRecipe_OnlyTheSecondFloor_LimitsWaves()
+        public void MainRecipe_NoFloor_LimitsWaves()
         {
             var recipe = AssetDatabase.LoadAssetAtPath<RunMapRecipe>(MainRecipePath);
             Assert.That(recipe, Is.Not.Null);
-            Assert.That(recipe.floors.Select(f => f.maxWaves), Is.EqualTo(new[] { 0, 2, 0, 0, 0 }));
+            Assert.That(recipe.floors.Select(f => f.maxWaves), Is.EqualTo(new[] { 0, 0, 0, 0, 0 }));
 
             Assert.That(recipe.TryGenerate(1, out RunMap map, out _), Is.True);
             foreach (MapNode n in map.Nodes)
@@ -526,6 +525,8 @@ namespace Prototype.Tests
                 Assert.That(recipe.TryGenerate(seed, out RunMap map, out _), Is.True);
 
                 Assert.That(map.NodesOn(0).Select(n => n.Scene), Is.EqualTo(new[] { SceneNames.NodeN01 }));
+                Assert.That(map.NodesOn(1).Select(n => n.Scene),
+                            Is.EquivalentTo(new[] { SceneNames.NodeN02A, SceneNames.NodeN02B }), $"시드 {seed}: 2층은 늘 두 갈래다");
 
                 MapNode boss = map.NodesOn(map.LastFloor).Single();
                 Assert.That(boss.Kind, Is.EqualTo(MapNodeKind.Boss));

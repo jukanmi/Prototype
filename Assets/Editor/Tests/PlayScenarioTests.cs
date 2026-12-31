@@ -22,6 +22,8 @@ namespace Prototype.Tests
     public class PlayScenarioTests
     {
         private const string N01 = "Assets/Scenes/Level/S01_N01.unity";
+        private const string N02A = "Assets/Scenes/Level/S01_N02A.unity";
+        private const string N02B = "Assets/Scenes/Level/S01_N02B.unity";
         private const string Tutorial3 = "Assets/Scenes/Tutorial/Tutorial_03.unity";
         private const string BossStage = "Assets/Scenes/Level/Stage_Boss.unity";
 
@@ -46,15 +48,41 @@ namespace Prototype.Tests
                 EditorSceneManager.OpenScene(reopen, OpenSceneMode.Single);
         }
 
-        // ── 1층 ──────────────────────────────────────────
+        // ── 1 · 2층 ──────────────────────────────────────
 
-        /// <summary>1층이 웨이브 3개를 다 내보내고 끝나는지. 적은 나오는 대로 잡고, 문이 열리면 다음 아레나로 옮긴다.</summary>
+        /// <summary>1층이 웨이브 3개를 다 내보내고 끝나는지.</summary>
         [UnityTest]
         public IEnumerator FirstFloor_RunsAllThreeWaves()
         {
             Open(N01);
             yield return new EnterPlayMode();
             yield return PartyReady();
+            yield return RunEveryWave(3);
+        }
+
+        /// <summary>2층 A — 통로를 지나 둘째 아레나까지.</summary>
+        [UnityTest]
+        public IEnumerator SecondFloorA_RunsBothWaves()
+        {
+            Open(N02A);
+            yield return new EnterPlayMode();
+            yield return PartyReady();
+            yield return RunEveryWave(2);
+        }
+
+        /// <summary>2층 B — 아레나 하나에서 웨이브 둘이 잇달아 나온다.</summary>
+        [UnityTest]
+        public IEnumerator SecondFloorB_RunsBothWaves()
+        {
+            Open(N02B);
+            yield return new EnterPlayMode();
+            yield return PartyReady();
+            yield return RunEveryWave(2);
+        }
+
+        /// <summary>적은 나오는 대로 잡고, 문이 열리면 다음 아레나로 옮긴다. 저작한 마릿수가 다 나와야 한다.</summary>
+        private IEnumerator RunEveryWave(int waves)
+        {
             Time.timeScale = 3f;
 
             var director = Object.FindAnyObjectByType<StageDirector>();
@@ -79,8 +107,9 @@ namespace Prototype.Tests
                 yield return null;
             }
 
-            int authored = Enumerable.Range(0, 3).Sum(i => board.WaveAt(i).TotalSpawnCount);
-            Assert.That(lastWave, Is.EqualTo(3));
+            int authored = Enumerable.Range(0, waves).Sum(i => board.WaveAt(i).TotalSpawnCount);
+            Assert.That(board.WaveCount, Is.EqualTo(waves));
+            Assert.That(lastWave, Is.EqualTo(waves));
             Assert.That(met.Count, Is.EqualTo(authored), "기획한 마릿수가 다 안 나왔다");
         }
 
