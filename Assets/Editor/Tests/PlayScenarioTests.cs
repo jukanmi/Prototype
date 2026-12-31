@@ -517,6 +517,44 @@ namespace Prototype.Tests
             return caster.SkillDamageScale * caster.Combat.OutgoingDamageScale;
         }
 
+        // ── 독 ───────────────────────────────────────────
+
+        /// <summary>독이 피해를 주는 동안 화면이 안 흔들린다. 직접 때리면 흔들린다.</summary>
+        [UnityTest]
+        public IEnumerator PoisonTicks_DoNotShakeTheCamera()
+        {
+            Open(N01);
+            yield return new EnterPlayMode();
+            yield return PartyReady();
+            Enemy victim = null;
+            yield return SturdyEnemy(e => victim = e);
+
+            var cam = Object.FindAnyObjectByType<CameraFollow>();
+            FieldInfo left = typeof(CameraFollow).GetField("_shakeLeft", BindingFlags.Instance | BindingFlags.NonPublic);
+            bool wasOn = CameraFollow.ShakeEnabled;
+            CameraFollow.ShakeEnabled = true;
+            try
+            {
+                yield return Until(() => (float)left.GetValue(cam) <= 0f, 5f, "흔들림이 안 멎는다");
+                float full = victim.Combat.Health.CurValue;
+                Poison.Apply(victim.Combat, 5);
+
+                float shaken = 0f, until = Time.time + 2.5f;
+                while (Time.time < until)
+                {
+                    shaken = Mathf.Max(shaken, (float)left.GetValue(cam));
+                    yield return null;
+                }
+                Assert.That(victim.Combat.Health.CurValue, Is.LessThan(full), "독이 피해를 안 줬다");
+                Assert.That(shaken, Is.Zero, "독 피해에 화면이 흔들렸다");
+
+                var hit = new HitData { damageData = new DamageData(1f), nextState = CombatState.LightHit };
+                victim.Combat.Hit(in hit, hero.Combat);
+                yield return Until(() => (float)left.GetValue(cam) > 0f, 1f, "직접 때렸는데 안 흔들린다");
+            }
+            finally { CameraFollow.ShakeEnabled = wasOn; }
+        }
+
         // ── 빙결 · 동상 ──────────────────────────────────
 
         /// <summary>냉기 3스택에 적이 얼어 제자리에 서고, 시간이 지나면 풀린다.</summary>

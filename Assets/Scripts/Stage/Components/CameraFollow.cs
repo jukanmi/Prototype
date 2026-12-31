@@ -143,6 +143,8 @@ namespace Prototype
         // 그래서 여기서는 표시만 하고 LateUpdate에서 평타인지 보고 정한다.
         private void OnDamage(Combat attacker, Combat victim, float dealt)
         {
+            // 때린 쪽이 없는 피해(독 · 함정)는 타격이 아니다. 세면 독이 도는 내내 1초마다 화면이 흔들린다.
+            if (attacker == null) return;
             if (victim != null && victim.GetComponentInParent<Enemy>() != null) _pendingHit = true;
         }
 
