@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56a42b322e3291043b04c328aaa893c5, type: 3}
+  m_Name: "SK_TK\uBC29\uD328\uC62C\uB824\uCE58\uAE30"
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.SkillData
+  skillName: "\uBC29\uD328 \uC62C\uB824\uCE58\uAE30"
+  icon: {fileID: 0}
+  description: "\uB113\uC740 \uC804\uBC29\uC758 \uC801\uC744 \uB0AE\uAC8C \uB744\uC6CC \uACF5\uACA9 \uC804\uC870\uB97C \uB04A\uB294\uB2E4."
+  role: 0
+  attackType: 1
+  phase: 1
+  triggerCooldown: 2.5
+  requireState: 0
+  resultState: 2
+  targeting: 0
+  radius: 3
+  targetPick: 0
+  targetPriorities: 06000000
+  castLevelWithAerial: 0
+  castTime: 0.2
+  hitInterval: 0.3
+  recoveryTime: 0.2
+  projectile: {fileID: 0}
+  projectileSpeed: 14
+  projectileRange: 12
+  projectilePierce: 0
+  detonateOnArrival: 0
+  install: 0
+  approachDistance: 0
+  hitDataList:
+  - damageData:
+      damage: 5.5
+    castDelay: 0
+    castRangeScale: {x: 2.6, y: 1.4, z: 3.5}
+    castConeAngle: 0
+    fixedOrigin: 0
+    stepDistance: 0
+    radius: 0
+    targetState: 0
+    nextState: 2
+    canOtg: 0
+    mode: 3
+    fixedDir: {x: 0, y: 0, z: 1}
+    pushDistance: 0
+    airborneHeight: 1
+    aerialAirborneHeight: 0
+    capAirborne: 1
+    pullAnchorRatio: 0
+    hitStunDuration: 0.35
+    debuff: 0
+    debuffDuration: 0
+    guardDamage: 0
+    snapZ: 0
+    impactOffset: {x: 0, y: 0, z: 0}
+  aerialBonusHits: 0
+  effects: []
+  animation: {fileID: 0}
+  vfx:
+    custom: 0
+    impact: {r: 1, g: 0.86, b: 0.45, a: 1}
+    shock: {r: 1, g: 0.55, b: 0.3, a: 0.75}
+    scale: 1
+    castClip: {fileID: 11400000, guid: e6379fd7344b0ba4ebf4dcccd803808a, type: 2}
+    hitClip: {fileID: 11400000, guid: 6eff12e4b8ae2bc42a1cce9b52b2a042, type: 2}
+  fx: 1
+  references:
+    version: 2
+    RefIds: []

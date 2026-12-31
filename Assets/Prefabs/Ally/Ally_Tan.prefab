@@ -2759,6 +2759,14 @@ MonoBehaviour:
     clip: {fileID: 7400000, guid: 593a8a721a9883b468a1de653112438a, type: 2}
   - skill: {fileID: 11400000, guid: f5fb7e2945864c7f958938038abf6f76, type: 2}
     clip: {fileID: 7400000, guid: 46c55f79a7f11a4458233a2a048c3fb4, type: 2}
+  - skill: {fileID: 11400000, guid: d8b555a4059342ee96b9e486f0fc3473, type: 2}
+    clip: {fileID: 7400000, guid: bdae47f4058d1164a88fc304dc7d9e1c, type: 2}
+  - skill: {fileID: 11400000, guid: 17c545c1de484da1b496783867431906, type: 2}
+    clip: {fileID: 7400000, guid: 46c55f79a7f11a4458233a2a048c3fb4, type: 2}
+  - skill: {fileID: 11400000, guid: ed7c58e8ce794091bb75a4ff1a2846bc, type: 2}
+    clip: {fileID: 7400000, guid: 2fd34880541bf7241ac088b6e75ce91e, type: 2}
+  - skill: {fileID: 11400000, guid: 7e79c8435d594145a4f13c7b7c98e776, type: 2}
+    clip: {fileID: 7400000, guid: 4b063a0453cd23243a6a941dee12582d, type: 2}
 --- !u!114 &9082212432555488492
 MonoBehaviour:
   m_ObjectHideFlags: 0

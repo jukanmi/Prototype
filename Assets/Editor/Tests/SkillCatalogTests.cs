@@ -3,11 +3,11 @@ using NUnit.Framework;
 
 namespace Prototype.Tests
 {
-    /// <summary>카탈로그가 새 스킬 20종만 담는지. 옛 에셋이 폴더에 남아 있어 섞이기 쉽다.</summary>
+    /// <summary>카탈로그가 새 스킬 24종만 담는지. 옛 에셋이 폴더에 남아 있어 섞이기 쉽다.</summary>
     public class SkillCatalogTests
     {
         [Test]
-        public void Catalog_HoldsOnlyTheTwentyNewSkills()
+        public void Catalog_HoldsOnlyTheNewSkills()
         {
             var names = new HashSet<string>();
             var perRole = new Dictionary<Role, int>();
@@ -20,7 +20,7 @@ namespace Prototype.Tests
                 perRole[s.role] = n + 1;
             }
 
-            Assert.That(perRole[Role.Tanker], Is.EqualTo(4));
+            Assert.That(perRole[Role.Tanker], Is.EqualTo(8));
             Assert.That(perRole[Role.Warrior], Is.EqualTo(4));
             Assert.That(perRole[Role.Archer], Is.EqualTo(4));
             Assert.That(perRole[Role.Wizard], Is.EqualTo(8));

@@ -117,20 +117,38 @@ namespace Prototype
 
             for (int i = 0; i < data.targetPriorities.Count && best == null; i++)
             {
+                bool cluster = data.targetPriorities[i] == TargetPriority.AirborneCluster;
+                int bestCrowd = 0;
                 float bestSqr = float.MaxValue;
                 foreach (Entity e in BattleRegistry.Enemies)
                 {
                     if (e == null || e.Combat == null || e.Combat.IsDead || !e.IsTargetable) continue;
                     if (!Matches(data.targetPriorities[i], e.Combat)) continue;
 
+                    int crowd = cluster ? AirborneAround(e.transform.position, data.radius) : 0;
                     float sqr = (e.transform.position - from).sqrMagnitude;
-                    if (sqr >= bestSqr) continue;
+                    if (crowd < bestCrowd || (crowd == bestCrowd && sqr >= bestSqr)) continue;
+                    bestCrowd = crowd;
                     bestSqr = sqr;
                     best = e;
                 }
             }
 
             return best != null;
+        }
+
+        /// <summary>이 자리에서 수평으로 반경 안에 떠 있는 적의 수.</summary>
+        private static int AirborneAround(Vector3 center, float radius)
+        {
+            int n = 0;
+            foreach (Entity e in BattleRegistry.Enemies)
+            {
+                if (e == null || e.Combat == null || e.Combat.IsDead || !e.IsTargetable || !Bounce.IsAirborne(e.Combat)) continue;
+                Vector3 gap = e.transform.position - center;
+                gap.y = 0f;
+                if (gap.sqrMagnitude <= radius * radius) n++;
+            }
+            return n;
         }
 
         private static bool Matches(TargetPriority priority, Combat c)
@@ -143,6 +161,10 @@ namespace Prototype
                 case TargetPriority.Poisoned:           return Poison.StacksOn(c) > 0;
                 case TargetPriority.Chilled:            return Chill.IsChilled(c);
                 case TargetPriority.Frozen:             return Chill.IsFrozen(c);
+                case TargetPriority.Telegraphing:       return c.Owner != null && c.Owner.IsTelegraphing;
+                case TargetPriority.DownedOrBounced:    return c.CombatState == CombatState.Down || c.CombatState == CombatState.WallBound;
+                case TargetPriority.Airborne:
+                case TargetPriority.AirborneCluster:    return Bounce.IsAirborne(c);
                 default:                                return false;
             }
         }

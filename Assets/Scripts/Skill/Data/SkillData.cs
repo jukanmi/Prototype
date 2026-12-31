@@ -37,6 +37,14 @@ namespace Prototype
         Chilled,
         /// <summary>빙결 · 동상인 적.</summary>
         Frozen,
+        /// <summary>공격 전조 중인 적.</summary>
+        Telegraphing,
+        /// <summary>쓰러졌거나 벽에 튕긴 적. OTG 타격만 쓰러진 적에게 닿는다.</summary>
+        DownedOrBounced,
+        /// <summary>떠 있는 적.</summary>
+        Airborne,
+        /// <summary>떠 있는 적 중 <see cref="SkillData.radius"/> 안에 뜬 적이 가장 많이 모인 하나.</summary>
+        AirborneCluster,
     }
 
     /// <summary>

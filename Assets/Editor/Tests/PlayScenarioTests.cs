@@ -205,7 +205,7 @@ namespace Prototype.Tests
 
             var tactic = Object.FindAnyObjectByType<CombatCoordinator>();
             List<SkillData> pool = tactic.AvailableSkillPool();
-            Assert.That(pool.Count, Is.EqualTo(20), "보상 후보 수");
+            Assert.That(pool.Count, Is.EqualTo(24), "보상 후보 수");
             Assert.That(pool.Where(s => s.phase == SkillPhase.None).Select(s => s.name), Is.Empty, "옛 스킬이 보상에 섞였다");
 
             string[] order = { "사슬 견인", "올려베기", "관통 연사", "서리 파동" };
@@ -230,7 +230,7 @@ namespace Prototype.Tests
             Assert.That(cast, Is.EqualTo(order));
         }
 
-        // ── 새 스킬 20종 ─────────────────────────────────
+        // ── 새 스킬 전부 ─────────────────────────────────
 
         /// <summary>새 스킬을 실제 동료가 하나씩 써서 전부 적에게 피해를 주는지. 실패한 것은 모아서 한 번에 알린다.</summary>
         [UnityTest]
@@ -280,6 +280,99 @@ namespace Prototype.Tests
             finally { CombatEvents.OnAnyDamageDealt -= Count; }
 
             Assert.That(failed, Is.Empty, string.Join("\n", failed));
+        }
+
+        // ── 탱커 바운드 ──────────────────────────────────
+
+        /// <summary>방패 파동에 밀린 적이 벽에 부딪혀 더 아프고 튕겨 오른다. 벽에 붙어 있던 적도 같다.</summary>
+        [UnityTest]
+        public IEnumerator ShieldWave_IntoTheWall_HurtsMoreAndBounces()
+        {
+            Open(N01);
+            yield return new EnterPlayMode();
+            yield return PartyReady();
+            Enemy victim = null;
+            yield return SturdyEnemy(e => victim = e);
+            SkillData wave = SkillCatalog.Get().Skills.First(s => s.skillName == "방패 파동");
+
+            foreach (float gap in new[] { 1.5f, 0f })
+            {
+                yield return Until(() => IsCalm(victim), 8f, "적이 진정하지 않는다");
+                Vector3 at = hero.Physics.GroundPosition;
+                float toWall = WallFinder.DistanceToWall(at, Vector3.right, victim.Physics.WallMask);
+                Assert.That(toWall, Is.LessThan(100f), "오른쪽 벽이 없다");
+                float half = victim.HurtboxSize.x * 0.5f;
+                hero.Physics.Teleport(at + Vector3.right * (toWall - gap - half - 3f), 0f);
+                victim.Physics.Teleport(at + Vector3.right * (toWall - gap - half - 0.02f), 0f);
+                yield return new WaitForFixedUpdate();
+
+                float dealt = 0f, highest = 0f;
+                yield return CastOn(wave, victim, amount => dealt += amount, () => highest = Mathf.Max(highest, victim.Physics.Height));
+
+                Assert.That(dealt, Is.EqualTo(12f * DamageScaleOf(wave)).Within(0.1f), $"벽까지 {gap}: 75% + 45%");
+                Assert.That(highest, Is.EqualTo(0.6f).Within(0.2f), $"벽까지 {gap}: 반동 높이");
+            }
+        }
+
+        /// <summary>성채 투하가 뜬 적을 꽂고, 바닥에서 다시 튕겨 올린다. 추가 피해는 한 번만 들어간다.</summary>
+        [UnityTest]
+        public IEnumerator Fortress_SlamsAnAerialEnemy_ThenItBounces()
+        {
+            Open(N01);
+            yield return new EnterPlayMode();
+            yield return PartyReady();
+            Enemy victim = null;
+            yield return SturdyEnemy(e => victim = e);
+            SkillData fortress = SkillCatalog.Get().Skills.First(s => s.skillName == "성채 투하");
+            yield return Until(() => IsCalm(victim), 8f, "적이 진정하지 않는다");
+            victim.Physics.Teleport(hero.Physics.GroundPosition + Vector3.right * 2f, 0f);
+            yield return null;
+
+            // 선딜 0.35초 뒤에도 떠 있어야 한다.
+            var toss = new HitData { nextState = CombatState.AerialHit, mode = KnockbackMode.Up, airborneHeight = 2.5f, hitStunDuration = 0.3f };
+            victim.Combat.Hit(in toss, hero.Combat);
+
+            float dealt = 0f, rebound = 0f;
+            float shield = 0f;
+            bool hit = false, landed = false;
+            victim.Physics.OnLand += () => landed |= hit;
+            yield return CastOn(fortress, victim, amount => { dealt += amount; hit = true; },
+                                () =>
+                                {
+                                    shield = Mathf.Max(shield, hero.Combat.Shield);
+                                    if (landed) rebound = Mathf.Max(rebound, victim.Physics.Height);
+                                });
+
+            Assert.That(landed, Is.True, "바닥에 안 꽂혔다");
+            Assert.That(dealt, Is.EqualTo(19f * DamageScaleOf(fortress)).Within(0.1f), "120% + 70%");
+            Assert.That(rebound, Is.EqualTo(0.8f).Within(0.2f), "바닥 반동 높이");
+            Assert.That(shield, Is.EqualTo(15f).Within(0.01f), "주인공 보호막");
+        }
+
+        /// <summary>탱커가 한 번 시전하고 적이 가라앉을 때까지 본다. 피해는 그 적이 받은 것만 센다.</summary>
+        private IEnumerator CastOn(SkillData skill, Enemy victim, Action<float> onDamage, Action everyFrame)
+        {
+            var tactic = Object.FindAnyObjectByType<CombatCoordinator>();
+            Ally caster = tactic.ResolveCaster(skill.role);
+            void Count(Combat from, Combat to, float amount) { if (to == victim.Combat && from == caster.Combat) onDamage(amount); }
+
+            CombatEvents.OnAnyDamageDealt += Count;
+            try
+            {
+                CastTicket ticket = tactic.Director.Cast(
+                    new CastRequest(caster, skill, caster.AutoTarget(skill), 1f, false, victim));
+                Assert.That(ticket, Is.Not.Null, "시전이 접수되지 않았다");
+                yield return Until(() => { everyFrame(); return ticket.IsDone; }, 8f, "시전이 안 끝났다");
+                float until = Time.time + 1.5f;
+                while (Time.time < until) { everyFrame(); yield return null; }
+            }
+            finally { CombatEvents.OnAnyDamageDealt -= Count; }
+        }
+
+        private static float DamageScaleOf(SkillData skill)
+        {
+            Ally caster = Object.FindAnyObjectByType<CombatCoordinator>().ResolveCaster(skill.role);
+            return caster.SkillDamageScale * caster.Combat.OutgoingDamageScale;
         }
 
         // ── 빙결 · 동상 ──────────────────────────────────
