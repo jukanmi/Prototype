@@ -546,7 +546,13 @@ namespace Prototype
             // 예약이 다 풀리기 전에는 세지 않는다. 첫 등장과 증원이 겹쳐 쏟아진다.
             if (pending.Count > 0) return;
 
-            // 증원은 방 규칙으로 선다. 아레나 조우에 증원을 붙이면 방 없는 씬에서 여기 온다 —
+            if (Current.HasSite)
+            {
+                TickWallReinforcement(wave, dt);
+                return;
+            }
+
+            // 자리 없는 조우의 증원은 방 규칙으로 선다. 방 없는 씬이면 —
             // 증원을 다 쓴 것으로 접어 조우가 끝날 수 있게 하고, 한 번 크게 알린다.
             if (stageRoom == null)
             {
@@ -577,6 +583,27 @@ namespace Prototype
 
             Debug.Log($"[StageDirector] 증원 {reinforcedSoFar}/{wave.reinforceCap}{(elite ? " (강화)" : "")}");
             Spawn(wave.reinforceRole, elite, SpawnMotion.FlyIn, in place);
+        }
+
+        /// <summary>
+        /// 자리에 묶인 조우의 증원. 바로 세우지 않고 <b>예약에 넣는다</b> — 벽 예고 표식이 첫 등장과 같은 길로 뜬다.
+        /// 예약이 남은 동안은 시계가 멈추므로, 예고 시간만큼 먼저 넣어야 몸이 저작한 간격에 맞춰 나온다.
+        /// </summary>
+        private void TickWallReinforcement(WaveAsset wave, float dt)
+        {
+            reinforceClock += dt;
+            if (reinforceClock < wave.reinforceInterval - ArenaSpawnPlanner.TelegraphLead) return;
+
+            reinforceClock = 0f;
+            reinforcedSoFar++;
+
+            EncounterSite site = Current.site;
+            WaveSpawnEntry entry = ArenaSpawnPlanner.Reinforcement(wave.reinforceRole, reinforcedSoFar, waveClock);
+            SpawnPlacement place = ArenaSpawnPlanner.PlanFromWall(in entry, site.MinX, site.MaxX);
+            bool elite = EncounterModifierRules.IsElite(false, wave.reinforceRole, reinforcedSoFar, in modifier);
+
+            Debug.Log($"[StageDirector] 증원 {reinforcedSoFar}/{wave.reinforceCap}{(elite ? " (강화)" : "")}");
+            pending.Add(Pending.Of(in entry, elite, SpawnMotion.FromWall, in place));
         }
 
         /// <summary>

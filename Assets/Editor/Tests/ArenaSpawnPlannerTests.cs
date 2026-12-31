@@ -271,5 +271,19 @@ namespace Prototype.Tests
             Assert.That(ArenaSpawnPlanner.PlanFromWall(in under, MinX, MaxX).entryPoint.x,
                         Is.InRange(MinX, MaxX));
         }
+
+        /// <summary>증원은 좌우 벽에서 번갈아 나오고, 예고가 지금 뜬 뒤에 몸이 나온다.</summary>
+        [TestCase(1, SpawnWall.Right)]
+        [TestCase(2, SpawnWall.Left)]
+        public void Reinforcement_AlternatesWalls_AndTelegraphsNow(int ordinal, SpawnWall wall)
+        {
+            WaveSpawnEntry entry = ArenaSpawnPlanner.Reinforcement(EnemyRole.Melee, ordinal, 10f);
+            SpawnPlacement plan = ArenaSpawnPlanner.PlanFromWall(in entry, MinX, MaxX);
+
+            Assert.That(entry.IsGated, Is.False);
+            Assert.That(plan.wall, Is.EqualTo(wall));
+            Assert.That(plan.telegraphAt, Is.EqualTo(10f).Within(Eps));
+            Assert.That(plan.appearAt, Is.EqualTo(10f + ArenaSpawnPlanner.TelegraphLead).Within(Eps));
+        }
     }
 }

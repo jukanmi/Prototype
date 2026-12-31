@@ -26,6 +26,13 @@ namespace Prototype
 
         [SerializeField] private float maxX = 6f;
 
+        [Header("매복")]
+        [Tooltip("왼쪽 경계에서 이만큼 더 들어와야 조우가 열린다. 0이면 들어서자마자(아레나). 통로 한가운데서 여는 매복이 쓴다.")]
+        [SerializeField, Min(0f)] private float triggerInset;
+
+        [Tooltip("조우가 도는 동안 카메라를 이 자리에 잠그는가. 끄면 평소처럼 플레이어가 선 구간을 따라간다(통로 매복).")]
+        [SerializeField] private bool locksCamera = true;
+
         [Header("문")]
         [Tooltip("들어온 문. 조우가 시작되면 닫히고 <b>다시 열리지 않는다</b>.")]
         [SerializeField] private ArenaGate entryGate;
@@ -38,7 +45,10 @@ namespace Prototype
         public float MaxX => Mathf.Max(minX, maxX);
 
         /// <summary>플레이어가 이 선을 넘으면 조우가 열린다.</summary>
-        public float TriggerLine => MinX;
+        public float TriggerLine => MinX + Mathf.Max(0f, triggerInset);
+
+        /// <summary>조우가 도는 동안 카메라를 잠그는가. <see cref="StageRunner"/>가 읽는다.</summary>
+        public bool LocksCamera => locksCamera;
 
         /// <summary>
         /// 이 자리의 바닥. 좌우는 저작 경계, 깊이는 아레나 공통 깊이(<see cref="ArenaSpawnPlanner.ArenaHalfZ"/>) —
@@ -69,6 +79,14 @@ namespace Prototype
             maxX = sectionMaxX;
             entryGate = entry;
             exitGate = exit;
+        }
+
+        /// <summary>문도 카메라 잠금도 없는 매복 자리로 만든다. <paramref name="inset"/>만큼 들어와야 열린다.</summary>
+        public void ConfigureAmbush(float sectionMinX, float sectionMaxX, float inset)
+        {
+            Configure(sectionMinX, sectionMaxX, null, null);
+            triggerInset = inset;
+            locksCamera = false;
         }
 
 #if UNITY_EDITOR

@@ -63,9 +63,9 @@ namespace Prototype
             if (sections == null || sections.Length == 0) return;
 
             // 조우가 도는 동안에는 위치를 안 본다. 넉백으로 경계에 걸치는 한 프레임에
-            // 카메라 락이 풀리면 전투 도중 화면이 통째로 흔들린다.
+            // 카메라 락이 풀리면 전투 도중 화면이 통째로 흔들린다. 잠그지 않는 자리(통로 매복)는 평소처럼 구간을 따른다.
             EncounterSite busy = director != null ? director.ActiveSite : null;
-            if (busy != null)
+            if (busy != null && busy.LocksCamera)
             {
                 bounds?.SwitchTo(busy.MinX, busy.MaxX);
                 return;

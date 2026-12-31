@@ -71,6 +71,14 @@ namespace Prototype
         public static SpawnPlacement PlanFromWall(in WaveSpawnEntry entry, float arenaMinX, float arenaMaxX)
             => Place(entry.wall, entry.AlongWall, entry.AppearAt, HoldFor(entry.role), arenaMinX, arenaMaxX);
 
+        /// <summary>
+        /// 증원 한 기. 좌우 벽에서 <b>번갈아</b> 나온다 — 홀수 번째는 오른쪽, 짝수 번째는 왼쪽.
+        /// </summary>
+        /// <param name="ordinal">몇 번째 증원인가. 1부터.</param>
+        /// <param name="now">지금 웨이브 시각. 예고(<see cref="TelegraphLead"/>)가 지금 뜨고 몸은 그 뒤에 나온다.</param>
+        public static WaveSpawnEntry Reinforcement(EnemyRole role, int ordinal, float now)
+            => WaveSpawnEntry.AtWall(role, ordinal % 2 != 0 ? SpawnWall.Right : SpawnWall.Left, 0.5f, now + TelegraphLead);
+
         /// <summary>벽과 벽면 위 비율로 좌표를 푼다. 두 저작 단위가 공유하는 기하다.</summary>
         private static SpawnPlacement Place(SpawnWall wall, float t, float appearAt, float hold,
                                             float arenaMinX, float arenaMaxX)
