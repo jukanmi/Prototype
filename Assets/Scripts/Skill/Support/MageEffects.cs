@@ -200,7 +200,7 @@ namespace Prototype
         private const float ImpactRadius = 0.55f;
 
         public static int StacksFor(Combat victim, int normal, int boss)
-            => victim != null && victim.Owner is Enemy e && e.IsBoss ? boss : normal;
+            => victim != null && victim.Owner != null && victim.Owner.IsBoss ? boss : normal;
 
         /// <summary>지금 살아 있는 적의 사본. 때리다 죽으면 원본 목록이 바뀐다.</summary>
         public static List<Combat> LiveEnemies()

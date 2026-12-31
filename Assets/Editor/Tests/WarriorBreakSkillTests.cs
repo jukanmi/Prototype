@@ -174,6 +174,7 @@ namespace Prototype.Tests
             SkillData skill = Load(name);
             var go = new GameObject("Caster", typeof(Rigidbody), typeof(Physics), typeof(Combat), typeof(Entity));
             spawned.Add(go);
+            EditModeLifecycle.AwakeEntity(go.GetComponent<Entity>());
             var caster = go.GetComponent<Entity>();
             caster.Physics.Teleport(Vector3.zero, 0f);
 
@@ -191,7 +192,7 @@ namespace Prototype.Tests
             spawned.Add(go);
             go.transform.position = pos;
             go.AddComponent<BoxCollider>();
-            var enemy = go.AddComponent<Enemy>();
+            var enemy = EditModeLifecycle.AwakeEntity(go.AddComponent<Enemy>());
             enemy.Physics.Teleport(pos, height);
             BattleRegistry.RegisterEnemy(enemy);
             UnityEngine.Physics.SyncTransforms();

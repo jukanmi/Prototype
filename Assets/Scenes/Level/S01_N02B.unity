@@ -1143,6 +1143,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: StageRunner
       objectReference: {fileID: 0}
+    - target: {fileID: 647916044546918162, guid: c50ff66cd55b6d84baff72b8bd590353, type: 3}
+      propertyPath: sections.Array.size
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

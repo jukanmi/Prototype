@@ -172,6 +172,7 @@ namespace Prototype.Tests
                 {
                     if (box.gameObject.layer != wallLayer) continue;
                     if (box.GetComponentInParent<PartyAssembler>(true) != null) continue;   // 파티 호스트 프리팹은 방이 아니다
+                    if (box.GetComponentInParent<ObstacleProp>(true) != null) continue;     // 방 안의 기둥이다. 방 벽이 아니다
 
                     Assert.That(owned.Contains(box.transform), Is.True,
                         $"{w.Path}: 벽 레이어 콜라이더 '{box.name}'이 StageRoom 에 안 꽂혀 있다");

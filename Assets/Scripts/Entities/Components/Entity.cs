@@ -790,6 +790,9 @@ namespace Prototype
         /// </summary>
         public bool IsTargetable { get; set; } = true;
 
+        /// <summary>보스인가. 스킬이 보스에게 다른 수치를 줄 때 본다.</summary>
+        public virtual bool IsBoss => false;
+
         /// <summary>
         /// 지금 화면 밖을 오가는 등장 · 퇴장 연출 중인가(<see cref="EntrancePlayer"/>가 켜고 끈다).
         ///

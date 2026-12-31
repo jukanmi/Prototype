@@ -28,7 +28,7 @@ namespace Prototype
         public bool IsElite { get; private set; }
 
         /// <summary>보스인가. 두뇌가 정한다(<see cref="EnemyBrainAsset.IsBoss"/>).</summary>
-        public bool IsBoss => data != null && data.brain != null && data.brain.IsBoss;
+        public override bool IsBoss => data != null && data.brain != null && data.brain.IsBoss;
 
         public override Faction Faction => Faction.Enemy;
 

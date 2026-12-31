@@ -236,6 +236,7 @@ namespace Prototype.Tests
             Assert.That(clean.GetComponent<Chill>().Stacks, Is.EqualTo(2), "세 발이 다 쌓으면 혼자 얼린다");
             Assert.That(clean.HasDebuff(Debuff.Freeze), Is.False);
 
+            BattleRegistry.Clear();   // 앞의 적도 냉기가 걸려 있어 남겨 두면 그쪽을 겨눈다
             Combat chilled = NewEnemy(new Vector3(0f, 0f, 4f));
             Chill.Apply(chilled, 1);
             Cast("고드름창", chilled);
@@ -313,6 +314,7 @@ namespace Prototype.Tests
         {
             var go = new GameObject("Caster", typeof(Rigidbody), typeof(Physics), typeof(Combat), typeof(Entity));
             spawned.Add(go);
+            EditModeLifecycle.AwakeEntity(go.GetComponent<Entity>());
             go.GetComponent<Physics>().Teleport(Vector3.zero, 0f);
 
             SkillData skill = Load(name);
@@ -331,7 +333,7 @@ namespace Prototype.Tests
             spawned.Add(go);
             go.transform.position = pos;
             go.AddComponent<BoxCollider>();
-            var enemy = go.AddComponent<Enemy>();
+            var enemy = EditModeLifecycle.AwakeEntity(go.AddComponent<Enemy>());
             BattleRegistry.RegisterEnemy(enemy);
 
             // 에디트모드에는 물리 스텝이 없다. 방금 세운 콜라이더를 훑기가 보려면 직접 맞춰 준다.

@@ -33,7 +33,7 @@ namespace Prototype.Tests
         }
 
         [TestCase("162b0d25154687b634727a49a865b9f3", "Nun_ChainPull")]
-        [TestCase("f350a5b837d446148f3d2a368e433c2e", "Nun_Guard")]
+        [TestCase("f5fb7e2945864c7f958938038abf6f76", "Nun_Guard")]
         public void Tan_ResolvesLocalMotionEvenWhenSharedSkillHasNoAnimation(string guid, string expected)
         {
             var animator = Create("Assets/Prefabs/Ally/Ally_Tan.prefab");
