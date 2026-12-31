@@ -205,7 +205,7 @@ namespace Prototype.Tests
 
             var tactic = Object.FindAnyObjectByType<CombatCoordinator>();
             List<SkillData> pool = tactic.AvailableSkillPool();
-            Assert.That(pool.Count, Is.EqualTo(24), "보상 후보 수");
+            Assert.That(pool.Count, Is.EqualTo(28), "보상 후보 수");
             Assert.That(pool.Where(s => s.phase == SkillPhase.None).Select(s => s.name), Is.Empty, "옛 스킬이 보상에 섞였다");
 
             string[] order = { "사슬 견인", "올려베기", "관통 연사", "서리 파동" };
@@ -349,7 +349,72 @@ namespace Prototype.Tests
             Assert.That(shield, Is.EqualTo(15f).Within(0.01f), "주인공 보호막");
         }
 
-        /// <summary>탱커가 한 번 시전하고 적이 가라앉을 때까지 본다. 피해는 그 적이 받은 것만 센다.</summary>
+        // ── 전사 파쇄 ────────────────────────────────────
+
+        /// <summary>그로기 적에게 갑옷 부수기 → 분쇄 회전 → 파쇄 일격을 이어 쓰면 취약 · 치명타 · 충격파가 다 붙는다.</summary>
+        [UnityTest]
+        public IEnumerator BreakChain_OnAGroggyEnemy_StacksUp()
+        {
+            Open(N01);
+            yield return new EnterPlayMode();
+            yield return PartyReady();
+            Enemy victim = null;
+            yield return SturdyEnemy(e => victim = e);
+            yield return Until(() => IsCalm(victim), 8f, "적이 진정하지 않는다");
+
+            // 어깨 들이받기 한 번(강인도 15)에 깨지는 적으로 만든다.
+            victim.Combat.SetGuard(15f, 60f);
+            foreach (var (name, damage) in new[]
+                     { ("어깨 들이받기", 5f), ("갑옷 부수기", 4.5f + 4.5f * 1.3f), ("분쇄 회전", 9f * 1.5f * 1.3f), ("파쇄 일격", 19.5f * 1.3f) })
+            {
+                SkillData skill = SkillCatalog.Get().Skills.First(s => s.skillName == name);
+                victim.Physics.Teleport(hero.Physics.GroundPosition + Vector3.right * 2f, 0f);
+                yield return new WaitForFixedUpdate();
+
+                // 취약 4초는 스킬 사이를 기다리는 동안 끝난다. 여기서는 걸린 채로 두고 본다.
+                if (name != "어깨 들이받기" && name != "갑옷 부수기") Vulnerability.Apply(victim.Combat, 1.3f, 4f);
+
+                float dealt = 0f;
+                yield return CastOn(skill, victim, amount => dealt += amount, () => { });
+                Assert.That(dealt, Is.EqualTo(damage * DamageScaleOf(skill)).Within(0.1f), name);
+                Assert.That(victim.Combat.IsGuardBroken, Is.True, $"{name}: 그로기가 아니다");
+                if (name == "갑옷 부수기") Assert.That(Vulnerability.IsOn(victim.Combat), Is.True, "취약이 안 걸렸다");
+            }
+        }
+
+        /// <summary>한 타를 대신 치는 근접 스킬(방패 파동 · 성채 투하 · 분쇄 회전 · 파쇄 일격)도 파괴물을 부순다.</summary>
+        [UnityTest]
+        public IEnumerator AreaMeleeSkills_HitBreakables()
+        {
+            Open(N01);
+            yield return new EnterPlayMode();
+            yield return PartyReady();
+            Enemy victim = null;
+            yield return SturdyEnemy(e => victim = e);
+
+            foreach (var (name, hits) in new[] { ("방패 파동", 1), ("성채 투하", 1), ("분쇄 회전", 3), ("파쇄 일격", 1) })
+            {
+                yield return Until(() => IsCalm(victim), 8f, "적이 진정하지 않는다");
+                victim.Physics.Teleport(hero.Physics.GroundPosition + Vector3.right * 2f, 0f);
+                var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                box.transform.position = victim.Physics.GroundPosition + new Vector3(1.2f, 0.5f, 0f);
+                box.transform.localScale = Vector3.one * 0.5f;
+                var crate = box.AddComponent<FakeCrate>();
+                yield return new WaitForFixedUpdate();
+
+                yield return CastOn(SkillCatalog.Get().Skills.First(s => s.skillName == name), victim, _ => { }, () => { });
+                Assert.That(crate.Hits, Is.EqualTo(hits), name);
+                Object.Destroy(box);
+            }
+        }
+
+        private class FakeCrate : MonoBehaviour, IHittable
+        {
+            public int Hits { get; private set; }
+            public bool Hit(in HitData hit, Combat attacker) { Hits++; return true; }
+        }
+
+        /// <summary>그 직업의 동료가 한 번 시전하고 적이 가라앉을 때까지 본다. 피해는 그 적이 받은 것만 센다.</summary>
         private IEnumerator CastOn(SkillData skill, Enemy victim, Action<float> onDamage, Action everyFrame)
         {
             var tactic = Object.FindAnyObjectByType<CombatCoordinator>();

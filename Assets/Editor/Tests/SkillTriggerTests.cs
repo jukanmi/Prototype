@@ -304,7 +304,7 @@ namespace Prototype.Tests
         {
             var rule = new PerSkillTriggerRule();
             IReadOnlyList<SkillData> catalog = SkillCatalog.Get().Skills;
-            Assert.That(catalog.Count, Is.EqualTo(24));
+            Assert.That(catalog.Count, Is.EqualTo(28));
 
             foreach (SkillData s in catalog)
             {

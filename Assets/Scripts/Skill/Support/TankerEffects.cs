@@ -1,6 +1,7 @@
 // 탱커(바운드) 전용 효과 — 양쪽 넉백과 강제 바운드.
 
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Prototype
@@ -31,7 +32,7 @@ namespace Prototype
             if (phys == null) return false;
 
             Vector3 size = MageRules.SizeOf(in ctx, in hit);
-            Vector3 center = TankerRules.ImpactCenter(in ctx, in size);
+            Vector3 center = MeleeRules.ImpactCenter(in ctx, in size);
             float away = center.x >= phys.GroundPosition.x ? 1f : -1f;
 
             var onWall = new HitData
@@ -58,6 +59,7 @@ namespace Prototype
                 if (MageRules.StrikeBody(in ctx, c, in push, in style))
                     Bounce.AtWall(c, ctx.CasterCombat, dir, in onWall);
             }
+            MeleeRules.StrikeProps(in ctx, center, size, in hit, in style);
             return true;
         }
     }
@@ -82,7 +84,7 @@ namespace Prototype
             if (phys == null) return false;
 
             Vector3 size = MageRules.SizeOf(in ctx, in hit);
-            Vector3 center = TankerRules.ImpactCenter(in ctx, in size);
+            Vector3 center = MeleeRules.ImpactCenter(in ctx, in size);
 
             HitData slam = hit;
             slam.damageData.damage += aerialBonusDamage * ctx.DamageScale;
@@ -100,12 +102,36 @@ namespace Prototype
                 else if (MageRules.StrikeBody(in ctx, c, in slam, in style))
                     Bounce.AtFloor(c, ctx.CasterCombat, in rebound);
             }
+            MeleeRules.StrikeProps(in ctx, center, size, in hit, in style);
             return true;
         }
     }
 
-    internal static class TankerRules
+    /// <summary>탱커 · 전사의 대상 중심 상자 판정.</summary>
+    internal static class MeleeRules
     {
+        /// <summary>상자 안의 파괴물을 한 번씩 때린다. 한 타를 대신 치는 효과는 원래 판정을 건너뛰므로 직접 챙겨야 한다.</summary>
+        public static void StrikeProps(in SkillContext ctx, Vector3 center, Vector3 size, in HitData hit, in SkillVfx style)
+        {
+            Vector3 facing = ctx.CasterPhysics.Facing;
+            facing.y = 0f;
+            Quaternion rot = facing.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(facing, Vector3.up) : Quaternion.identity;
+
+            // 먼저 다 모으고 때린다. 부서지면서 다른 판정을 부를 수 있다.
+            var found = new Dictionary<IHittable, Vector3>();
+            foreach (Collider other in UnityEngine.Physics.OverlapBox(center, size * 0.5f, rot,
+                         UnityEngine.Physics.AllLayers, QueryTriggerInteraction.Ignore))
+            {
+                IHittable prop = other.GetComponentInParent<IHittable>();
+                if (prop != null && !(prop is Combat)) found[prop] = other.bounds.center;
+            }
+
+            HitData swing = hit.WithOrigin(center);
+            foreach (KeyValuePair<IHittable, Vector3> prop in found)
+                if (EffectUtil.StrikeProp(ctx.CasterCombat, prop.Key, in swing))
+                    BattleVfxSink.Current?.Impact(new Vector3(prop.Value.x, 0f, prop.Value.z), 0.7f, facing, 0.55f, in style);
+        }
+
         /// <summary>대상 중심. 대상이 없으면 시전자 바로 앞이다.</summary>
         public static Vector3 ImpactCenter(in SkillContext ctx, in Vector3 size)
         {
