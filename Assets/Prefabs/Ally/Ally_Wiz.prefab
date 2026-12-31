@@ -176,15 +176,7 @@ MonoBehaviour:
   data: {fileID: 0}
   role: 0
   portrait: {fileID: 0}
-  equipped:
-  - data: {fileID: 11400000, guid: 2009a5bf860006e41b6f85a78b20658a, type: 2}
-    golden: 0
-  - data: {fileID: 11400000, guid: ec4ee9dda8379094b802f6ffde208562, type: 2}
-    golden: 0
-  - data: {fileID: 11400000, guid: 2009a5bf860006e41b6f85a78b20658a, type: 2}
-    golden: 0
-  - data: {fileID: 11400000, guid: 2009a5bf860006e41b6f85a78b20658a, type: 2}
-    golden: 0
+  equipped: []
   realtimeSkillTimeout: 5
 --- !u!114 &2323392976672910631
 MonoBehaviour:

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -49,25 +50,28 @@ namespace Prototype.Tests
         }
 
         /// <summary>
-        /// 표에 든 카드는 <see cref="Ally"/>에 <b>복제</b>되어야 한다.
-        /// 참조를 공유하면 레벨업 합성의 황금 승급이 에셋에 눌러붙어 다음 런까지 따라간다.
+        /// 동료는 장착 목록의 <b>사본</b>을 받아야 한다.
+        /// 목록을 공유하면 동료가 스킬을 뺄 때 에셋이 바뀌어 다음 런까지 따라간다.
         /// </summary>
         [Test]
-        public void CloneCards_ReturnsIndependentInstances()
+        public void CopyEquipped_DoesNotShareTheAssetsList()
         {
-            foreach (PartyMemberData m in All<PartyMemberData>())
+            var m = ScriptableObject.CreateInstance<PartyMemberData>();
+            var skill = ScriptableObject.CreateInstance<SkillData>();
+            try
             {
-                if (m == null || m.equipped.Count == 0) continue;
+                m.equipped.Add(skill);
 
-                var clone = m.CloneCards();
+                List<SkillData> copy = m.CopyEquipped();
+                Assert.That(copy, Is.EqualTo(new[] { skill }));
 
-                Assert.That(clone.Count, Is.EqualTo(m.equipped.Count));
-                for (int i = 0; i < clone.Count; i++)
-                {
-                    Assert.That(clone[i], Is.Not.SameAs(m.equipped[i]),
-                        $"{AssetDatabase.GetAssetPath(m)} 의 카드 {i}가 복제되지 않았다.");
-                    Assert.That(clone[i].Data, Is.SameAs(m.equipped[i].Data));
-                }
+                copy.Clear();
+                Assert.That(m.equipped, Is.EqualTo(new[] { skill }), "사본을 비웠는데 표가 바뀌었다");
+            }
+            finally
+            {
+                Object.DestroyImmediate(m);
+                Object.DestroyImmediate(skill);
             }
         }
 

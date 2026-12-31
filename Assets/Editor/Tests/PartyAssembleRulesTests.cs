@@ -28,13 +28,13 @@ namespace Prototype.Tests
             return s;
         }
 
-        private PartyMemberData Member(Role role, int cards = Ally.EquipSlots)
+        private PartyMemberData Member(Role role, int skills = Ally.EquipSlots)
         {
             var m = ScriptableObject.CreateInstance<PartyMemberData>();
             m.memberId = role.ToString();
             m.role = role;
-            m.equipped = new List<ComboCard>();
-            for (int i = 0; i < cards; i++) m.equipped.Add(new ComboCard(Skill(role)));
+            m.equipped = new List<SkillData>();
+            for (int i = 0; i < skills; i++) m.equipped.Add(Skill(role));
 
             spawned.Add(m);
             return m;
@@ -126,29 +126,29 @@ namespace Prototype.Tests
         public void IsValid_RoleMismatch_IsRejected()
         {
             PartyMemberData m = Member(Role.Wizard, 0);
-            m.equipped.Add(new ComboCard(Skill(Role.Archer)));
+            m.equipped.Add(Skill(Role.Archer));
 
             Assert.That(PartyAssembleRules.IsValid(m, out string reason), Is.False);
             Assert.That(reason, Does.Contain("Archer"));
         }
 
         [Test]
-        public void IsValid_EmptyCardSlot_IsRejected()
+        public void IsValid_EmptySkillSlot_IsRejected()
         {
             PartyMemberData m = Member(Role.Tanker, 0);
-            m.equipped.Add(new ComboCard(null));
+            m.equipped.Add(null);
 
             Assert.That(PartyAssembleRules.IsValid(m, out _), Is.False);
         }
 
         [Test]
-        public void IsValid_NoCards_IsAccepted()
+        public void IsValid_NoSkills_IsAccepted()
         {
             Assert.That(PartyAssembleRules.IsValid(Member(Role.Tanker, 0), out _), Is.True);
         }
 
         [Test]
-        public void IsValid_TooManyCards_IsRejected()
+        public void IsValid_TooManySkills_IsRejected()
         {
             Assert.That(PartyAssembleRules.IsValid(Member(Role.Tanker, Ally.EquipSlots + 1), out _), Is.False);
         }
@@ -156,13 +156,13 @@ namespace Prototype.Tests
         // ── 덱 · 직업 ───────────────────────────────────
 
         [Test]
-        public void CardCount_FullParty_MatchesMaxSkillSlots()
+        public void SkillCount_FullParty_MatchesMaxSkillSlots()
         {
             PartyLoadout l = Loadout(Member(Role.Tanker), Member(Role.Warrior),
                                      Member(Role.Archer), Member(Role.Wizard));
             int expected = PartyLoadout.MaxMembers * Ally.EquipSlots;
 
-            Assert.That(PartyAssembleRules.CardCount(l), Is.EqualTo(expected),
+            Assert.That(PartyAssembleRules.SkillCount(l), Is.EqualTo(expected),
                 $"파티 {PartyLoadout.MaxMembers}명 × {Ally.EquipSlots}개가 {expected}개와 맞지 않는다.");
         }
 

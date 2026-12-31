@@ -165,23 +165,23 @@ namespace Prototype
 
             if (member.equipped.Count > Ally.EquipSlots)
             {
-                reason = $"{member.Label}: 장착 카드가 {member.equipped.Count}장이다 (최대 {Ally.EquipSlots}장)";
+                reason = $"{member.Label}: 장착 스킬이 {member.equipped.Count}개다 (최대 {Ally.EquipSlots}개)";
                 return false;
             }
 
             for (int i = 0; i < member.equipped.Count; i++)
             {
-                ComboCard c = member.equipped[i];
-                if (c == null || c.Data == null)
+                SkillData skill = member.equipped[i];
+                if (skill == null)
                 {
                     reason = $"{member.Label}: 장착 {i}번 칸이 비어 있다";
                     return false;
                 }
 
-                if (c.Data.role != member.role)
+                if (skill.role != member.role)
                 {
                     reason = $"{member.Label}({member.role}): 장착 {i}번이 " +
-                             $"{c.Data.role} 카드({c.Data.skillName})다 — 시전자가 없어 영영 안 나간다";
+                             $"{skill.role} 스킬({skill.skillName})이다 — 시전자가 없어 영영 안 나간다";
                     return false;
                 }
             }
@@ -212,15 +212,12 @@ namespace Prototype
         }
 
         /// <summary>
-        /// 이 조합이 덱에 넣을 카드 수. <see cref="DeckRules.TargetSize(int)"/>와 비교해
-        /// 저작 실수를 파티 편성 시점에 잡는다 — 전투에 들어가서야 아는 값이 아니다.
-        ///
-        /// <b>상수 16과 비교하지 말 것.</b> 3인 파티는 12장이 정상이다.
+        /// 이 조합이 들고 시작하는 스킬 수. 전투에 들어가기 전에 편성만 보고 낸다.
         /// </summary>
-        public static int CardCount(PartyLoadout loadout)
-            => CardCount(loadout != null ? loadout.members : null);
+        public static int SkillCount(PartyLoadout loadout)
+            => SkillCount(loadout != null ? loadout.members : null);
 
-        public static int CardCount(IReadOnlyList<PartyMemberData> party)
+        public static int SkillCount(IReadOnlyList<PartyMemberData> party)
         {
             if (party == null) return 0;
 
@@ -230,8 +227,8 @@ namespace Prototype
                 PartyMemberData m = party[i];
                 if (m == null || m.equipped == null) continue;
 
-                foreach (ComboCard c in m.equipped)
-                    if (c != null && c.Data != null) n++;
+                foreach (SkillData skill in m.equipped)
+                    if (skill != null) n++;
             }
 
             return n;

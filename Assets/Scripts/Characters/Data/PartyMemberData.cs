@@ -40,12 +40,11 @@ namespace Prototype
                  "체형 · 콜라이더 · 애니메이션 구조가 다른 동료는 프리팹 쪽이 답이다.")]
         public GameObject prefab;
 
-        [Header("장착 카드")]
-        [Tooltip("직업당 6종 중 4장. 덱 목표 장수는 상수가 아니라 지금 인원 × 4다 — " +
-                 "4인이면 16장, 3인이면 12장이 정상이다(DeckRules.TargetSize).\n" +
-                 "여기 든 카드의 SkillData.role 이 위의 role 과 다르면 그 카드는 영영 발동하지 않는다 — " +
-                 "BulletTimeController.ResolveCaster 가 직업으로 시전자를 찾기 때문이다.")]
-        public List<ComboCard> equipped = new List<ComboCard>(Ally.EquipSlots);
+        [Header("장착 스킬")]
+        [Tooltip("이 동료가 들고 시작하는 스킬. 최대 4개, 비워도 된다.\n" +
+                 "여기 든 스킬의 role 이 위의 role 과 다르면 그 스킬은 영영 발동하지 않는다 — " +
+                 "직업으로 시전자를 찾기 때문이다.")]
+        public List<SkillData> equipped = new List<SkillData>(Ally.EquipSlots);
 
         [Header("전투 — 0이면 프리팹 값을 그대로 둔다")]
         [Tooltip("최대 체력. 0이면 Ally 프리팹의 값.")]
@@ -86,19 +85,18 @@ namespace Prototype
         public const string SpritePath = "View/Sprite";
 
         /// <summary>
-        /// 장착 카드의 <b>복제본</b>. 반드시 이걸로 받아야 한다.
+        /// 장착 스킬 목록의 <b>사본</b>. 반드시 이걸로 받아야 한다.
         ///
-        /// <see cref="ComboCard"/>는 ScriptableObject가 아니라 <c>[Serializable]</c> 클래스라
-        /// 에셋에 든 인스턴스를 그대로 <see cref="Ally.Equipped"/>에 꽂으면 참조가 공유된다.
-        /// 그 상태에서 카드가 바뀌면 그 결과가 <b>에셋에 눌러붙어</b> 다음 런까지 따라간다.
+        /// 에셋의 목록을 그대로 <see cref="Ally.Equipped"/>에 꽂으면, 동료가 스킬을 끼고 뺄 때
+        /// 그 결과가 <b>에셋에 눌러붙어</b> 다음 런까지 따라간다.
         /// </summary>
-        public List<ComboCard> CloneCards()
+        public List<SkillData> CopyEquipped()
         {
-            var list = new List<ComboCard>(Ally.EquipSlots);
+            var list = new List<SkillData>(Ally.EquipSlots);
             if (equipped == null) return list;
 
             for (int i = 0; i < equipped.Count; i++)
-                if (equipped[i] != null) list.Add(equipped[i].Clone());
+                if (equipped[i] != null) list.Add(equipped[i]);
 
             return list;
         }

@@ -19,16 +19,15 @@ namespace Prototype
             {
                 if (a == null) continue;
 
-                foreach (ComboCard c in a.Equipped)
+                foreach (SkillData skill in a.Equipped)
                 {
-                    if (c == null) continue;
-                    if (c.Data == null)
+                    if (skill == null)
                     {
                         emptyCount++;
                         continue;
                     }
 
-                    skills.Add(c.Data);
+                    skills.Add(skill);
                 }
             }
 

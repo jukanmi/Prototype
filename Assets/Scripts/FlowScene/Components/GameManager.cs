@@ -88,8 +88,8 @@ namespace Prototype
             foreach (PartyMemberData member in loadout.Members)
             {
                 if (member == null || member.equipped == null) continue;
-                foreach (ComboCard c in member.equipped)
-                    if (c != null && c.Data != null) skills.Add(c.Data);
+                foreach (SkillData skill in member.equipped)
+                    if (skill != null) skills.Add(skill);
             }
 
             return skills;

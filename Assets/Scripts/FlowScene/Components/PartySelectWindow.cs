@@ -494,7 +494,7 @@ namespace Prototype
 
         private void RefreshSummary()
         {
-            int skills = PartyAssembleRules.CardCount(picked);
+            int skills = PartyAssembleRules.SkillCount(picked);
 
             summary.text = $"{picked.Count}인 파티 · 시작 스킬 {skills}개";
             summary.color = NoteColor;
@@ -533,8 +533,8 @@ namespace Prototype
             if (m == null || m.equipped == null) return 0;
 
             int n = 0;
-            foreach (ComboCard c in m.equipped)
-                if (c != null && c.Data != null) n++;
+            foreach (SkillData skill in m.equipped)
+                if (skill != null) n++;
 
             return n;
         }

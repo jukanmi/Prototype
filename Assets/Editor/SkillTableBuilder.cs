@@ -56,7 +56,7 @@ namespace Prototype.EditorTools
         // ── 씬의 동료에게 장착 ────────────────────────────
 
         /// <summary>
-        /// <b>빈 슬롯만</b> 채운다. 이미 꽂혀 있는 카드는 그대로 둔다.
+        /// <b>빈 슬롯만</b> 채운다. 이미 꽂혀 있는 스킬은 그대로 둔다.
         /// 장착 구성을 직접 짜는 중에 덮어써 버리면 곤란하다.
         /// </summary>
         [MenuItem("Prototype/장착 - 빈 슬롯만 채우기")]
@@ -68,7 +68,7 @@ namespace Prototype.EditorTools
         {
             bool ok = EditorUtility.DisplayDialog(
                 "장착 다시 채우기",
-                "동료 4명의 장착 카드를 전부 비우고 폴더 순서대로 다시 채운다.\n\n" +
+                "동료 4명의 장착 스킬을 전부 비우고 폴더 순서대로 다시 채운다.\n\n" +
                 "직접 고른 장착 구성이 사라진다.\n\n계속할까?",
                 "다시 채운다", "취소");
 
@@ -76,7 +76,7 @@ namespace Prototype.EditorTools
         }
 
         /// <summary>
-        /// 빈 슬롯(카드가 null인 자리)만 정리한다. 꽂혀 있는 카드는 그대로.
+        /// 빈 슬롯(스킬이 null인 자리)만 정리한다. 꽂혀 있는 스킬은 그대로.
         /// SerializedProperty로 배열을 늘렸다가 생긴 잔해를 치우는 용도.
         /// </summary>
         [MenuItem("Prototype/장착 - 빈 슬롯 잔해 정리")]
@@ -90,10 +90,10 @@ namespace Prototype.EditorTools
 
                 for (int i = ally.Equipped.Count - 1; i >= 0; i--)
                 {
-                    ComboCard c = ally.Equipped[i];
-                    if (c != null && c.Data != null) continue;
+                    SkillData skill = ally.Equipped[i];
+                    if (skill != null) continue;
 
-                    ally.RemoveSkill(c);
+                    ally.RemoveSkill(skill);
                     removed++;
                 }
 
@@ -128,22 +128,21 @@ namespace Prototype.EditorTools
             {
                 Undo.RecordObject(ally, "equip");
 
-                // SerializedProperty 배열 삽입은 ComboCard 같은 참조형에서 빈 원소를 만든다.
-                // 런타임 API를 그대로 쓰는 편이 확실하다.
+                // 직업 · 칸 수 검사를 거치도록 런타임 API를 그대로 쓴다.
                 if (clearFirst)
                     while (ally.Equipped.Count > 0)
                         ally.RemoveSkill(ally.Equipped[ally.Equipped.Count - 1]);
 
                 var already = new HashSet<SkillData>();
-                foreach (ComboCard c in ally.Equipped)
-                    if (c != null && c.Data != null) already.Add(c.Data);
+                foreach (SkillData skill in ally.Equipped)
+                    if (skill != null) already.Add(skill);
 
                 foreach (SkillData s in skills)
                 {
                     if (ally.Equipped.Count >= Ally.EquipSlots) break;
                     if (s.role != ally.Role || already.Contains(s)) continue;
 
-                    if (!ally.EquipSkill(new ComboCard(s))) continue;
+                    if (!ally.EquipSkill(s)) continue;
 
                     already.Add(s);
                     added++;

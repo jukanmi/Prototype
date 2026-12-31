@@ -25,15 +25,15 @@ namespace Prototype
         [Tooltip("컷인에 뜨는 얼굴. 비우면 직업 색 박스로 대체된다.")]
         [SerializeField] private Sprite portrait;
 
-        [Tooltip("직업당 6종 중 4장. 덱 16장의 1/4을 이룬다.")]
-        [SerializeField] private List<ComboCard> equipped = new List<ComboCard>(EquipSlots);
+        [Tooltip("이 동료가 들고 시작하는 스킬. 최대 4개.")]
+        [SerializeField] private List<SkillData> equipped = new List<SkillData>(EquipSlots);
 
         public Role Role => role;
         public Sprite Portrait => portrait;
 
         /// <summary>스킬 로그의 눈매 띠. 표(<see cref="PartyMemberData.skillLogFace"/>)에만 있다 — 없으면 null.</summary>
         public Sprite SkillLogFace => data != null ? data.skillLogFace : null;
-        public IReadOnlyList<ComboCard> Equipped => equipped;
+        public IReadOnlyList<SkillData> Equipped => equipped;
 
         /// <summary>이 동료가 물고 있는 표. 없으면 null — 인스펙터 값으로 도는 중이다.</summary>
         public PartyMemberData Data => data;
@@ -60,22 +60,21 @@ namespace Prototype
         /// <b>0 · null 은 "건드리지 않는다"는 뜻이다.</b> 표에 안 적힌 값까지 덮으면
         /// 프리팹 설정이 조용히 지워진다 — 근접 동료의 평타가 사라지는 식이다.
         ///
-        /// <see cref="equipped"/>는 <b>반드시 복제본을 받는다</b>. ComboCard 는 ScriptableObject 가
-        /// 아니라 <c>[Serializable]</c> 클래스라, 표의 인스턴스를 그대로 물면 레벨업 합성의
-        /// 황금 승급이 에셋에 눌러붙어 다음 런까지 따라간다.
+        /// <see cref="equipped"/>는 <b>목록을 새로 만들어 받는다</b>. 표의 목록을 그대로 물면
+        /// <see cref="EquipSkill"/> · <see cref="RemoveSkill"/>이 에셋을 고쳐 다음 런까지 따라간다.
         /// </summary>
         public void ApplyData(PartyMemberData source)
         {
             data = source;
             if (data == null) return;
 
-            // 직업이 먼저다. 아래 장착 카드의 검증 · 시전자 탐색이 전부 이 값을 본다.
+            // 직업이 먼저다. 아래 장착 스킬의 검증 · 시전자 탐색이 전부 이 값을 본다.
             role = data.role;
             if (data.portrait != null) portrait = data.portrait;
 
-            // 장착 카드는 "0이면 건드리지 않는다"의 예외다 — 표가 시작 덱의 주인이라 빈 목록도 그대로 따른다.
-            // 빈 표를 건너뛰면 프리팹에 남은 카드(Ally_Arc 의 낙우 등)가 덱으로 새어 들어온다.
-            equipped = data.CloneCards();
+            // 장착 스킬은 "0이면 건드리지 않는다"의 예외다 — 표가 시작 스킬의 주인이라 빈 목록도 그대로 따른다.
+            // 빈 표를 건너뛰면 프리팹에 남은 스킬이 시작 스킬로 새어 들어온다.
+            equipped = data.CopyEquipped();
 
             if (data.hp > 0f) Combat.SetMaxHealth(data.hp);
             if (data.atk > 0f) Stats.Set(StatType.AttackPower, data.atk);
@@ -108,20 +107,20 @@ namespace Prototype
             ReleaseBody();
         }
 
-        // ── 덱 구성 (포스트 배틀 전용) ────────────────────
+        // ── 장착 ─────────────────────────────────────────
 
-        public bool EquipSkill(ComboCard card)
+        public bool EquipSkill(SkillData skill)
         {
-            if (card == null || equipped.Count >= EquipSlots) return false;
-            if (card.Data != null && card.Data.role != role) return false;
+            if (skill == null || equipped.Count >= EquipSlots) return false;
+            if (skill.role != role) return false;
 
-            equipped.Add(card);
+            equipped.Add(skill);
             return true;
         }
 
-        public bool RemoveSkill(ComboCard card)
+        public bool RemoveSkill(SkillData skill)
         {
-            return equipped.Remove(card);
+            return equipped.Remove(skill);
         }
 
         /// <summary>
