@@ -2536,7 +2536,7 @@ MonoBehaviour:
   parryCounterStun: 0.6
   parryCounterPush: 0.5
   maxGuard: 0
-  defaultGuardDamage: 1
+  defaultGuardDamage: 6
   guardBreakDuration: 4
   guardRegenDelay: 3
   guardRegen: 2

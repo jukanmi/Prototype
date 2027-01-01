@@ -37,6 +37,10 @@ namespace Prototype
         [SerializeField] private float eliteHealthScale = 2f;
         [Tooltip("elite 표시가 붙은 적의 공격력 배율.")]
         [SerializeField] private float eliteAttackScale = 1.25f;
+        [Tooltip("elite 표시가 붙은 적의 강인도. 0이면 안 준다. 프리팹에 이미 강인도가 있는 적은 그 값을 지킨다.")]
+        [SerializeField] private float eliteGuard = 30f;
+        [Tooltip("elite 표시가 붙은 적의 강인도가 깨졌을 때 그로기로 있는 시간(초).")]
+        [SerializeField] private float eliteGuardBreakDuration = 4f;
 
         /// <summary>
         /// 소환 대기실. <b>비활성</b> 오브젝트다.
@@ -247,7 +251,8 @@ namespace Prototype
             }
 
             enemy.ApplyData(data);
-            if (elite) enemy.ApplyEliteScale(eliteHealthScale, eliteAttackScale);
+            if (elite) enemy.ApplyEliteScale(eliteHealthScale, eliteAttackScale,
+                                             eliteGuard, eliteGuardBreakDuration);
 
             return enemy;
         }

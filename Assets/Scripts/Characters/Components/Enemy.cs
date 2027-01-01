@@ -83,7 +83,10 @@ namespace Prototype
         /// 몸집은 건드리지 않는다. 판정(루트 콜라이더)은 그대로라 커 보이는 가장자리를 때렸는데
         /// 안 맞는 일이 생긴다. 화면 표시는 발밑 고리(<see cref="EliteAura"/>)와 적 체력 HUD 이름이 맡는다.
         /// </summary>
-        public void ApplyEliteScale(float healthScale, float attackScale)
+        /// <param name="guard">강인도. 0이면 안 준다. 이미 강인도가 있는 적(검객)은 프리팹 값을 지킨다.</param>
+        /// <param name="guardBreakDuration">강인도가 깨졌을 때 그로기로 있는 시간(초).</param>
+        public void ApplyEliteScale(float healthScale, float attackScale,
+                                    float guard = 0f, float guardBreakDuration = 0f)
         {
             IsElite = true;
 
@@ -96,8 +99,10 @@ namespace Prototype
             Combat.SetMaxHealth(baseHp * hp);
             Stats.Set(StatType.AttackPower, baseAtk * atk);
 
+            if (guard > 0f && !Combat.HasGuard) Combat.SetGuard(guard, guardBreakDuration);
+
             BattleLog.Log(LogCategory.Combat,
-                $"{name} 강화 개체 — 체력 x{hp:0.##}, 공격력 x{atk:0.##}", this);
+                $"{name} 강화 개체 — 체력 x{hp:0.##}, 공격력 x{atk:0.##}, 강인도 {Combat.Guard.MaxValue:0.##}", this);
         }
 
         /// <summary>스테이지 종료 시 호출. AI와 전투 입력을 모두 멈춘다.</summary>
