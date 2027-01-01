@@ -58,6 +58,11 @@ namespace Prototype
         [Tooltip("반격 밀치기 거리(유닛). 0이면 제자리에서 경직만 먹는다.")]
         [SerializeField] private float parryCounterPush = 0.5f;
 
+        [Header("피격 무적")]
+        [Tooltip("맞은 뒤 이 시간 동안 다음 타격을 흘린다. 아군에게만 열리고 적에게는 안 열린다.\n\n" +
+                 "독 · 함정처럼 피해만 주는 것은 이 무적을 무시한다. 0이면 끈다.")]
+        [Min(0f)] [SerializeField] private float hitInvulnDuration = 0.5f;
+
         [Header("가드 (보스)")]
         [Tooltip("가드 게이지 최대치. 단위는 <b>타격 횟수</b>다 — 10이면 열 대 맞고 깨진다.\n\n" +
                  "0 이하면 가드 시스템을 쓰지 않는다(잡몹 기본값). 값이 있으면 이 개체는 평소 " +
@@ -234,6 +239,12 @@ namespace Prototype
 
         /// <summary>부활 직후의 무적 구간인지.</summary>
         public bool IsReviveInvulnerable => Defense.IsReviveInvulnerable;
+
+        /// <summary>맞은 직후의 무적 구간인지. <see cref="Hit"/>만 막는다 — 독 · 함정은 통과한다.</summary>
+        public bool IsHitInvulnerable => Defense.IsHitInvulnerable;
+
+        /// <summary>피격 무적의 남은 시간.</summary>
+        public float HitInvulnRemaining => Defense.HitInvulnRemaining;
 
         private void Awake()
         {
@@ -496,6 +507,14 @@ namespace Prototype
             // 대시 패링 — 데미지가 들어가기 전에 본다. 막았으면 맞지 않은 것으로 친다.
             if (TryParry(in hit, attacker)) return false;
 
+            // 피격 무적. 패링보다 뒤에 본다 — 앞에 두면 맞은 직후의 대시가 반격 없이 묻힌다.
+            if (IsHitInvulnerable)
+            {
+                BattleLog.Log(LogCategory.Combat,
+                    $"{name} <color=#808080>피격 무적으로 흘림</color> — {BattleLog.Name(attacker)}", this);
+                return false;
+            }
+
             // 방어력 · 보호막 · 피해감소가 다 적용된 <b>실제로 들어간 양</b>을 재려면
             // TakeDamage 앞뒤를 재는 수밖에 없다 — 그 안에서 값이 여러 번 깎인다.
             // 보호막이 먹은 몫도 "들어간 피해"로 친다. 화면에 뜨는 숫자는 때린 쪽 기준이다.
@@ -507,6 +526,9 @@ namespace Prototype
 
             // 이 타격에 되살아났으면(무적은 위에서 걸렀으니 방금 열린 것이다) 경직 · 넉백은 없다.
             if (IsDead || IsReviveInvulnerable) return true;
+
+            // 아래 슈퍼아머 분기들이 먼저 돌아가므로 여기서 연다. 경직 없이 맞아도 무적은 생긴다.
+            if (Owner != null && Owner.Faction == Faction.Ally) Defense.OpenHitInvuln(hitInvulnDuration);
 
             // 가드를 먼저 깎는다. 이 타격이 가드를 0으로 만들면 아래 아머 검사가 이미 풀려 있어
             // <b>깨뜨린 그 타격부터</b> 경직이 걸린다 — 브레이크가 한 대 늦게 열리지 않는다.
@@ -576,7 +598,8 @@ namespace Prototype
 
         /// <summary>
         /// 피해만 준다. 경직 · 넉백 · 디버프가 없고 <b>가드도 안 깎는다</b> — 하던 행동이 끊기지 않는다.
-        /// 때린 상대가 없는 환경 피해(함정)가 쓴다. 무적은 <see cref="Hit"/>과 똑같이 지킨다.
+        /// 때린 상대가 없는 환경 피해(함정)가 쓴다. 무적은 <see cref="Hit"/>과 똑같이 지키되
+        /// 피격 무적만 예외다 — 맞은 직후라고 독이 멎으면 안 된다.
         /// </summary>
         /// <returns>들어갔으면 참. 무적으로 흘렸으면 거짓.</returns>
         public bool HitDamageOnly(in DamageData damageData)
