@@ -37,7 +37,10 @@ namespace Prototype
 
             var onWall = new HitData
             {
-                damageData = new DamageData(wallDamage * ctx.DamageScale * ctx.CasterCombat.OutgoingDamageScale),
+                damageData = new DamageData(wallDamage * ctx.DamageScale * ctx.CasterCombat.OutgoingDamageScale)
+                {
+                    label = "벽 충돌",
+                },
                 nextState = CombatState.AerialHit,
                 mode = KnockbackMode.AwayFromCaster,
                 pushDistance = wallRebound,

@@ -140,6 +140,7 @@ namespace Prototype
             HitData h = basicHit;
             if (stats != null)
                 h.damageData.damage = stats.GetValue(StatType.AttackPower, h.damageData.damage);
+            h.damageData.label = $"평타 {stage + 1}타";
 
             return ApplyStage(in h, stage);
         }

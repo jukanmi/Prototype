@@ -70,7 +70,7 @@ namespace Prototype
             while (Stacks > 0 && tickTimer >= Interval - 0.001f)
             {
                 tickTimer -= Interval;
-                body.HitDamageOnly(new DamageData(Stacks * DamagePerStack * damageScale));
+                body.HitDamageOnly(new DamageData(Stacks * DamagePerStack * damageScale) { label = "독" });
                 if (body.IsDead) End();
             }
 

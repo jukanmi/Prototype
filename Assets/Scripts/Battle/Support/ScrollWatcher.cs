@@ -53,7 +53,7 @@ namespace Prototype
 
                 var hit = new HitData
                 {
-                    damageData = new DamageData(damage * ratio),
+                    damageData = new DamageData(damage * ratio) { label = "피해 반사" },
                     targetState = CombatState.Neutral,
                     nextState = CombatState.LightHit,
                     mode = KnockbackMode.AwayFromCaster,

@@ -564,6 +564,7 @@ namespace Prototype
             HitData h = p.hit;
             float scale = p.damageScale > 0f ? p.damageScale : 1f;
             h.damageData.damage = IsShifting ? 0f : owner.Stats.GetValue(StatType.AttackPower, h.damageData.damage) * scale;
+            h.damageData.label = p.label;
             return h;
         }
 

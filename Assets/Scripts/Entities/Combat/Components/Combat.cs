@@ -153,6 +153,13 @@ namespace Prototype
         /// <summary>가드가 깨져 무방비인지. 이 구간에만 경직 · 넉백 · 공중 콤보가 통한다.</summary>
         public bool IsGuardBroken => GuardM.IsBroken;
 
+        /// <summary>그로기가 끝나기까지 남은 시간(초). 그로기가 아니면 0.</summary>
+        public float GuardBreakRemaining => GuardM.BreakRemaining;
+
+        /// <summary>그로기가 얼마나 지났나. 0 = 막 깨짐, 1 = 회복 직전. 그로기가 아니면 0.</summary>
+        public float GuardBreakProgress
+            => IsGuardBroken ? 1f - Mathf.Clamp01(GuardM.BreakRemaining / GuardM.BreakDuration) : 0f;
+
         /// <summary>
         /// 지금 슈퍼아머인지. 가드를 가진 개체의 <b>기본 상태</b>다 —
         /// 깨지거나 죽었을 때만 풀린다.
@@ -523,7 +530,7 @@ namespace Prototype
             // 보호막이 먹은 몫도 "들어간 피해"로 친다. 화면에 뜨는 숫자는 때린 쪽 기준이다.
             float poolBefore = Health.CurValue + shield;
 
-            TakeDamage(hit.damageData);
+            TakeDamage(in hit.damageData, attacker);
 
             ReportDamageDealt(attacker, poolBefore);
 
@@ -648,7 +655,9 @@ namespace Prototype
         /// 모든 피해(타격 · 독 · 함정 · 반사)가 지나는 마지막 자리. 그로기 · 치명타 · 받는 피해 배율과 반올림을 여기서만 건다.
         /// </summary>
         /// <param name="damageData">공격력 × 계수 × 강화 × 피해 증가까지 이미 곱해진 값.</param>
-        public void TakeDamage(in DamageData damageData)
+        public void TakeDamage(in DamageData damageData) => TakeDamage(in damageData, null);
+
+        private void TakeDamage(in DamageData damageData, Combat attacker)
         {
             if (IsDead) return;
 
@@ -668,9 +677,10 @@ namespace Prototype
                 BattleLog.Log(LogCategory.Combat, $"{name} <color=#FF6B6B><b>치명타</b></color> {result.Amount}", this);
 
             // 보호막이 먼저 닳는다.
+            float absorbed = 0f;
             if (shield > 0f)
             {
-                float absorbed = Mathf.Min(shield, dmg);
+                absorbed = Mathf.Min(shield, dmg);
                 shield -= absorbed;
                 dmg -= absorbed;
                 BattleLog.Log(LogCategory.Combat, $"{name} 보호막 흡수 {absorbed:0.#} (잔여 {shield:0.#})", this);
@@ -680,8 +690,12 @@ namespace Prototype
                 if (shield <= 0f) statuses.Cancel(StatusKind.Shield);
             }
 
+            float healthBefore = Health.CurValue;
             if (dmg > 0f)
                 Health.Lose(dmg);
+
+            CombatDebugSink.Current?.RecordDamage(attacker, this, in damageData, in request, in result,
+                                                  absorbed, healthBefore - Health.CurValue);
 
             if (Health.IsEmpty && (DeathGuard == null || !DeathGuard()))
                 Die();

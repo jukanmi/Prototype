@@ -14,7 +14,10 @@ namespace Prototype
         private readonly HashSet<Combat> bodies = new HashSet<Combat>();
         private readonly Dictionary<EntityAnimator, ClipWatch> animators = new Dictionary<EntityAnimator, ClipWatch>();
         private readonly Queue<string> history = new Queue<string>(HistorySize);
+        private readonly List<DamageTrace> damages = new List<DamageTrace>(HistorySize);
         private readonly CombatDebugOverlay overlay = new CombatDebugOverlay();
+        private readonly GuardGaugeOverlay guardGauge = new GuardGaugeOverlay();
+        private readonly HitInvulnBlink hitInvulnBlink = new HitInvulnBlink();
         private readonly List<object> inactiveActions = new List<object>();
         private bool visible;
         private int hurtboxCount;
@@ -22,10 +25,13 @@ namespace Prototype
         internal bool Visible => visible;
         internal bool ShowHitboxes { get; set; } = true;
         internal bool ShowHurtboxes { get; set; } = true;
+        internal bool ShowHitInvuln { get; set; } = true;
 
         private static CombatDebug Connected => CombatDebugSink.Current as CombatDebug;
 
         private void Awake() => CombatDebugSink.Current = this;
+
+        private void OnDisable() => hitInvulnBlink.RestoreAll();
 
         private void OnDestroy()
         {
@@ -40,8 +46,10 @@ namespace Prototype
 
         private void OnGUI()
         {
-            if (visible && Event.current.type == EventType.Repaint)
-                hurtboxCount = overlay.Draw(hitboxes, bodies, ShowHitboxes, ShowHurtboxes);
+            if (!visible || Event.current.type != EventType.Repaint) return;
+
+            hurtboxCount = overlay.Draw(hitboxes, bodies, ShowHitboxes, ShowHurtboxes);
+            guardGauge.Draw(bodies);
         }
 
         internal string PanelText()
@@ -68,6 +76,9 @@ namespace Prototype
             debug.AppendHitboxes(report, debug.hitboxes.Count);
 
             foreach (string entry in debug.history) report.AppendLine(entry);
+
+            report.AppendLine($"Damage {debug.damages.Count} (오래된 순)");
+            foreach (DamageTrace trace in debug.damages) report.AppendLine(trace.ToString());
         }
 
         private int AppendActions(StringBuilder text, int limit)
@@ -93,6 +104,19 @@ namespace Prototype
                 count++;
             }
             return count;
+        }
+
+        /// <summary>최근 피해. 오래된 것부터 담겨 있다.</summary>
+        internal IReadOnlyList<DamageTrace> Damages => damages;
+
+        /// <summary>피해가 없는 타격(패링 반격)은 안 적는다.</summary>
+        public void RecordDamage(Combat attacker, Combat victim, in DamageData data, in DamageRequest request,
+                                 in DamageResult result, float absorbed, float healthLost)
+        {
+            if (result.Amount <= 0) return;
+
+            if (damages.Count == HistorySize) damages.RemoveAt(0);
+            damages.Add(new DamageTrace(attacker, victim, in data, in request, in result, absorbed, healthLost));
         }
 
         public void BeginAction(object source, Entity owner, string label, float windup, float recovery, int stage = -1)
@@ -190,6 +214,9 @@ namespace Prototype
             }
             foreach (object source in inactiveActions) EndAction(source);
             inactiveActions.Clear();
+
+            // 멈춘 동안에는 남은 시간도 멈춰, 꺼진 순간에 걸리면 몸이 계속 사라져 있다.
+            hitInvulnBlink.Tick(bodies, visible && ShowHitInvuln && Time.timeScale > 0f && !TimeControl.IsFrozen);
         }
 
         internal enum ActionPhase { Windup, Active, Recovery }

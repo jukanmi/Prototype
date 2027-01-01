@@ -44,6 +44,9 @@ namespace Prototype
 
         public float BreakDuration => breakDuration;
 
+        /// <summary>무방비가 끝나기까지 남은 시간(초). 깨져 있지 않으면 0.</summary>
+        public float BreakRemaining => Mathf.Max(0f, breakTimer);
+
         /// <summary>최대치와 브레이크 시간을 덮어쓰고 게이지를 채운다.</summary>
         public void Configure(float newMax, float newBreakDuration)
         {

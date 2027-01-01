@@ -24,6 +24,7 @@ namespace Prototype
             // 넉백은 건드리지 않는다 — 황금은 데미지만 키우는 물건이라, 밀어내는 힘까지
             // 커지면 콤보 연계 거리가 카드 등급에 따라 달라져 체인이 무너진다.
             hit.damageData.damage *= ctx.DamageScale;
+            hit.damageData.label = data.skillName;
 
             bool last = nextHitIndex == HitCount - 1;
 

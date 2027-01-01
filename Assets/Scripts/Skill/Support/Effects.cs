@@ -166,6 +166,7 @@ namespace Prototype
 
             HitData hit = ctx.data.hitDataList[ctx.data.hitDataList.Count - 1];
             hit.damageData.damage = damage * ctx.DamageScale;
+            hit.damageData.label = ctx.data.skillName;
 
             SkillVfx style = ctx.data.vfx.AsSkill();
             Installation.DetonateFields(ctx.CasterCombat, in hit, in style);

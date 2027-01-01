@@ -187,7 +187,10 @@ namespace Prototype
             bool isBoss = body is Enemy enemy && enemy.IsBoss;
             bool alwaysOn = TrapCycleRules.IsAlwaysOn(idleSeconds);
 
-            var dealt = new DamageData(damage * TrapVictimRules.DamageScale(isEnemy, alwaysOn, alwaysOnEnemyDamageScale));
+            var dealt = new DamageData(damage * TrapVictimRules.DamageScale(isEnemy, alwaysOn, alwaysOnEnemyDamageScale))
+            {
+                label = "함정",
+            };
 
             if (TrapVictimRules.DamageOnly(isEnemy, isBoss, alwaysOn))
                 return combat.HitDamageOnly(in dealt);

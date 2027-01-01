@@ -22,11 +22,15 @@ namespace Prototype
         /// <summary>치명타 배율 1.5에 더하는 값.</summary>
         [NonSerialized] public float criticalBonus;
 
+        /// <summary>이 피해의 이름(스킬 이름 · "독"). 전투 디버그 패널만 읽는다. 비어 있어도 된다.</summary>
+        [NonSerialized] public string label;
+
         public DamageData(float damage)
         {
             this.damage = damage;
             criticalChance = 0f;
             criticalBonus = 0f;
+            label = null;
         }
     }
 

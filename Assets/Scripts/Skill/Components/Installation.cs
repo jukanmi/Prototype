@@ -289,6 +289,7 @@ namespace Prototype
 
             // 카드 배율(황금 카드)은 SkillState.FireNextHit와 같은 자리에서 곱한다.
             hit.damageData.damage *= ctx.DamageScale;
+            hit.damageData.label = data.skillName;
 
             // 타별 반경 — 조여드는 균열처럼 타마다 다를 수 있다. 차징 배율도 같이 곱한다.
             float radius = data.RadiusFor(in hit);

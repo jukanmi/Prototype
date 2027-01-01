@@ -20,6 +20,10 @@ namespace Prototype
         void TrackBody(Combat body);
         void UntrackBody(Combat body);
 
+        // ── 피해 ──
+        void RecordDamage(Combat attacker, Combat victim, in DamageData data, in DamageRequest request,
+                          in DamageResult result, float absorbed, float healthLost);
+
         // ── 애니메이션 ──
         void SampleClips(EntityAnimator source, Animator animator);
         void StopSamplingClips(EntityAnimator source);
