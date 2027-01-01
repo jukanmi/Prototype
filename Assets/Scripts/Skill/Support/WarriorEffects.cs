@@ -8,13 +8,10 @@ namespace Prototype
 {
     /// <summary>
     /// 분쇄 회전 — 그로기인 적은 무조건 치명타로, 강인도가 없는 적은 더 오래 굳게 때린다.
-    /// 치명타 시스템이 아직 없어 배율을 여기서 직접 곱한다. 생기면 이 배율 대신 확정 치명타로 넘기면 된다.
     /// </summary>
     [Serializable]
     public class GroggyCritEffect : IHitOverride
     {
-        [Tooltip("그로기인 적이 받는 피해 배율. 기획의 치명타 배율 1.5배.")]
-        [SerializeField] private float critical = 1.5f;
         [Tooltip("강인도가 없는 적의 경직에 타마다 더하는 시간(초).")]
         [SerializeField] private float softStunBonus = 0.1f;
 
@@ -33,7 +30,7 @@ namespace Prototype
                 if (!MageRules.InBox(center, size, phys.Facing, c)) continue;
 
                 HitData swing = hit;
-                if (c.IsGuardBroken) swing.damageData.damage *= critical;
+                if (c.IsGuardBroken) swing.damageData.criticalChance = 1f;
                 else if (!c.HasGuard) swing.hitStunDuration += softStunBonus;
                 MageRules.StrikeBody(in ctx, c, in swing, in style);
             }

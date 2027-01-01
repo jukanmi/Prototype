@@ -49,7 +49,7 @@ namespace Prototype
         public float damageScale;
 
         /// <summary>
-        /// 스킬 타격에 실제로 곱하는 배율 — 카드 배율 × 시전자의 공격력 강화(<see cref="Entity.SkillDamageScale"/>).
+        /// 스킬 타격에 실제로 곱하는 배율 — 카드 배율 × 시전자의 공격력 비율(<see cref="Entity.SkillDamageScale"/>).
         /// 카드 배율이 0이면 미설정으로 보고 1을 준다. 구조체라 기본값이 0이기 때문.
         /// </summary>
         public float DamageScale => (damageScale > 0f ? damageScale : 1f) *

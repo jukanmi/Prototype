@@ -41,10 +41,9 @@ namespace Prototype
                                 (run != null && scroll.HasValue ? run.ScrollTotal(scroll.Value) : 0f) +
                                 (meta != null ? meta.StatBonus(upgrade) : 0f));
 
-            // 평타는 공격력 스탯을, 스킬은 배율을 읽는다. 같은 강화가 둘 다에 걸린다.
+            // 평타도 스킬(Entity.SkillDamageScale)도 이 스탯을 읽는다. 한 번만 걸어야 두 번 곱해지지 않는다.
             float attack = Scale(MetaUpgrade.AttackPower, RelicStat.AttackPower, ScrollStat.AttackPower);
             body.Stats.Set(StatType.AttackPower, attackPower * attack);
-            body.SkillDamageScale = attack;
             body.Stats.Set(StatType.MoveSpeed,
                            moveSpeed * Scale(MetaUpgrade.MoveSpeed, RelicStat.MoveSpeed, ScrollStat.MoveSpeed));
             body.Stats.Set(StatType.DashCooldown,

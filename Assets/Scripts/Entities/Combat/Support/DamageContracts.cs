@@ -1,5 +1,5 @@
-// 피해 계산의 계약 — 기획 "기본 데미지 계산식". 구현도 호출부도 아직 없다.
-// 끼울 자리: 때리는 쪽 배율을 곱하는 Combat.Attack, 받는 쪽 배율을 곱하는 Combat.TakeDamage, 벽에 튕기는 Combat.HandleWallHit.
+// 피해 계산의 계약 — 기획 "기본 데미지 계산식". 구현은 DamageFormula, 부르는 곳은 Combat.TakeDamage다.
+// ComputeWallBounce만 아직 호출부가 없다. 끼울 자리는 벽에 튕기는 Combat.HandleWallHit.
 using System;
 
 namespace Prototype
@@ -13,7 +13,7 @@ namespace Prototype
         /// <summary>강인도가 남아 있다. G = 0.8.</summary>
         Guarded,
 
-        /// <summary>강인도가 0이라 그로기다. G는 계산식 문서 1.2, 전투 규칙 문서 1.5로 갈려 확인이 필요하다.</summary>
+        /// <summary>강인도가 0이라 그로기다. G = 1.2(계산식 문서). 전투 규칙 문서는 1.5라 확인이 필요하다.</summary>
         Broken,
     }
 

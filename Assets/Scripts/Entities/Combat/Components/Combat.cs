@@ -437,6 +437,7 @@ namespace Prototype
 
             HitData hit = source;
             hit.damageData.damage *= OutgoingDamageScale;
+            LoadCritical(ref hit.damageData);
 
             if (ReferenceEquals(target, this)) return false;
             if (target is Combat friendly && friendly.Owner != null && Owner != null &&
@@ -445,7 +446,7 @@ namespace Prototype
             if (!target.Hit(in hit, this)) return false;
 
             BattleLog.Log(LogCategory.Combat,
-                $"{name} → {BattleLog.Name((target as Combat))} 적중 | dmg {hit.damageData.damage:0.#} | {hit.mode} | 결과요청 {hit.nextState}", this);
+                $"{name} → {BattleLog.Name((target as Combat))} 적중 | 공격값 {hit.damageData.damage:0.#} | {hit.mode} | 결과요청 {hit.nextState}", this);
 
             OnHitLanded?.Invoke(this, hit);
             if (target is Combat victim)
@@ -455,6 +456,15 @@ namespace Prototype
             }
 
             return true;
+        }
+
+        /// <summary>이 몸의 치명타 스탯을 싣는다. 스킬이 미리 실은 확률(확정 치명타)이 더 높으면 그쪽을 남긴다.</summary>
+        private void LoadCritical(ref DamageData damageData)
+        {
+            if (Owner == null) return;
+
+            damageData.criticalChance = Mathf.Max(damageData.criticalChance, Owner.Stats.GetValue(StatType.CritChance));
+            damageData.criticalBonus += Owner.Stats.GetValue(StatType.CritDamage);
         }
 
         // ── 맞는 쪽 ─────────────────────────────────────
@@ -594,11 +604,39 @@ namespace Prototype
             CombatEvents.RaiseDamageDealt(attacker, this, dealt);
         }
 
+        private static readonly IDamageFormula Formula = new DamageFormula();
+
+        /// <summary>치명타 난수원. 테스트가 결과를 고정하려고 갈아 끼운다.</summary>
+        internal static Func<float> CriticalRoll = DefaultCriticalRoll;
+
+        internal static float DefaultCriticalRoll() => UnityEngine.Random.value;
+
+        /// <summary>그로기 배율을 고르는 강인도. 가드를 깨뜨린 그 타격까지는 <see cref="ToughnessState.Guarded"/>다.</summary>
+        private ToughnessState Toughness
+            => !HasGuard ? ToughnessState.None : IsGuardBroken ? ToughnessState.Broken : ToughnessState.Guarded;
+
+        /// <summary>
+        /// 모든 피해(타격 · 독 · 함정 · 반사)가 지나는 마지막 자리. 그로기 · 치명타 · 받는 피해 배율과 반올림을 여기서만 건다.
+        /// </summary>
+        /// <param name="damageData">공격력 × 계수 × 강화 × 피해 증가까지 이미 곱해진 값.</param>
         public void TakeDamage(in DamageData damageData)
         {
             if (IsDead) return;
 
-            float dmg = damageData.damage * IncomingDamageScale;
+            var request = new DamageRequest
+            {
+                attack = damageData.damage,
+                coefficient = 1f,
+                criticalChance = damageData.criticalChance,
+                criticalBonus = damageData.criticalBonus,
+                toughness = Toughness,
+                takenScale = IncomingDamageScale,
+            };
+            DamageResult result = Formula.Compute(in request, CriticalRoll);
+            float dmg = result.Amount;
+
+            if (result.Critical)
+                BattleLog.Log(LogCategory.Combat, $"{name} <color=#FF6B6B><b>치명타</b></color> {result.Amount}", this);
 
             // 보호막이 먼저 닳는다.
             if (shield > 0f)

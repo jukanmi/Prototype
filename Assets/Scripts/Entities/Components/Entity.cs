@@ -414,10 +414,16 @@ namespace Prototype
         public float AttackSpeedScale { get; set; } = 1f;
 
         /// <summary>
-        /// 이 몸이 쓰는 스킬의 피해 배율. 스킬 피해는 표의 고정값이라 공격력 스탯을 안 읽는다 —
-        /// 공격력 강화(유물 · 스크롤 · 제단)를 <see cref="RelicBody"/>가 비율로 여기 건다.
+        /// 이 몸이 쓰는 스킬의 피해 배율. 표의 스킬 피해는 <b>공격력이 <see cref="BaseAttackPower"/>일 때의 값</b>이라(14면 계수 140%)
+        /// 지금 공격력과의 비율을 곱한다. 공격력 강화(유물 · 스크롤 · 제단)는 스탯에 이미 들어 있다.
         /// </summary>
-        public float SkillDamageScale { get; set; } = 1f;
+        public float SkillDamageScale => stats.GetValue(StatType.AttackPower, BaseAttackPower) / BaseAttackPower;
+
+        /// <summary>기본 공격력. 스킬 표의 피해를 적은 기준이기도 하다.</summary>
+        public const float BaseAttackPower = 10f;
+
+        /// <summary>아군의 기본 치명타 확률.</summary>
+        public const float BaseCritChance = 0.05f;
 
         /// <summary>공격 전조(평타 선딜 · 특수 행동의 차징과 예고)의 빠르기. 0.7이면 30% 느리다. 휘두르기 시작하면 원래 속도다.</summary>
         public float WindupSpeedScale { get; set; } = 1f;
@@ -665,10 +671,13 @@ namespace Prototype
             if (stats.GetStat(StatType.DashSpeed) == null) stats.Set(StatType.DashSpeed, 18f);
             if (stats.GetStat(StatType.JumpHeight) == null) stats.Set(StatType.JumpHeight, 2.5f);
             if (stats.GetStat(StatType.JumpTime) == null) stats.Set(StatType.JumpTime, 0.35f);
-            if (stats.GetStat(StatType.AttackPower) == null) stats.Set(StatType.AttackPower, 10f);
+            if (stats.GetStat(StatType.AttackPower) == null) stats.Set(StatType.AttackPower, BaseAttackPower);
             if (stats.GetStat(StatType.Defense) == null) stats.Set(StatType.Defense, 0f);
             if (stats.GetStat(StatType.DashCooldown) == null) stats.Set(StatType.DashCooldown, 0.6f);
             if (stats.GetStat(StatType.AttackBufferWindow) == null) stats.Set(StatType.AttackBufferWindow, 0.25f);
+            if (stats.GetStat(StatType.CritChance) == null)
+                stats.Set(StatType.CritChance, Faction == Faction.Ally ? BaseCritChance : 0f);
+            if (stats.GetStat(StatType.CritDamage) == null) stats.Set(StatType.CritDamage, 0f);
 
             energies.Ensure(EnergyType.Mana, 100f);
         }

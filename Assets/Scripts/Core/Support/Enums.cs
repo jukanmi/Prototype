@@ -129,6 +129,12 @@ namespace Prototype
         /// 1타 캔슬 시점(cancelStart)보다 확실히 길게 잡을 것.
         /// </summary>
         AttackBufferWindow,
+
+        /// <summary>치명타 확률(0~1). 아군만 기본 0.05, 적은 0이다.</summary>
+        CritChance,
+
+        /// <summary>치명타 배율 1.5에 더하는 값. 0.2면 1.7배.</summary>
+        CritDamage,
     }
 
     public enum EnergyType

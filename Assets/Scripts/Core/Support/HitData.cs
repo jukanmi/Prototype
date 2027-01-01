@@ -13,9 +13,20 @@ namespace Prototype
     {
         public float damage;
 
+        /// <summary>
+        /// 치명타 확률(0~1). <see cref="Combat.Attack"/>이 때린 쪽의 스탯으로 채운다 — 독 · 함정 · 반사처럼 그 길을 안 거치면 0이라 안 터진다.
+        /// 1을 미리 실으면 확정 치명타다.
+        /// </summary>
+        [NonSerialized] public float criticalChance;
+
+        /// <summary>치명타 배율 1.5에 더하는 값.</summary>
+        [NonSerialized] public float criticalBonus;
+
         public DamageData(float damage)
         {
             this.damage = damage;
+            criticalChance = 0f;
+            criticalBonus = 0f;
         }
     }
 
