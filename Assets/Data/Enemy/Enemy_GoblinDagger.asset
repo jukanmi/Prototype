@@ -17,6 +17,7 @@ MonoBehaviour:
   statSource: {fileID: 11400000, guid: a1314a978c310524f8f6a1d66b150956, type: 2}
   hp: 40
   atk: 5
+  weight: 0
   brain: {fileID: 11400000, guid: 1c69808f3f8ad9f43abb9ff92dfe6970, type: 2}
   moveSpeed: 2
   attackRange: 0.8

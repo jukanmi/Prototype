@@ -66,6 +66,7 @@ namespace Prototype
             Stats.Set(StatType.AttackPower, d.atk);
             Stats.Set(StatType.MoveSpeed, d.moveSpeed);   // MoveState가 읽는다
             Combat.SetMaxHealth(d.hp);
+            Combat.Weight = d.weight;
 
             // 투사체가 없는 데이터는 근접 그대로 둔다. null로 덮으면 프리팹 설정이 지워진다.
             if (d.basicProjectile != null)

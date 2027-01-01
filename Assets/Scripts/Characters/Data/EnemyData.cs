@@ -20,6 +20,10 @@ namespace Prototype
         public float hp = 40f;
         public float atk = 5f;
 
+        [Tooltip("무게 등급. 맞았을 때 밀리는 거리와 뜨는 높이의 배율을 정한다(WeightRules).\n" +
+                 "statSource를 써도 등급은 이 데이터 자신의 값을 쓴다.")]
+        public WeightClass weight = WeightClass.Standard;
+
         [Header("행동")]
         [Tooltip("판단 로직. 비우면 프리팹 EnemyControl의 폴백 브레인을 쓴다.")]
         public EnemyBrainAsset brain;
@@ -90,7 +94,7 @@ namespace Prototype
 
         /// <summary>
         /// 수치 칸만 옮긴다. 무엇이 "수치"인지의 유일한 정의다 —
-        /// 여기 없는 칸(이름 · 브레인 · 특수 행동 · 투사체 프리팹 · 프리팹)은 변형이 자기 값을 쓴다.
+        /// 여기 없는 칸(이름 · 무게 등급 · 브레인 · 특수 행동 · 투사체 프리팹 · 프리팹)은 변형이 자기 값을 쓴다.
         /// </summary>
         public static void CopyStats(EnemyData from, EnemyData to)
         {

@@ -187,6 +187,9 @@ namespace Prototype
             GuardM.Configure(maxGuard, guardBreakDuration);
         }
 
+        /// <summary>무게 등급. 적은 <c>EnemyData</c>가 정하고, 주인공 · 동료는 표준이다.</summary>
+        public WeightClass Weight { get; set; } = WeightClass.Standard;
+
         /// <summary>가드를 가득 채우고, 깨져 있었으면 바로 일으킨다. 보스의 페이즈 전환이 쓴다.</summary>
         public void RecoverGuard()
         {
@@ -559,9 +562,12 @@ namespace Prototype
                 return true;
             }
 
+            // 밀림과 벽 스턴이 같은 거리를 봐야 하므로 배율은 여기서 한 번만 곱한다.
+            HitData weighted = WeightRules.Scale(in hit, Weight, IsGuardBroken);
+
             // 바인드는 넉백까지 안 먹는다 — 못 박힌 몸이 밀리면 바인드가 아니다.
             // 물리(Suspended)가 어차피 다음 스텝에 지우지만, 방향을 안 넘겨야 벽 스턴 판정도 안 선다.
-            Vector3 pushDir = HasDebuff(Debuff.AirBind) ? Vector3.zero : ApplyKnockback(in hit, attacker);
+            Vector3 pushDir = HasDebuff(Debuff.AirBind) ? Vector3.zero : ApplyKnockback(in weighted, attacker);
 
             CombatState before = CombatState;
 
@@ -575,7 +581,7 @@ namespace Prototype
             ApplyDebuff(hit.debuff, hit.debuffDuration);
 
             // 두 축이 갈라져 있어 순서는 더는 의미가 없다. 벽 스턴은 경직이 아니라 디버프를 건다.
-            TryWallStun(in hit, pushDir);
+            TryWallStun(in weighted, pushDir);
 
             if (!locked && next == CombatState.AerialHit)
             {

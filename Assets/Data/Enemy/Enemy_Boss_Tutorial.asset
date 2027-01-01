@@ -16,6 +16,7 @@ MonoBehaviour:
   enemyName: "\uC804\uC0AC \uBCF4\uC2A4 (\uD6C8\uB828)"
   hp: 80
   atk: 2.4
+  weight: 2
   brain: {fileID: 11400000, guid: 754b37333a85d5f4cbc13d2243982a4a, type: 2}
   moveSpeed: 3.2
   attackRange: 2.6
