@@ -57,8 +57,8 @@ namespace Prototype
             bonusHits = 0;
             finished = false;
             nextHitTime = data.HitTime(0);
-            CombatDebug.BeginAction(this, ctx.caster, data.skillName, data.install ? data.castTime : nextHitTime,
-                                    data.recoveryTime);
+            CombatDebugSink.Current?.BeginAction(this, ctx.caster, data.skillName, data.install ? data.castTime : nextHitTime,
+                                                 data.recoveryTime);
 
             // 실제로 때릴 상대를 여기서 확정한다.
             ResolveTarget();
@@ -106,13 +106,13 @@ namespace Prototype
                 FireNextHit();
 
             if ((data.install || data.hitDataList.Count == 0) && timer >= (data.install ? data.castTime : nextHitTime))
-                CombatDebug.RecoverAction(this);
+                CombatDebugSink.Current?.RecoverAction(this);
 
             if (nextHitIndex >= HitCount && timer >= EndTime)
             {
                 ctx.caster?.SkillAttack?.End();
                 finished = true;
-                CombatDebug.EndAction(this);
+                CombatDebugSink.Current?.EndAction(this);
                 ReleaseFx();
 
                 BattleLog.Log(LogCategory.Skill,
@@ -124,7 +124,7 @@ namespace Prototype
         {
             ctx.caster?.SkillAttack?.End();
             finished = true;
-            CombatDebug.EndAction(this);
+            CombatDebugSink.Current?.EndAction(this);
             ReleaseFx();
         }
 

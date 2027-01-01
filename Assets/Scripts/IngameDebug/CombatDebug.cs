@@ -5,10 +5,9 @@ using UnityEngine;
 namespace Prototype
 {
     [AddComponentMenu("")]
-    internal sealed class CombatDebug : MonoBehaviour
+    internal sealed class CombatDebug : MonoBehaviour, ICombatDebug
     {
         private const int HistorySize = 32;
-        private static CombatDebug instance;
 
         private readonly Dictionary<object, ActionTiming> timings = new Dictionary<object, ActionTiming>();
         private readonly Dictionary<Collider, Attack> hitboxes = new Dictionary<Collider, Attack>();
@@ -24,11 +23,13 @@ namespace Prototype
         internal bool ShowHitboxes { get; set; } = true;
         internal bool ShowHurtboxes { get; set; } = true;
 
-        private void Awake() => instance = this;
+        private static CombatDebug Connected => CombatDebugSink.Current as CombatDebug;
+
+        private void Awake() => CombatDebugSink.Current = this;
 
         private void OnDestroy()
         {
-            if (instance == this) instance = null;
+            if (ReferenceEquals(CombatDebugSink.Current, this)) CombatDebugSink.Current = null;
         }
 
         internal void TogglePanel()
@@ -55,17 +56,18 @@ namespace Prototype
             return text.ToString();
         }
 
-        internal static bool IsTracking => instance != null;
+        internal static bool IsTracking => Connected != null;
 
         internal static void WriteReport(StringBuilder report)
         {
-            if (instance == null) return;
+            CombatDebug debug = Connected;
+            if (debug == null) return;
 
             report.AppendLine($"Frame {Time.frameCount} · BattleLog {BattleLog.Mask}");
-            instance.AppendActions(report, instance.timings.Count);
-            instance.AppendHitboxes(report, instance.hitboxes.Count);
+            debug.AppendActions(report, debug.timings.Count);
+            debug.AppendHitboxes(report, debug.hitboxes.Count);
 
-            foreach (string entry in instance.history) report.AppendLine(entry);
+            foreach (string entry in debug.history) report.AppendLine(entry);
         }
 
         private int AppendActions(StringBuilder text, int limit)
@@ -93,69 +95,62 @@ namespace Prototype
             return count;
         }
 
-        internal static void BeginAction(object source, Entity owner, string label, float windup, float recovery, int stage = -1)
+        public void BeginAction(object source, Entity owner, string label, float windup, float recovery, int stage = -1)
         {
-            if (instance == null || owner == null) return;
+            if (owner == null) return;
 
             var timing = new ActionTiming(owner, label, windup, recovery, stage);
-            instance.timings[source] = timing;
-            instance.Record($"Start  {timing.Title}  {timing.Durations}");
+            timings[source] = timing;
+            Record($"Start  {timing.Title}  {timing.Durations}");
         }
 
-        internal static void ActivateAction(object source) => ChangePhase(source, ActionPhase.Active);
-        internal static void RecoverAction(object source) => ChangePhase(source, ActionPhase.Recovery);
+        public void ActivateAction(object source) => ChangePhase(source, ActionPhase.Active);
+        public void RecoverAction(object source) => ChangePhase(source, ActionPhase.Recovery);
 
-        private static void ChangePhase(object source, ActionPhase phase)
+        private void ChangePhase(object source, ActionPhase phase)
         {
-            if (instance == null || !instance.timings.TryGetValue(source, out var timing) || timing.Phase >= phase)
+            if (!timings.TryGetValue(source, out var timing) || timing.Phase >= phase)
                 return;
 
             timing.Phase = phase;
-            instance.timings[source] = timing;
-            instance.Record($"{phase}  {timing.Title}");
+            timings[source] = timing;
+            Record($"{phase}  {timing.Title}");
         }
 
-        internal static void EndAction(object source)
+        public void EndAction(object source)
         {
-            if (instance == null || !instance.timings.TryGetValue(source, out var timing)) return;
+            if (!timings.TryGetValue(source, out var timing)) return;
 
-            instance.timings.Remove(source);
-            instance.Record($"End  {timing.Title}  {timing.Durations}");
+            timings.Remove(source);
+            Record($"End  {timing.Title}  {timing.Durations}");
         }
 
-        internal static void OpenHitbox(Attack attack, Collider collider)
+        public void OpenHitbox(Attack attack, Collider collider)
         {
-            if (instance == null || !CombatDebugOverlay.IsLive(collider)) return;
+            if (!CombatDebugOverlay.IsLive(collider)) return;
 
-            instance.hitboxes[collider] = attack;
-            instance.Record($"Hitbox ON  {HitboxName(attack)}  {CombatDebugOverlay.HitboxDimensions(collider)}");
+            hitboxes[collider] = attack;
+            Record($"Hitbox ON  {HitboxName(attack)}  {CombatDebugOverlay.HitboxDimensions(collider)}");
         }
 
-        internal static void CloseHitbox(Collider collider)
+        public void CloseHitbox(Collider collider)
         {
-            if (instance == null || collider == null || !instance.hitboxes.TryGetValue(collider, out var attack))
+            if (collider == null || !hitboxes.TryGetValue(collider, out var attack))
                 return;
 
-            instance.hitboxes.Remove(collider);
-            if (attack != null) instance.Record($"Hitbox OFF  {HitboxName(attack)}");
+            hitboxes.Remove(collider);
+            if (attack != null) Record($"Hitbox OFF  {HitboxName(attack)}");
         }
 
         internal static string HitboxName(Attack attack) => attack.Attacker != null
             ? $"{attack.Attacker.name}/{attack.name}" : attack.name;
 
-        internal static void TrackBody(Combat body)
-        {
-            if (instance != null) instance.bodies.Add(body);
-        }
+        public void TrackBody(Combat body) => bodies.Add(body);
+        public void UntrackBody(Combat body) => bodies.Remove(body);
 
-        internal static void UntrackBody(Combat body)
+        public void SampleClips(EntityAnimator source, Animator animator)
         {
-            if (instance != null) instance.bodies.Remove(body);
-        }
-
-        internal static void SampleClips(EntityAnimator source, Animator animator)
-        {
-            if (instance == null || !instance.visible) return;
+            if (!visible) return;
 
             if (animator == null || !animator.isActiveAndEnabled || !animator.isInitialized || animator.layerCount == 0)
             {
@@ -163,21 +158,21 @@ namespace Prototype
                 return;
             }
 
-            if (!instance.animators.TryGetValue(source, out var watch))
+            if (!animators.TryGetValue(source, out var watch))
             {
                 watch = new ClipWatch();
-                instance.animators.Add(source, watch);
+                animators.Add(source, watch);
             }
 
-            watch.Sample(instance, source.name, animator);
+            watch.Sample(this, source.name, animator);
         }
 
-        internal static void StopSamplingClips(EntityAnimator source)
+        public void StopSamplingClips(EntityAnimator source)
         {
-            if (instance == null || !instance.animators.TryGetValue(source, out var watch)) return;
+            if (!animators.TryGetValue(source, out var watch)) return;
 
-            watch.Stop(instance, source.name);
-            instance.animators.Remove(source);
+            watch.Stop(this, source.name);
+            animators.Remove(source);
         }
 
         private void Record(string message)

@@ -282,8 +282,8 @@ namespace Prototype
             phaseTime = 0f;
 
             sequence.Begin(p.chargeTime, p.telegraph, p.active, p.recovery);
-            CombatDebug.BeginAction(this, owner, Label(index), sequence.ChargeDuration + sequence.TelegraphDuration,
-                                    sequence.RecoveryDuration);
+            CombatDebugSink.Current?.BeginAction(this, owner, Label(index), sequence.ChargeDuration + sequence.TelegraphDuration,
+                                                 sequence.RecoveryDuration);
             PlayClip(sequence.Phase == EnemySpecialPhase.Charge ? ChargeClipOf(p) : p.telegraphClip);
             owner.SetTelegraph(sequence.ShouldShowTelegraph);
 
@@ -362,7 +362,7 @@ namespace Prototype
 
             sequence.Cancel();
             Teardown();
-            CombatDebug.EndAction(this);
+            CombatDebugSink.Current?.EndAction(this);
             owner.SetTelegraph(false);
             owner.ActionPace = 1f;
             current = -1;
@@ -513,7 +513,7 @@ namespace Prototype
                     break;
 
                 case EnemySpecialPhase.Active:
-                    CombatDebug.ActivateAction(this);
+                    CombatDebugSink.Current?.ActivateAction(this);
                     if (p.cancelOnContact) Wire(p);
                     ApplyBuffs(p);
                     if (IsShifting)
@@ -526,7 +526,7 @@ namespace Prototype
                     break;
 
                 case EnemySpecialPhase.Recovery:
-                    CombatDebug.RecoverAction(this);
+                    CombatDebugSink.Current?.RecoverAction(this);
                     Teardown();
                     owner.Physics.ResetInertia();
                     owner.Physics.Move(Vector3.zero, 0f);
@@ -534,7 +534,7 @@ namespace Prototype
 
                 case EnemySpecialPhase.Idle:
                     Teardown();
-                    CombatDebug.EndAction(this);
+                    CombatDebugSink.Current?.EndAction(this);
                     current = -1;
                     target = null;
                     break;
