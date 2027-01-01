@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df6b3dbeebe44c1195321ffebd638ca9, type: 3}
   m_Name: SkillFusionBalance
   m_EditorClassIdentifier: Assembly-CSharp::Prototype.SkillFusionBalance
-  damagePerLevel: 1.1
+  damagePerLevel: 0.3
